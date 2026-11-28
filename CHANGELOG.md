@@ -4,6 +4,11 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.82.1] - 2026-11-28
+
+### Gerepareerd
+- Wachtlijstkaart en groepskaart zonder plaats: onder de laatste rij stonden twee lijnen vlak onder elkaar (onderrand van de rij en bovenrand van de prijs). De prijs heeft daar nu geen eigen bovenrand meer.
+
 ## [3.82.0] - 2026-11-28
 
 ### Gewijzigd
