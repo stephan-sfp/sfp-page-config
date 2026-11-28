@@ -25,6 +25,11 @@
 :root .sfp-groep__data li::before{content:none}
 :root .sfp-groep__dag{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sfp-b-body)}
 :root .sfp-groep__meta{margin:0;font-size:15px;color:var(--sfp-b-body)}
+:root .sfp-groep__waarde{display:block;overflow:hidden;min-width:0}
+:root .sfp-groep__regel{display:flex;flex-wrap:wrap;align-items:baseline;margin-left:-1.4em}
+:root .sfp-groep__datum{padding-left:1.4em}
+:root .sfp-groep__tijd{font-weight:400;color:var(--sfp-b-body);white-space:nowrap}
+:root .sfp-groep__teken{display:inline-block;width:1.4em;text-align:center}
 :root .sfp-kolommen--groepen .is-style-sfp-prijs{margin-top:16px;padding-top:22px;border-top:1px solid var(--sfp-b-lijn);font-size:26px;color:var(--sfp-b-primair)}
 :root .sfp-kolommen--groepen .sfp-tekstlink{justify-self:start;margin-top:10px}
 :root .sfp-groep--vol{opacity:.65}

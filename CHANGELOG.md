@@ -4,6 +4,15 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.82.0] - 2026-11-28
+
+### Gewijzigd
+- Groepskaart: de lestijd staat achter de datum in elke dagrij ("Donderdag 4 februari · 09.00-17.00 uur"), in de hulptekst, zodat de datum de nadruk houdt. Past de regel niet, dan valt de tijd onder de datum in dezelfde rij, zonder scheidingsteken. De losse tijdregel onder de dagen vervalt. Wens Stephan 28-11-2026.
+- Wachtlijstkaart: tijd en plaats staan in de rijvorm van de dagrijen, als rij Tijd en rij Waar. Zonder tijd alleen de rij Waar.
+
+### Toegevoegd
+- Teksten: groep_tijd_scheiding (teken tussen datum en tijd), groep_rij_tijd en groep_rij_waar (labels op de wachtlijstkaart), in nl, en en pt.
+
 ## [3.81.1] - 2026-11-28
 
 ### Gerepareerd
