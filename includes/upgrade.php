@@ -76,9 +76,16 @@ function sfp_page_config_upgrade() {
 /**
  * Een site die voor 3.22.0 het hele archief van GitHub kreeg, heeft tests/
  * en .github/ nog in de pluginmap als het pakket over een bestaande map is
- * gezet. Die horen er niet: weg, alleen binnen de eigen map.
+ * gezet. Die horen er niet: weg, alleen binnen de eigen map. Een werkkopie
+ * van de repo of een gekoppelde map blijft ongemoeid.
  */
 function sfp_page_config_upgrade_oude_mappen() {
+    // Een werkkopie van de repo (map .git) of een gekoppelde map (symlink)
+    // is geen pakket: daar horen tests/ en .github/ juist wel (3.81.1).
+    $eigen = untrailingslashit( SFP_PAGE_CONFIG_DIR );
+    if ( is_link( $eigen ) || file_exists( $eigen . '/.git' ) ) {
+        return;
+    }
     foreach ( array( 'tests', '.github' ) as $map ) {
         $pad = SFP_PAGE_CONFIG_DIR . $map;
         if ( ! is_dir( $pad ) || 0 !== strpos( realpath( $pad ), realpath( SFP_PAGE_CONFIG_DIR ) ) ) {
