@@ -4,6 +4,11 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.83.0] - 2026-11-28
+
+### Gewijzigd
+- Groepskaart: de plaats staat als rij Waar onder de dagen, net als op de wachtlijstkaart. De losse plaatsregel vervalt. Wens Stephan 28-11-2026.
+
 ## [3.82.1] - 2026-11-28
 
 ### Gerepareerd

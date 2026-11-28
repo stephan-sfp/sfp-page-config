@@ -510,7 +510,7 @@ function sfp_page_config_teksten_register() {
         ),
         'groep_rij_waar' => array(
             'groep' => 'Trainingspagina',
-            'label' => 'Wachtlijstkaart: label van de rij met de plaats',
+            'label' => 'Groepskaart en wachtlijstkaart: label van de rij met de plaats',
             'nl'    => 'Waar',
             'en'    => 'Where',
             'pt'    => 'Onde',
