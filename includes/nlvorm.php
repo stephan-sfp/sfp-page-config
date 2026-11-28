@@ -471,6 +471,10 @@ function sfp_page_config_render_groepskaarten( $attrs ) {
             $deel   = sfp_page_config_nlvorm_datum( $d );
             $rijen .= '<li><span class="sfp-groep__dag">' . esc_html( sfp_page_config_tekst_f( 'groep_dag', $i + 1 ) ) . '</span>' . sfp_page_config_groep_datum_html( trim( $deel['dag'] . ' ' . $deel['nr'] . ' ' . $deel['maand'] ), $tijd ) . '</li>';
         }
+        // Sinds 3.83.0 (wens Stephan 28-11-2026): de plaats als rij Waar onder de dagen, zoals op de wachtlijstkaart.
+        if ( '' !== trim( (string) $info['plaats'] ) ) {
+            $rijen .= '<li><span class="sfp-groep__dag">' . esc_html( sfp_page_config_tekst( 'groep_rij_waar' ) ) . '</span><span>' . esc_html( $info['plaats'] ) . '</span></li>';
+        }
         $vol     = 'vol' === $g['status'];
         // Hele kaart klikbaar (3.36.0, groepskaart-klikbaar): de enige link in de kaart rekt uit over de kaart; een volle groep heeft geen link.
         $kaarten .= '<div class="sfp-kaart sfp-kaart--accent sfp-groep' . ( $vol ? ' sfp-groep--vol' : ' sfp-klikkaart sfp-groep--klikbaar' ) . '"' . $attr . '>'
@@ -478,7 +482,6 @@ function sfp_page_config_render_groepskaarten( $attrs ) {
             . '<span class="sfp-groep__status' . ( '' !== $g['status'] ? ' sfp-groep__status--' . esc_attr( $g['status'] ) : '' ) . '">' . esc_html( $statussen[ $g['status'] ] ) . '</span></div>'
             . '<h3>' . esc_html( sfp_page_config_tekst_f( 'groep_start', trim( $eerste['nr'] . ' ' . $eerste['maand'] ) ) ) . '</h3>'
             . '<ul class="sfp-groep__data">' . $rijen . '</ul>'
-            . ( '' !== $info['plaats'] ? '<p class="sfp-groep__meta">' . esc_html( $info['plaats'] ) . '</p>' : '' )
             . $prijs
             . ( $vol ? '' : '<a class="sfp-tekstlink" href="#' . esc_attr( $doel ) . '" data-sfp-groep="' . esc_attr( (string) $g['nr'] ) . '">' . esc_html( $v['aan'] ? sfp_page_config_tekst_f( 'groep_inschrijven', $per_var[ (int) $g['dagen'] ] ) : sfp_page_config_tekst_f( 'groep_inschrijven', $g['nr'] ) ) . '</a>' )
             . '</div>';

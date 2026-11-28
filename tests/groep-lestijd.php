@@ -56,6 +56,10 @@ $is( 0, substr_count( $s, 'sfp_page_config_groep_lestijd_html' ), 'geen losse ti
 $is( 1, substr_count( $s, "sfp_page_config_groep_datum_html( trim( \$deel['dag']" ), 'groepskaart: tijd in elke dagrij' );
 $is( 1, substr_count( $s, "groep_wachtlijst_zin' ) ) . '</p>'\n            . sfp_page_config_wachtlijst_rijen_html( sfp_page_config_groep_lestijd( '', '' ), \$info['plaats'] )" ), 'wachtlijstkaart: rijen onder de zin' );
 
+// Groepskaart (3.83.0): plaats als rij Waar, geen losse plaatsregel.
+$is( 1, substr_count( $s, "sfp_page_config_tekst( 'groep_rij_waar' ) ) . '</span><span>' . esc_html( \$info['plaats'] )" ), 'groepskaart: rij Waar' );
+$is( 0, substr_count( $s, "<p class=\"sfp-groep__meta\">' . esc_html( \$info['plaats'] )" ), 'geen losse plaatsregel meer' );
+
 // Tekst bestaat in drie talen.
 $t = file_get_contents( dirname( __DIR__ ) . '/includes/teksten.php' );
 foreach ( array( 'groep_tijd_scheiding', 'groep_rij_tijd', 'groep_rij_waar' ) as $k ) {
