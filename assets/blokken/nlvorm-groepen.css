@@ -31,6 +31,8 @@
 :root .sfp-groep__tijd{font-weight:400;color:var(--sfp-b-body);white-space:nowrap}
 :root .sfp-groep__teken{display:inline-block;width:1.4em;text-align:center}
 :root .sfp-kolommen--groepen .is-style-sfp-prijs{margin-top:16px;padding-top:22px;border-top:1px solid var(--sfp-b-lijn);font-size:26px;color:var(--sfp-b-primair)}
+/* 3.82.1: prijs direct na de rijen (wachtlijstkaart, groepskaart zonder plaats): de onderrand van de laatste rij sluit af, geen tweede lijn */
+:root .sfp-kolommen--groepen .sfp-groep__data + .is-style-sfp-prijs{margin-top:0;border-top:0}
 :root .sfp-kolommen--groepen .sfp-tekstlink{justify-self:start;margin-top:10px}
 :root .sfp-groep--vol{opacity:.65}
 :root .sfp-sectie p.sfp-wachtlijstregel,:root p.sfp-wachtlijstregel{text-align:left;margin:40px 0 0;color:var(--sfp-b-body)}
