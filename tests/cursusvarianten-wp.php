@@ -50,7 +50,12 @@ $info = sfp_page_config_cursusinfo_schoon( array( 'prijs' => '1995', 'prijzen' =
 $is( array( '1' => 995, '3' => 1995 ), $info['prijzen'], 'prijzen: lege, onbekende en te grote aantallen weg, op volgorde' );
 $is( array(), sfp_page_config_cursusinfo_schoon( array( 'prijs' => '1995' ) )['prijzen'], 'zonder prijzen een lege lijst' );
 $is( 1995, sfp_page_config_cursus_prijs( $info, 3 ), 'prijs voor 3 dagen' );
-$is( 1995, sfp_page_config_cursus_prijs( $info, 2 ), 'geen prijs voor 2 dagen: de gewone prijs' );
+// Sinds 3.76.0: zonder eigen prijs voor 2 dagen geldt de prijstabel (open_2),
+// en pas als die leeg is de gewone prijs.
+$is( sfp_prijs_euro( 'open_2', 1995 ), sfp_page_config_cursus_prijs( $info, 2 ), 'geen prijs voor 2 dagen: de prijstabel (3.76.0)' );
+$GLOBALS['sfp_prijzen_stand'] = array( 'regels' => array() );
+$is( 1995, sfp_page_config_cursus_prijs( $info, 2 ), 'geen prijs voor 2 dagen en lege prijstabel: de gewone prijs' );
+sfp_prijzen_vergeet();
 $is( 3, sfp_page_config_tab_dagen( '3 dagen' ), 'tab 3 dagen' );
 $is( 1, sfp_page_config_tab_dagen( '<strong>1 dag</strong>' ), 'tab 1 dag met opmaak' );
 $is( 2, sfp_page_config_tab_dagen( '2 days' ), 'tab 2 days' );

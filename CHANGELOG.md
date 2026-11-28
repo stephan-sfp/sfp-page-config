@@ -4,6 +4,12 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.81.1] - 2026-11-28
+
+### Gerepareerd
+- De opruiming van tests/ en .github/ na een update slaat een werkkopie van de repo (map .git) en een gekoppelde map (symlink) over. Een lokale testinstallatie wiste zo de repobestanden.
+- Test cursusvarianten-wp volgt 3.76.0: zonder eigen prijs voor 2 dagen geldt de prijstabel, pas daarna de gewone prijs. De test verwachtte nog de gewone prijs.
+
 ## [3.81.0] - 2026-11-28
 
 ### Gewijzigd
