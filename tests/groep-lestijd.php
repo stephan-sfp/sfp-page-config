@@ -1,6 +1,7 @@
 <?php
 /**
- * Lestijd op de groepskaart en de wachtlijstkaart (3.80.0).
+ * Lestijd op de groepskaart en de wachtlijstkaart (3.80.0; sinds 3.82.0 achter
+ * de datum in elke dagrij en op de wachtlijstkaart in de rijen Tijd en Waar).
  *
  * Gebruik: php tests/groep-lestijd.php
  */
@@ -12,7 +13,7 @@ $is   = function ( $verwacht, $echt, $wat ) use ( &$fout, &$goed ) {
 
 // Stubs.
 $GLOBALS['inst']    = array();
-$GLOBALS['teksten'] = array( 'tijd_teken' => '.', 'tijd_uur' => 'uur' );
+$GLOBALS['teksten'] = array( 'tijd_teken' => '.', 'tijd_uur' => 'uur', 'groep_tijd_scheiding' => '·', 'groep_rij_tijd' => 'Tijd', 'groep_rij_waar' => 'Waar' );
 function sfp_page_config_get_setting( $k, $d = '' ) { return $GLOBALS['inst'][ $k ] ?? $d; }
 function sfp_page_config_tekst( $k ) { return $GLOBALS['teksten'][ $k ] ?? ''; }
 function esc_html( $t ) { return htmlspecialchars( (string) $t, ENT_QUOTES ); }
@@ -22,10 +23,10 @@ function sfp_page_config_sanitize_time( $v ) {
 	return sprintf( '%02d:%02d', $m[1], $m[2] );
 }
 
-// Alleen de twee nieuwe functies uit nlvorm.php laden.
+// Alleen de lestijdfuncties uit nlvorm.php laden.
 $s   = file_get_contents( dirname( __DIR__ ) . '/includes/nlvorm.php' );
 $van = strpos( $s, 'function sfp_page_config_lestijd_kort(' );
-$tot = strpos( $s, '/**', strpos( $s, 'function sfp_page_config_groep_lestijd_html(' ) );
+$tot = strpos( $s, '/**', strpos( $s, 'function sfp_page_config_wachtlijst_rijen_html(' ) );
 eval( substr( $s, $van, $tot - $van ) );
 
 $is( '09.00-17.00 uur', sfp_page_config_lestijd_kort( '09:00', '17:00', '.', 'uur' ), 'nl: punt en uur' );
@@ -34,19 +35,32 @@ $is( '09:30-16:00', sfp_page_config_lestijd_kort( '9.30', '16:00', '', '' ), 'le
 $is( '', sfp_page_config_lestijd_kort( '09:00', '', '.', 'uur' ), 'geen einde: niets' );
 $is( '', sfp_page_config_lestijd_kort( 'x', '17:00', '.', 'uur' ), 'ongeldig begin: niets' );
 
-$is( '<p class="sfp-groep__meta sfp-groep__tijd">09.00-17.00 uur</p>', sfp_page_config_groep_lestijd_html( '09:00', '17:00' ), 'groep met lestijd' );
-$is( '', sfp_page_config_groep_lestijd_html( '', '' ), 'geen groepstijd en geen standaard: geen regel' );
+$is( '09.00-17.00 uur', sfp_page_config_groep_lestijd( '09:00', '17:00' ), 'groep met lestijd' );
+$is( '', sfp_page_config_groep_lestijd( '', '' ), 'geen groepstijd en geen standaard: geen tijd' );
 $GLOBALS['inst'] = array( 'cursus_tijd_default_start' => '09:00', 'cursus_tijd_default_eind' => '17:00' );
-$is( '<p class="sfp-groep__meta sfp-groep__tijd">09.00-17.00 uur</p>', sfp_page_config_groep_lestijd_html( '', '' ), 'terugval op standaardlestijd' );
-$is( '<p class="sfp-groep__meta sfp-groep__tijd">10.00-16.00 uur</p>', sfp_page_config_groep_lestijd_html( '10:00', '16:00' ), 'groepstijd gaat voor standaard' );
-$is( '<p class="sfp-groep__meta sfp-groep__tijd">09.00-17.00 uur</p>', sfp_page_config_groep_lestijd_html( '10:00', '' ), 'halve groepstijd: standaard' );
+$is( '09.00-17.00 uur', sfp_page_config_groep_lestijd( '', '' ), 'terugval op standaardlestijd' );
+$is( '10.00-16.00 uur', sfp_page_config_groep_lestijd( '10:00', '16:00' ), 'groepstijd gaat voor standaard' );
+$is( '09.00-17.00 uur', sfp_page_config_groep_lestijd( '10:00', '' ), 'halve groepstijd: standaard' );
 
-// Plek in de render: groepskaart onder de dagen, wachtlijstkaart onder de zin.
-$is( 1, substr_count( $s, "'</ul>'\n            . sfp_page_config_groep_lestijd_html( \$g['start'], \$g['eind'] )" ), 'groepskaart: regel direct onder de dagen' );
-$is( 1, substr_count( $s, "groep_wachtlijst_zin' ) ) . '</p>'\n            . sfp_page_config_groep_lestijd_html( '', '' )" ), 'wachtlijstkaart: regel onder de zin' );
+// Dagrij (3.82.0): tijd achter de datum, zonder tijd de oude vorm.
+$is( '<span>Donderdag 4 februari</span>', sfp_page_config_groep_datum_html( 'Donderdag 4 februari', '' ), 'dagrij zonder tijd ongewijzigd' );
+$is( '<span class="sfp-groep__waarde"><span class="sfp-groep__regel"><span class="sfp-groep__datum">Donderdag 4 februari</span><span class="sfp-groep__tijd"><span class="sfp-groep__teken" aria-hidden="true">·</span>09.00-17.00 uur</span></span></span>', sfp_page_config_groep_datum_html( 'Donderdag 4 februari', '09.00-17.00 uur' ), 'dagrij met tijd achter de datum' );
+
+// Wachtlijstkaart (3.82.0): rijen Tijd en Waar.
+$is( '<ul class="sfp-groep__data sfp-groep__data--wachtlijst"><li><span class="sfp-groep__dag">Tijd</span><span>09.00-17.00 uur</span></li><li><span class="sfp-groep__dag">Waar</span><span>Utrecht</span></li></ul>', sfp_page_config_wachtlijst_rijen_html( '09.00-17.00 uur', 'Utrecht' ), 'wachtlijst: Tijd en Waar' );
+$is( '<ul class="sfp-groep__data sfp-groep__data--wachtlijst"><li><span class="sfp-groep__dag">Waar</span><span>Utrecht</span></li></ul>', sfp_page_config_wachtlijst_rijen_html( '', 'Utrecht' ), 'wachtlijst zonder tijd: alleen Waar' );
+$is( '', sfp_page_config_wachtlijst_rijen_html( '', '' ), 'wachtlijst zonder tijd en plaats: niets' );
+
+// Plek in de render: geen losse tijdregel meer, de rijen onder de zin.
+$is( 0, substr_count( $s, 'sfp_page_config_groep_lestijd_html' ), 'geen losse tijdregel meer' );
+$is( 1, substr_count( $s, "sfp_page_config_groep_datum_html( trim( \$deel['dag']" ), 'groepskaart: tijd in elke dagrij' );
+$is( 1, substr_count( $s, "groep_wachtlijst_zin' ) ) . '</p>'\n            . sfp_page_config_wachtlijst_rijen_html( sfp_page_config_groep_lestijd( '', '' ), \$info['plaats'] )" ), 'wachtlijstkaart: rijen onder de zin' );
 
 // Tekst bestaat in drie talen.
 $t = file_get_contents( dirname( __DIR__ ) . '/includes/teksten.php' );
+foreach ( array( 'groep_tijd_scheiding', 'groep_rij_tijd', 'groep_rij_waar' ) as $k ) {
+	$is( 1, preg_match( "/'$k'\\s*=> array\\([^)]*'nl'\\s*=> '[^']+',[^)]*'en'\\s*=> '[^']+',[^)]*'pt'\\s*=> '[^']+'/s", $t ), "$k in nl, en, pt" );
+}
 $is( 1, preg_match( "/'tijd_teken'\\s*=> array\\([^)]*'nl'\\s*=> '\\.',[^)]*'en'\\s*=> ':',[^)]*'pt'\\s*=> ':'/s", $t ), 'tijd_teken in nl, en, pt' );
 
 echo "groep-lestijd: $goed goed, $fout fout\n";

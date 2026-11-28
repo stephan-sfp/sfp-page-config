@@ -494,6 +494,27 @@ function sfp_page_config_teksten_register() {
             'en'    => 'Starts %s',
             'pt'    => 'Início em %s',
         ),
+        'groep_tijd_scheiding' => array(
+            'groep' => 'Trainingspagina',
+            'label' => 'Groepskaart: teken tussen datum en lestijd',
+            'nl'    => '·',
+            'en'    => '·',
+            'pt'    => '·',
+        ),
+        'groep_rij_tijd' => array(
+            'groep' => 'Trainingspagina',
+            'label' => 'Wachtlijstkaart: label van de rij met de lestijd',
+            'nl'    => 'Tijd',
+            'en'    => 'Time',
+            'pt'    => 'Horário',
+        ),
+        'groep_rij_waar' => array(
+            'groep' => 'Trainingspagina',
+            'label' => 'Wachtlijstkaart: label van de rij met de plaats',
+            'nl'    => 'Waar',
+            'en'    => 'Where',
+            'pt'    => 'Onde',
+        ),
         'groep_dag' => array(
             'groep' => 'Trainingspagina',
             'label' => 'Groepskaart: dag met nummer',

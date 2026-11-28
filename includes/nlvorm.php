@@ -333,22 +333,59 @@ function sfp_page_config_lestijd_kort( $start, $eind, $teken, $uur ) {
 }
 
 /**
- * De regel met de lestijd op een groepskaart of de wachtlijstkaart (3.80.0,
- * besluit Stephan 26-11-2026). Eerst de lestijd van de groep, anders de
+ * De lestijd van een groep in de schrijfwijze van de site (3.80.0, besluit
+ * Stephan 26-11-2026). Eerst de lestijd van de groep, anders de
  * standaardlestijd van de site (Instellingen, Cursusdata), net als het
- * Course-schema. Zonder lestijd geen regel.
+ * Course-schema. Leeg zonder lestijd.
  *
  * @param  string $start Begin van de groep, of leeg.
  * @param  string $eind  Einde van de groep, of leeg.
  * @return string
  */
-function sfp_page_config_groep_lestijd_html( $start, $eind ) {
+function sfp_page_config_groep_lestijd( $start, $eind ) {
     if ( '' === (string) $start || '' === (string) $eind ) {
         $start = (string) sfp_page_config_get_setting( 'cursus_tijd_default_start', '' );
         $eind  = (string) sfp_page_config_get_setting( 'cursus_tijd_default_eind', '' );
     }
-    $tijd = sfp_page_config_lestijd_kort( $start, $eind, sfp_page_config_tekst( 'tijd_teken' ), sfp_page_config_tekst( 'tijd_uur' ) );
-    return '' !== $tijd ? '<p class="sfp-groep__meta sfp-groep__tijd">' . esc_html( $tijd ) . '</p>' : '';
+    return sfp_page_config_lestijd_kort( $start, $eind, sfp_page_config_tekst( 'tijd_teken' ), sfp_page_config_tekst( 'tijd_uur' ) );
+}
+
+/**
+ * De datum van een dagrij, met de lestijd erachter (3.82.0, wens Stephan
+ * 28-11-2026): "Donderdag 4 februari · 09.00-17.00 uur". De tijd staat in de
+ * hulptekst; past de regel niet, dan valt hij onder de datum en verdwijnt het
+ * scheidingsteken (dat schuift buiten de rij). Zonder tijd de vorm van voor
+ * 3.82.0.
+ *
+ * @param  string $datum Datum.
+ * @param  string $tijd  Lestijd, of leeg.
+ * @return string
+ */
+function sfp_page_config_groep_datum_html( $datum, $tijd ) {
+    if ( '' === (string) $tijd ) {
+        return '<span>' . esc_html( $datum ) . '</span>';
+    }
+    return '<span class="sfp-groep__waarde"><span class="sfp-groep__regel"><span class="sfp-groep__datum">' . esc_html( $datum ) . '</span>'
+        . '<span class="sfp-groep__tijd"><span class="sfp-groep__teken" aria-hidden="true">' . esc_html( sfp_page_config_tekst( 'groep_tijd_scheiding' ) ) . '</span>' . esc_html( $tijd ) . '</span></span></span>';
+}
+
+/**
+ * De rijen Tijd en Waar op de wachtlijstkaart (3.82.0, wens Stephan
+ * 28-11-2026), in de rijvorm van de dagrijen. Zonder tijd alleen Waar,
+ * zonder beide niets.
+ *
+ * @param  string $tijd   Lestijd, of leeg.
+ * @param  string $plaats Plaats, of leeg.
+ * @return string
+ */
+function sfp_page_config_wachtlijst_rijen_html( $tijd, $plaats ) {
+    $rijen = '';
+    foreach ( array( 'groep_rij_tijd' => $tijd, 'groep_rij_waar' => $plaats ) as $label => $waarde ) {
+        if ( '' !== trim( (string) $waarde ) ) {
+            $rijen .= '<li><span class="sfp-groep__dag">' . esc_html( sfp_page_config_tekst( $label ) ) . '</span><span>' . esc_html( $waarde ) . '</span></li>';
+        }
+    }
+    return '' !== $rijen ? '<ul class="sfp-groep__data sfp-groep__data--wachtlijst">' . $rijen . '</ul>' : '';
 }
 
 /**
@@ -404,8 +441,7 @@ function sfp_page_config_render_groepskaarten( $attrs ) {
             . '<span class="sfp-groep__status sfp-groep__status--wachtlijst">' . esc_html( sfp_page_config_tekst( 'groep_wachtlijst_status' ) ) . '</span></div>'
             . '<h3>' . esc_html( sfp_page_config_tekst( 'groep_wachtlijst_kop' ) ) . '</h3>'
             . '<p class="sfp-groep__zin">' . esc_html( sfp_page_config_tekst( 'groep_wachtlijst_zin' ) ) . '</p>'
-            . sfp_page_config_groep_lestijd_html( '', '' )
-            . ( '' !== $info['plaats'] ? '<p class="sfp-groep__meta">' . esc_html( $info['plaats'] ) . '</p>' : '' )
+            . sfp_page_config_wachtlijst_rijen_html( sfp_page_config_groep_lestijd( '', '' ), $info['plaats'] )
             . $prijs
             . $link
             . '</div></div></div>';
@@ -430,9 +466,10 @@ function sfp_page_config_render_groepskaarten( $attrs ) {
             $attr              = ' data-sfp-variant="' . esc_attr( (string) $dagen ) . '"' . ( count( $v['lijst'] ) > 1 && $dagen !== (int) $v['standaard'] ? ' hidden' : '' );
         }
         $rijen  = '';
+        $tijd   = sfp_page_config_groep_lestijd( $g['start'], $g['eind'] );
         foreach ( $g['data'] as $i => $d ) {
             $deel   = sfp_page_config_nlvorm_datum( $d );
-            $rijen .= '<li><span class="sfp-groep__dag">' . esc_html( sfp_page_config_tekst_f( 'groep_dag', $i + 1 ) ) . '</span><span>' . esc_html( trim( $deel['dag'] . ' ' . $deel['nr'] . ' ' . $deel['maand'] ) ) . '</span></li>';
+            $rijen .= '<li><span class="sfp-groep__dag">' . esc_html( sfp_page_config_tekst_f( 'groep_dag', $i + 1 ) ) . '</span>' . sfp_page_config_groep_datum_html( trim( $deel['dag'] . ' ' . $deel['nr'] . ' ' . $deel['maand'] ), $tijd ) . '</li>';
         }
         $vol     = 'vol' === $g['status'];
         // Hele kaart klikbaar (3.36.0, groepskaart-klikbaar): de enige link in de kaart rekt uit over de kaart; een volle groep heeft geen link.
@@ -441,7 +478,6 @@ function sfp_page_config_render_groepskaarten( $attrs ) {
             . '<span class="sfp-groep__status' . ( '' !== $g['status'] ? ' sfp-groep__status--' . esc_attr( $g['status'] ) : '' ) . '">' . esc_html( $statussen[ $g['status'] ] ) . '</span></div>'
             . '<h3>' . esc_html( sfp_page_config_tekst_f( 'groep_start', trim( $eerste['nr'] . ' ' . $eerste['maand'] ) ) ) . '</h3>'
             . '<ul class="sfp-groep__data">' . $rijen . '</ul>'
-            . sfp_page_config_groep_lestijd_html( $g['start'], $g['eind'] )
             . ( '' !== $info['plaats'] ? '<p class="sfp-groep__meta">' . esc_html( $info['plaats'] ) . '</p>' : '' )
             . $prijs
             . ( $vol ? '' : '<a class="sfp-tekstlink" href="#' . esc_attr( $doel ) . '" data-sfp-groep="' . esc_attr( (string) $g['nr'] ) . '">' . esc_html( $v['aan'] ? sfp_page_config_tekst_f( 'groep_inschrijven', $per_var[ (int) $g['dagen'] ] ) : sfp_page_config_tekst_f( 'groep_inschrijven', $g['nr'] ) ) . '</a>' )
