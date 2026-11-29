@@ -248,8 +248,10 @@ function sfp_page_config_generator_veld_schoon( array $v, $reserve ) {
                 }
             }
             // Structuuradvies (3.55.0): de optie is aanbevolen zolang deze voorwaarde klopt.
-            if ( isset( $o['aanbevolen_als'] ) && is_array( $o['aanbevolen_als'] ) ) {
-                $optie['aanbevolen_als'] = $o['aanbevolen_als'];
+            // Sinds 3.83.1 ook als formule in tekst, zoals 'verb = "Persuade"'.
+            $aanbevolen = isset( $o['aanbevolen_als'] ) ? sfp_page_config_generator_voorwaarde( $o['aanbevolen_als'] ) : null;
+            if ( null !== $aanbevolen ) {
+                $optie['aanbevolen_als'] = $aanbevolen;
             }
             $opties[] = $optie;
         }
@@ -321,8 +323,9 @@ function sfp_page_config_generator_veld_schoon( array $v, $reserve ) {
                 $sug[] = array( 'tekst' => (string) $x );
             } elseif ( is_array( $x ) && isset( $x['tekst'] ) && is_scalar( $x['tekst'] ) && '' !== trim( (string) $x['tekst'] ) ) {
                 $item = array( 'tekst' => (string) $x['tekst'] );
-                if ( isset( $x['als'] ) && is_array( $x['als'] ) ) {
-                    $item['als'] = $x['als'];
+                $als = isset( $x['als'] ) ? sfp_page_config_generator_voorwaarde( $x['als'] ) : null;
+                if ( null !== $als ) {
+                    $item['als'] = $als;
                 }
                 $sug[] = $item;
             }
@@ -1485,6 +1488,25 @@ function sfp_page_config_generator_vul( $sjabloon, array $b, array $a, $ctx = nu
         },
         (string) $sjabloon
     );
+}
+
+/**
+ * Een voorwaarde uit de tooldata zoals de motor hem leest: een lijst of
+ * object blijft zoals het is, een formule in tekst (bijvoorbeeld
+ * 'verb = "Instruct" of verb = "Activate"') wordt { formule: ... }.
+ * Leeg of iets anders geeft null: dan geen voorwaarde.
+ *
+ * @param  mixed $als Voorwaarde uit de definitie.
+ * @return array|null
+ */
+function sfp_page_config_generator_voorwaarde( $als ) {
+    if ( is_array( $als ) ) {
+        return $als;
+    }
+    if ( is_string( $als ) && '' !== trim( $als ) ) {
+        return array( 'formule' => trim( $als ) );
+    }
+    return null;
 }
 
 /**

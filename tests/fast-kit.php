@@ -52,6 +52,12 @@ function sfp_page_config_tool_soorten() {
     return array( 'test' => 'tool_test', 'generator' => 'tool_generator', 'rekenaar' => 'tool_rekenaar', 'checklist' => 'tool_checklist', 'tekstanalyse' => 'tool_tekstanalyse' );
 }
 
+function sfp_page_config_tool_voor_browser_test( array $b ) {
+    $b = json_decode( json_encode( $b ), true );
+    unset( $b['mail'], $b['genegeerd'] );
+    return $b['stappen'][2]['velden'][0]['opties'][0]['aanbevolen_als'] ?? null;
+}
+
 $fouten = 0;
 $aantal = 0;
 function ok( $cond, $naam ) {
@@ -114,6 +120,38 @@ ok( false === ( $uit['weergave']['volledig'] ?? null ), 'volledig scherm uit te 
 
 /* ---------- 3. Filter in een sjabloon ---------- */
 ok( 'Inform so that they approve the pilot.' === sfp_page_config_generator_vul( '{verb} so that {res|deelzin}.', $b, array( 'verb' => 'Inform', 'res' => 'They approve the pilot.' ) ), 'filter deelzin in vul' );
+
+/* ---------- 4. Voorwaarde als formule in tekst (3.83.1) ---------- */
+$b4 = sfp_page_config_tool_normaliseer(
+    array(
+        'soort'   => 'generator',
+        'stappen' => array(
+            array( 'titel' => 'A', 'velden' => array( array( 'id' => 'verb', 'type' => 'keuze', 'opties' => array( array( 'waarde' => 'Persuade', 'tekst' => 'Persuade' ), array( 'waarde' => 'Instruct', 'tekst' => 'Instruct' ), array( 'waarde' => 'Activate', 'tekst' => 'Activate' ), array( 'waarde' => 'Inform', 'tekst' => 'Inform' ) ) ) ) ),
+            array( 'titel' => 'B', 'velden' => array( array( 'id' => 'tema', 'type' => 'kort', 'suggesties' => array( array( 'tekst' => 'P', 'als' => 'verb = "Persuade"' ), array( 'tekst' => 'leeg', 'als' => '   ' ), array( 'tekst' => 'object', 'als' => array( 'veld' => 'verb', 'is' => 'Inform' ) ) ) ) ) ),
+            array( 'titel' => 'C', 'velden' => array( array( 'id' => 'estr', 'type' => 'keuze', 'aanbevolen_label' => 'Fits your goal', 'opties' => array( array( 'waarde' => 'problem', 'tekst' => 'Problem, analysis, solution', 'aanbevolen_als' => 'verb = "Persuade"' ), array( 'waarde' => 'wsn', 'tekst' => 'What, so what, now what', 'aanbevolen_als' => ' verb = "Instruct" of verb = "Activate" ' ), array( 'waarde' => 'x', 'tekst' => 'X', 'aanbevolen_als' => 12 ) ) ) ) ),
+        ),
+    )
+);
+$sug4  = $b4['stappen'][1]['velden'][0]['suggesties'];
+$opt4  = $b4['stappen'][2]['velden'][0]['opties'];
+ok( array( 'formule' => 'verb = "Persuade"' ) === ( $opt4[0]['aanbevolen_als'] ?? null ), 'aanbevolen_als in tekst wordt formule' );
+ok( array( 'formule' => 'verb = "Instruct" of verb = "Activate"' ) === ( $opt4[1]['aanbevolen_als'] ?? null ), 'aanbevolen_als met of, spaties weg' );
+ok( ! isset( $opt4[2]['aanbevolen_als'] ), 'aanbevolen_als als getal: geen sleutel' );
+ok( array( 'formule' => 'verb = "Persuade"' ) === ( $sug4[0]['als'] ?? null ), 'als op suggestie in tekst wordt formule' );
+ok( ! isset( $sug4[1]['als'] ), 'lege als op suggestie: geen sleutel' );
+ok( array( 'veld' => 'verb', 'is' => 'Inform' ) === ( $sug4[2]['als'] ?? null ), 'als als object blijft' );
+ok( array( 'formule' => 'verb = "Persuade"' ) === sfp_page_config_tool_voor_browser_test( $b4 ), 'naar de browser blijft de formule staan' );
+$gevallen4 = array( 'Persuade' => array( true, false ), 'Instruct' => array( false, true ), 'Activate' => array( false, true ), 'Inform' => array( false, false ) );
+foreach ( $gevallen4 as $doel => $verwacht ) {
+    $a4 = array( 'verb' => $doel );
+    ok( $verwacht[0] === sfp_page_config_generator_klopt( $b4, $a4, $opt4[0]['aanbevolen_als'] ), "PHP: problem bij $doel" );
+    ok( $verwacht[1] === sfp_page_config_generator_klopt( $b4, $a4, $opt4[1]['aanbevolen_als'] ), "PHP: wsn bij $doel" );
+}
+$js4 = sys_get_temp_dir() . '/sfp-fast-kit4-' . getmypid() . '.js';
+file_put_contents( $js4, 'global.window={sfpToolMotor:{t:function(s){return s;},el:function(){},alineas:function(){return [];}}};global.document={};require(' . json_encode( SFP_PAGE_CONFIG_DIR . 'assets/tool/generator-bouw.js' ) . ');var D=window.sfpToolMotor.generatorDelen;var b=' . wp_json_encode( $b4 ) . ';var o=b.stappen[2].velden[0].opties;var uit={};["Persuade","Instruct","Activate","Inform"].forEach(function(d){uit[d]=[D.klopt(b,{verb:d},o[0].aanbevolen_als,null),D.klopt(b,{verb:d},o[1].aanbevolen_als,null)];});console.log(JSON.stringify(uit));' );
+$uit_js4 = json_decode( (string) shell_exec( 'node ' . escapeshellarg( $js4 ) . ' 2>&1' ), true );
+@unlink( $js4 );
+ok( $gevallen4 === $uit_js4, 'JS klopt gelijk aan verwachting: ' . json_encode( $uit_js4 ) );
 
 echo "$aantal controles, $fouten fouten\n";
 exit( $fouten ? 1 : 0 );

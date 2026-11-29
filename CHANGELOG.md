@@ -4,6 +4,11 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.83.1] - 2026-11-29
+
+### Gerepareerd
+- Tools, aanbevolen keuze per doel (FAST-kit): een voorwaarde die als formule in tekst in de tooldata staat (zoals `verb = "Persuade"` of `verb = "Instruct" of verb = "Activate"`), viel bij het opschonen weg, omdat alleen een lijst of object werd overgenomen. Daardoor kreeg geen tegel het label en stond er geen vooraan. `aanbevolen_als` op een keuzeoptie en `als` op een suggestie gaan nu als `{ formule: ... }` naar de pagina, zodat de motor ze rekent. Gemeten op SwS 1076 en FL 2342.
+
 ## [3.83.0] - 2026-11-28
 
 ### Gewijzigd
