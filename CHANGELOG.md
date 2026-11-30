@@ -4,6 +4,15 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.84.0] - 2026-11-30
+
+### Toegevoegd
+- Incompanycalculator, bericht naar A49: de sleutels `utm_source`, `utm_medium`, `utm_campaign` en `lead_source_url` gaan mee, net als `budget_url`. De formulierkoppeling geeft deze velden niet door aan het CRM (melding Nina 30-11-2026); het bericht van de plugin wel.
+- `lead_source_url` is de pagina op de site van vóór de calculator, zonder query of anker. Zonder herkomst (directe landing, andere site) is hij leeg; de calculatorpagina telt nooit als herkomst. De calculator bewaart de herkomst apart (in `utm` als `herkomst`); het verborgen veld `pagina_url` werkt als voorheen.
+
+### Gerepareerd
+- Campagnewaarden gingen verloren als een bezoeker binnenkwam op een pagina met de ingebedde calculator (zoals /incompany/ of een trainingspagina) en daarna naar de calculatorpagina ging: alleen een `utm_` in het adres van de calculatorpagina zelf telde. De ingebedde calculator bewaart ze nu voor de sessie.
+
 ## [3.83.1] - 2026-11-29
 
 ### Gerepareerd

@@ -680,19 +680,34 @@
 			return fetch(C.rest + padNaam, { method: 'POST', credentials: C.nonce ? 'same-origin' : 'omit', headers: kopjes, body: JSON.stringify(gegevens) })
 				.then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error((j && j.message) || t('fout')); return j; }); });
 		}
-		function bron() {
+		/* utm_source, utm_medium en utm_campaign uit het adres bewaren voor de sessie; zonder waarde in het adres de bewaarde waarde. */
+		function bewaarUtm() {
 			var utm = {};
 			['source', 'medium', 'campaign'].forEach(function (k) {
-				var w = params.get('utm_' + k) || '';
+				var w = (params.get('utm_' + k) || '').slice(0, 200);
 				try { if (w) sessionStorage.setItem('sfp_calc_utm_' + k, w); else w = sessionStorage.getItem('sfp_calc_utm_' + k) || ''; } catch (e) { /* geen opslag */ }
 				utm[k] = w;
 			});
-			var ref = window.location.origin + window.location.pathname;
+			return utm;
+		}
+		/* Sinds 3.84.0: de pagina op deze site van voor de calculator (herkomst), zonder query. Een herlaadbeurt overschrijft hem niet; zonder herkomst leeg. */
+		function herkomst() {
+			var sleutel = 'sfp_calc_herkomst:' + window.location.pathname;
+			var h = '';
 			try {
 				var r = document.referrer ? new URL(document.referrer) : null;
-				if (r && r.host === window.location.host && r.pathname !== window.location.pathname) ref = r.origin + r.pathname;
-			} catch (e) { /* eigen pagina */ }
-			return { pagina_url: ref, utm: utm, gclid: params.get('gclid') || '' };
+				if (r && r.host === window.location.host && r.pathname !== window.location.pathname) {
+					h = r.origin + r.pathname;
+					sessionStorage.setItem(sleutel, h);
+				} else {
+					h = sessionStorage.getItem(sleutel) || '';
+				}
+			} catch (e) { h = ''; }
+			return h;
+		}
+		function bron() {
+			var h = herkomst();
+			return { pagina_url: h || window.location.origin + window.location.pathname, herkomst: h, utm: bewaarUtm(), gclid: params.get('gclid') || '' };
 		}
 		function labelVan(naam) {
 			var deel = String(naam || '').split('-lbl-')[1];
@@ -723,7 +738,7 @@
 				situatie: S.situatie,
 				intern: { beslist: S.beslist, budget: S.budget, eerder: S.eerder, beviel: S.beviel, vorig: S.vorig },
 				inkoop: S.inkoop.aan === 'ja' ? { aan: true, po: S.inkoop.po, kostenplaats: S.inkoop.kostenplaats, referentie: S.inkoop.referentie, factuuradres: S.inkoop.factuuradres } : { aan: false },
-				pagina_url: b.pagina_url, utm: b.utm, gclid: b.gclid, website: ''
+				pagina_url: b.pagina_url, herkomst: b.herkomst, utm: b.utm, gclid: b.gclid, website: ''
 			}).then(function (a) {
 				S.antwoord = a;
 				S.bezig = false;
@@ -792,6 +807,8 @@
 		/* ---------- Ingebed ---------- */
 
 		if (C.ingebed) {
+			/* Sinds 3.84.0: campagnewaarden van deze pagina gaan mee naar de calculatorpagina. */
+			bewaarUtm();
 			app.innerHTML = '<div class="sfp-calc-ingebed"><h2 class="sfp-calc-ikop">' + esc(t('ingebed_kop')) + '</h2><p class="sfp-calc-intro">' + esc(t('ingebed_zin')) + '</p>'
 				+ '<div class="sfp-calc-irij"><div class="sfp-calc-veld"><label for="sfp-calc-iaantal">' + esc(t('mensen_aantal')) + '</label><input id="sfp-calc-iaantal" type="number" inputmode="numeric" min="1" max="' + N.max_deelnemers + '"></div>'
 				+ '<a class="sfp-calc-knop" id="sfp-calc-naar" href="' + esc(C.pagina || '#') + '">' + esc(t('ingebed_knop')) + '</a></div></div>';
