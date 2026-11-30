@@ -159,11 +159,34 @@ function sfp_calculator_uren_schoon( $w ) {
  * ====================================================================== */
 
 /**
+ * De herkomst (pagina van voor de calculator) schoon: alleen een adres op
+ * deze site, zonder query en anker, anders leeg. Sinds 3.84.0.
+ *
+ * @param  mixed $url Adres uit de browser.
+ * @return string
+ */
+function sfp_calculator_herkomst_schoon( $url ) {
+    if ( ! is_string( $url ) || '' === trim( $url ) ) {
+        return '';
+    }
+    $delen = wp_parse_url( trim( $url ) );
+    $thuis = wp_parse_url( home_url( '/' ) );
+    if ( empty( $delen['host'] ) || empty( $delen['scheme'] ) || ! in_array( $delen['scheme'], array( 'http', 'https' ), true ) ) {
+        return '';
+    }
+    if ( empty( $thuis['host'] ) || strtolower( $delen['host'] ) !== strtolower( $thuis['host'] ) ) {
+        return '';
+    }
+    $schoon = $delen['scheme'] . '://' . $delen['host'] . ( isset( $delen['port'] ) ? ':' . (int) $delen['port'] : '' ) . ( isset( $delen['path'] ) ? $delen['path'] : '/' );
+    return esc_url_raw( mb_substr( $schoon, 0, 500 ), array( 'http', 'https' ) );
+}
+
+/**
  * Maak een rij met een nieuw kenmerk. De server rekent zelf.
  *
  * @param  array $keuzes   Schone keuzes.
  * @param  array $situatie Schone situatie.
- * @param  array $bron     pagina_url, utm (source, medium, campaign), gclid.
+ * @param  array $bron     pagina_url, herkomst, utm (source, medium, campaign), gclid.
  * @param  bool  $proef    Proefbegroting.
  * @return array|WP_Error  De rij.
  */
@@ -197,6 +220,7 @@ function sfp_calculator_maak_rij( array $keuzes, array $situatie, array $bron, $
                 'medium'   => sfp_calculator_tekst_schoon( isset( $utm['medium'] ) ? $utm['medium'] : '', 200 ),
                 'campaign' => sfp_calculator_tekst_schoon( isset( $utm['campaign'] ) ? $utm['campaign'] : '', 200 ),
                 'gclid'    => sfp_calculator_tekst_schoon( isset( $bron['gclid'] ) ? $bron['gclid'] : '', 200 ),
+                'herkomst' => sfp_calculator_herkomst_schoon( isset( $bron['herkomst'] ) ? $bron['herkomst'] : '' ),
             )
         ),
         'totaal_excl'     => $totaal,
@@ -584,6 +608,7 @@ function sfp_calculator_rest_begroting( WP_REST_Request $verzoek ) {
     $schoon = sfp_calculator_keuzes_schoon( $in );
     $bron   = array(
         'pagina_url' => isset( $in['pagina_url'] ) ? (string) $in['pagina_url'] : '',
+        'herkomst'   => isset( $in['herkomst'] ) && is_string( $in['herkomst'] ) ? $in['herkomst'] : '',
         'utm'        => isset( $in['utm'] ) && is_array( $in['utm'] ) ? $in['utm'] : array(),
         'gclid'      => isset( $in['gclid'] ) ? (string) $in['gclid'] : '',
     );

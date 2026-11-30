@@ -8,7 +8,9 @@
  * Besluit 12-11-2026 (Nina, Stephan), zie claude/incompanycalculator-besluitenlog.md.
  *
  * Sleutels: email, note, budget_reference, budget_url, budget_phase,
- * department, advice_url, brand en language.
+ * department, advice_url, brand en language. Sinds 3.84.0 ook utm_source,
+ * utm_medium, utm_campaign en lead_source_url (verzoek Nina 30-11-2026: de
+ * formulierkoppeling geeft die velden niet door aan het CRM).
  *
  * @package SFP_Page_Config
  * @since   3.67.0
@@ -24,7 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return array<string, string>
  */
 function sfp_calculator_crm_payload_leeg() {
-    return array_fill_keys( array( 'email', 'note', 'budget_reference', 'budget_url', 'budget_phase', 'department', 'advice_url', 'brand', 'language' ), '' );
+    return array_fill_keys( array( 'email', 'note', 'budget_reference', 'budget_url', 'budget_phase', 'department', 'advice_url', 'brand', 'language', 'utm_source', 'utm_medium', 'utm_campaign', 'lead_source_url' ), '' );
 }
 
 /**
@@ -44,6 +46,33 @@ function sfp_calculator_crm_fase( $fase ) {
 }
 
 /**
+ * De pagina op de site van voor de calculator, of leeg.
+ *
+ * Sinds 3.84.0 bewaart de calculator die apart (utm.herkomst). Een rij van
+ * daarvoor heeft alleen lead_source_url, dat zonder herkomst de pagina van de
+ * calculator zelf is (of wp-admin bij een proef); dan leeg.
+ *
+ * @param  array $rij Rij.
+ * @return string
+ */
+function sfp_calculator_crm_herkomst( array $rij ) {
+    $utm = sfp_calculator_json( $rij, 'utm' );
+    if ( array_key_exists( 'herkomst', $utm ) ) {
+        return (string) $utm['herkomst'];
+    }
+    $url = (string) ( $rij['lead_source_url'] ?? '' );
+    if ( '' === $url ) {
+        return '';
+    }
+    $pad  = (string) wp_parse_url( $url, PHP_URL_PATH );
+    $calc = sfp_calculator_url( 'calculatorpagina' );
+    if ( false !== strpos( $pad, '/wp-admin' ) || ( '' !== $calc && untrailingslashit( $pad ) === untrailingslashit( (string) wp_parse_url( $calc, PHP_URL_PATH ) ) ) ) {
+        return '';
+    }
+    return $url;
+}
+
+/**
  * Het bericht voor A49.
  *
  * @param  array $rij Rij.
@@ -51,6 +80,7 @@ function sfp_calculator_crm_fase( $fase ) {
  */
 function sfp_calculator_crm_payload( array $rij ) {
     $keuzes = sfp_calculator_json( $rij, 'keuzes' );
+    $utm    = sfp_calculator_json( $rij, 'utm' );
     return array_merge(
         sfp_calculator_crm_payload_leeg(),
         array(
@@ -63,6 +93,10 @@ function sfp_calculator_crm_payload( array $rij ) {
             'advice_url'       => sfp_calculator_url( 'boekpagina' ),
             'brand'            => sfp_calculator_site_afk(),
             'language'         => (string) $rij['taal'],
+            'utm_source'       => (string) ( $utm['source'] ?? '' ),
+            'utm_medium'       => (string) ( $utm['medium'] ?? '' ),
+            'utm_campaign'     => (string) ( $utm['campaign'] ?? '' ),
+            'lead_source_url'  => sfp_calculator_crm_herkomst( $rij ),
         )
     );
 }
