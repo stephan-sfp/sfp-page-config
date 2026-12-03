@@ -57,7 +57,7 @@ $t( 'sws_fast via terugval op nl-site', 350000 === sfp_prijs( 'sws_fast' ) );
 // Calculator gelijk aan de bedragen van voor 3.76.0.
 $n = sfp_calculator_norm();
 $t( 'calculator 1 dag', 3000 === $n['vormen']['1']['prijs'] );
-$t( 'calculator 2 dagen', 6000 === $n['vormen']['2']['prijs'] );
+$t( 'calculator 2 dagen', 7000 === $n['vormen']['2']['prijs'] && 'inbegrepen' === $n['vormen']['2']['begeleiding'] );
 $t( 'calculator 3 dagen', 9000 === $n['vormen']['3']['prijs'] );
 $t( 'calculator begeleiding', 1000 === $n['begeleiding_prijs'] );
 $t( 'calculator boek in centen', 1995 === $n['boek_centen'] );
@@ -78,8 +78,8 @@ update_option( 'sfp_prijzen_kopie', array( 'regels' => array( 'ic_1' => array( '
 $opnieuw();
 $t( 'kopie gelezen', 'kopie' === sfp_prijzen_stand()['herkomst'] );
 $t( 'kopie ic_1', 310000 === sfp_prijs( 'ic_1' ) );
-$t( 'kopie zonder regel: leeg', null === sfp_prijs( 'ic_2' ) );
-$t( 'calculator valt terug bij lege regel', 6000 === sfp_calculator_norm()['vormen']['2']['prijs'] );
+$t( 'kopie zonder regel: leeg', null === sfp_prijs( 'ic_2c' ) );
+$t( 'calculator valt terug bij lege regel', 7000 === sfp_calculator_norm()['vormen']['2']['prijs'] );
 $t( 'onbekende sleutel uit kopie weg', ! isset( sfp_prijzen_stand()['regels']['onzin'] ) );
 
 // Bron leest eigen tabel, niet de kopie.

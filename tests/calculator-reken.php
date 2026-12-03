@@ -141,9 +141,9 @@ $t( 'B1', 2 === $u( 'aantal 11, 1 dag' )['groepen'], 'vanaf 11 twee groepen' );
 $t( 'B1', in_array( 'klein', $u( 'aantal 3, 1 dag' )['meldingen'], true ) && ! in_array( 'klein', $u( 'aantal 4, 1 dag' )['meldingen'], true ), 'melding bij 1 tot 3' );
 $t( 'B1', 3000 === $u( 'aantal 1, 1 dag' )['totaal_excl'], 'groepsprijs blijft bij 1 deelnemer' );
 $t( 'B1', ! empty( $php_uit['aantal 33, 1 dag']['maatwerk'] ) && empty( $php_uit['aantal 30, 1 dag']['maatwerk'] ), 'maatwerk vanaf 5 groepen' );
-$t( 'B2', 6000 === $u( 'aantal 8, 2 dagen' )['totaal_excl'], '2 dagen = 6000' );
-$t( 'B3', 7000 === $u( '8, 2 dagen met begeleiding' )['totaal_excl'], '2 dagen met begeleiding = 7000' );
-$t( 'B12', 22000 === $u( '32, 2 dagen voordeel korting' )['totaal_excl'] && 2000 === $u( '32, 2 dagen voordeel korting' )['voordeel'], '4 groepen van 2 dagen: 24000 met 2000 voordeel' );
+$t( 'B2', 7000 === $u( 'aantal 8, 2 dagen' )['totaal_excl'], '2 dagen = 7000, begeleiding inbegrepen' );
+$t( 'B3', 7000 === $u( '8, 2 dagen met begeleiding' )['totaal_excl'], 'oude keuze begeleiding telt niet dubbel' );
+$t( 'B12', 26000 === $u( '32, 2 dagen voordeel korting' )['totaal_excl'] && 2000 === $u( '32, 2 dagen voordeel korting' )['voordeel'], '4 groepen van 2 dagen: 28000 met 2000 voordeel' );
 $alle = $u( '8, 3 dagen alle extras' );
 // 9000 + coach 8x1000 + clinic gratis + boek gratis + acteur 2x1250 + terug 1500 + lotj 8x1000 + teamscan 750.
 $t( 'extras', 9000 + 8000 + 2500 + 1500 + 8000 + 750 === $alle['totaal_excl'], 'alle extra\'s bij 3 dagen' );
@@ -151,13 +151,13 @@ $zeven = $u( '7, 1 dag clinic boek scan individueel' );
 // 3000 + clinic 1750 + boek 7x19,95=139,65 -> 140 + scan 1750 + online 750.
 $t( 'btw', 7390 === $zeven['totaal_excl'] && 13 === $zeven['btw']['9'] && 1523 === $zeven['btw']['21'], 'btw per tarief' );
 $t( 'abonnement', in_array( 'abonnement', $u( '32, 3 dagen voordeel coachuren' )['meldingen'], true ), 'abonnement vanaf 12 uur' );
-$t( 'acteur', 2 === $u( '10, 2 dagen acteur te veel' )['regels'][2]['aantal'], 'acteur hoogstens dagen x groepen' );
+$t( 'acteur', 2 === $u( '10, 2 dagen acteur te veel' )['regels'][3]['aantal'], 'acteur hoogstens dagen x groepen' );
 $deel = $u( '17, 2 dagen 3 deelnemers 8 uur' );
-// 3 groepen x 6000 + coach 3 deelnemers x 2 blokken x 1000 + boek gratis + lotj 17 (max groep) x 2 blokken (5 uur wordt 8) x 1000 - groepsvoordeel 1000.
-$t( 'coachuren', 18000 + 6000 + 34000 - 1000 === $deel['totaal_excl'], 'deel van de groep, uren in blokken van 4' );
-$t( 'gratis', 'boek' === $deel['regels'][2]['code'] && $deel['regels'][2]['gratis'], 'boek vanzelf inbegrepen vanaf 2 dagen' );
+// 3 groepen x 7000 (begeleiding inbegrepen) + coach 3 deelnemers x 2 blokken x 1000 + boek gratis + lotj 17 (max groep) x 2 blokken (5 uur wordt 8) x 1000 - groepsvoordeel 1000.
+$t( 'coachuren', 21000 + 6000 + 34000 - 1000 === $deel['totaal_excl'], 'deel van de groep, uren in blokken van 4' );
+$t( 'gratis', 'boek' === $deel['regels'][3]['code'] && $deel['regels'][3]['gratis'] && 'begeleiding' === $deel['regels'][1]['code'] && $deel['regels'][1]['gratis'], 'boek vanzelf inbegrepen vanaf 2 dagen' );
 $t( 'route', 'A' === $php_uit['route C wordt A']['route'] && 3000 === $u( 'route C wordt A' )['totaal_excl'], 'route C bestaat niet meer' );
-$t( 'marge', 10 === $php_uit['marge 6 tot 14, 2 dagen']['mensen']['midden'] && 6000 === $php_uit['marge 6 tot 14, 2 dagen']['bandbreedte']['van'] && 12000 === $php_uit['marge 6 tot 14, 2 dagen']['bandbreedte']['tot'], 'marge rekent met het midden' );
+$t( 'marge', 10 === $php_uit['marge 6 tot 14, 2 dagen']['mensen']['midden'] && 7000 === $php_uit['marge 6 tot 14, 2 dagen']['bandbreedte']['van'] && 14000 === $php_uit['marge 6 tot 14, 2 dagen']['bandbreedte']['tot'], 'marge rekent met het midden' );
 
 echo $fout ? "calculator-reken: $fout fout(en)\n" : 'calculator-reken: ' . count( $scenarios ) . " scenario's, PHP en JS gelijk, besluiten kloppen\n";
 exit( $fout ? 1 : 0 );

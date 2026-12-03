@@ -33,15 +33,16 @@ function sfp_calculator_norm() {
         'valuta'               => 'EUR',
         'btw_hoog'             => 21,
         'btw_laag'             => 9,
-        // Per groep, excl. btw. 2 dagen: persoonlijke begeleiding als keuze; 3 dagen: inbegrepen.
+        // Per groep, excl. btw. Persoonlijke begeleiding (online intake en tussentijds gesprek)
+        // is inbegrepen bij 2 en 3 dagen (besluit Stephan 03-12-2026).
         'vormen'               => array(
             '1' => array(
                 'prijs'       => $p( 'ic_1', 3000 ),
                 'begeleiding' => 'nee',
             ),
             '2' => array(
-                'prijs'       => $p( 'ic_2', 6000 ),
-                'begeleiding' => 'keuze',
+                'prijs'       => $p( 'ic_2c', 7000 ),
+                'begeleiding' => 'inbegrepen',
             ),
             '3' => array(
                 'prijs'       => $p( 'ic_3c', 9000 ),

@@ -52,7 +52,7 @@ function sfp_prijzen_regels() {
         'sws_fast'           => $r( 'Coaching SwS', 'Fast Track, 8 uur in 2 weken', 'traject', null, 350000 ),
         'sws_intensive'      => $r( 'Coaching SwS', 'Intensive, 16 uur in 3 maanden', 'traject', null, 550000 ),
         'sws_transformation' => $r( 'Coaching SwS', 'Transformation, 32 uur in 6 maanden', 'traject', null, 950000 ),
-        'begeleiding'        => $r( 'Calculator', 'Persoonlijke begeleiding bij 2 dagen', 'groep', 100000 ),
+        'begeleiding'        => $r( 'Calculator', 'Persoonlijke begeleiding per groep (waarde in de begroting)', 'groep', 100000 ),
         'coachblok'          => $r( 'Calculator', 'Extra coachuren, blok van 4 uur', 'deelnemer', 100000 ),
         'clinic'             => $r( 'Calculator', 'Presentation Clinic', 'deelnemer', 25000 ),
         'boek'               => $r( 'Calculator', 'Boek De FASTER-methode', 'stuk', 1995 ),

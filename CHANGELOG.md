@@ -4,6 +4,13 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.85.0] - 2026-12-12
+
+### Gewijzigd
+- Incompanycalculator: persoonlijke begeleiding is nu inbegrepen bij 2 dagen, voor 7.000 euro per groep (prijssleutel `ic_2c`), net als op de programmapagina's. De vraag "Persoonlijke begeleiding erbij?" vervalt; de begroting toont de begeleiding als inbegrepen (besluit Stephan 03-12-2026).
+- Tekst over de begeleiding: "een online intake en een tussentijds gesprek" in plaats van drie gesprekken (besluit Stephan 02-12-2026). Ook in het Engels.
+- Label van prijssleutel `begeleiding` in de standaardtabel: waarde in de begroting, niet meer een keuze bij 2 dagen.
+
 ## [3.84.1] - 2026-12-11
 
 ### Gerepareerd
