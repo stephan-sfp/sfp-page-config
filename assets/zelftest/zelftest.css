@@ -216,7 +216,7 @@ body.sfp-zt-testpagina .sfp-zt-instructie{max-width:none;font-size:15px;padding:
 @media (min-width:960px){
 body.sfp-zt-testpagina .sfp-zt-testpagina-inhoud{padding:40px 40px 48px}
 .sfp-zt-top-in{max-width:1280px;padding:10px 40px}
-body.sfp-zt-testpagina .sfp-zt-start{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 72px;align-items:center}
+body.sfp-zt-testpagina .sfp-zt-start{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 72px;align-items:start}
 body.sfp-zt-testpagina .sfp-zt-start .sfp-zt-start-tekst>div:first-child .sfp-zt-lab{line-height:20px}
 body.sfp-zt-testpagina .sfp-zt-start .sfp-zt-formulier{padding-top:0}
 body.sfp-zt-testpagina .sfp-zt-start .sfp-zt-h1{font-size:clamp(34px,2.6vw + 12px,46px)}
@@ -273,7 +273,7 @@ body.sfp-zt-testpagina .sfp-zt-kaartje.hoofd{padding:15px}
 body.sfp-zt-testpagina .sfp-zt-testpagina-inhoud{padding:12px 24px 24px}
 body.sfp-zt-testpagina .sfp-zt-scherm{gap:14px}
 body.sfp-zt-testpagina .sfp-zt-start .sfp-zt-lijstkop,body.sfp-zt-testpagina .sfp-zt-start .sfp-zt-lijst,body.sfp-zt-testpagina .sfp-zt-kaartje .sfp-zt-uitleg2{display:none}
-body.sfp-zt-testpagina .sfp-zt-start{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 40px;align-items:center}
+body.sfp-zt-testpagina .sfp-zt-start{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 40px;align-items:start}
 body.sfp-zt-testpagina .sfp-zt-start>.sfp-zt-foutmelding{grid-column:1/-1}
 body.sfp-zt-testpagina .sfp-zt-start .sfp-zt-h1{font-size:clamp(24px,3.2vw,32px)}
 body.sfp-zt-testpagina .sfp-zt-start .sfp-zt-intro p{font-size:17px}

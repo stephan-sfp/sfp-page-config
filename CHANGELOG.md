@@ -4,6 +4,11 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.84.1] - 2026-12-11
+
+### Gerepareerd
+- Zelftest, startscherm in twee kolommen (vanaf 960 px breed, en op een liggende telefoon): de tekst links en het formulier rechts beginnen nu op dezelfde hoogte. Ze stonden elk voor zich verticaal in het midden, waardoor de hoogste kolom boven en onder uitstak (gemeten op DPS /presentatietest/, 1250 px breed: 29 px verschil). Het blok als geheel blijft verticaal in het midden van de pagina staan. Melding Stephan 11-12-2026.
+
 ## [3.84.0] - 2026-11-30
 
 ### Toegevoegd
