@@ -86,7 +86,7 @@
 
 		regels.push(regel('vorm_' + vorm, groepen, v.prijs * 100, norm.btw_hoog, false));
 
-		// Persoonlijke begeleiding tijdens de cursus: keuze bij 2 dagen, inbegrepen bij 3.
+		// Persoonlijke begeleiding tijdens de cursus: inbegrepen bij 2 en 3 dagen.
 		if (v.begeleiding === 'keuze' && k.begeleiding) {
 			regels.push(regel('begeleiding', groepen, norm.begeleiding_prijs * 100, norm.btw_hoog, false));
 		} else if (v.begeleiding === 'inbegrepen') {
