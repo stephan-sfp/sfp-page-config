@@ -17,7 +17,7 @@
 .sfp-uitklap--groot :is(summary,:where(.sfp-uitklap__kop)){display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 0;font-family:var(--sfp-b-tekst);font-weight:700;font-size:clamp(19px,.8vw + 15px,24px);line-height:1.35;color:var(--sfp-b-primair)}
 .sfp-uitklap--groot :is(summary,:where(.sfp-uitklap__kop))::after{content:"+";flex:0 0 34px;height:34px;border-radius:50%;border:1px solid var(--sfp-b-lijn-sterk);display:grid;place-items:center;font-family:inherit;font-weight:400;font-size:22px;line-height:1}
 .sfp-uitklap--groot .sfp-uitklap__regel:is([open],:where(.is-open)) :is(summary,:where(.sfp-uitklap__kop))::after{content:"\2212";background:var(--sfp-b-secundair);border-color:var(--sfp-b-secundair);color:var(--sfp-b-wit)}
-:root .sfp-uitklap--groot .sfp-uitklap__inhoud{padding:0 50px 24px 0;font-size:18px;max-width:720px}
+:root .sfp-uitklap--groot .sfp-uitklap__inhoud{padding:0 50px 24px 0;font-size:16px;max-width:720px}
 
 /* compact: Read more */
 .sfp-uitklap--compact :is(summary,:where(.sfp-uitklap__kop)){display:inline-flex;align-items:center;gap:8px;font-family:var(--sfp-b-tekst);font-weight:700;font-size:14px;line-height:1;letter-spacing:0;color:var(--sfp-b-primair);margin-top:4px}
@@ -41,7 +41,7 @@
 :root .sfp-uitklap--kaart thead{border:0}
 :root .sfp-uitklap--kaart thead th{color:var(--sfp-b-primair);font-weight:700}
 :root .sfp-uitklap--kaart tbody th{font-weight:700;color:var(--sfp-b-secundair)}
-:root .sfp-uitklap--kaart .sfp-uitklap__inhoud>p{padding:12px 22px 20px;font-size:14px;margin:0}
+:root .sfp-uitklap--kaart .sfp-uitklap__inhoud>p{padding:12px 22px 20px;font-size:16px;margin:0}
 
 /* verhaal: lang voorbeeld in een artikel */
 :root .sfp-blok-label{display:block;font-family:var(--sfp-b-kop);font-weight:900;font-size:12px;line-height:1;text-transform:uppercase;letter-spacing:.12em;color:var(--sfp-b-label)}

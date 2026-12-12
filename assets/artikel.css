@@ -22,7 +22,7 @@ html:has(body.sfp-artikel-pagina),html.sfp-artikel-html,body.sfp-artikel-pagina{
 .sfp-artikel [hidden],.sfp-art-balk[hidden],.sfp-art-balk [hidden]{display:none!important}
 .sfp-artikel__raster{max-width:1180px;margin:0 auto;padding:40px 24px 72px;display:grid;grid-template-columns:minmax(0,680px) 300px;gap:72px;justify-content:space-between}
 .sfp-artikel--zonder-zij .sfp-artikel__raster{grid-template-columns:minmax(0,680px);justify-content:center}
-.sfp-artikel__kolom{min-width:0;font-size:17px;line-height:1.75;color:var(--sfp-b-body)}
+.sfp-artikel__kolom{min-width:0;font-size:16px;line-height:1.75;color:var(--sfp-b-body)}
 .sfp-artikel :focus-visible,.sfp-art-balk :focus-visible{outline:2px solid var(--sfp-b-primair);outline-offset:2px}:root :is(.sfp-art-kop,.sfp-art-zijbron) :is(button,a):focus:not(:focus-visible){outline:none;box-shadow:none}:root :is(.sfp-art-kop,.sfp-art-zijbron) :is(button,a){-webkit-tap-highlight-color:transparent}
 .sfp-artikel img{max-width:100%;height:auto}
 /* Astra geeft beelden in een bericht een schaduw (.ast-article-single figure, img); de artikelopmaak heeft die niet */
@@ -187,7 +187,7 @@ html.sfp-tekst--grootst .sfp-artikel__kolom{font-size:21px;line-height:1.8}
 :root .sfp-art-promo img{width:60px;height:auto;border:1px solid var(--sfp-b-lijn);border-radius:0;box-shadow:0 2px 6px rgba(0,0,0,.08),0 10px 20px rgba(0,0,0,.12)}
 .sfp-art-promo>div{display:grid;gap:6px;justify-items:start}
 .sfp-art-promo b{font-family:var(--sfp-b-kop);font-weight:900;font-size:15px;line-height:1.25;text-transform:uppercase;color:var(--sfp-b-primair)}
-:root .sfp-art-promo p{margin:0;font-size:14px;line-height:1.5;color:var(--sfp-b-body)}
+:root .sfp-art-promo p{margin:0;font-size:16px;line-height:1.5;color:var(--sfp-b-body)}
 :root .sfp-art-promo .sfp-pijl{font-size:13px;margin-top:2px}
 :root .sfp-art-promo--inline{display:none}
 :root .sfp-art-promo--rond img{width:60px;height:60px;border:0;border-radius:50%;object-fit:cover;box-shadow:none}

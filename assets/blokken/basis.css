@@ -6,7 +6,7 @@
  */
 
 /* sectie */
-:root .sfp-sectie{padding:72px 0;margin:0;width:100%;max-width:none;font-size:17px;line-height:1.7;color:var(--sfp-b-body)}
+:root .sfp-sectie{padding:72px 0;margin:0;width:100%;max-width:none;font-size:16px;line-height:1.7;color:var(--sfp-b-body)}
 :root .sfp-sectie--tint{background:var(--sfp-b-tint3)}
 .sfp-sectie__binnen{width:100%;max-width:1180px;margin:0 auto;padding:0 24px;box-sizing:border-box}
 /* Astra zet in de page-builder-indeling max-width:none op kinderen van blokken in de inhoud; deze regel wint daarvan */

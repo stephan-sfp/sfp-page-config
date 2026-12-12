@@ -20,7 +20,7 @@
 :root .sfp-kolommen.sfp-kolommen--boeking>.sfp-kolom:first-child{display:flex;flex-direction:column;gap:16px;background:var(--sfp-b-tint3);color:var(--sfp-b-primair);padding:40px 40px 32px;overflow-wrap:normal;word-break:normal;hyphens:manual}
 :root .sfp-kolommen.sfp-kolommen--boeking>.sfp-kolom:first-child>*{margin:0}
 :root .sfp-kolommen.sfp-kolommen--boeking>.sfp-kolom:first-child>:is(h2,h3){font-family:var(--sfp-b-kop);font-weight:var(--sfp-kopfont-gewicht,900);text-transform:uppercase;color:var(--sfp-b-primair);font-size:26px;line-height:1.15;padding:0;text-wrap:balance}
-:root .sfp-kolommen.sfp-kolommen--boeking>.sfp-kolom:first-child>p:not([class*="is-style-"]){font-size:15px;line-height:1.55;color:var(--sfp-b-body)}
+:root .sfp-kolommen.sfp-kolommen--boeking>.sfp-kolom:first-child>p:not([class*="is-style-"]){font-size:16px;line-height:1.55;color:var(--sfp-b-body)}
 /* Vinkjes in de pijlrol, zonder cirkel; een vetgedrukt begin blijft vet. */
 :root .sfp-kolommen.sfp-kolommen--boeking>.sfp-kolom:first-child>:is(ul,ol){list-style:none;padding:0;display:grid;gap:8px}
 :root .sfp-kolommen.sfp-kolommen--boeking>.sfp-kolom:first-child>:is(ul,ol)>li{list-style:none;position:relative;padding-left:24px;margin:0;font-size:15px;line-height:1.45;color:var(--sfp-b-body)}
