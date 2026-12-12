@@ -1,0 +1,56 @@
+<?php
+/**
+ * Run with: php tests/bodytekst-16px.php
+ *
+ * Bodytekst is overal 16 px (3.85.0, besluit Stephan 12-12-2026, branding.md
+ * Typografie). Controleert de regels die daarvoor zijn aangepast en dat de
+ * reviews in een tab hun eigen maat houden.
+ */
+if ( 'cli' !== PHP_SAPI ) {
+    exit( 1 );
+}
+$map  = dirname( __DIR__ ) . '/assets/';
+$goed = 0;
+$fout = 0;
+function bt_css( $bestand ) {
+    global $map;
+    return preg_replace( '~/\*.*?\*/~s', '', (string) file_get_contents( $map . $bestand ) );
+}
+function bt_maat( $css, $selector ) {
+    if ( preg_match( '~(?:^|\})\s*' . preg_quote( $selector, '~' ) . '\{([^}]*)\}~', $css, $m ) && preg_match( '~font-size:([^;}]+)~', $m[1], $f ) ) {
+        return trim( $f[1] );
+    }
+    return null;
+}
+function bt_check( $ok, $naam ) {
+    global $goed, $fout;
+    if ( $ok ) {
+        ++$goed;
+    } else {
+        ++$fout;
+        echo "FOUT: $naam\n";
+    }
+}
+$regels = array(
+    array( 'blokken/basis.css', ':root .sfp-sectie' ),
+    array( 'artikel.css', '.sfp-artikel__kolom' ),
+    array( 'blokken/nlvorm-inhoud.css', ':root .sfp-uitkomsten>.sfp-stap p' ),
+    array( 'blokken/nlvorm-inhoud.css', ':root:has(.sfp-held--wit) .sfp-sectie__binnen>h2+p:not([class*="is-style-"])' ),
+    array( 'blokken/kolommen.css', ':root .sfp-kolommen.sfp-kolommen--boeking>.sfp-kolom:first-child>p:not([class*="is-style-"])' ),
+    array( 'blokken/nlvorm-coach.css', ':root .sfp-kolommen--pakketten .sfp-lijst--vink li' ),
+    array( 'blokken/uitklap.css', ':root .sfp-uitklap--kaart .sfp-uitklap__inhoud>p' ),
+    array( 'artikel.css', ':root .sfp-art-promo p' ),
+    array( 'blokken/uitklap.css', ':root .sfp-uitklap--groot .sfp-uitklap__inhoud' ),
+    array( 'blokken/tabs.css', ':root .sfp-tabpaneel p' ),
+    array( 'blokken/lijst.css', ':root .sfp-lijst--letters li' ),
+);
+foreach ( $regels as $r ) {
+    bt_check( '16px' === bt_maat( bt_css( $r[0] ), $r[1] ), $r[1] . ' is 16 px' );
+}
+$inhoud = bt_css( 'blokken/nlvorm-inhoud.css' );
+bt_check( (bool) preg_match( '~:root \.sfp-lijst--rij li\{[^}]*padding:14px 14px 14px 42px;font-size:16px~', $inhoud ), 'lijst op een rij is 16 px' );
+bt_check( false !== strpos( $inhoud, 'max-width:62ch;font-size:16px}' ), 'alinea onder de sectiekop houdt 62ch' );
+bt_check( '18px' === bt_maat( bt_css( 'blokken/tabs.css' ), ':root .sfp-tabpaneel .sfp-review-kaart__tekst p' ), 'review in een tab blijft 18 px' );
+bt_check( false !== strpos( bt_css( 'blokken/review-kaart.css' ), 'font-size:21px' ), 'reviewkaart blijft 21 px' );
+echo "bodytekst-16px: $goed goed, $fout fout\n";
+exit( $fout ? 1 : 0 );

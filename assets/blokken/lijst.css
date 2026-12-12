@@ -12,7 +12,7 @@
 :root .sfp-lijst--regels li{padding:22px 0;border-bottom:1px solid var(--sfp-b-lijn-sterk);font-family:var(--sfp-b-tekst);font-weight:700;font-size:clamp(19px,.8vw + 15px,24px);line-height:1.35;color:var(--sfp-b-primair)}
 
 :root .sfp-lijst--letters :is(ul,ol){display:grid;gap:14px}
-:root .sfp-lijst--letters li{display:flex;align-items:center;gap:14px;font-weight:700;font-size:18px;line-height:1.3;color:var(--sfp-b-primair)}
+:root .sfp-lijst--letters li{display:flex;align-items:center;gap:14px;font-weight:700;font-size:16px;line-height:1.3;color:var(--sfp-b-primair)}
 .sfp-lijst--letters li>:is(strong,b):first-child{flex:0 0 38px;height:38px;border-radius:50%;background:var(--sfp-b-secundair);color:var(--sfp-b-wit);display:grid;place-items:center;font-family:var(--sfp-b-kop);font-weight:900;font-size:17px;line-height:1}
 /* Markeren per regel (3.22.0, variant B): staat er in de lijst minstens één gemarkeerde regel,
    dan krijgen de andere een leeg rondje met rand en letter in secundair, in normaal gewicht;
