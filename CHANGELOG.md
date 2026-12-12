@@ -4,6 +4,20 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.86.0] - 2026-12-12
+
+### Gewijzigd
+- Bodytekst is overal 16 px, zoals branding.md voorschrijft (Typografie: body Roboto 16 px). Besluit Stephan 12-12-2026. Op een telefoon stonden secties en artikelen al op 16 px; de wijziging is zichtbaar op tablet en desktop.
+- Secties: de basismaat gaat van 17 naar 16 px. Dat geldt voor alle gewone alinea's en lijsten in een sectie, ook in kaarten, kolommen, stappen en het verhaalblok.
+- Artikelen, pijlers, begrippen en tools: de lopende tekst gaat van 17 naar 16 px, ook in kaders, de samenvatting en bijschriften. De standen Groter en Grootst blijven 19 en 21 px.
+- Van 17 naar 16 px: de alinea's in Wat je leert (uitkomsten) en de alinea direct onder een sectiekop op pagina's met de witte held. De leesbreedte van 62 tekens blijft.
+- Van 15 naar 16 px: de tekst links in de boekkaart, de vinkjeslijst in de pakketkaarten en de lijst op een rij (Inbegrepen).
+- Van 14 naar 16 px: de tekst in een uitklap als kaart en de zin in de promokaart bij een artikel.
+- Van 18 naar 16 px: de tekst in een uitklap met grote regels (zoals de veelgestelde vragen), de alinea's in een tab en de lijst met letters.
+
+### Niet gewijzigd
+- Kernzin, lead, intro in de held, labels, meta- en bronregels, knoppen, het citaat van de oprichter, reviewkaarten en het citaatblok in artikelen. Een review in een tab stond toevallig op de maat van de tabalinea en houdt nu met een eigen regel zijn 18 px.
+
 ## [3.85.0] - 2026-12-12
 
 ### Gewijzigd
