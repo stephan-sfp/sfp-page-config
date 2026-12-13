@@ -27,7 +27,8 @@ function sfp_page_config_tool_config() {
     $basis   = isset( $alle['en'] ) ? $alle['en'] : array();
     $eigen   = isset( $alle[ $taal ] ) ? $alle[ $taal ] : array();
     foreach ( $basis as $sleutel => $waarde ) {
-        if ( 0 === strpos( $sleutel, 'tool' ) ) {
+        // De teksten van de kaartmaker (tool_pk_) gaan alleen mee op zijn eigen pagina, zie sfp_page_config_printkaarten_config().
+        if ( 0 === strpos( $sleutel, 'tool' ) && 0 !== strpos( $sleutel, 'tool_pk_' ) ) {
             $teksten[ $sleutel ] = isset( $eigen[ $sleutel ] ) ? $eigen[ $sleutel ] : $waarde;
         }
     }
@@ -45,9 +46,11 @@ function sfp_page_config_tool_config() {
 /**
  * De bestanden van de motor, één keer per pagina.
  *
- * @param string $soort Soort tool (bepaalt welk soortscript meegaat).
+ * @param string $soort   Soort tool (bepaalt welk soortscript meegaat).
+ * @param bool   $kaart   Staat de tool in de kaartweergave?
+ * @param string $variant Variant van de generator met een eigen scherm (3.87.0), of ''.
  */
-function sfp_page_config_tool_bestanden( $soort = 'test', $kaart = false ) {
+function sfp_page_config_tool_bestanden( $soort = 'test', $kaart = false, $variant = '' ) {
     sfp_page_config_tool_motor();
     static $klaar = array();
     if ( empty( $klaar['basis'] ) ) {
@@ -60,8 +63,13 @@ function sfp_page_config_tool_bestanden( $soort = 'test', $kaart = false ) {
     // Opmaak per soort en voor de kaart (3.22.0): alleen wat deze tool
     // gebruikt, in de volgorde van het oude tool.css (generator,
     // tekstanalyse, kaart), op dezelfde handle.
+    // Een variant met een eigen scherm (printkaarten, 3.87.0) laadt alleen
+    // zijn eigen opmaak en scripts, en alleen op de pagina waar hij staat.
+    $eigen = 'printkaarten' === $variant && 'generator' === $soort;
     $delen = array();
-    if ( sfp_page_config_tool_op_generator( $soort ) || 'tekstanalyse' === $soort ) {
+    if ( $eigen ) {
+        $delen[] = 'printkaarten';
+    } elseif ( sfp_page_config_tool_op_generator( $soort ) || 'tekstanalyse' === $soort ) {
         $delen[] = 'generator';
     }
     if ( 'tekstanalyse' === $soort ) {
@@ -93,7 +101,9 @@ function sfp_page_config_tool_bestanden( $soort = 'test', $kaart = false ) {
     // 3.22.0 staan bouwen en rekentaal los (generator-bouw.js): de
     // tekstanalyse laadt alleen dat deel, niet het scherm van de generator.
     $scripts = array( $soort );
-    if ( sfp_page_config_tool_op_generator( $soort ) ) {
+    if ( $eigen ) {
+        $scripts = array( 'printkaarten-motor', 'printkaarten' );
+    } elseif ( sfp_page_config_tool_op_generator( $soort ) ) {
         $scripts = array( 'generator-bouw', 'generator' );
     } elseif ( 'tekstanalyse' === $soort ) {
         $scripts = array( 'generator-bouw', 'tekstanalyse' );
@@ -103,6 +113,9 @@ function sfp_page_config_tool_bestanden( $soort = 'test', $kaart = false ) {
         if ( empty( $klaar[ $script ] ) ) {
             $klaar[ $script ] = true;
             wp_enqueue_script( 'sfp-tool-' . $script, sfp_page_config_asset_url( 'tool/' . $script . '.js' ), array( $vorige ), SFP_PAGE_CONFIG_VERSION, true );
+            if ( 'printkaarten' === $script ) {
+                wp_add_inline_script( 'sfp-tool-printkaarten', 'window.sfpPrintkaartenConfig=' . wp_json_encode( sfp_page_config_printkaarten_config(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
+            }
         }
         $vorige = 'sfp-tool-' . $script;
     }
@@ -146,7 +159,7 @@ function sfp_page_config_tool_bestanden_vooraf() {
         }
         $b = sfp_page_config_tool_beschrijving( $tool );
         if ( $b ) {
-            sfp_page_config_tool_bestanden( $b['soort'], sfp_page_config_tool_is_kaart( $b ) );
+            sfp_page_config_tool_bestanden( $b['soort'], sfp_page_config_tool_is_kaart( $b ), isset( $b['variant'] ) ? (string) $b['variant'] : '' );
         }
     }
 }
@@ -193,7 +206,8 @@ function sfp_page_config_tool_html( $post, $weergave = 'volledig' ) {
         }
         return '';
     }
-    sfp_page_config_tool_bestanden( $b['soort'], sfp_page_config_tool_is_kaart( $b ) );
+    $variant = isset( $b['variant'] ) ? (string) $b['variant'] : '';
+    sfp_page_config_tool_bestanden( $b['soort'], sfp_page_config_tool_is_kaart( $b ), $variant );
     $t        = 'sfp_page_config_artikel_tekst';
     $weergave = 'compact' === $weergave ? 'compact' : 'volledig';
     // Dezelfde tool twee keer op een pagina: de tweede krijgt een eigen id.
@@ -202,9 +216,10 @@ function sfp_page_config_tool_html( $post, $weergave = 'volledig' ) {
     $titel               = sfp_page_config_tool_platte_titel( $post );
 
     $kaart = isset( $b['weergave']['modus'] ) && 'kaart' === $b['weergave']['modus'] ? ' sfp-tool--kaart' : '';
-    $html  = '<div class="sfp-tool sfp-tool--' . esc_attr( $b['soort'] ) . ' sfp-tool--' . $weergave . $kaart . '" id="' . esc_attr( $id ) . '" data-tool="' . (int) $post->ID . '" data-slug="' . esc_attr( $post->post_name ) . '" data-titel="' . esc_attr( $titel ) . '" data-weergave="' . $weergave . '">';
+    $kaart .= '' !== $variant ? ' sfp-tool--' . sanitize_html_class( $variant ) : '';
+    $html   = '<div class="sfp-tool sfp-tool--' . esc_attr( $b['soort'] ) . ' sfp-tool--' . $weergave . $kaart . '" id=""' . esc_attr( $id ) . '" data-tool="' . (int) $post->ID . '" data-slug="' . esc_attr( $post->post_name ) . '" data-titel="' . esc_attr( $titel ) . '" data-weergave="' . $weergave . '">';
     $html .= '<script type="application/json" class="sfp-tool__data">' . wp_json_encode( sfp_page_config_tool_voor_browser( $b ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP ) . '</script>';
-    $html .= '<noscript><p class="sfp-tool__noscript">' . esc_html( $t( 'tool_geen_script' ) ) . '</p></noscript>';
+    $html .= '<noscript><p class="sfp-tool__noscript">' . esc_html( $t( 'printkaarten' === $variant ? 'tool_pk_geen_script' : 'tool_geen_script' ) ) . '</p></noscript>';
     // Het eerste scherm staat al in de HTML (3.22.0), zodat er niets
     // verspringt als de motor de tool bouwt. Kan dat voor deze vorm niet,
     // dan blijft de app leeg en verborgen tot de motor er is.

@@ -208,6 +208,15 @@ function sfp_page_config_generator_normaliseer( array $b ) {
 
     $uit['teksten']   = isset( $b['teksten'] ) && is_array( $b['teksten'] ) ? array_map( 'strval', array_filter( $b['teksten'], 'is_scalar' ) ) : array();
     $uit['genegeerd'] = $genegeerd;
+    // Een variant met een eigen scherm (3.87.0). Zonder de sleutel variant
+    // verandert er niets aan de beschrijving; een onbekende variant blijft
+    // staan en wordt bij het controleren geweigerd.
+    if ( isset( $b['variant'] ) && is_scalar( $b['variant'] ) && '' !== (string) $b['variant'] ) {
+        $uit['variant'] = (string) $b['variant'];
+        if ( 'printkaarten' === $uit['variant'] && function_exists( 'sfp_page_config_printkaarten_normaliseer' ) ) {
+            $uit = sfp_page_config_printkaarten_normaliseer( $uit, $b );
+        }
+    }
     return $uit;
 }
 
@@ -564,6 +573,16 @@ function sfp_page_config_generator_sectie_schoon( array $s ) {
  * @return array{fouten: string[], let_op: string[]}
  */
 function sfp_page_config_generator_controleer( array $b ) {
+    if ( isset( $b['variant'] ) ) {
+        $varianten = function_exists( 'sfp_page_config_generator_varianten' ) ? sfp_page_config_generator_varianten() : array();
+        if ( 'generator' !== $b['soort'] || ! in_array( $b['variant'], $varianten, true ) ) {
+            return array(
+                'fouten' => array( 'Onbekende variant "' . $b['variant'] . '" bij soort ' . $b['soort'] . '. Bekend bij de generator: ' . implode( ', ', $varianten ) . '.' ),
+                'let_op' => isset( $b['genegeerd'] ) ? (array) $b['genegeerd'] : array(),
+            );
+        }
+        return sfp_page_config_printkaarten_controleer( $b );
+    }
     $fouten = array();
     $let_op = isset( $b['genegeerd'] ) ? (array) $b['genegeerd'] : array();
     if ( ! $b['stappen'] ) {
@@ -727,7 +746,7 @@ function sfp_page_config_generator_samenvatting( array $b ) {
     foreach ( $b['stappen'] as $s ) {
         $velden += count( $s['velden'] );
     }
-    return array(
+    $uit = array(
         'soort'     => $b['soort'],
         'stappen'   => count( $b['stappen'] ),
         'velden'    => $velden,
@@ -735,6 +754,14 @@ function sfp_page_config_generator_samenvatting( array $b ) {
         'acties'    => array_keys( array_filter( $b['acties'] ) ),
         'formulier' => $b['acties']['formulier'],
     );
+    if ( isset( $b['variant'] ) ) {
+        $uit['variant'] = $b['variant'];
+        if ( isset( $b['printkaarten']['voorbeelden'] ) ) {
+            $uit['voorbeelden'] = count( $b['printkaarten']['voorbeelden'] );
+            $uit['max']         = (int) $b['printkaarten']['max'];
+        }
+    }
+    return $uit;
 }
 
 /* =========================================================================

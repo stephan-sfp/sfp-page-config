@@ -3,7 +3,7 @@
  * Plugin Name: SFP Page Config
  * Plugin URI:  https://schoolforprofessionals.com
  * Description: SFP Beheer: paginaconfiguratie, artikelopmaak, bouwstenen, tooltips, reviews, cursusdata, zelftest, incompanycalculator en de knop onderaan voor het School for Professionals netwerk.
- * Version:     3.86.2
+ * Version:     3.87.0
  * Author:      School for Professionals
  * Author URI:  https://schoolforprofessionals.com
  * License:     GPL-2.0-or-later
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Constants
  * ====================================================================== */
 
-define( 'SFP_PAGE_CONFIG_VERSION', '3.86.2' );
+define( 'SFP_PAGE_CONFIG_VERSION', '3.87.0' );
 define( 'SFP_PAGE_CONFIG_FILE', __FILE__ );
 define( 'SFP_PAGE_CONFIG_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SFP_PAGE_CONFIG_URL', plugin_dir_url( __FILE__ ) );
@@ -634,7 +634,7 @@ if ( is_admin() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
  * beheer. Op andere pagina's niet.
  */
 function sfp_page_config_tool_motor() {
-    foreach ( array( 'includes/tool-beschrijving.php', 'includes/generator.php', 'includes/reken.php', 'includes/tekstanalyse.php', 'includes/tool-eerste-scherm.php' ) as $sfp_file ) {
+    foreach ( array( 'includes/tool-beschrijving.php', 'includes/generator.php', 'includes/reken.php', 'includes/tekstanalyse.php', 'includes/tool-printkaarten.php', 'includes/tool-eerste-scherm.php' ) as $sfp_file ) {
         require_once SFP_PAGE_CONFIG_DIR . $sfp_file;
     }
 }

@@ -8,6 +8,9 @@
  *
  * Een soort registreert zich met window.sfpToolMotor.soort('test', fabriek).
  * De fabriek krijgt (tool) en levert { start: fn } op; zie test.js.
+ * Een afgebakende variant van een soort (sinds 3.87.0) registreert zich als
+ * 'soort:variant', bijvoorbeeld 'generator:printkaarten'; een beschrijving
+ * met die variant start dan die fabriek en niet de gewone van de soort.
  *
  * Teksten: window.sfpToolConfig.teksten (uit includes/artikel-teksten.php).
  *
@@ -138,7 +141,9 @@
 		return geladen[ naam ];
 	}
 	function ttfBase64( pad ) {
-		return fetch( ( CONFIG.vendor || '' ) + pad ).then( function ( r ) {
+		/* Een volledig adres (een font van de site zelf, sinds 3.87.0) blijft zoals het is; een kale bestandsnaam komt uit assets/vendor. */
+		var adres = /^([a-z][a-z0-9+.-]*:|\/)/i.test( String( pad ) ) ? pad : ( CONFIG.vendor || '' ) + pad;
+		return fetch( adres, { credentials: 'same-origin' } ).then( function ( r ) {
 			if ( ! r.ok ) { throw new Error( pad ); }
 			return r.arrayBuffer();
 		} ).then( function ( buf ) {
@@ -148,8 +153,11 @@
 		} );
 	}
 	var fonts = null;
+	function laadJsPdf() {
+		return script( 'jspdf', 'jspdf.umd.min.js', function () { return !! ( window.jspdf && window.jspdf.jsPDF ); } );
+	}
 	function laadPdf() {
-		return script( 'jspdf', 'jspdf.umd.min.js', function () { return !! ( window.jspdf && window.jspdf.jsPDF ); } ).then( function () {
+		return laadJsPdf().then( function () {
 			if ( fonts ) { return fonts; }
 			fonts = Promise.all( [ ttfBase64( 'DejaVuSans.ttf' ), ttfBase64( 'DejaVuSans-Bold.ttf' ) ] ).then( function ( p ) { return { normaal: p[ 0 ], vet: p[ 1 ] }; }, function ( e ) { fonts = null; throw e; } );
 			return fonts;
@@ -203,7 +211,8 @@
 
 	Tool.prototype.start = function () {
 		if ( ! this.b || ! this.app ) { return false; }
-		var fabriek = SOORTEN[ this.b.soort ];
+		/* Een variant (3.87.0) heeft een eigen fabriek; staat die er nog niet, dan wacht de tool tot hij zich meldt. */
+		var fabriek = this.b.variant ? SOORTEN[ this.b.soort + ':' + this.b.variant ] : SOORTEN[ this.b.soort ];
 		if ( ! fabriek ) { return false; }
 		/* Het eerste scherm uit de HTML (3.22.0) maakt plaats voor de echte tool, in hetzelfde frame. */
 		var voorlopig = this.app.querySelector( '.sfp-tool__voorlopig' );
@@ -619,6 +628,11 @@
 		rond: rond,
 		codeer: codeer,
 		decodeer: decodeer,
+		/* Sinds 3.87.0, voor een variant met een eigen pdf: de lader van jsPDF, de fonts en de kleuren van de site. */
+		laadJsPdf: laadJsPdf,
+		laadPdf: laadPdf,
+		ttfBase64: ttfBase64,
+		kleur: kleur,
 		Tool: Tool
 	};
 

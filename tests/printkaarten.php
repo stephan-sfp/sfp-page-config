@@ -1,0 +1,222 @@
+<?php
+/**
+ * Tests voor de printkaarten, een variant van de generator (3.87.0).
+ *
+ *   php tests/printkaarten.php
+ *
+ * Controleert het normaliseren en controleren van de beschrijving, dat een
+ * gewone generator er niet door verandert, dat de teksten in nl, en en pt
+ * dezelfde plaatshouders hebben, dat de scripts de invoer nergens bewaren
+ * of versturen, en draait tests/printkaarten.js (de kaartmotor, node nodig).
+ */
+if ( 'cli' !== PHP_SAPI ) {
+    exit( 1 );
+}
+error_reporting( E_ALL );
+set_error_handler(
+    function ( $severity, $message, $file, $line ) {
+        throw new ErrorException( $message, 0, $severity, $file, $line );
+    }
+);
+define( 'ABSPATH', __DIR__ . '/' );
+define( 'SFP_PAGE_CONFIG_DIR', dirname( __DIR__ ) . '/' );
+
+function shortcode_exists( $s ) {
+    return false;
+}
+function esc_html( $s ) {
+    return htmlspecialchars( (string) $s, ENT_QUOTES, 'UTF-8' );
+}
+function esc_url( $s ) {
+    return $s;
+}
+function get_bloginfo() {
+    return 'nl-NL';
+}
+function apply_filters( $h, $v ) {
+    return $v;
+}
+function add_filter() {}
+function add_action() {}
+function get_locale() {
+    return 'nl_NL';
+}
+function wp_json_encode( $a, $f = 0 ) {
+    return json_encode( $a, $f );
+}
+function wp_strip_all_tags( $s ) {
+    return trim( strip_tags( (string) $s ) );
+}
+function sfp_page_config_taal() {
+    return 'nl';
+}
+require_once SFP_PAGE_CONFIG_DIR . 'includes/artikel-teksten.php';
+require_once SFP_PAGE_CONFIG_DIR . 'includes/tool-beschrijving.php';
+require_once SFP_PAGE_CONFIG_DIR . 'includes/generator.php';
+require_once SFP_PAGE_CONFIG_DIR . 'includes/tool-printkaarten.php';
+require_once SFP_PAGE_CONFIG_DIR . 'includes/tool-eerste-scherm.php';
+
+function sfp_page_config_tool_soorten() {
+    return array( 'test' => 'tool_test', 'generator' => 'tool_generator', 'rekenaar' => 'tool_rekenaar', 'checklist' => 'tool_checklist', 'tekstanalyse' => 'tool_tekstanalyse' );
+}
+
+$fouten = 0;
+$aantal = 0;
+function ok( $cond, $naam ) {
+    global $fouten, $aantal;
+    $aantal++;
+    if ( ! $cond ) {
+        $fouten++;
+        echo "FOUT: $naam\n";
+    }
+}
+
+/* ---------- 1. De beschrijving ---------- */
+
+$ruw = array(
+    'versie'       => 1,
+    'soort'        => 'generator',
+    'variant'      => 'printkaarten',
+    'printkaarten' => array(
+        'max'         => 40,
+        'pdf_kop'     => 'Presentatiekaartjes',
+        'start'       => 'Vervang de twee voorbeelden.',
+        'voorbeelden' => array(
+            array( 'titel' => 'De eerste test', 'steekwoorden' => "gebroken prototype\nbarst bij belasting", 'regie' => 'Pauze.' ),
+            array( 'titel' => '<b>Vet</b>', 'steekwoorden' => "sterker\r\nmateriaal", 'regie' => '' ),
+        ),
+    ),
+    'acties'       => array( 'pdf_bestandsnaam' => 'Presentatiekaartjes A7.pdf', 'mail' => true, 'deellink' => true, 'duimpjes' => true, 'formulier' => 12 ),
+);
+$b   = sfp_page_config_tool_normaliseer( $ruw );
+$c   = sfp_page_config_tool_controleer( $b );
+ok( 'printkaarten' === $b['variant'] && 'generator' === $b['soort'], 'variant blijft staan' );
+ok( array() === $c['fouten'], 'de beschrijving klopt: ' . implode( ' ', $c['fouten'] ) );
+ok( array() === $b['stappen'] && array() === $b['uitvoer'], 'geen stappen en geen uitvoer' );
+ok( 2 === count( $b['printkaarten']['voorbeelden'] ) && 40 === $b['printkaarten']['max'], 'voorbeelden en max' );
+ok( 'Vet' === $b['printkaarten']['voorbeelden'][1]['titel'], 'geen HTML in een voorbeeld' );
+ok( "sterker\nmateriaal" === $b['printkaarten']['voorbeelden'][1]['steekwoorden'], 'regeleinden blijven, als \\n' );
+ok( 'presentatiekaartjes-a7' === $b['acties']['pdf_bestandsnaam'], 'bestandsnaam zonder .pdf, spaties en hoofdletters' );
+ok( true === $b['acties']['pdf'], 'pdf aan' );
+foreach ( array( 'word', 'kopieer', 'deellink', 'mail', 'duimpjes', 'kopieer_kaal' ) as $actie ) {
+    ok( false === $b['acties'][ $actie ], 'actie ' . $actie . ' staat altijd uit' );
+}
+ok( 0 === $b['acties']['formulier'], 'geen formulier' );
+ok( count( $c['let_op'] ) >= 4, 'genegeerde acties en het formulier staan bij let op' );
+$sv = sfp_page_config_tool_samenvatting( $b );
+ok( 'printkaarten' === $sv['variant'] && 2 === $sv['voorbeelden'] && 40 === $sv['max'], 'samenvatting noemt de variant' );
+ok( in_array( 'pdf', $sv['acties'], true ) && array() === array_intersect( $sv['acties'], array( 'word', 'kopieer', 'deellink', 'mail', 'duimpjes', 'formulier' ) ), 'samenvatting: alleen de pdf als actie' );
+ok( '' === sfp_page_config_tool_eerste_scherm( $b, 1, 'Titel' ), 'geen eerste scherm uit de HTML' );
+
+// Grenzen.
+$te_veel = $ruw;
+$te_veel['printkaarten']['max']         = 99;
+$te_veel['printkaarten']['voorbeelden'] = array_fill( 0, 41, array( 'steekwoorden' => 'x' ) );
+$bt = sfp_page_config_tool_normaliseer( $te_veel );
+ok( 40 === $bt['printkaarten']['max'], 'max hoogstens 40' );
+ok( (bool) sfp_page_config_tool_controleer( $bt )['fouten'], 'meer voorbeelden dan max is een fout' );
+$leeg = $ruw;
+$leeg['printkaarten']['voorbeelden'] = array( array( 'titel' => 'x', 'steekwoorden' => '  ' ) );
+ok( (bool) sfp_page_config_tool_controleer( sfp_page_config_tool_normaliseer( $leeg ) )['fouten'], 'een voorbeeld zonder steekwoorden is een fout' );
+$regels = $ruw;
+$regels['printkaarten']['voorbeelden'] = array( array( 'steekwoorden' => "a\nb\nc\nd\ne" ) );
+ok( (bool) sfp_page_config_tool_controleer( sfp_page_config_tool_normaliseer( $regels ) )['fouten'], 'vijf regels steekwoorden is een fout' );
+$zonder = $ruw;
+unset( $zonder['printkaarten'] );
+$bz = sfp_page_config_tool_normaliseer( $zonder );
+ok( array() === sfp_page_config_tool_controleer( $bz )['fouten'] && array() === $bz['printkaarten']['voorbeelden'], 'zonder voorbeelden: geen fout, een lege kaart' );
+$onbekend = sfp_page_config_tool_controleer( sfp_page_config_tool_normaliseer( array( 'soort' => 'generator', 'variant' => 'iets' ) ) );
+ok( 1 === count( $onbekend['fouten'] ) && false !== strpos( $onbekend['fouten'][0], 'Onbekende variant' ), 'een onbekende variant wordt geweigerd' );
+$rekenaar = sfp_page_config_tool_controleer( sfp_page_config_tool_normaliseer( array( 'soort' => 'rekenaar', 'variant' => 'printkaarten' ) ) );
+ok( (bool) $rekenaar['fouten'], 'de variant hoort alleen bij de generator' );
+$tekst = sfp_page_config_tool_controleer_tekst( json_encode( $ruw ) );
+ok( array() === $tekst['fouten'], 'de beschrijving als JSON-tekst klopt (zoals bij opslaan via REST)' );
+
+// De meegeleverde beschrijving (DPS, Presentatiekaartjes printen op A7).
+$voorbeeld = sfp_page_config_tool_controleer_tekst( (string) file_get_contents( __DIR__ . '/printkaarten-voorbeeld.json' ) );
+ok( array() === $voorbeeld['fouten'] && array() === $voorbeeld['let_op'], 'tests/printkaarten-voorbeeld.json klopt zonder fouten of let-op-punten' );
+$bv = sfp_page_config_tool_normaliseer( json_decode( (string) file_get_contents( __DIR__ . '/printkaarten-voorbeeld.json' ), true ) );
+ok( 'presentatiekaartjes-a7' === $bv['acties']['pdf_bestandsnaam'] && 2 === count( $bv['printkaarten']['voorbeelden'] ), 'voorbeeld: bestandsnaam en twee kaarten' );
+
+/* ---------- 2. Een gewone generator verandert niet ---------- */
+
+$gewoon = array(
+    'soort'   => 'generator',
+    'stappen' => array( array( 'titel' => 'Een', 'velden' => array( array( 'id' => 'naam', 'type' => 'kort', 'label' => 'Naam' ) ) ) ),
+    'uitvoer' => array( array( 'type' => 'tekst', 'kop' => 'Kop', 'tekst' => '{naam}' ) ),
+);
+$bg = sfp_page_config_tool_normaliseer( $gewoon );
+ok( ! array_key_exists( 'variant', $bg ) && ! array_key_exists( 'printkaarten', $bg ), 'een gewone generator krijgt geen variant' );
+ok( array() === sfp_page_config_tool_controleer( $bg )['fouten'], 'een gewone generator klopt nog' );
+ok( ! array_key_exists( 'variant', sfp_page_config_tool_samenvatting( $bg ) ), 'samenvatting van een gewone generator ongewijzigd' );
+$n_voorbeelden = 0;
+foreach ( glob( __DIR__ . '/tool-voorbeelden/*/*.json' ) as $pad ) {
+    $data = json_decode( (string) file_get_contents( $pad ), true );
+    if ( is_array( $data ) && isset( $data['soort'] ) && in_array( $data['soort'], array( 'generator', 'rekenaar', 'checklist' ), true ) ) {
+        $n_voorbeelden++;
+        $bn = sfp_page_config_tool_normaliseer( $data );
+        ok( ! array_key_exists( 'variant', $bn ), 'geen variant in ' . basename( $pad ) );
+    }
+}
+ok( $n_voorbeelden > 0, 'bestaande generatoren nagelopen: ' . $n_voorbeelden );
+
+/* ---------- 3. Teksten ---------- */
+
+$alle = sfp_page_config_artikel_teksten();
+$pk   = array();
+foreach ( array( 'nl', 'en', 'pt' ) as $taal ) {
+    $pk[ $taal ] = array();
+    foreach ( $alle[ $taal ] as $sleutel => $waarde ) {
+        if ( 0 === strpos( $sleutel, 'tool_pk_' ) ) {
+            $pk[ $taal ][ $sleutel ] = $waarde;
+        }
+    }
+}
+ok( count( $pk['nl'] ) > 50 && array_keys( $pk['nl'] ) === array_keys( $pk['en'] ) && array_keys( $pk['nl'] ) === array_keys( $pk['pt'] ), 'dezelfde sleutels in nl, en en pt' );
+foreach ( $pk['nl'] as $sleutel => $waarde ) {
+    $plaats = function ( $s ) {
+        preg_match_all( '/%(?:\d+\$)?[sd]/', $s, $m );
+        sort( $m[0] );
+        return $m[0];
+    };
+    ok( $plaats( $waarde ) === $plaats( $pk['en'][ $sleutel ] ) && $plaats( $waarde ) === $plaats( $pk['pt'][ $sleutel ] ), 'plaatshouders gelijk: ' . $sleutel );
+    ok( false === strpos( $waarde . $pk['en'][ $sleutel ] . $pk['pt'][ $sleutel ], "\xE2\x80\x94" ), 'geen em dash: ' . $sleutel );
+}
+$script = (string) file_get_contents( SFP_PAGE_CONFIG_DIR . 'assets/tool/printkaarten.js' ) . (string) file_get_contents( SFP_PAGE_CONFIG_DIR . 'assets/tool/printkaarten-motor.js' );
+preg_match_all( "/'(tool_pk_[a-z0-9_]+)'/", $script, $m );
+foreach ( array_unique( $m[1] ) as $sleutel ) {
+    ok( isset( $pk['nl'][ $sleutel ] ), 'tekst bestaat: ' . $sleutel );
+}
+foreach ( array( 'titel', 'steekwoorden', 'regie' ) as $veld ) {
+    ok( isset( $pk['nl'][ 'tool_pk_' . $veld ], $pk['nl'][ 'tool_pk_' . $veld . '_hulp' ] ), 'opschrift en hulptekst: ' . $veld );
+}
+
+/* ---------- 4. De invoer blijft in het tabblad ---------- */
+
+$ui    = (string) file_get_contents( SFP_PAGE_CONFIG_DIR . 'assets/tool/printkaarten.js' );
+$motor = (string) file_get_contents( SFP_PAGE_CONFIG_DIR . 'assets/tool/printkaarten-motor.js' );
+$code  = (string) preg_replace( '#/\*.*?\*/#s', '', $ui . $motor );
+foreach ( array( 'localStorage', 'sessionStorage', 'indexedDB', 'document.cookie', 'XMLHttpRequest', 'sendBeacon', 'fetch(', 'dataLayer', 'console.', 'tool.bewaar', 'tool.deel', 'tool.mail', 'location.', 'history.', 'navigator.clipboard' ) as $verboden ) {
+    ok( false === strpos( $code, $verboden ), 'geen ' . $verboden . ' in de kaartmaker' );
+}
+ok( 1 === substr_count( $ui, "tool.meet( 'download_pdf' )" ), 'download_pdf op precies één plek, na een gelukte export' );
+ok( false === strpos( $ui, "tool.meet( 'start'" ) && false === strpos( $ui, 'tool.afgerond' ) && false === strpos( $ui, 'tool.stap(' ), 'start komt van de motor; geen andere metingen' );
+ok( false !== strpos( $ui, "M.soort( 'generator:printkaarten', fabriek )" ), 'meldt zich als variant bij de motor' );
+ok( false !== strpos( (string) file_get_contents( SFP_PAGE_CONFIG_DIR . 'assets/tool/motor.js' ), "SOORTEN[ this.b.soort + ':' + this.b.variant ]" ), 'de motor kiest de fabriek van de variant' );
+ok( ! preg_match( '/#[0-9a-fA-F]{6}\b/', (string) preg_replace( '/#(1E8B45|A4262C)\b/i', '', (string) file_get_contents( SFP_PAGE_CONFIG_DIR . 'assets/tool/tool-printkaarten.css' ) . $code ) ), 'geen merkkleur als hexcode (alleen de functionele kleuren)' );
+ok( ! preg_match( '/Nunito|Roboto|Rubik|Archivo/i', $code . (string) file_get_contents( SFP_PAGE_CONFIG_DIR . 'assets/tool/tool-printkaarten.css' ) . (string) file_get_contents( SFP_PAGE_CONFIG_DIR . 'includes/tool-printkaarten.php' ) ), 'geen fontnaam in de code' );
+
+/* ---------- 5. De kaartmotor (node) ---------- */
+
+$node = trim( (string) shell_exec( 'command -v node 2>/dev/null' ) );
+if ( '' === $node ) {
+    echo "Let op: node ontbreekt, tests/printkaarten.js is niet gedraaid.\n";
+} else {
+    $uit  = array();
+    $code = 0;
+    exec( escapeshellarg( $node ) . ' ' . escapeshellarg( __DIR__ . '/printkaarten.js' ) . ' 2>&1', $uit, $code );
+    ok( 0 === $code, 'tests/printkaarten.js: ' . implode( ' ', array_slice( $uit, -3 ) ) );
+}
+
+echo "\n$aantal controles, $fouten fouten\n";
+exit( $fouten ? 1 : 0 );

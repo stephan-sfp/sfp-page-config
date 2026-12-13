@@ -1,0 +1,77 @@
+/* SFP Page Config - Tools: printkaarten (variant van de generator, 3.87.0). Alles binnen .sfp-pk; kleuren en fonts uit de variabelen van de site (--sfp-b-*).
+   Knoppen volgens de merkbron, Knoppen en links: een handeling in een tool is niet commercieel, dus een secundaire knop (omlijnd in primair, onder de muis gevuld). */
+.sfp-pk{container-type:inline-size;--pk-lijn:var(--sfp-b-lijn-sterk,rgba(0,0,0,.26));--pk-r:var(--sfp-b-r-knop,6px);font-size:16px;line-height:1.5}
+.sfp-pk p{margin:0}
+.sfp-pk__laden{padding:18px 0}
+.sfp-pk__laden.is-fout{color:var(--sfp-b-fout,#A4262C);font-weight:700}
+.sfp-pk__kolommen{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+@container (min-width:760px){.sfp-pk__kolommen{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}}
+.sfp-pk__invoer{min-width:0;padding:16px 16px 18px;border:1px solid var(--sfp-b-lijn,rgba(0,0,0,.12));border-radius:var(--sfp-b-r-kaart,6px);background:var(--sfp-b-tint3,transparent)}
+@container (min-width:420px){.sfp-pk__invoer{padding:18px 24px 24px}}
+.sfp-pk__beeld{min-width:0}
+@container (min-width:760px){.sfp-pk__beeld{padding-top:19px}}
+.sfp-pk__top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;margin:0 0 6px}
+.sfp-pk__top--actief{margin:18px 0 0;padding-top:10px;border-top:1px solid var(--sfp-b-lijn,rgba(0,0,0,.12))}
+.sfp-pk__aantal,.sfp-pk__maat{white-space:nowrap}
+:root .sfp-tool .sfp-pk :is(.sfp-pk__kop,.sfp-pk__subkop){margin:0;padding:8px 0;font-family:var(--sfp-b-kop);font-weight:900;line-height:1.2;text-transform:uppercase;text-wrap:balance;hyphens:manual;color:var(--sfp-b-primair)}
+:root .sfp-tool .sfp-pk .sfp-pk__kop{font-size:var(--sfp-b-h3,22px)}
+:root .sfp-tool .sfp-pk .sfp-pk__subkop{font-size:18px}
+.sfp-pk__start{margin:0 0 16px!important;text-wrap:pretty}
+.sfp-pk__keuze,.sfp-pk__lijst,.sfp-pk__kaartacties,.sfp-pk__bericht{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+@container (min-width:420px){.sfp-pk__keuze,.sfp-pk__lijst,.sfp-pk__kaartacties{gap:10px}}
+
+/* Secundaire knop en kaartnummers. Sterker dan de knopopmaak van het thema. */
+:root .sfp-tool .sfp-pk :is(.sfp-pk__knop,.sfp-pk__tab){appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;max-width:100%;min-height:46px;margin:0;padding:10px 14px;border:2px solid var(--sfp-b-primair);border-radius:var(--pk-r);background:var(--sfp-b-wit,#fff);box-shadow:none;color:var(--sfp-b-primair);font-family:var(--sfp-b-kop);font-size:16px;font-weight:900;line-height:1.2;letter-spacing:0;text-transform:uppercase;text-decoration:none;cursor:pointer}
+:root .sfp-tool .sfp-pk :is(.sfp-pk__knop,.sfp-pk__tab):not(:disabled):not([aria-disabled=true]):is(:hover,:active),:root .sfp-tool .sfp-pk .sfp-pk__tab[aria-pressed=true]{background:var(--sfp-b-primair);border-color:var(--sfp-b-primair);color:var(--sfp-b-wit,#fff)}
+:root .sfp-tool .sfp-pk :is(.sfp-pk__knop,.sfp-pk__tab):is(:disabled,[aria-disabled=true]){background:var(--sfp-b-tint3,var(--sfp-b-wit,#fff));border-color:var(--pk-lijn);color:color-mix(in srgb,var(--sfp-b-primair) 62%,transparent);cursor:not-allowed}
+:root .sfp-tool .sfp-pk :is(.sfp-pk__knop,.sfp-pk__tab,.sfp-pk__foutlink):focus-visible{outline:3px solid var(--sfp-b-primair);outline-offset:3px}
+.sfp-pk__icoon{display:inline-flex;flex:none}
+.sfp-pk__icoon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+:root .sfp-tool .sfp-pk .sfp-pk__tab{min-width:68px;padding-inline:10px;gap:8px;font-variant-numeric:tabular-nums}
+/* Het vinkje vult zijn eigen vak op cijferhoogte, zodat alleen de zichtbare breedte meetelt (goedgekeurde uitlijning). */
+.sfp-pk__tab[aria-pressed=true]::before{content:"";width:1em;height:.75em;flex:none;background:currentColor;clip-path:polygon(0 54%,11% 39%,35% 70%,89% 0,100% 15%,35% 100%);transform:translateY(-.5px)}
+:root .sfp-tool .sfp-pk .sfp-pk__tab.is-fout{border-style:dashed}
+:root .sfp-tool .sfp-pk .sfp-pk__tab.is-fout:not([aria-pressed=true]){border-color:var(--sfp-b-fout,#A4262C);color:var(--sfp-b-fout,#A4262C)}
+
+/* Velden: alles in gewone letters (merkbron, hoofdlettergebruik). */
+.sfp-pk__rij{margin-top:14px}
+.sfp-pk .sfp-tool__label{margin:0 0 6px}
+:root .sfp-tool .sfp-pk .sfp-pk__veld{padding:10px 12px;border:1px solid color-mix(in srgb,var(--sfp-b-primair) 55%,transparent);border-radius:var(--pk-r);resize:vertical;line-height:1.5;text-transform:none}
+:root .sfp-tool .sfp-pk .sfp-pk__veld:focus-visible{outline:3px solid var(--sfp-b-primair);outline-offset:2px;border-color:var(--sfp-b-primair);box-shadow:none}
+:root .sfp-tool .sfp-pk .sfp-pk__veld[aria-invalid=true]{border-color:var(--sfp-b-fout,#A4262C);box-shadow:inset 0 0 0 1px var(--sfp-b-fout,#A4262C)}
+.sfp-pk__hulp,.sfp-pk__fout{margin-top:6px!important}
+.sfp-pk__fout{color:var(--sfp-b-fout,#A4262C);font-weight:700;overflow-wrap:anywhere}
+.sfp-pk__kaartacties{margin-top:22px}
+:root .sfp-tool .sfp-pk .sfp-pk__knop--weg{margin-left:auto}
+@container (max-width:759px){.sfp-pk__kaartacties{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}:root .sfp-tool .sfp-pk .sfp-pk__knop--weg{grid-column:1/-1;margin:0}}
+@container (max-width:340px){:root .sfp-tool .sfp-pk .sfp-pk__keuze>.sfp-pk__knop{width:100%}:root .sfp-tool .sfp-pk .sfp-pk__kaartacties .sfp-pk__knop{padding-inline:6px}}
+.sfp-pk__bericht{margin-top:14px}
+.sfp-pk__bericht:empty{display:none}
+:root .sfp-tool .sfp-pk .sfp-pk__foutlink{appearance:none;display:inline;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--sfp-b-tekstlink,var(--sfp-b-primair));font:inherit;font-weight:700;text-align:left;text-transform:none;letter-spacing:0;text-decoration:underline 1px currentColor;text-underline-offset:4px;cursor:pointer}
+:root .sfp-tool .sfp-pk .sfp-pk__foutlink:is(:hover,:focus-visible){background:none;color:var(--sfp-b-tekstlink,var(--sfp-b-primair));text-decoration-thickness:3px}
+
+/* Het voorbeeld: de verhouding van de kaart, met het letterbeeld van de pdf. */
+.sfp-pk__voorbeeld{aspect-ratio:105/74;overflow:hidden;border:1px solid var(--sfp-b-primair);border-radius:var(--sfp-b-r-kaart,6px);background:#fff;box-shadow:0 7px 20px color-mix(in srgb,var(--sfp-b-primair) 10%,transparent)}
+.sfp-pk__voorbeeld svg{display:block;width:100%;height:100%}
+.sfp-pk__past{display:flex;align-items:baseline;gap:10px;margin:16px 0 24px!important}
+.sfp-pk__past.is-fout{color:var(--sfp-b-fout,#A4262C);font-weight:700}
+.sfp-pk__past.is-goed::before{content:"";flex:none;width:9px;height:15px;margin-left:4px;transform:rotate(45deg);border:solid var(--sfp-b-goed,#1E8B45);border-width:0 3px 3px 0}
+.sfp-pk__uitleg{padding:10px 16px 18px;border-radius:var(--sfp-b-r-kaart,6px);background:var(--sfp-b-tint2,transparent)}
+@container (min-width:420px){.sfp-pk__uitleg{padding:10px 20px 19px}}
+.sfp-pk__uitleg p+p{margin-top:10px}
+
+/* Het printvel met de download. */
+.sfp-pk__vel{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:16px 24px;margin-top:24px;padding:12px 16px 18px;border:1px solid var(--sfp-b-lijn,rgba(0,0,0,.12));border-radius:var(--sfp-b-r-kaart,6px)}
+@container (min-width:760px){.sfp-pk__vel{grid-template-columns:minmax(0,1fr) auto;margin-top:32px;padding:16px 24px 24px}}
+.sfp-pk__veltekst{min-width:0}
+.sfp-pk__instelling{margin-top:8px!important;color:var(--sfp-b-primair);font-weight:700}
+.sfp-pk__controle{margin-top:8px}
+.sfp-pk__controle:focus-visible{outline:3px solid var(--sfp-b-primair);outline-offset:3px}
+.sfp-pk .sfp-pk__foutlijst{margin:4px 0 0;padding:0;list-style:none}
+.sfp-pk .sfp-pk__foutlijst li{margin:0;padding:4px 0}
+:root .sfp-tool .sfp-pk .sfp-pk__knop--download{min-height:52px;padding:12px 20px}
+@container (max-width:759px){:root .sfp-tool .sfp-pk .sfp-pk__knop--download{width:100%;padding-inline:8px}}
+.sfp-pk__status{grid-column:1/-1}
+.sfp-pk__status:empty{display:none}
+.sfp-pk__status.is-fout{color:var(--sfp-b-fout,#A4262C);font-weight:700}
+.sfp-pk__privacy{margin:18px 0 0!important}

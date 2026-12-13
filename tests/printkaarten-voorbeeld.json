@@ -1,0 +1,25 @@
+{
+  "versie": 1,
+  "soort": "generator",
+  "variant": "printkaarten",
+  "printkaarten": {
+    "max": 40,
+    "pdf_kop": "Presentatiekaartjes",
+    "start": "Vervang de twee voorbeelden door je eigen tekst. Eén kaart nodig? Verwijder dan de andere.",
+    "voorbeelden": [
+      {
+        "titel": "De eerste test",
+        "steekwoorden": "gebroken prototype\nbarst bij belasting\nverbinding te zwak",
+        "regie": "Laat het prototype zien. Pauze."
+      },
+      {
+        "titel": "De verbetering",
+        "steekwoorden": "sterker materiaal\nverbinding verstevigd\ntweede test geslaagd",
+        "regie": "Kijk op. Laat het resultaat zien."
+      }
+    ]
+  },
+  "acties": {
+    "pdf_bestandsnaam": "presentatiekaartjes-a7"
+  }
+}
