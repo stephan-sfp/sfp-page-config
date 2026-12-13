@@ -120,3 +120,11 @@ html:has(.sfp-held--wit,.sfp-held--foto,.sfp-held--gesplitst){scroll-behavior:au
 /* bewijsregel (3.61.0, besluit Stephan 14-11-2026): het aantal cursisten met de koppen onder de Google-score, niet ernaast; geldt voor elke held-variant */
 :root body .sfp-held p.sfp-held__bewijs:has(>.sfp-held__deelnemers){flex-direction:column;align-items:flex-start;flex-wrap:nowrap;row-gap:14px;column-gap:0}
 :root body .sfp-held p.sfp-held__bewijs:has(>.sfp-held__deelnemers)>.sfp-held__score{border-right:0;padding-right:0;margin-right:0}
+
+/* ---------- Sectiekop en de alinea eronder (3.86.2) ----------
+   Stond in nlvorm-inhoud.css en kwam daardoor alleen mee op een pagina met situaties, reviews,
+   uitkomsten, een programma of een lijst op een rij. Geldt op elke pagina met de witte held
+   (besluit Stephan 13-12-2026). Een gecentreerde alinea blijft in het midden. */
+:root:has(.sfp-held--wit) .sfp-sectie__binnen>.is-style-sfp-label+h2{margin-top:18px}
+:root:has(.sfp-held--wit) .sfp-sectie__binnen>h2+p:not([class*="is-style-"]){margin-top:18px;max-width:62ch;font-size:16px}
+:root:has(.sfp-held--wit) .sfp-sectie__binnen>h2+p.has-text-align-center:not([class*="is-style-"]){margin-left:auto;margin-right:auto}
