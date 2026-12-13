@@ -4,6 +4,13 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.86.1] - 2026-12-13
+
+### Gewijzigd
+- Lijst op een rij (Inbegrepen) terug van 16 naar 15 px. Op 16 px brak "Boek over De FASTER-methode" op DPS op een breed scherm over twee regels (besluit Stephan 13-12-2026).
+- Tabs als kaart (Over-pagina): alinea's van 17 naar 16 px, gelijk aan de gewone tab.
+- Regel onder een formulier ("Of mail naar"): vast 16 px. Hij stond op 0,9 keer de sectiemaat en was in 3.86.0 daardoor ongemerkt van 15,3 naar 14,4 px gezakt.
+
 ## [3.86.0] - 2026-12-12
 
 ### Gewijzigd

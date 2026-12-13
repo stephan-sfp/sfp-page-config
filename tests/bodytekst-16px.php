@@ -48,7 +48,9 @@ foreach ( $regels as $r ) {
     bt_check( '16px' === bt_maat( bt_css( $r[0] ), $r[1] ), $r[1] . ' is 16 px' );
 }
 $inhoud = bt_css( 'blokken/nlvorm-inhoud.css' );
-bt_check( (bool) preg_match( '~:root \.sfp-lijst--rij li\{[^}]*padding:14px 14px 14px 42px;font-size:16px~', $inhoud ), 'lijst op een rij is 16 px' );
+bt_check( (bool) preg_match( '~:root \.sfp-lijst--rij li\{[^}]*padding:14px 14px 14px 42px;font-size:15px~', $inhoud ), 'lijst op een rij blijft 15 px (3.86.1, anders breken de vakjes)' );
+bt_check( '16px' === bt_maat( bt_css( 'blokken/nlvorm-over.css' ), ':root .sfp-tabs--kaart .sfp-tabpaneel p' ), 'tabs als kaart is 16 px' );
+bt_check( false !== strpos( (string) file_get_contents( dirname( __DIR__ ) . '/includes/formulierregel.php' ), 'margin:24px 0 0;font-size:16px;' ), 'regel onder formulieren is 16 px' );
 bt_check( false !== strpos( $inhoud, 'max-width:62ch;font-size:16px}' ), 'alinea onder de sectiekop houdt 62ch' );
 bt_check( '18px' === bt_maat( bt_css( 'blokken/tabs.css' ), ':root .sfp-tabpaneel .sfp-review-kaart__tekst p' ), 'review in een tab blijft 18 px' );
 bt_check( false !== strpos( bt_css( 'blokken/review-kaart.css' ), 'font-size:21px' ), 'reviewkaart blijft 21 px' );
