@@ -4,6 +4,14 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.86.2] - 2026-12-13
+
+### Gerepareerd
+- De alinea direct onder een sectiekop is nu op elke pagina met de witte held 62 tekens breed. De regel stond in een deel van de opmaak dat alleen meekwam als de pagina ook situaties, reviews, uitkomsten, een programma of een lijst op een rij had. Zonder die blokken liep de alinea over de volle breedte, zoals op de Over-pagina van CVD en DPS (1132 px op een breed scherm). Besluit Stephan 13-12-2026.
+
+### Gewijzigd
+- De kernzin, de vraag op een kaart en de slotzin in het merkwaardenblok en de intro van de calculator breken gewoon af, zonder los woord op de laatste regel. Ze braken gebalanceerd af; branding.md zegt sinds 13-12-2026 dat alleen koppen dat doen.
+
 ## [3.86.1] - 2026-12-13
 
 ### Gewijzigd

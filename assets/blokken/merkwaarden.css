@@ -15,7 +15,7 @@
 :root .sfp-mw__held{background:var(--sfp-b-primair);color:var(--sfp-b-wit)}
 :root .sfp-mw__held .sfp-mw__binnen{display:flex;flex-direction:column;gap:16px;padding-top:48px;padding-bottom:120px}
 :root .sfp-mw .sfp-mw__titel{margin:0;padding:0;color:var(--sfp-b-wit);text-transform:uppercase;line-height:1.15;text-wrap:balance;hyphens:manual}
-:root .sfp-mw .sfp-mw__kernzin{margin:0;max-width:40ch;font-family:var(--sfp-b-tekst);font-weight:700;font-size:clamp(18px,1.5vw + 12px,24px);line-height:1.35;color:var(--sfp-b-wit);text-wrap:balance}
+:root .sfp-mw .sfp-mw__kernzin{margin:0;max-width:40ch;font-family:var(--sfp-b-tekst);font-weight:700;font-size:clamp(18px,1.5vw + 12px,24px);line-height:1.35;color:var(--sfp-b-wit);text-wrap:pretty}
 :root .sfp-mw .sfp-mw__inleiding{margin:0;max-width:66ch;color:var(--sfp-b-wit)}
 
 /* inhoud */
@@ -27,7 +27,7 @@
 :root .sfp-mw a.sfp-mw__kaart{height:100%;display:flex;flex-direction:column;gap:12px;padding:24px;background:var(--sfp-b-wit);border-top:6px solid var(--sfp-b-secundair);border-radius:var(--sfp-b-r-kaart);box-shadow:0 1px 0 var(--sfp-b-lijn-sterk);color:inherit;text-decoration:none;transition:transform .15s,box-shadow .15s}
 :root .sfp-mw a.sfp-mw__kaart:hover{transform:translateY(-3px);box-shadow:0 10px 24px var(--sfp-b-lijn-sterk)}
 :root .sfp-mw .sfp-mw__kaarttitel{font-family:var(--sfp-b-kop);font-weight:900;font-size:clamp(18px,1.5vw + 10px,22px);line-height:1.15;text-transform:uppercase;color:var(--sfp-b-primair);overflow-wrap:break-word;text-wrap:balance}
-:root .sfp-mw .sfp-mw__vraag{flex-grow:1;font-weight:700;font-size:18px;line-height:1.4;color:var(--sfp-b-primair);text-wrap:balance}
+:root .sfp-mw .sfp-mw__vraag{flex-grow:1;font-weight:700;font-size:18px;line-height:1.4;color:var(--sfp-b-primair);text-wrap:pretty}
 :root .sfp-mw .sfp-mw__link{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:44px;font-family:var(--sfp-b-tekst);font-weight:700;font-size:16px;color:var(--sfp-b-tekstlink);text-decoration:underline;text-decoration-color:currentColor;text-decoration-thickness:2px;text-underline-offset:4px}
 :root .sfp-mw a.sfp-mw__kaart:hover .sfp-mw__link{text-decoration-color:currentColor;text-decoration-thickness:3px}
 :root .sfp-mw .sfp-mw__link svg{flex:none}
@@ -47,7 +47,7 @@
 
 /* slot: zin die naar de actie leidt, één knop */
 :root .sfp-mw .sfp-mw__slot{display:flex;flex-direction:column;align-items:flex-start;gap:20px}
-:root .sfp-mw .sfp-mw__slotzin{margin:0;font-weight:700;font-size:18px;line-height:1.4;color:var(--sfp-b-primair);text-wrap:balance}
+:root .sfp-mw .sfp-mw__slotzin{margin:0;font-weight:700;font-size:18px;line-height:1.4;color:var(--sfp-b-primair);text-wrap:pretty}
 :root .sfp-mw a.sfp-mw__knop{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:12px 24px;background:var(--sfp-b-links);color:var(--sfp-b-knoptekst);border-radius:var(--sfp-b-r-knop);font-family:var(--sfp-b-kop);font-weight:900;font-size:16px;line-height:1.2;text-transform:uppercase;letter-spacing:.02em;text-decoration:none}
 :root .sfp-mw a.sfp-mw__knop:hover{background:var(--sfp-b-hover);color:var(--sfp-b-knoptekst)}
 
