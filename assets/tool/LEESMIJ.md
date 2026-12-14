@@ -24,6 +24,14 @@ Een generator met `"variant": "printkaarten"` heeft geen stappen en geen uitvoer
 - Meting: `start` bij de eerste handeling (van de motor) en `download_pdf` na een gelukte export. Geen `stap` en geen `afgerond`.
 - Vaste teksten: `tool_pk_*` in `includes/artikel-teksten.php` (nl, en, pt), alleen meegestuurd op de pagina van de kaartmaker (`sfpPrintkaartenConfig`). De beschrijving kan ze per tool vervangen met `teksten`.
 
+### Indeling van de kaartmaker (sinds 3.88.0)
+
+- Eén beslissing, in `indeling()` in `printkaarten.js`: breed vanaf 881 px beschikbare breedte van het artikel (staat de tool in een artikel: van de tool zelf), anders smal. Het script zet `sfp-pk--breed` of `sfp-pk--smal` en verplaatst het ene voorbeeld; in de opmaak beslist geen breedteregel mee.
+- Breed: invoer links, voorbeeld rechts en vastgezet onder de sitekop. Smal: kaartnummers, kaart, tabjes met één veld, uitklap Volgorde en verwijderen, download.
+- Typen (`sfp-pk--typen`): alleen op een aanraakscherm met een veld actief en weinig hoogte. Bij minder dan 435 px hoogte toont het voorbeeld de uitsnede van het actieve veld (`sfp-pk--uitsnede`).
+- Past de tekst niet, dan toont het smalle scherm de laatste passende versie. Die staat alleen in het geheugen van het tabblad.
+
+
 ## Hulptegel bij een keuze (sinds 3.27.0)
 
 Een keuzeveld in de kaartweergave kan naast de opties een hulptegel krijgen. Zet bij het veld `"hulp": "What is the difference?"` en bij de opties een `uitleg`. De motor tekent dan een extra tegel met een vraagteken; die opent een paneel onder de tegels met per optie de uitleg, en toont die uitleg niet meer in de tegels zelf. Tikken, Enter en spatie openen en sluiten het paneel, Escape sluit het. De tegel is geen keuze en telt niet mee. Zonder `hulp` verandert er niets.

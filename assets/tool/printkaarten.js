@@ -27,6 +27,10 @@
 	var VASTE = PK.teksten || {};
 	var VELDEN = [ 'titel', 'steekwoorden', 'regie' ];
 	var LENGTE = { titel: 240, steekwoorden: 1500, regie: 300 };
+	/* Het eerste omslagpunt: vanaf deze breedte passen invoer en voorbeeld naast elkaar. */
+	var OMSLAG = 881;
+	/* De strook van de kaart per veld (begin en hoogte in mm), voor het voorbeeld boven het toetsenbord. */
+	var UITSNEDE = { titel: [ 0, 23 ], steekwoorden: [ 22, 36 ], regie: [ 57, 17 ] };
 
 	var ICOON = {
 		plus: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>',
@@ -100,31 +104,44 @@
 
 		var aantal = el( 'span', { class: 'sfp-pk__aantal' } );
 		var lijst = el( 'div', { class: 'sfp-pk__lijst', role: 'group', 'aria-label': tx( 'tool_pk_kies' ) } );
-		var toevoegen = el( 'button', { type: 'button', class: 'sfp-pk__knop', onclick: voegToe }, [ el( 'span', { class: 'sfp-pk__icoon', html: ICOON.plus } ), tx( 'tool_pk_toevoegen' ) ] );
+		var toevoegen = el( 'button', { type: 'button', class: 'sfp-pk__knop sfp-pk__knop--erbij', 'aria-label': tx( 'tool_pk_toevoegen' ), onclick: voegToe }, [ el( 'span', { class: 'sfp-pk__icoon', html: ICOON.plus } ), el( 'span', { class: 'sfp-pk__knoptekst', text: tx( 'tool_pk_toevoegen' ) } ) ] );
 		var actiefKop = el( 'h3', { class: 'sfp-pk__subkop', id: pid + 'actief' } );
 		var bericht = el( 'div', { class: 'sfp-pk__bericht', role: 'status', 'aria-live': 'polite' } );
 
 		var veld = {};
 		var foutVan = {};
+		var tellerVan = {};
+		var rijVan = {};
+		var tabVan = {};
+		/* Het veld dat op een smal scherm open staat (3.88.0). Begint bij de steekwoorden. */
+		var deel = 'steekwoorden';
+		var smal = false;
+		var typen = false;
+		var uitsnede = false;
 		function maakVeld( sleutel, soort, rijen ) {
 			var id = pid + sleutel;
-			var attrs = { id: id, class: 'sfp-tool__veld sfp-pk__veld', maxlength: String( LENGTE[ sleutel ] ), autocomplete: 'off', 'aria-describedby': id + '-hulp ' + id + '-fout' };
+			var attrs = { id: id, class: 'sfp-tool__veld sfp-pk__veld', maxlength: String( LENGTE[ sleutel ] ), autocomplete: 'off', 'aria-describedby': id + '-hulp ' + id + '-teller ' + id + '-fout' };
 			if ( 'textarea' === soort ) { attrs.rows = String( rijen ); } else { attrs.type = 'text'; }
 			if ( 'steekwoorden' === sleutel ) { attrs.required = true; attrs[ 'aria-required' ] = 'true'; }
 			veld[ sleutel ] = el( soort, attrs );
 			foutVan[ sleutel ] = el( 'p', { class: 'sfp-pk__fout', id: id + '-fout', hidden: true } );
+			tellerVan[ sleutel ] = el( 'span', { class: 'sfp-pk__teller', id: id + '-teller' } );
+			/* Het veld met de cursor is het open veld; met het toetsenbord erbij schuift de indeling in elkaar. */
+			veld[ sleutel ].addEventListener( 'focus', function () { deel = sleutel; tekenDeel(); indeling(); } );
+			veld[ sleutel ].addEventListener( 'blur', function () { window.setTimeout( indeling, 90 ); } );
 			veld[ sleutel ].addEventListener( 'input', function () {
 				kaarten[ actief ][ sleutel ] = veld[ sleutel ].value;
 				raak();
 				tekenUitkomst();
 				tekenTab( actief );
 			} );
-			return el( 'div', { class: 'sfp-pk__rij' }, [
+			rijVan[ sleutel ] = el( 'div', { class: 'sfp-pk__rij', id: id + '-rij' }, [
 				el( 'label', { class: 'sfp-tool__label', for: id }, [ tx( 'tool_pk_' + sleutel ), 'steekwoorden' === sleutel ? null : ' ', 'steekwoorden' === sleutel ? null : el( 'span', { class: 'sfp-tool__hint', text: tx( 'tool_optioneel' ) } ) ] ),
 				veld[ sleutel ],
-				el( 'p', { class: 'sfp-pk__hulp', id: id + '-hulp', text: tx( 'tool_pk_' + sleutel + '_hulp' ) } ),
+				el( 'div', { class: 'sfp-pk__onder' }, [ el( 'p', { class: 'sfp-pk__hulp', id: id + '-hulp', text: tx( 'tool_pk_' + sleutel + '_hulp' ) } ), tellerVan[ sleutel ] ] ),
 				foutVan[ sleutel ]
 			] );
+			return rijVan[ sleutel ];
 		}
 		var rijen = [ maakVeld( 'titel', 'input' ), maakVeld( 'steekwoorden', 'textarea', 4 ), maakVeld( 'regie', 'textarea', 2 ) ];
 
@@ -134,6 +151,9 @@
 
 		var voorbeeld = el( 'div', { class: 'sfp-pk__voorbeeld' } );
 		var past = el( 'p', { class: 'sfp-pk__past', role: 'status', 'aria-live': 'polite' } );
+		var onder = el( 'p', { class: 'sfp-pk__onderschrift', hidden: true } );
+		/* Per kaart de laatste invoer die paste (alleen in het geheugen van dit tabblad). */
+		var laatstGoed = new WeakMap();
 		var som = el( 'p', { class: 'sfp-pk__som', id: pid + 'som' } );
 		var controle = el( 'div', { class: 'sfp-pk__controle', id: pid + 'controle', role: 'status', 'aria-live': 'polite', tabindex: '-1', hidden: true } );
 		var download = el( 'button', { type: 'button', class: 'sfp-pk__knop sfp-pk__knop--download', 'aria-describedby': pid + 'som ' + pid + 'controle', onclick: maakPdf }, [ el( 'span', { class: 'sfp-pk__icoon', html: ICOON.pdf } ), tx( 'tool_pk_download' ) ] );
@@ -143,6 +163,7 @@
 		var beeld = el( 'section', { class: 'sfp-pk__beeld', 'aria-labelledby': pid + 'kop-beeld' }, [
 			el( 'div', { class: 'sfp-pk__top' }, [ el( 'h2', { class: 'sfp-pk__kop', id: pid + 'kop-beeld', text: tx( 'tool_pk_voorbeeld_kop' ) } ), el( 'span', { class: 'sfp-pk__maat', text: tx( 'tool_pk_formaat' ) } ) ] ),
 			voorbeeld,
+			onder,
 			past
 		] );
 		var uitleg = el( 'div', { class: 'sfp-pk__uitleg' }, [
@@ -150,19 +171,34 @@
 			el( 'p', { text: tx( 'tool_pk_volgorde_1' ) } ),
 			el( 'p', { text: tx( 'tool_pk_volgorde_2' ) } )
 		] );
-		var kolommen = el( 'div', { class: 'sfp-pk__kolommen' }, [
-			el( 'section', { class: 'sfp-pk__invoer', 'aria-labelledby': pid + 'kop-invoer' }, [
-				el( 'div', { class: 'sfp-pk__top' }, [ el( 'h2', { class: 'sfp-pk__kop', id: pid + 'kop-invoer', text: tx( 'tool_pk_kaarten_kop' ) } ), aantal ] ),
-				cfg.start ? el( 'p', { class: 'sfp-pk__start', text: cfg.start } ) : null,
-				el( 'div', { class: 'sfp-pk__keuze' }, [ lijst, toevoegen ] ),
-				el( 'div', { class: 'sfp-pk__bewerk', role: 'group', 'aria-labelledby': pid + 'actief' }, [
-					el( 'div', { class: 'sfp-pk__top sfp-pk__top--actief' }, [ actiefKop, el( 'span', { class: 'sfp-pk__maat', text: geo.breedte + ' × ' + geo.hoogte + ' mm' } ) ] )
-				].concat( rijen ).concat( [ el( 'div', { class: 'sfp-pk__kaartacties' }, [ eerder, later, verwijder ] ) ] ) ),
-				bericht
-			] ),
-			beeld,
-			uitleg
+		/* Smal scherm (3.88.0): drie tabjes kiezen het ene veld dat open staat; met het toetsenbord erbij een smalle kop met Klaar. Op een breed scherm staan ze uit. */
+		var tabrij = el( 'div', { class: 'sfp-pk__tabs', role: 'group', 'aria-label': tx( 'tool_pk_veld_kies' ) }, VELDEN.map( function ( v ) {
+			tabVan[ v ] = el( 'button', { type: 'button', class: 'sfp-pk__veldtab', 'aria-pressed': 'false', 'aria-controls': pid + v + '-rij', onclick: function () { kiesDeel( v ); } }, [ tx( 'tool_pk_' + v ) ] );
+			/* Een tik op een tabje mag het toetsenbord niet sluiten. */
+			tabVan[ v ].addEventListener( 'pointerdown', function ( e ) { if ( typt() ) { e.preventDefault(); } } );
+			return tabVan[ v ];
+		} ) );
+		var typNaam = el( 'strong', { class: 'sfp-pk__typnaam' } );
+		var typkop = el( 'div', { class: 'sfp-pk__typkop' }, [ typNaam, el( 'button', { type: 'button', class: 'sfp-pk__foutlink sfp-pk__klaar', text: tx( 'tool_pk_klaar_knop' ), onclick: klaar } ) ] );
+		var meer = el( 'details', { class: 'sfp-pk__meer' }, [
+			el( 'summary', { class: 'sfp-pk__meerkop', text: tx( 'tool_pk_meer' ) } ),
+			el( 'p', { class: 'sfp-pk__meeruitleg', text: tx( 'tool_pk_volgorde_1' ) } ),
+			el( 'div', { class: 'sfp-pk__kaartacties' }, [ eerder, later, verwijder ] )
 		] );
+		var invoer = el( 'section', { class: 'sfp-pk__invoer', 'aria-labelledby': pid + 'kop-invoer' }, [
+			el( 'div', { class: 'sfp-pk__top sfp-pk__top--kaarten' }, [ el( 'h2', { class: 'sfp-pk__kop', id: pid + 'kop-invoer', text: tx( 'tool_pk_kaarten_kop' ) } ), aantal ] ),
+			cfg.start ? el( 'p', { class: 'sfp-pk__start', text: cfg.start } ) : null,
+			el( 'div', { class: 'sfp-pk__keuze' }, [ lijst, toevoegen ] ),
+			typkop,
+			tabrij,
+			el( 'div', { class: 'sfp-pk__bewerk', role: 'group', 'aria-labelledby': pid + 'actief' }, [
+				el( 'div', { class: 'sfp-pk__top sfp-pk__top--actief' }, [ actiefKop, el( 'span', { class: 'sfp-pk__maat', text: geo.breedte + ' × ' + geo.hoogte + ' mm' } ) ] )
+			].concat( rijen ) ),
+			meer,
+			bericht
+		] );
+		var kolommen = el( 'div', { class: 'sfp-pk__kolommen' }, [ invoer, beeld, uitleg ] );
+		var pk = el( 'div', { class: 'sfp-pk' }, [ laden, opnieuw, werk ] );
 		werk.appendChild( kolommen );
 		werk.appendChild( el( 'section', { class: 'sfp-pk__vel', 'aria-labelledby': pid + 'kop-vel' }, [
 			el( 'div', { class: 'sfp-pk__veltekst' }, [
@@ -199,12 +235,26 @@
 			knop.classList.toggle( 'is-fout', ! geldig );
 			knop.setAttribute( 'aria-label', tabLabel( i, geldig ) );
 		}
+		function typt() {
+			var a = document.activeElement;
+			return !! a && ( a === veld.titel || a === veld.steekwoorden || a === veld.regie );
+		}
+		function tekenDeel() {
+			VELDEN.forEach( function ( v ) {
+				tabVan[ v ].setAttribute( 'aria-pressed', v === deel ? 'true' : 'false' );
+				rijVan[ v ].classList.toggle( 'is-open', v === deel );
+			} );
+			typNaam.textContent = naam( actief ) + ' • ' + veldnaam( deel );
+		}
 		function tekenLijst() {
 			while ( lijst.firstChild ) { lijst.removeChild( lijst.firstChild ); }
 			kaarten.forEach( function ( kaart, i ) {
 				var geldig = motor.opmaak( kaart ).geldig;
-				lijst.appendChild( el( 'button', { type: 'button', class: 'sfp-pk__tab' + ( geldig ? '' : ' is-fout' ), 'aria-pressed': i === actief ? 'true' : 'false', 'aria-label': tabLabel( i, geldig ), onclick: function () { kies( i, 'titel' ); } }, [ ( i < 9 ? '0' : '' ) + ( i + 1 ) ] ) );
+				lijst.appendChild( el( 'button', { type: 'button', class: 'sfp-pk__tab' + ( geldig ? '' : ' is-fout' ), 'aria-pressed': i === actief ? 'true' : 'false', 'aria-label': tabLabel( i, geldig ), onclick: function () { kies( i, smal ? null : 'titel' ); if ( smal && lijst.children[ i ] ) { lijst.children[ i ].focus( { preventScroll: true } ); } } }, [ ( i < 9 ? '0' : '' ) + ( i + 1 ) ] ) );
 			} );
+			/* Op een smal scherm schuift de rij met nummers; de gekozen kaart komt in het midden. */
+			var gekozen = lijst.children[ actief ];
+			if ( gekozen && lijst.scrollWidth > lijst.clientWidth ) { lijst.scrollLeft += gekozen.getBoundingClientRect().left - lijst.getBoundingClientRect().left - lijst.clientWidth / 2 + gekozen.offsetWidth / 2; }
 			aantal.textContent = tx( 1 === kaarten.length ? 'tool_pk_aantal_een' : 'tool_pk_aantal_meer', kaarten.length );
 			toevoegen.disabled = kaarten.length >= max;
 		}
@@ -222,9 +272,30 @@
 			var kaart = kaarten[ actief ];
 			var l = motor.opmaak( kaart );
 			/* De SVG komt uit de kaartmotor; alle tekst van de bezoeker is daar omgezet naar entiteiten. */
-			voorbeeld.innerHTML = motor.svg( kaart, actief, kaarten.length );
+			var bron = kaart, onderschrift = '', plaats = false;
+			if ( l.geldig ) { laatstGoed.set( kaart, { titel: kaart.titel, steekwoorden: kaart.steekwoorden, regie: kaart.regie } ); }
+			else if ( smal ) {
+				/* Smal: het voorbeeld blijft een kaart, even groot. Een lege kaart toont waar de steekwoorden komen; een tekst die niet past toont de laatste versie die wel paste, met een regel erbij. De melding zelf staat bij het veld. */
+				if ( 1 === l.fouten.length && 'leeg' === l.fouten[ 0 ].code ) { bron = { titel: kaart.titel, steekwoorden: tx( 'tool_pk_plaats' ), regie: kaart.regie }; plaats = true; }
+				else if ( laatstGoed.has( kaart ) ) { bron = laatstGoed.get( kaart ); onderschrift = tx( 'tool_pk_laatst' ); }
+			}
+			var toont = bron === kaart ? l : motor.opmaak( bron );
+			voorbeeld.innerHTML = motor.svg( bron, actief, kaarten.length );
+			if ( plaats && toont.geldig ) {
+				Array.prototype.forEach.call( voorbeeld.querySelectorAll( 'text' ), function ( t ) { if ( t.textContent === bron.steekwoorden ) { t.style.opacity = '.45'; } } );
+			}
+			past.hidden = false;
+			/* Bij weinig ruimte boven het toetsenbord alleen de strook van het open veld, uit dezelfde tekening: dezelfde regels als in de pdf. */
+			var vlak = uitsnede && toont.geldig ? UITSNEDE[ deel ] : null;
+			var tekening = voorbeeld.firstChild;
+			if ( vlak && tekening && tekening.setAttribute ) { tekening.setAttribute( 'viewBox', '0 ' + vlak[ 0 ] + ' ' + geo.breedte + ' ' + vlak[ 1 ] ); }
+			voorbeeld.style.setProperty( '--pk-vlak', String( vlak ? vlak[ 1 ] : geo.hoogte ) );
 			VELDEN.forEach( function ( v ) {
 				var meldingen = l.fouten.filter( function ( f ) { return f.veld === v; } ).map( function ( f ) { return f.tekst; } );
+				tellerVan[ v ].textContent = tx( 'tool_pk_teller', l.telling[ v ].gebruikt, l.telling[ v ].max );
+				tellerVan[ v ].classList.toggle( 'is-fout', meldingen.length > 0 );
+				tabVan[ v ].classList.toggle( 'is-fout', meldingen.length > 0 );
+				tabVan[ v ].setAttribute( 'aria-label', veldnaam( v ) + ( meldingen.length ? ', ' + tx( 'tool_pk_tab_fout' ) : '' ) );
 				veld[ v ].setAttribute( 'aria-invalid', meldingen.length ? 'true' : 'false' );
 				foutVan[ v ].textContent = meldingen.join( ' ' );
 				foutVan[ v ].hidden = ! meldingen.length;
@@ -232,6 +303,8 @@
 			past.classList.toggle( 'is-goed', l.geldig );
 			past.classList.toggle( 'is-fout', ! l.geldig );
 			past.textContent = l.geldig ? tx( 'tool_pk_past', l.telling.steekwoorden.gebruikt, l.telling.steekwoorden.max ) : tx( 'tool_pk_past_niet' );
+			onder.textContent = onderschrift;
+			onder.hidden = ! onderschrift;
 			var fout = ongeldige();
 			while ( controle.firstChild ) { controle.removeChild( controle.firstChild ); }
 			controle.hidden = ! fout.length;
@@ -253,6 +326,7 @@
 			tekenLijst();
 			VELDEN.forEach( function ( v ) { veld[ v ].value = kaarten[ actief ][ v ]; } );
 			actiefKop.textContent = naam( actief );
+			tekenDeel();
 			eerder.disabled = 0 === actief;
 			later.disabled = actief === kaarten.length - 1;
 			verwijder.disabled = 1 === kaarten.length;
@@ -262,16 +336,31 @@
 		/* ---- Handelingen ---- */
 		function kies( i, focus ) {
 			actief = Math.max( 0, Math.min( kaarten.length - 1, i ) );
+			/* Een melding die naar een veld wijst, opent dat veld ook als het op een smal scherm dicht staat. */
+			if ( focus && veld[ focus ] ) { deel = focus; }
 			tekenAlles();
 			if ( focus && veld[ focus ] ) { veld[ focus ].focus(); }
+		}
+		function kiesDeel( v ) {
+			deel = v;
+			tekenDeel();
+			if ( smal ) { veld[ v ].focus( { preventScroll: true } ); }
+			indeling();
+			tekenUitkomst();
+		}
+		function klaar() {
+			if ( typt() ) { document.activeElement.blur(); }
+			indeling();
+			if ( window.requestAnimationFrame ) { window.requestAnimationFrame( function () { if ( pk.scrollIntoView ) { pk.scrollIntoView( { block: 'start' } ); } } ); }
 		}
 		function voegToe() {
 			if ( kaarten.length >= max ) { return; }
 			kaarten.push( leeg() );
 			actief = kaarten.length - 1;
+			if ( smal ) { deel = 'steekwoorden'; }
 			raak();
 			tekenAlles();
-			veld.titel.focus();
+			veld[ smal ? deel : 'titel' ].focus();
 			zeg( tx( 'tool_pk_toegevoegd' ) );
 		}
 		function verplaats( delta ) {
@@ -307,7 +396,7 @@
 			weg = null;
 			raak();
 			tekenAlles();
-			veld.titel.focus();
+			if ( smal ) { if ( lijst.children[ actief ] ) { lijst.children[ actief ].focus( { preventScroll: true } ); } } else { veld.titel.focus(); }
 			zeg( tx( 'tool_pk_teruggezet' ) );
 		}
 		function maakPdf() {
@@ -347,23 +436,71 @@
 			return s.replace( /\.pdf$/i, '' ).replace( /[^a-zA-Z0-9_-]+/g, '-' ).replace( /^-+|-+$/g, '' ) || 'kaartjes';
 		}
 
-		/* ---- Het voorbeeld in de zijkolom ---- */
-		function zijkolom() {
-			var artikel = tool.wortel.closest ? tool.wortel.closest( '.sfp-artikel' ) : null;
-			var plek = artikel ? artikel.querySelector( '[data-sfp-pk-zij]' ) : null;
-			if ( ! plek || ! window.matchMedia ) { return; }
-			/* Dezelfde klasse als de tool, zodat het voorbeeld daar dezelfde opmaak houdt. */
-			var houder = el( 'div', { class: 'sfp-pk sfp-pk--zij' } );
-			plek.appendChild( houder );
-			/* Onder deze breedte verbergt de artikelopmaak de zijkolom; dan staat het voorbeeld weer onder de invoer. */
-			var breed = window.matchMedia( '(min-width:1025px)' );
-			function zet() {
-				if ( breed.matches ) { houder.appendChild( beeld ); }
-				else { kolommen.insertBefore( beeld, uitleg ); }
-				tool.wortel.classList.toggle( 'sfp-tool--pk-zij', breed.matches );
+		/* ---- De indeling: breed of smal ---- */
+		/*
+		 * Eén plek beslist, op de ruimte voor beide kolommen samen: de breedte van het hele artikel
+		 * (op de pagina van de tool) of van de tool zelf (ergens anders), niet die van de leeskolom.
+		 * Vanaf 881 px: invoer links, voorbeeld rechts en vast in beeld. Tot en met 880 px: nummers,
+		 * kaart, tabjes en één veld onder elkaar. Geen mediaregel doet hieraan mee, zodat het
+		 * voorbeeld nooit tussen twee grenzen verdwijnt of dubbel staat.
+		 */
+		var artikel = null, plek = null, houder = null, kader = null;
+		function kopHoogte() {
+			var v = parseFloat( window.getComputedStyle( document.documentElement ).getPropertyValue( '--sfp-art-kop-offset' ) );
+			return v > 0 ? v : 0;
+		}
+		function indeling() {
+			if ( ! kader ) { return; }
+			var breed = kader.clientWidth >= OMSLAG;
+			var was = { smal: smal, typen: typen, uitsnede: uitsnede };
+			smal = ! breed;
+			/* Het voorbeeld heeft precies één plek: de zijkolom, de tweede kolom van de tool of, smal, boven de tabjes. */
+			var doel = smal ? invoer : ( houder || kolommen );
+			var voor = smal ? tabrij : ( houder ? null : uitleg );
+			if ( beeld.parentNode !== doel || beeld.nextSibling !== voor ) { doel.insertBefore( beeld, voor ); }
+			if ( artikel ) { artikel.classList.toggle( 'sfp-artikel--pk-breed', breed && !! houder ); }
+			pk.classList.toggle( 'sfp-pk--breed', breed );
+			pk.classList.toggle( 'sfp-pk--smal', smal );
+			pk.classList.toggle( 'sfp-pk--zijkolom', breed && !! houder );
+			if ( breed ) { meer.open = true; } else if ( ! was.smal ) { meer.open = false; }
+			/* Met het schermtoetsenbord erbij: alleen kaart, tabjes en veld, passend in wat er van het scherm over is. */
+			var zicht = window.visualViewport;
+			var hoogte = Math.round( zicht ? zicht.height : window.innerHeight ) - kopHoogte();
+			/* Alleen waar een vinger de aanwijzer is: daar komt een schermtoetsenbord. Met een gewoon toetsenbord (ook ingezoomd op een laag venster) blijft alles staan, zodat Tab de uitklap en de download bereikt. */
+			var aanraak = !! window.matchMedia && window.matchMedia( '(pointer:coarse)' ).matches;
+			typen = smal && aanraak && typt() && hoogte < 720;
+			uitsnede = typen && hoogte < 435;
+			pk.classList.toggle( 'sfp-pk--typen', typen );
+			pk.classList.toggle( 'sfp-pk--uitsnede', uitsnede );
+			if ( typen ) {
+				var vlak = uitsnede ? UITSNEDE[ deel ][ 1 ] : geo.hoogte;
+				var breedte = Math.min( 380, Math.max( uitsnede ? 234 : 265, Math.floor( ( hoogte - 247 ) * geo.breedte / vlak ) ) );
+				pk.style.setProperty( '--pk-kaartbreedte', breedte + 'px' );
+				pk.style.setProperty( '--pk-rest', Math.max( 64, hoogte - 141 - Math.min( breedte, invoer.clientWidth ) * vlak / geo.breedte ) + 'px' );
 			}
-			if ( breed.addEventListener ) { breed.addEventListener( 'change', zet ); } else if ( breed.addListener ) { breed.addListener( zet ); }
-			zet();
+			if ( motor && ( was.smal !== smal || was.typen !== typen || was.uitsnede !== uitsnede || uitsnede ) ) { tekenUitkomst(); }
+			if ( typen && window.requestAnimationFrame ) { window.requestAnimationFrame( lijnUit ); }
+		}
+		/* Kaart, tabjes en veld bovenaan het zichtbare deel, onder een vaste sitekop. Niet als de bezoeker heeft ingezoomd. */
+		function lijnUit() {
+			var zicht = window.visualViewport;
+			if ( ! typen || ! typt() || ( zicht && zicht.scale > 1.05 ) ) { return; }
+			var dy = typkop.getBoundingClientRect().top - ( zicht ? zicht.offsetTop : 0 ) - kopHoogte() - 3;
+			if ( Math.abs( dy ) > 3 ) { window.scrollBy( 0, dy ); }
+		}
+		function zetIndeling() {
+			artikel = tool.wortel.closest ? tool.wortel.closest( '.sfp-artikel' ) : null;
+			plek = artikel ? artikel.querySelector( '[data-sfp-pk-zij]' ) : null;
+			if ( plek ) {
+				/* Dezelfde klasse als de tool, zodat het voorbeeld daar dezelfde opmaak houdt. */
+				houder = el( 'div', { class: 'sfp-pk sfp-pk--zij' } );
+				plek.appendChild( houder );
+			}
+			kader = plek ? artikel : tool.wortel;
+			if ( 'function' === typeof window.ResizeObserver ) { new window.ResizeObserver( indeling ).observe( kader ); }
+			window.addEventListener( 'resize', indeling );
+			if ( window.visualViewport ) { window.visualViewport.addEventListener( 'resize', indeling ); }
+			indeling();
 		}
 
 		/* ---- Starten ---- */
@@ -388,7 +525,7 @@
 				tekenAlles();
 				laden.hidden = true;
 				werk.hidden = false;
-				if ( ! zijGezet ) { zijGezet = true; zijkolom(); }
+				if ( ! zijGezet ) { zijGezet = true; zetIndeling(); }
 			} ).catch( function () {
 				laden.textContent = tx( 'tool_pk_laden_fout' );
 				laden.classList.add( 'is-fout' );
@@ -399,7 +536,7 @@
 		return {
 			start: function () {
 				tool.app.classList.add( 'sfp-tool__app--pk' );
-				tool.app.appendChild( el( 'div', { class: 'sfp-pk' }, [ laden, opnieuw, werk ] ) );
+				tool.app.appendChild( pk );
 				window.addEventListener( 'beforeunload', function ( e ) {
 					if ( gewijzigd ) { e.preventDefault(); e.returnValue = ''; }
 				} );
