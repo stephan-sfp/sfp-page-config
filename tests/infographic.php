@@ -127,8 +127,12 @@ $html = sfp_page_config_infographic_kaart( $kaal );
 ig_check( false === strpos( $html, 'sfp-ig-kaart__ballon' ), 'zonder uitspraak geen ballon' );
 ig_check( false !== strpos( $html, 'functionerings&shy;gesprek' ), 'afbreekplek in een lange titel' );
 ig_check( false !== strpos( $html, 'Bekijk de infographic' ), 'standaardtekst voor de pijllink' );
-ig_check( false === strpos( $html, '--sfp-ig-punt' ), 'zonder eigen punt de standaardplek' );
-ig_check( false !== strpos( sfp_page_config_infographic_kaart( $ig ), 'style="--sfp-ig-punt:33%"' ), 'eigen plek van de punt van de ballon' );
+ig_check( false === strpos( $html, '--sfp-ig-spreker' ) && false === strpos( $html, 'sfp-ig-kaart--spreker' ), 'zonder plek van de spreker de standaardplek' );
+ig_check( false !== strpos( sfp_page_config_infographic_kaart( $ig ), 'class="sfp-ig-kaart sfp-ig-kaart--spreker"' ) && false !== strpos( sfp_page_config_infographic_kaart( $ig ), 'style="--sfp-ig-spreker:33"' ), 'plek van de spreker gaat als getal naar de opmaak' );
+$css_ig = file_get_contents( dirname( __DIR__ ) . '/assets/infographic.css' );
+ig_check( false === strpos( $css_ig, '--sfp-ig-punt' ), 'de oude punt per ballon is weg uit de opmaak' );
+ig_check( 4 === substr_count( $css_ig, '.sfp-ig--meer .sfp-ig__binnen{--ig-scene:' ) && 4 === substr_count( $css_ig, '.sfp-ig--een .sfp-ig__binnen{--ig-scene:' ), 'breedte van de illustratie per weergave en schermbreedte vastgelegd' );
+ig_check( false !== strpos( $css_ig, 'repeat(2,minmax(0,1fr))' ) && false !== strpos( $css_ig, ".sfp-ig--meer .sfp-ig-rek{grid-template-columns:minmax(0,1fr)}" ), 'twee kolommen op een computer, één op een telefoon' );
 
 // ---------- De zelfstandige pagina ----------
 $pagina = sfp_page_config_infographic_render_pagina( $ig );

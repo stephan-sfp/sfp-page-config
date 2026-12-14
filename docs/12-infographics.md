@@ -25,7 +25,7 @@ Het onderdeel staat per site aan of uit in SFP Beheer, Onderdelen, Infographics.
 | Veld | Waar het verschijnt |
 |---|---|
 | Uitspraak in de tekstballon | Boven het kaartbeeld, en op de kaart in een artikel. Leeg: geen ballon. |
-| Plek van de punt van de ballon | Procent vanaf links, zodat de punt naar de spreker wijst. |
+| Plek van de spreker in de illustratie | Procent vanaf links: waar het hoofd van de spreker staat (0 links, 50 midden, 100 rechts). De punt van de ballon wijst daar vanzelf naartoe, op elk scherm en bij elke uitspraak. |
 | Tekst van de pijllink | Onder in de kaart. |
 | Kop op de eigen pagina | De H1, een korte vraag. Leeg: de titel. |
 | Introductie | Eén korte alinea onder de kop. |

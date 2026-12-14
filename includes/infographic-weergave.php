@@ -85,7 +85,10 @@ function sfp_page_config_infographic_kaart( array $ig ) {
         return sfp_page_config_infographic_tekst( $sleutel, $ig['taal'] );
     };
     $pijl = '' !== $ig['pijl'] ? $ig['pijl'] : $t( 'bekijk' );
-    $punt = '' !== $ig['punt'] ? ' style="--sfp-ig-punt:' . (int) $ig['punt'] . '%"' : '';
+    // De plek van de spreker in de illustratie (procent vanaf links). De opmaak rekent
+    // daaruit de punt van de ballon, los van de lengte van de uitspraak en de schermbreedte.
+    $spreker = '' !== $ig['punt'];
+    $punt    = $spreker ? ' style="--sfp-ig-spreker:' . (int) $ig['punt'] . '"' : '';
 
     // Altijd een scène-element, ook leeg: de vier rijen van het raster blijven dan gelijk.
     $scene = '<div class="sfp-ig-kaart__scene"></div>';
@@ -96,7 +99,7 @@ function sfp_page_config_infographic_kaart( array $ig ) {
             . '</div>';
     }
 
-    return '<a class="sfp-ig-kaart" id="ig-' . esc_attr( $ig['slug'] ) . '" href="' . esc_url( $ig['url'] ) . '"' . $punt . '>'
+    return '<a class="sfp-ig-kaart' . ( $spreker ? ' sfp-ig-kaart--spreker' : '' ) . '" id="ig-' . esc_attr( $ig['slug'] ) . '" href="' . esc_url( $ig['url'] ) . '"' . $punt . '>'
         . $scene
         . '<div class="sfp-ig-kaart__tekst">'
         // Semantisch een H2, in de maat van een H3 (branding.md, Groottes: kaarttitel).

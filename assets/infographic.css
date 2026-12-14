@@ -54,7 +54,9 @@ html:has(body.sfp-ig-pagina),body.sfp-ig-pagina{overflow-x:clip!important}
 :root .sfp-ig .sfp-ig-kaart:hover{box-shadow:0 10px 24px var(--ig-haar);transform:translateY(-2px)}
 :root .sfp-ig .sfp-ig-kaart__scene{display:flex;flex-direction:column;align-items:center;min-width:0}
 :root .sfp-ig .sfp-ig-kaart__ballon{position:relative;margin:0 auto 15px 3%;padding:10px 15px;border-radius:6px;background:var(--ig-ballon);color:var(--ig-h);font-weight:700;font-size:clamp(15px,1.92cqw,19px);line-height:1.3;text-wrap:balance}
-:root .sfp-ig .sfp-ig-kaart__ballon::after{content:"";position:absolute;left:var(--sfp-ig-punt,min(43%,9cqw));top:calc(100% - 1px);width:19px;height:18px;background:var(--ig-ballon);clip-path:polygon(58% 100%,0 0,100% 0)}
+:root .sfp-ig .sfp-ig-kaart__ballon::after{content:"";position:absolute;left:min(43%,9cqw);top:calc(100% - 1px);width:19px;height:18px;background:var(--ig-ballon);clip-path:polygon(58% 100%,0 0,100% 0)}
+/* Eén kaart: de ballon begint op --ig-inspring procent van de illustratie; de tip van de punt zit 11 px rechts van zijn linkerkant. */
+:root .sfp-ig--een .sfp-ig-kaart--spreker .sfp-ig-kaart__ballon::after{left:clamp(4px,calc((var(--sfp-ig-spreker) - var(--ig-inspring)) * var(--ig-scene) / 100 - 11px),calc(100% - 25px))}
 :root .sfp-ig .sfp-ig-kaart__beeld{display:block;width:100%;aspect-ratio:3/2}
 :root .sfp-ig .sfp-ig-kaart__beeld img{display:block;width:100%;height:100%;object-fit:contain;border-radius:0;box-shadow:none}
 :root .sfp-ig .sfp-ig-kaart__tekst{display:grid;gap:14px;min-width:0;justify-items:start;text-align:left}
@@ -64,11 +66,19 @@ html:has(body.sfp-ig-pagina),body.sfp-ig-pagina{overflow-x:clip!important}
 :root .sfp-ig .sfp-ig-kaart__uitleg:empty{display:none}
 
 /* Twee of meer: twee even brede kaarten per rij. Per rij lijnen beeld, kop, toelichting en pijllink uit. */
+:root .sfp-ig--meer .sfp-ig__binnen{--ig-scene:235px}
+:root .sfp-ig--een .sfp-ig__binnen{--ig-scene:33.345cqw;--ig-inspring:3}
 :root .sfp-ig--meer .sfp-ig-rek{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(16px,2.7cqw,28px);row-gap:0;margin-top:clamp(24px,3.2cqw,34px)}
 :root .sfp-ig--meer .sfp-ig-kaart{grid-row:span 4;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;align-items:start;justify-items:start;gap:0;margin:0 0 clamp(16px,2.7cqw,28px);padding:clamp(20px,2.55cqw,27px) clamp(18px,2.85cqw,31px)}
-:root .sfp-ig--meer .sfp-ig-kaart__scene{width:min(100%,235px);margin:0 auto 17px;align-self:end;justify-self:center}
-:root .sfp-ig--meer .sfp-ig-kaart__ballon{width:max-content;max-width:37cqw;margin:0 auto 15px;padding:8px 11px;font-size:clamp(14px,1.66cqw,16px);line-height:1.28;text-align:center}
-:root .sfp-ig--meer .sfp-ig-kaart__ballon::after{left:var(--sfp-ig-punt,33%);width:15px;height:15px;clip-path:polygon(0 100%,8% 0,100% 0)}
+:root .sfp-ig--meer .sfp-ig-kaart__scene{width:min(100%,var(--ig-scene));margin:0 auto 17px;align-self:end;justify-self:center}
+/* Geen automatische marges: een ballon die breder is dan de illustratie blijft dan ook in het midden (de scène centreert). */
+:root .sfp-ig--meer .sfp-ig-kaart__ballon{width:max-content;max-width:37cqw;margin:0 0 15px;padding:8px 11px;font-size:clamp(14px,1.66cqw,16px);line-height:1.28;text-align:center}
+:root .sfp-ig--meer .sfp-ig-kaart__ballon::after{left:33%;width:15px;height:15px;clip-path:polygon(0 100%,8% 0,100% 0)}
+/* De punt wijst naar de spreker: --sfp-ig-spreker is zijn plek in de illustratie (0 tot 100).
+   De ballon staat gecentreerd boven de illustratie; --ig-scene is de breedte van de illustratie.
+   De variabele staat op het binnenvlak: een containerregel kan de container zelf niet opmaken.
+   De punt blijft binnen de ballon, ook bij een korte uitspraak. */
+:root .sfp-ig--meer .sfp-ig-kaart--spreker .sfp-ig-kaart__ballon::after{left:clamp(6px,calc(50% + (var(--sfp-ig-spreker) - 50) * var(--ig-scene) / 100),calc(100% - 21px))}
 :root .sfp-ig--meer .sfp-ig-kaart__tekst{display:contents}
 :root .sfp-ig--meer .sfp-ig-kaart__uitleg{display:block;margin:10px 0 15px;line-height:1.48}
 :root .sfp-ig--meer .sfp-ig-kaart__uitleg:empty{display:block;margin:0 0 15px}
@@ -86,18 +96,20 @@ html:has(body.sfp-ig-pagina),body.sfp-ig-pagina{overflow-x:clip!important}
 @container (max-width:730px){
 :root .sfp-ig--meer .sfp-ig__binnen{padding-inline:3.5cqw}
 :root .sfp-ig--meer .sfp-ig-kaart__ballon{max-width:40cqw;padding:7px 9px;font-size:14px}
-:root .sfp-ig--meer .sfp-ig-kaart__scene{max-width:210px}
+:root .sfp-ig--meer .sfp-ig__binnen{--ig-scene:210px}
 }
 @container (max-width:720px){
 :root .sfp-ig--een .sfp-ig__binnen{padding-inline:6cqw}
+:root .sfp-ig--een .sfp-ig__binnen{--ig-scene:34.2cqw}
 }
 @container (max-width:600px){
 :root .sfp-ig--een .sfp-ig__binnen,:root .sfp-ig--leeg .sfp-ig__binnen{padding:22px 5cqw}
 :root .sfp-ig--een .sfp-ig-kaart{grid-template-columns:minmax(0,1fr);gap:18px;padding:22px 5.3cqw}
-:root .sfp-ig--een .sfp-ig-kaart__scene{width:min(235px,100%);margin:auto}
+:root .sfp-ig--een .sfp-ig__binnen{--ig-scene:235px;--ig-inspring:0}
+:root .sfp-ig--een .sfp-ig-kaart__scene{width:min(var(--ig-scene),100%);margin:auto}
 :root .sfp-ig--een .sfp-ig-kaart__tekst{gap:9px}
 :root .sfp-ig--een .sfp-ig-kaart__ballon{margin-left:0;padding:8px 11px;font-size:15px}
-:root .sfp-ig--een .sfp-ig-kaart__ballon::after{left:var(--sfp-ig-punt,31%)}
+:root .sfp-ig--een .sfp-ig-kaart__ballon::after{left:31%}
 :root .sfp-ig .sfp-ig__kernzin{font-size:18px}
 :root .sfp-ig--een .sfp-ig-hergebruik{margin-top:13px}
 }
@@ -105,17 +117,17 @@ html:has(body.sfp-ig-pagina),body.sfp-ig-pagina{overflow-x:clip!important}
 :root .sfp-ig--meer .sfp-ig__binnen{padding-inline:5cqw}
 :root .sfp-ig--meer .sfp-ig-rek{grid-template-columns:minmax(0,1fr)}
 :root .sfp-ig--meer .sfp-ig-kaart{grid-row:auto;grid-template-rows:auto;padding:22px 5.3cqw}
-:root .sfp-ig--meer .sfp-ig-kaart__scene{max-width:min(235px,100%)}
+:root .sfp-ig--meer .sfp-ig__binnen{--ig-scene:235px}
 :root .sfp-ig--meer .sfp-ig-kaart__ballon{max-width:100%;font-size:clamp(14px,4cqw,16px)}
 :root .sfp-ig--meer .sfp-ig-kaart__uitleg{margin-block:9px}
 }
 @container (max-width:360px){
 /* Afwijking van de algemene H1-schaal, alleen in deze weergave (briefing, Typografie). */
 :root .sfp-ig--archief h1.sfp-ig__h1{font-size:21px!important}
-:root .sfp-ig--een .sfp-ig-kaart__scene{max-width:215px}
+:root .sfp-ig--een .sfp-ig__binnen{--ig-scene:215px}
 :root .sfp-ig--meer .sfp-ig-kaart{padding:18px 4.7cqw}
 :root .sfp-ig--meer .sfp-ig-kaart__ballon,:root .sfp-ig--een .sfp-ig-kaart__ballon{font-size:14px}
-:root .sfp-ig--meer .sfp-ig-kaart__scene{max-width:min(212px,100%)}
+:root .sfp-ig--meer .sfp-ig__binnen{--ig-scene:212px}
 }
 
 /* ---------- De zelfstandige pagina ---------- */

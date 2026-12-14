@@ -4,6 +4,14 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.89.0-beta.2] - 2026-12-14
+
+Ontwikkelversie, niet uitgebracht (besluit Stephan 14-12-2026: niets live). Verwerkt het goedgekeurde archief met zes kaarten.
+
+### Gewijzigd
+- Infographics, archief: de punt van de tekstballon wijst naar de spreker. De redactie vult per infographic in waar de spreker in de illustratie staat (procent vanaf links); de opmaak rekent daaruit de punt, op elk scherm en bij elke uitspraak. Eerder was het veld de plek van de punt binnen de ballon, en die verschoof mee met de lengte van de uitspraak. De punt blijft binnen de ballon, ook bij een korte uitspraak.
+- De breedte van de illustratie per weergave staat op één plek in de opmaak. Kaartopbouw, uitlijning, witruimte en ballonnen zijn gelijk gebleven: twee kolommen op een computer, één op een telefoon.
+
 ## [3.89.0-beta.1] - 2026-12-14
 
 Proef op DGA (akkoord Stephan 14-12-2026). Beide onderdelen staan standaard uit.

@@ -159,8 +159,8 @@ function sfp_page_config_infographic_velden() {
         ),
         'sfp_ig_punt'          => array(
             'soort' => 'getal',
-            'label' => 'Plek van de punt van de ballon (procent vanaf links)',
-            'hulp'  => 'Richt de punt op de spreker. Leeg: de standaardplek.',
+            'label' => 'Plek van de spreker in de illustratie (procent vanaf links)',
+            'hulp'  => 'Waar het hoofd van de spreker staat: 0 is de linkerrand, 50 het midden, 100 de rechterrand. De punt van de ballon wijst daar vanzelf naartoe. Leeg: de standaardplek.',
         ),
         'sfp_ig_pijl'          => array(
             'soort' => 'tekst',
