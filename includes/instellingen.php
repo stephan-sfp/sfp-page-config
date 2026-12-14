@@ -142,6 +142,16 @@ function sfp_page_config_onderdelen() {
             'uitleg' => 'Het lettertype van H1 en van de andere koppen als variabele, zodat kaarten, reviews en tools het kopfont krijgen.',
             'detail' => false,
         ),
+        'infographics' => array(
+            'naam'   => 'Infographics',
+            'uitleg' => 'Infographics als eigen soort bericht: een archief dat zichzelf vult, een eigen pagina per infographic met delen, pdf en tekstversie, en het blok Infographic voor in een artikel.',
+            'detail' => false,
+        ),
+        'infographic_downloads' => array(
+            'naam'   => 'Infographics: downloads per e-mail',
+            'uitleg' => 'De knop Pdf bij een infographic: de bezoeker vult zijn e-mailadres in en krijgt één mail met tijdelijke links naar de downloadbestanden. Geen nieuwsbrief en geen opvolging. Uit: geen knop Pdf en geen mail.',
+            'detail' => false,
+        ),
         'berichttypes' => array(
             'naam'   => 'Berichttypes',
             'uitleg' => 'Begrippen en online tools als eigen soort bericht, met hun adres, namen en menu-icoon.',
@@ -348,6 +358,12 @@ function sfp_page_config_onderdeel_standaard( $id ) {
         case 'pijler':
         case 'tools':
             // Verandert adressen en de opmaak van berichten: alleen aan als iemand dat kiest.
+            return false;
+        case 'infographics':
+            // Maakt een nieuw berichttype met eigen adressen (3.89.0): alleen aan als iemand dat kiest.
+            return false;
+        case 'infographic_downloads':
+            // Verstuurt mail aan bezoekers (3.89.0): alleen aan na akkoord, per site.
             return false;
         default:
             return true;

@@ -1614,6 +1614,53 @@
 	} );
 
 	/*
+	 * Infographic (sfp/infographic, sinds 3.89.0): de kaart in een artikel. De
+	 * redacteur kiest één gepubliceerde infographic; het blok bewaart alleen het
+	 * nummer. De server tekent de kaart uit de publicatie, zodat een wijziging
+	 * daar overal doorwerkt. Alleen als het onderdeel Infographics aan staat.
+	 */
+	if ( window.sfpInfographics ) {
+		blok( 'sfp/infographic', function ( props ) {
+			var a = props.attributes;
+			var data = window.sfpInfographics || { lijst: [], beheer: '' };
+			var lijst = data.lijst || [];
+			var gekozen = lijst.some( function ( i ) { return i.id === a.infographic; } );
+			var opties = [ { value: '0', label: 'Kies een infographic' } ].concat( lijst.map( function ( i ) {
+				return { value: String( i.id ), label: i.titel + ( i.eigen ? '' : ' (' + i.taal + ')' ) };
+			} ) );
+			var zet = function ( v ) { props.setAttributes( { infographic: parseInt( v, 10 ) || 0 } ); };
+			var beheer = data.beheer ? el( c.ExternalLink, { key: 'beheer', href: data.beheer }, 'Infographics beheren' ) : null;
+			var kiezer = keuze( 'Infographic', gekozen ? String( a.infographic ) : '0', opties, zet, 'Alleen gepubliceerde infographics. De kaart, het beeld en de tekstversie komen uit de publicatie.' );
+			var blockProps = useBlockProps();
+			var inhoud;
+
+			if ( ! a.infographic || ! gekozen ) {
+				inhoud = el( 'div', blockProps, el( c.Placeholder, {
+					icon: 'format-image',
+					label: 'Infographic',
+					instructions: a.infographic ? 'Deze infographic is niet meer gepubliceerd. Bezoekers zien hier niets. Kies een andere, of publiceer hem opnieuw.'
+						: ( lijst.length ? 'Kies een gepubliceerde infographic. Bezoekers zien pas iets als er een gekozen is.' : 'Er zijn nog geen gepubliceerde infographics.' ),
+				},
+					lijst.length ? kiezer : null,
+					beheer
+				) );
+			} else {
+				// De kaart is op de site één link; in de editor mag een klik niet weg navigeren.
+				inhoud = el( 'div', blockProps, el( 'div', { style: { pointerEvents: 'none' } }, ServerSideRender ? el( ServerSideRender, {
+					block: 'sfp/infographic',
+					attributes: a,
+					EmptyResponsePlaceholder: function () { return el( 'div', { className: 'sfp-gegeven-leeg' }, 'Deze infographic is niet meer gepubliceerd. Bezoekers zien hier niets.' ); },
+				} ) : null ) );
+			}
+
+			return el( Fragment, null,
+				paneel( 'Infographic', [ kiezer, beheer ] ),
+				inhoud
+			);
+		}, { save: function () { return null; } } );
+	}
+
+	/*
 	 * Kopieerblok (sfp/copy, sinds 3.20.0). Alleen als de plugin het blok
 	 * heeft (onderdeel aan, of geen snippet meer); anders laat de editor het
 	 * snippet zijn werk doen. Opslaan is precies gelijk aan het snippet:

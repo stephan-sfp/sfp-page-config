@@ -4,6 +4,21 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.89.0] - 2026-12-14
+
+### Toegevoegd
+- Infographics als eigen soort bericht, voor alle acht sites (briefing en ontwerp akkoord Stephan 14-12-2026). Eén publicatie voedt drie weergaven: het archief, de eigen pagina van de infographic en een kaart in een artikel. Aan per site met het nieuwe onderdeel Infographics; het staat standaard uit, dus een site verandert pas als iemand het aanzet.
+- Het archief (`/infographics/`, op FL `/infograficos/`) vult zichzelf met de gepubliceerde infographics in de taal van de site. Eén publicatie: één brede kaart. Twee of meer: twee kaarten per rij, waarin beeld, kop, toelichting en pijllink per rij op één lijn staan. Geen publicaties: een korte melding. Onder de kaarten de vraag over hergebruik, met een link naar een voorbeeld van de insluitcode. Het archief laadt alleen de kleine kaartbeelden en geen script.
+- De eigen pagina van een infographic (`/infographics/<naam>/`): links de kop, de introductie en de knoppen Delen en Pdf, rechts het volledige beeld met vergrootglas, onderschrift, tekstversie en de kaart naar het artikel. De introductie blijft op een breed scherm in beeld. Ontbreekt een onderdeel (pdf, artikel, tekstversie, beeld), dan blijft het weg: geen lege knop en geen kapotte link.
+- Downloadbestanden alleen per e-mail (besluit Stephan 14-12-2026), met het eigen onderdeel Infographics: downloads per e-mail, standaard uit. De knop Pdf opent een formulier met één veld. De bezoeker krijgt één mail met tijdelijke links (24 uur) naar de klikbare pdf en de eventuele printversie, in de taal van de publicatie en op het eigen domein. De bevestiging op de site bevat geen link. Een verlopen link brengt de bezoeker terug naar de pagina, met het formulier open. Geen nieuwsbrief, geen CRM, geen opvolging: de plugin bewaart het adres niet. Limieten per adres, per bezoeker en per site.
+- De downloadbestanden staan in een eigen map buiten de mediabibliotheek, onder een willekeurige naam, en hebben geen openbaar adres. De redactie plaatst ze in het vak Infographic. De pagina, het archief, de kaart in een artikel, de insluitcode en de openbare REST-API bevatten geen downloadlink.
+- Delen: drie regels met de exacte inhoud en een kopieerknop: de link, de bronvermelding (Merknaam • Titel, klikbaar en als platte tekst met het adres) en de insluitcode (het volledige, meeschalende beeld met eronder een klikbare bronlink, zonder scripts of stijlen van de site). De bevestiging komt pas na een gelukte kopie; lukt het niet, dan is de tekst geselecteerd.
+- Een stabiel beeldadres per publicatie (`/infographics/<naam>/beeld/`): het stuurt door naar het actuele bestand, zodat een al uitgegeven insluitcode na het vervangen van het beeld de nieuwe versie toont.
+- Blok Infographic voor in een artikel: de redacteur kiest één gepubliceerde infographic, het blok bewaart alleen de verwijzing. De compacte kaart opent de infographic boven het artikel, met vergroten, tekstversie en terugkeer naar dezelfde leesplek; het grote beeld laadt pas bij openen. Een ingetrokken publicatie toont niets. Staat dezelfde infographic twee keer in een artikel, dan is er één venster.
+- De redactie vult alles in bij de publicatie zelf: titel, kaartbeeld (uitgelichte afbeelding), toelichting (samenvatting) en tekstversie (de inhoud) zijn de gewone velden; de rest staat in het vak Infographic. Het vak en de lijst tonen wat er nog ontbreekt.
+- Twee talen op één site (SFP en SLB): een publicatie heeft een eigen taalveld. Het archief toont alleen de taal van de site; de tweede taal krijgt een eigen archief op `/<taal>/infographics/`. Alle vaste teksten staan in het Nederlands, Engels en Braziliaans-Portugees op het scherm Teksten, groep Infographics.
+- Tests: `tests/infographic.php`. Proefpagina's zonder WordPress: `bouw/infographic-proef.php`.
+
 ## [3.88.0] - 2026-12-14
 
 ### Toegevoegd

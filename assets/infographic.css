@@ -1,0 +1,226 @@
+/*
+ * Infographics (3.89.0): het archief en de zelfstandige infographicpagina.
+ * Bron: de goedgekeurde ontwerpen "Infographics op alle acht sites"
+ * (14-12-2026). De maten volgen de briefing, hoofdstuk 5: percentages van de
+ * breedte B van het ontwerpvlak (hooguit 1024 px), hier als cqw.
+ *
+ * Kleuren: alleen de rollen (--sfp-b-*). Paginagrond wit, koppen en
+ * informatieve links primair, lopende tekst body, kaartvlakken tint 3,
+ * tekstballon en voorbeeldzinnen tint 2, het korte accent secundair.
+ * Letters: de kop erft van Astra; het kopfont via --sfp-b-kop.
+ * Het venster (vergroten) staat in blokken/infographic-kaart.css.
+ */
+
+/* ---------- Basis ---------- */
+/* De netwerkbrede Customizer-CSS zet html en body op overflow-x:hidden. Daarmee wordt body de scrollende laag en
+   loopt de introductie niet mee (position:sticky werkt dan niet). clip knipt hetzelfde af zonder scrollende laag.
+   Alleen op de infographicpagina, zoals bij een artikel (assets/artikel.css). */
+html:has(body.sfp-ig-pagina),body.sfp-ig-pagina{overflow-x:clip!important}
+.sfp-ig-primary{width:100%;margin:0;padding:0}
+:root .sfp-ig{--ig-h:var(--sfp-b-primair);--ig-vlak:var(--sfp-b-tint3);--ig-ballon:var(--sfp-b-tint2);--ig-wit:var(--sfp-b-wit);--ig-tekst:var(--sfp-b-body);--ig-haar:color-mix(in srgb,var(--sfp-b-primair) 13%,transparent);width:100%;max-width:1024px;margin:0 auto;container-type:inline-size;background:var(--ig-wit);color:var(--ig-tekst);font-size:16px;line-height:1.53;text-align:left}
+:root .sfp-ig *,:root .sfp-ig *::before,:root .sfp-ig *::after{box-sizing:border-box}
+:root .sfp-ig [hidden]{display:none!important}
+:root .sfp-ig :is(h1,h2,p,figure){margin:0;padding:0}
+:root .sfp-ig a,:root .sfp-ig a:is(:hover,:focus),:root .sfp-ig summary{color:var(--ig-h);text-underline-offset:3px}
+:root .sfp-ig :is(a,button,summary):focus-visible{outline:2px solid var(--ig-h);outline-offset:2px;box-shadow:none}
+:root .sfp-ig :is(a,button,summary):focus:not(:focus-visible){outline:none}
+:root .sfp-ig .sfp-ig-icoon{width:18px;height:18px;flex:0 0 auto;vertical-align:middle}
+:root .sfp-ig summary{list-style:none;cursor:pointer}
+:root .sfp-ig summary::-webkit-details-marker{display:none}
+
+/* Kop en kernzin. De maat van de H1 op het archief is die van het netwerk. */
+:root .sfp-ig .sfp-ig__h1{color:var(--ig-h);text-wrap:balance;hyphens:manual}
+:root .sfp-ig .sfp-ig__kernzin{margin-top:10px;font-weight:700;font-size:clamp(18px,1.5cqw + 12px,24px);line-height:1.36;color:var(--ig-h);text-wrap:pretty}
+:root .sfp-ig .sfp-ig__leeg{margin-top:24px;max-width:57ch}
+
+/* Tekstlinks: de pijllink is een actielink (700), de korte link gewone tekst (400). */
+:root .sfp-ig .sfp-ig-pijl{display:inline-flex;align-items:center;gap:7px;color:var(--ig-h);font-weight:700;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-align:left}
+:root .sfp-ig .sfp-ig-kort{display:inline-flex;align-items:center;gap:7px;min-height:44px;font-weight:400;text-decoration:underline;text-decoration-thickness:1px}
+:root .sfp-ig :is(a.sfp-ig-pijl,.sfp-ig-kort):is(:hover,:focus-visible),:root .sfp-ig :is(.sfp-ig-kaart,.sfp-ig-artikel):is(:hover,:focus-visible) .sfp-ig-pijl,:root .sfp-ig summary:is(:hover,:focus-visible){text-decoration-thickness:3px}
+:root .sfp-ig .sfp-ig-boven{display:flex;justify-content:center;margin:18px auto 0}
+
+/* Uitklapregel: een tekstlink met een pijl die bij openen draait. */
+:root .sfp-ig .sfp-ig-uitklap>summary{display:flex;align-items:center;gap:7px;min-height:42px;text-decoration:underline;text-decoration-thickness:1px}
+:root .sfp-ig .sfp-ig-uitklap>summary>.sfp-ig-icoon{transition:transform .16s}
+:root .sfp-ig .sfp-ig-uitklap[open]>summary>.sfp-ig-icoon{transform:rotate(180deg)}
+
+/* ---------- Archief ---------- */
+:root .sfp-ig--archief .sfp-ig__binnen{padding:clamp(24px,4cqw,44px) 7cqw 32px}
+:root .sfp-ig--meer .sfp-ig__binnen{padding:clamp(22px,3.2cqw,35px) 5.2cqw 32px}
+:root .sfp-ig--meer .sfp-ig__kernzin{margin-top:8px}
+
+/* De kaart: het hele vlak is één link. In rust geen rand en geen schaduw. */
+:root .sfp-ig .sfp-ig-kaart{display:grid;grid-template-columns:minmax(0,45fr) minmax(0,55fr);gap:5%;align-items:center;isolation:isolate;width:100%;margin-top:clamp(20px,3.8cqw,35px);padding:clamp(24px,3.6cqw,38px) 4cqw;border-radius:6px;background:var(--ig-vlak);color:var(--ig-tekst);text-decoration:none;transition:box-shadow .16s,transform .16s;scroll-margin-top:112px}
+:root .sfp-ig .sfp-ig-kaart:hover{box-shadow:0 10px 24px var(--ig-haar);transform:translateY(-2px)}
+:root .sfp-ig .sfp-ig-kaart__scene{display:flex;flex-direction:column;align-items:center;min-width:0}
+:root .sfp-ig .sfp-ig-kaart__ballon{position:relative;margin:0 auto 15px 3%;padding:10px 15px;border-radius:6px;background:var(--ig-ballon);color:var(--ig-h);font-weight:700;font-size:clamp(15px,1.92cqw,19px);line-height:1.3;text-wrap:balance}
+:root .sfp-ig .sfp-ig-kaart__ballon::after{content:"";position:absolute;left:var(--sfp-ig-punt,min(43%,9cqw));top:calc(100% - 1px);width:19px;height:18px;background:var(--ig-ballon);clip-path:polygon(58% 100%,0 0,100% 0)}
+:root .sfp-ig .sfp-ig-kaart__beeld{display:block;width:100%;aspect-ratio:3/2}
+:root .sfp-ig .sfp-ig-kaart__beeld img{display:block;width:100%;height:100%;object-fit:contain;border-radius:0;box-shadow:none}
+:root .sfp-ig .sfp-ig-kaart__tekst{display:grid;gap:14px;min-width:0;justify-items:start;text-align:left}
+/* Semantisch een H2, in de maat van een H3 (branding.md, Groottes). */
+:root .sfp-ig h2.sfp-ig-kaart__titel{font-family:var(--sfp-b-kop);font-weight:var(--sfp-kopfont-gewicht,900);font-size:clamp(18px,1.5cqw + 10px,22px)!important;line-height:1.22!important;letter-spacing:0;text-transform:uppercase;color:var(--ig-h);text-wrap:balance;hyphens:manual;overflow-wrap:break-word}
+:root .sfp-ig .sfp-ig-kaart__uitleg{font-weight:400;font-size:16px;line-height:1.6;color:var(--ig-tekst);text-wrap:pretty}
+:root .sfp-ig .sfp-ig-kaart__uitleg:empty{display:none}
+
+/* Twee of meer: twee even brede kaarten per rij. Per rij lijnen beeld, kop, toelichting en pijllink uit. */
+:root .sfp-ig--meer .sfp-ig-rek{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(16px,2.7cqw,28px);row-gap:0;margin-top:clamp(24px,3.2cqw,34px)}
+:root .sfp-ig--meer .sfp-ig-kaart{grid-row:span 4;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;align-items:start;justify-items:start;gap:0;margin:0 0 clamp(16px,2.7cqw,28px);padding:clamp(20px,2.55cqw,27px) clamp(18px,2.85cqw,31px)}
+:root .sfp-ig--meer .sfp-ig-kaart__scene{width:min(100%,235px);margin:0 auto 17px;align-self:end;justify-self:center}
+:root .sfp-ig--meer .sfp-ig-kaart__ballon{width:max-content;max-width:37cqw;margin:0 auto 15px;padding:8px 11px;font-size:clamp(14px,1.66cqw,16px);line-height:1.28;text-align:center}
+:root .sfp-ig--meer .sfp-ig-kaart__ballon::after{left:var(--sfp-ig-punt,33%);width:15px;height:15px;clip-path:polygon(0 100%,8% 0,100% 0)}
+:root .sfp-ig--meer .sfp-ig-kaart__tekst{display:contents}
+:root .sfp-ig--meer .sfp-ig-kaart__uitleg{display:block;margin:10px 0 15px;line-height:1.48}
+:root .sfp-ig--meer .sfp-ig-kaart__uitleg:empty{display:block;margin:0 0 15px}
+:root .sfp-ig--meer .sfp-ig-kaart__actie{align-self:end}
+@supports not (grid-template-rows:subgrid){
+:root .sfp-ig--meer .sfp-ig-kaart{grid-row:auto;grid-template-rows:auto auto 1fr auto}
+}
+
+/* De vraag over hergebruik. */
+:root .sfp-ig .sfp-ig-hergebruik{margin-top:23px}
+:root .sfp-ig--meer .sfp-ig-hergebruik{margin-top:0}
+:root .sfp-ig .sfp-ig-hergebruik p{max-width:57ch;margin-top:5px}
+:root .sfp-ig .sfp-ig-hergebruik p+p{margin-top:10px}
+
+@container (max-width:730px){
+:root .sfp-ig--meer .sfp-ig__binnen{padding-inline:3.5cqw}
+:root .sfp-ig--meer .sfp-ig-kaart__ballon{max-width:40cqw;padding:7px 9px;font-size:14px}
+:root .sfp-ig--meer .sfp-ig-kaart__scene{max-width:210px}
+}
+@container (max-width:720px){
+:root .sfp-ig--een .sfp-ig__binnen{padding-inline:6cqw}
+}
+@container (max-width:600px){
+:root .sfp-ig--een .sfp-ig__binnen,:root .sfp-ig--leeg .sfp-ig__binnen{padding:22px 5cqw}
+:root .sfp-ig--een .sfp-ig-kaart{grid-template-columns:minmax(0,1fr);gap:18px;padding:22px 5.3cqw}
+:root .sfp-ig--een .sfp-ig-kaart__scene{width:min(235px,100%);margin:auto}
+:root .sfp-ig--een .sfp-ig-kaart__tekst{gap:9px}
+:root .sfp-ig--een .sfp-ig-kaart__ballon{margin-left:0;padding:8px 11px;font-size:15px}
+:root .sfp-ig--een .sfp-ig-kaart__ballon::after{left:var(--sfp-ig-punt,31%)}
+:root .sfp-ig .sfp-ig__kernzin{font-size:18px}
+:root .sfp-ig--een .sfp-ig-hergebruik{margin-top:13px}
+}
+@container (max-width:599px){
+:root .sfp-ig--meer .sfp-ig__binnen{padding-inline:5cqw}
+:root .sfp-ig--meer .sfp-ig-rek{grid-template-columns:minmax(0,1fr)}
+:root .sfp-ig--meer .sfp-ig-kaart{grid-row:auto;grid-template-rows:auto;padding:22px 5.3cqw}
+:root .sfp-ig--meer .sfp-ig-kaart__scene{max-width:min(235px,100%)}
+:root .sfp-ig--meer .sfp-ig-kaart__ballon{max-width:100%;font-size:clamp(14px,4cqw,16px)}
+:root .sfp-ig--meer .sfp-ig-kaart__uitleg{margin-block:9px}
+}
+@container (max-width:360px){
+/* Afwijking van de algemene H1-schaal, alleen in deze weergave (briefing, Typografie). */
+:root .sfp-ig--archief h1.sfp-ig__h1{font-size:21px!important}
+:root .sfp-ig--een .sfp-ig-kaart__scene{max-width:215px}
+:root .sfp-ig--meer .sfp-ig-kaart{padding:18px 4.7cqw}
+:root .sfp-ig--meer .sfp-ig-kaart__ballon,:root .sfp-ig--een .sfp-ig-kaart__ballon{font-size:14px}
+:root .sfp-ig--meer .sfp-ig-kaart__scene{max-width:min(212px,100%)}
+}
+
+/* ---------- De zelfstandige pagina ---------- */
+:root .sfp-ig .sfp-ig__terug{display:flex;justify-content:flex-end;padding:clamp(6px,1.2cqw,12px) 4cqw 0 6cqw}
+:root .sfp-ig .sfp-ig__terug a{display:inline-flex;align-items:center;gap:7px;min-height:44px;font-weight:700;font-size:15px;line-height:1.35;text-decoration:underline;text-decoration-thickness:1px}
+:root .sfp-ig .sfp-ig__terug a:is(:hover,:focus-visible){text-decoration-thickness:3px}
+:root .sfp-ig .sfp-ig-detail{display:grid;grid-template-columns:minmax(0,39fr) minmax(0,61fr);gap:2.5cqw;align-items:start;padding:1.5cqw 4cqw 4cqw 6cqw}
+:root .sfp-ig .sfp-ig-detail--zonder-beeld{grid-template-columns:minmax(0,1fr);max-width:760px}
+/* De introductie blijft onder de siteheader in beeld zolang hij past. */
+:root .sfp-ig .sfp-ig-lead{position:sticky;top:calc(var(--sfp-ig-kop,0px) + 3cqw);padding:1.5cqw 0 0}
+/* Compactere H1 in de smalle kolom: de H2-schaal, alleen in deze weergave. */
+:root .sfp-ig h1.sfp-ig__h1--pagina{font-size:clamp(20px,2cqw + 12px,28px)!important;line-height:1.21!important}
+:root .sfp-ig .sfp-ig-lead__intro{margin-top:16px;font-size:16px;line-height:1.6;text-wrap:pretty}
+:root .sfp-ig .sfp-ig-acties{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 9px}
+
+/* Secundaire knop: omlijnd in primair, onder de muis gevuld (branding.md, Knoppen en links). */
+:root .sfp-ig :is(.sfp-ig-knop,a.sfp-ig-knop,button.sfp-ig-knop,summary.sfp-ig-knop){display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:104px;min-height:44px;margin:0;padding:10px 15px;border:1.5px solid var(--ig-h);border-radius:6px;background:transparent;box-shadow:none;color:var(--ig-h);font-family:var(--sfp-b-kop);font-weight:var(--sfp-kopfont-gewicht,900);font-size:14px;line-height:1.25;letter-spacing:0;text-transform:uppercase;text-decoration:none;cursor:pointer;appearance:none;transition:background-color .16s,color .16s}
+:root .sfp-ig :is(.sfp-ig-knop,a.sfp-ig-knop,button.sfp-ig-knop,summary.sfp-ig-knop):is(:hover,:focus-visible){background:var(--ig-h);border-color:var(--ig-h);color:var(--ig-wit);text-decoration:none}
+
+/* Het volledige beeld: lichte ondergrond, subtiele schaduw, vergrootglas rechtsboven. */
+:root .sfp-ig .sfp-ig-blad{position:relative;border-radius:6px;background:var(--ig-wit);box-shadow:0 3px 24px color-mix(in srgb,var(--sfp-b-primair) 11%,transparent)}
+:root .sfp-ig .sfp-ig-vergroot{position:relative;display:block;width:100%;border-radius:6px;overflow:hidden;cursor:zoom-in}
+:root .sfp-ig .sfp-ig-vergroot img{display:block;width:100%;height:auto;max-width:none;margin:0;border-radius:0;box-shadow:none}
+:root .sfp-ig .sfp-ig-vergroot__glas{position:absolute;top:8px;right:9px;display:grid;place-items:center;padding:3px;color:var(--ig-h)}
+:root .sfp-ig .sfp-ig-figuur figcaption{margin:13px 10px 0;text-align:center;line-height:1.25;color:var(--ig-tekst)}
+:root .sfp-ig .sfp-ig-figuur figcaption sup{position:static;top:auto;vertical-align:super;font-weight:400;font-size:13px;line-height:1.3}
+
+/* Onder het beeld: tekstversie, artikelkaart, terug naar boven. */
+:root .sfp-ig .sfp-ig-lezen{padding:0 2cqw 16px}
+:root .sfp-ig .sfp-ig-tekst{margin:8px 0 20px;scroll-margin-top:calc(var(--sfp-ig-kop,0px) + 12px)}
+:root .sfp-ig-tekst__inhoud>*{margin:0 0 10px;padding:0}
+:root .sfp-ig-tekst__inhoud :is(h2,h3,h4){margin:20px 0 6px;padding:0;font-family:var(--sfp-b-kop);font-weight:var(--sfp-kopfont-gewicht,900);font-size:clamp(18px,1.5vw + 10px,22px)!important;line-height:1.22!important;letter-spacing:0;text-transform:uppercase;color:var(--sfp-b-primair);text-wrap:balance;hyphens:manual}
+:root .sfp-ig-tekst__inhoud :is(ul,ol){margin:0 0 10px 1.2em;padding:0}
+/* Een aangehaalde zin: een rustig vlak in tint 2, met de spreker erboven. */
+:root .sfp-ig-tekst__inhoud blockquote{display:flex;flex-direction:column-reverse;margin:10px 0;padding:14px 18px;border:0!important;border-radius:6px;background:var(--sfp-b-tint2);color:var(--sfp-b-primair);font-style:normal;font-size:16px;line-height:1.53}
+:root .sfp-ig-tekst__inhoud blockquote p{margin:0;font-size:16px;font-style:normal;color:inherit}
+:root .sfp-ig-tekst__inhoud blockquote cite{display:block;margin:0;font-style:normal;font-weight:700;font-size:16px;color:inherit}
+:root .sfp-ig-tekst__inhoud blockquote cite::before{content:none}
+:root .sfp-ig .sfp-ig-artikel{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:20px;border-radius:6px;background:var(--ig-vlak);text-decoration:none;transition:box-shadow .16s,transform .16s}
+:root .sfp-ig .sfp-ig-artikel:hover{box-shadow:0 10px 24px var(--ig-haar);transform:translateY(-2px)}
+:root .sfp-ig .sfp-ig-artikel strong{font-weight:700;font-size:18px;line-height:1.35;color:var(--ig-h)}
+:root .sfp-ig--pagina .sfp-ig-boven{margin:15px auto 0}
+
+@container (max-width:720px){
+:root .sfp-ig .sfp-ig__terug{padding:6px 6cqw 0}
+:root .sfp-ig .sfp-ig-detail{grid-template-columns:minmax(0,1fr);gap:10px;padding:8px 6cqw 28px}
+:root .sfp-ig .sfp-ig-lead{position:static;padding:0}
+:root .sfp-ig .sfp-ig-lead__intro{margin-top:10px}
+:root .sfp-ig .sfp-ig-acties{margin:14px 0 0}
+:root .sfp-ig .sfp-ig-blad{max-width:560px;margin:0 auto}
+:root .sfp-ig .sfp-ig-lezen{padding:0}
+}
+@container (max-width:600px){
+:root .sfp-ig .sfp-ig-vergroot__glas{top:2px;right:1px}
+:root .sfp-ig .sfp-ig-vergroot__glas .sfp-ig-icoon{width:16px;height:16px}
+:root .sfp-ig .sfp-ig__terug a{font-size:14px}
+}
+/* Past de introductie niet in de hoogte, dan scrolt hij gewoon mee. */
+@media (max-height:560px){
+:root .sfp-ig .sfp-ig-lead{position:static}
+}
+
+/* ---------- Het deelvenster ---------- */
+:root .sfp-ig dialog.sfp-ig-deel{width:calc(100% - 24px);max-width:460px;max-height:calc(100dvh - 24px);margin:clamp(12px,6vw,66px) auto auto;padding:22px 24px;border:0;border-radius:6px;background:var(--ig-wit);color:var(--ig-tekst);box-shadow:0 8px 34px var(--ig-haar);overflow:auto;font-size:16px;line-height:1.53}
+:root .sfp-ig dialog.sfp-ig-deel::backdrop{background:rgba(0,0,0,.3);background:color-mix(in srgb,var(--sfp-b-primair,#000) 22%,transparent)}
+:root .sfp-ig .sfp-ig-deel__kop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+:root .sfp-ig .sfp-ig-deel__kop h2{font-family:var(--sfp-b-kop);font-weight:var(--sfp-kopfont-gewicht,900);font-size:clamp(18px,1.5vw + 10px,22px)!important;line-height:1.22!important;letter-spacing:0;text-transform:uppercase;color:var(--ig-h)}
+:root .sfp-ig button.sfp-ig-deel__sluit{display:grid;place-items:center;min-width:40px;width:40px;height:40px;margin:0;padding:0;border:0;border-radius:6px;background:var(--ig-vlak);box-shadow:none;color:var(--ig-h);cursor:pointer;appearance:none}
+:root .sfp-ig .sfp-ig-deel__titel{margin:10px 0;font-size:14px;line-height:1.4}
+:root .sfp-ig .sfp-ig-deel__regel{border-top:1px solid var(--ig-haar)}
+:root .sfp-ig .sfp-ig-deel__regel>summary{display:flex;align-items:center;gap:12px;min-height:48px;font-weight:700;text-decoration:underline;text-decoration-thickness:1px}
+:root .sfp-ig .sfp-ig-deel__regel>summary>.sfp-ig-icoon:last-child{margin-left:auto;transition:transform .16s}
+:root .sfp-ig .sfp-ig-deel__regel[open]>summary>.sfp-ig-icoon:last-child{transform:rotate(180deg)}
+:root .sfp-ig .sfp-ig-deel__inhoud{padding:0 0 14px}
+:root .sfp-ig .sfp-ig-deel__staal{margin:0 0 12px;padding:12px;border:0;border-radius:6px;background:var(--ig-vlak);color:var(--ig-tekst);font-size:15px;line-height:1.4;overflow-wrap:anywhere;user-select:all}
+:root .sfp-ig pre.sfp-ig-deel__code{max-height:190px;overflow:auto;white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+:root .sfp-ig pre.sfp-ig-deel__code code{padding:0;background:transparent;font:inherit;color:inherit}
+:root .sfp-ig .sfp-ig-deel__voorbeeld{margin:0 0 12px;padding:12px;border-radius:6px;background:var(--ig-vlak);font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+:root .sfp-ig .sfp-ig-deel__voorbeeld strong{display:block;margin-bottom:4px;color:var(--ig-h)}
+:root .sfp-ig .sfp-ig-deel__voorbeeld span{color:var(--ig-h);text-decoration:underline}
+:root .sfp-ig .sfp-ig-deel__melding{min-height:1.4em;margin:10px 0 0;font-size:14px;line-height:1.4}
+:root .sfp-ig .sfp-ig-deel__melding.is-goed{color:var(--sfp-b-goed)}
+:root .sfp-ig .sfp-ig-deel__melding.is-fout{color:var(--sfp-b-fout)}
+@media (max-width:600px){
+:root .sfp-ig dialog.sfp-ig-deel{padding:13px 16px}
+}
+
+/* ---------- Het downloadformulier (knop Pdf): één veld, de bestanden per e-mail ---------- */
+:root .sfp-ig .sfp-ig-pdf__uitleg{margin:0 0 6px}
+:root .sfp-ig .sfp-ig-pdf__lijst{margin:0 0 14px 1.2em;padding:0;color:var(--ig-h);font-weight:700}
+:root .sfp-ig .sfp-ig-pdf__lijst li{margin:0}
+:root .sfp-ig .sfp-ig-pdf__lok{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+:root .sfp-ig .sfp-ig-pdf__veld{display:grid;gap:6px;margin:0 0 8px}
+:root .sfp-ig .sfp-ig-pdf__veld label{font-weight:700;color:var(--ig-h)}
+/* Veldrand: primair met transparantie (branding.md, Kleur per onderdeel). */
+:root .sfp-ig .sfp-ig-pdf__veld input[type=email]{width:100%;min-height:48px;margin:0;padding:10px 14px;border:1px solid color-mix(in srgb,var(--sfp-b-primair) 30%,transparent);border-radius:6px;background:var(--ig-wit);box-shadow:none;color:var(--ig-tekst);font:inherit;font-size:16px;line-height:1.4}
+:root .sfp-ig .sfp-ig-pdf__veld input[type=email]:focus-visible{outline:2px solid var(--ig-h);outline-offset:1px;border-color:var(--ig-h)}
+:root .sfp-ig .sfp-ig-pdf__veld input[type=email][aria-invalid=true]{border-color:var(--sfp-b-fout)}
+:root .sfp-ig .sfp-ig-pdf__doel{margin:0 0 14px;font-size:14px;line-height:1.4}
+:root .sfp-ig button.sfp-ig-pdf__verstuur[disabled]{opacity:.6;cursor:progress}
+/* Zonder script: het blok staat gewoon onder de pagina, de inhoud is te selecteren. */
+:root:not(.sfp-ig-js) .sfp-ig dialog.sfp-ig-deel:not([open]){display:block;position:static;margin:8px auto 32px;box-shadow:0 0 0 1px var(--ig-haar)}
+:root:not(.sfp-ig-js) .sfp-ig :is(.sfp-ig-deel__sluit,.sfp-ig-kopieer){display:none}
+
+@media (prefers-reduced-motion:reduce){
+:root .sfp-ig :is(.sfp-ig-kaart,.sfp-ig-artikel,.sfp-ig-knop,.sfp-ig-icoon){transition:none}
+:root .sfp-ig :is(.sfp-ig-kaart,.sfp-ig-artikel):hover{transform:none}
+}
