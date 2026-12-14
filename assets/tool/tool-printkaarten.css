@@ -9,13 +9,15 @@
 .sfp-pk__invoer{min-width:0;padding:16px 16px 18px;border:1px solid var(--sfp-b-lijn,rgba(0,0,0,.12));border-radius:var(--sfp-b-r-kaart,6px);background:var(--sfp-b-tint3,transparent)}
 @container (min-width:420px){.sfp-pk__invoer{padding:18px 24px 24px}}
 .sfp-pk__beeld{min-width:0}
-@container (min-width:760px){.sfp-pk__beeld{padding-top:19px}}
+@container (min-width:760px){.sfp-pk__beeld{padding-top:19px}.sfp-pk__invoer{grid-row:span 2}.sfp-pk__uitleg{grid-column:2;align-self:start}}
+/* Op de pagina van de tool zelf (3.87.1): de tekst links en het voorbeeld rechts, dat bij het scrollen in beeld blijft, zoals de inhoudsopgave naast een artikel. De zijkolom en het vastzetten komen uit de artikelopmaak; hier alleen de breedte. Onder 1025 px verbergt de artikelopmaak de zijkolom en staat het voorbeeld onder de invoer. */
+@media (min-width:1025px){.sfp-artikel--pk-zij .sfp-artikel__raster{grid-template-columns:minmax(0,680px) minmax(300px,380px)}.sfp-artikel__zij--pk{display:block;overflow:visible}.sfp-pk--zij .sfp-pk__beeld{padding:0}.sfp-pk--zij .sfp-pk__past{margin-bottom:0!important}}
 .sfp-pk__top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;margin:0 0 6px}
 .sfp-pk__top--actief{margin:18px 0 0;padding-top:10px;border-top:1px solid var(--sfp-b-lijn,rgba(0,0,0,.12))}
 .sfp-pk__aantal,.sfp-pk__maat{white-space:nowrap}
-:root .sfp-tool .sfp-pk :is(.sfp-pk__kop,.sfp-pk__subkop){margin:0;padding:8px 0;font-family:var(--sfp-b-kop);font-weight:900;line-height:1.2;text-transform:uppercase;text-wrap:balance;hyphens:manual;color:var(--sfp-b-primair)}
-:root .sfp-tool .sfp-pk .sfp-pk__kop{font-size:var(--sfp-b-h3,22px)}
-:root .sfp-tool .sfp-pk .sfp-pk__subkop{font-size:18px}
+:root :is(.sfp-tool,.sfp-artikel__zij) .sfp-pk :is(.sfp-pk__kop,.sfp-pk__subkop){margin:0;padding:8px 0;font-family:var(--sfp-b-kop);font-weight:900;line-height:1.2;text-transform:uppercase;text-wrap:balance;hyphens:manual;color:var(--sfp-b-primair)}
+:root :is(.sfp-tool,.sfp-artikel__zij) .sfp-pk .sfp-pk__kop{font-size:var(--sfp-b-h3,22px)}
+:root :is(.sfp-tool,.sfp-artikel__zij) .sfp-pk .sfp-pk__subkop{font-size:18px}
 .sfp-pk__start{margin:0 0 16px!important;text-wrap:pretty}
 .sfp-pk__keuze,.sfp-pk__lijst,.sfp-pk__kaartacties,.sfp-pk__bericht{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 @container (min-width:420px){.sfp-pk__keuze,.sfp-pk__lijst,.sfp-pk__kaartacties{gap:10px}}

@@ -266,6 +266,27 @@ function sfp_page_config_printkaarten_fonts() {
 }
 
 /**
+ * De zijkolom op de eigen pagina van een tool met deze variant: leeg in de
+ * HTML, het script zet er op een breed scherm het voorbeeld van de kaart
+ * in, dat dan bij het scrollen in beeld blijft (zoals de inhoudsopgave
+ * naast een artikel). Zonder de variant een lege tekst.
+ *
+ * @since  3.87.1
+ * @param  WP_Post $post Bericht van het type tool.
+ * @return string
+ */
+function sfp_page_config_printkaarten_zijkolom( $post ) {
+    if ( ! function_exists( 'sfp_page_config_tool_beschrijving' ) || ! function_exists( 'sfp_page_config_artikel_tekst' ) ) {
+        return '';
+    }
+    $b = sfp_page_config_tool_beschrijving( (int) $post->ID );
+    if ( ! sfp_page_config_printkaarten_is( $b ) ) {
+        return '';
+    }
+    return '<aside class="sfp-artikel__zij sfp-artikel__zij--pk" data-sfp-pk-zij="' . (int) $post->ID . '" aria-label="' . esc_attr( sfp_page_config_artikel_tekst( 'tool_pk_voorbeeld_kop' ) ) . '"></aside>';
+}
+
+/**
  * De instellingen voor het script van de kaartmaker.
  *
  * @return array
