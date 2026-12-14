@@ -4,7 +4,9 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
-## [3.89.0] - 2026-12-14
+## [3.89.0-beta.1] - 2026-12-14
+
+Proef op DGA (akkoord Stephan 14-12-2026). Beide onderdelen staan standaard uit.
 
 ### Toegevoegd
 - Infographics als eigen soort bericht, voor alle acht sites (briefing en ontwerp akkoord Stephan 14-12-2026). Eén publicatie voedt drie weergaven: het archief, de eigen pagina van de infographic en een kaart in een artikel. Aan per site met het nieuwe onderdeel Infographics; het staat standaard uit, dus een site verandert pas als iemand het aanzet.
