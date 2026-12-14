@@ -188,12 +188,12 @@ function proef_pagina( $shell, $primary, $inhoud, $css, $js, $bodyklasse ) {
 	$html = str_replace( $primary, '<div id="primary" class="content-area primary sfp-ig-primary"><main id="main" class="site-main">' . $inhoud . '</main></div>', $shell );
 	$html = str_replace( '</head>', $css . '</head>', $html );
 	$html = preg_replace( '#</body>#', $js . '</body>', $html, 1 );
-	// De indeling die includes/infographic.php aan Astra vraagt: volle breedte, geen zijbalk, geen artikelopmaak.
+	// De indeling die includes/infographic.php aan Astra vraagt: volle breedte, geen zijbalk, geen doorzichtige header, geen artikelopmaak.
 	$html = preg_replace_callback(
 		'#<body([^>]*)class="([^"]*)"#',
 		function ( $m ) use ( $bodyklasse ) {
 			$klassen = preg_split( '/\s+/', $m[2] );
-			$klassen = array_diff( $klassen, array( 'sfp-artikel-pagina', 'ast-separate-container', 'ast-plain-container', 'ast-two-container', 'ast-narrow-container', 'ast-right-sidebar', 'ast-left-sidebar', 'single', 'single-post' ) );
+			$klassen = array_diff( $klassen, array( 'sfp-artikel-pagina', 'ast-separate-container', 'ast-plain-container', 'ast-two-container', 'ast-narrow-container', 'ast-right-sidebar', 'ast-left-sidebar', 'single', 'single-post', 'ast-theme-transparent-header' ) );
 			return '<body' . $m[1] . 'class="' . implode( ' ', $klassen ) . ' ast-page-builder-template ast-no-sidebar ' . $bodyklasse . '"';
 		},
 		$html,
