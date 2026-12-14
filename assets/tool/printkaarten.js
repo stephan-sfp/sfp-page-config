@@ -91,6 +91,7 @@
 		var weg = null;
 		var bezig = false;
 		var motor = null;
+		var zijGezet = false;
 
 		/* ---- Het scherm ---- */
 		var laden = el( 'p', { class: 'sfp-pk__laden', role: 'status', text: tx( 'tool_pk_laden' ) } );
@@ -138,7 +139,18 @@
 		var download = el( 'button', { type: 'button', class: 'sfp-pk__knop sfp-pk__knop--download', 'aria-describedby': pid + 'som ' + pid + 'controle', onclick: maakPdf }, [ el( 'span', { class: 'sfp-pk__icoon', html: ICOON.pdf } ), tx( 'tool_pk_download' ) ] );
 		var status = el( 'p', { class: 'sfp-pk__status', role: 'status', 'aria-live': 'polite' } );
 
-		werk.appendChild( el( 'div', { class: 'sfp-pk__kolommen' }, [
+		/* Het voorbeeld is een eigen deel: op de pagina van de tool zelf verhuist het op een breed scherm naar de zijkolom en blijft daar in beeld (3.87.1). */
+		var beeld = el( 'section', { class: 'sfp-pk__beeld', 'aria-labelledby': pid + 'kop-beeld' }, [
+			el( 'div', { class: 'sfp-pk__top' }, [ el( 'h2', { class: 'sfp-pk__kop', id: pid + 'kop-beeld', text: tx( 'tool_pk_voorbeeld_kop' ) } ), el( 'span', { class: 'sfp-pk__maat', text: tx( 'tool_pk_formaat' ) } ) ] ),
+			voorbeeld,
+			past
+		] );
+		var uitleg = el( 'div', { class: 'sfp-pk__uitleg' }, [
+			el( 'h3', { class: 'sfp-pk__subkop', text: tx( 'tool_pk_volgorde_kop' ) } ),
+			el( 'p', { text: tx( 'tool_pk_volgorde_1' ) } ),
+			el( 'p', { text: tx( 'tool_pk_volgorde_2' ) } )
+		] );
+		var kolommen = el( 'div', { class: 'sfp-pk__kolommen' }, [
 			el( 'section', { class: 'sfp-pk__invoer', 'aria-labelledby': pid + 'kop-invoer' }, [
 				el( 'div', { class: 'sfp-pk__top' }, [ el( 'h2', { class: 'sfp-pk__kop', id: pid + 'kop-invoer', text: tx( 'tool_pk_kaarten_kop' ) } ), aantal ] ),
 				cfg.start ? el( 'p', { class: 'sfp-pk__start', text: cfg.start } ) : null,
@@ -148,17 +160,10 @@
 				].concat( rijen ).concat( [ el( 'div', { class: 'sfp-pk__kaartacties' }, [ eerder, later, verwijder ] ) ] ) ),
 				bericht
 			] ),
-			el( 'section', { class: 'sfp-pk__beeld', 'aria-labelledby': pid + 'kop-beeld' }, [
-				el( 'div', { class: 'sfp-pk__top' }, [ el( 'h2', { class: 'sfp-pk__kop', id: pid + 'kop-beeld', text: tx( 'tool_pk_voorbeeld_kop' ) } ), el( 'span', { class: 'sfp-pk__maat', text: tx( 'tool_pk_formaat' ) } ) ] ),
-				voorbeeld,
-				past,
-				el( 'div', { class: 'sfp-pk__uitleg' }, [
-					el( 'h3', { class: 'sfp-pk__subkop', text: tx( 'tool_pk_volgorde_kop' ) } ),
-					el( 'p', { text: tx( 'tool_pk_volgorde_1' ) } ),
-					el( 'p', { text: tx( 'tool_pk_volgorde_2' ) } )
-				] )
-			] )
-		] ) );
+			beeld,
+			uitleg
+		] );
+		werk.appendChild( kolommen );
 		werk.appendChild( el( 'section', { class: 'sfp-pk__vel', 'aria-labelledby': pid + 'kop-vel' }, [
 			el( 'div', { class: 'sfp-pk__veltekst' }, [
 				el( 'h2', { class: 'sfp-pk__kop', id: pid + 'kop-vel', text: tx( 'tool_pk_vel_kop' ) } ),
@@ -342,6 +347,25 @@
 			return s.replace( /\.pdf$/i, '' ).replace( /[^a-zA-Z0-9_-]+/g, '-' ).replace( /^-+|-+$/g, '' ) || 'kaartjes';
 		}
 
+		/* ---- Het voorbeeld in de zijkolom ---- */
+		function zijkolom() {
+			var artikel = tool.wortel.closest ? tool.wortel.closest( '.sfp-artikel' ) : null;
+			var plek = artikel ? artikel.querySelector( '[data-sfp-pk-zij]' ) : null;
+			if ( ! plek || ! window.matchMedia ) { return; }
+			/* Dezelfde klasse als de tool, zodat het voorbeeld daar dezelfde opmaak houdt. */
+			var houder = el( 'div', { class: 'sfp-pk sfp-pk--zij' } );
+			plek.appendChild( houder );
+			/* Onder deze breedte verbergt de artikelopmaak de zijkolom; dan staat het voorbeeld weer onder de invoer. */
+			var breed = window.matchMedia( '(min-width:1025px)' );
+			function zet() {
+				if ( breed.matches ) { houder.appendChild( beeld ); }
+				else { kolommen.insertBefore( beeld, uitleg ); }
+				tool.wortel.classList.toggle( 'sfp-tool--pk-zij', breed.matches );
+			}
+			if ( breed.addEventListener ) { breed.addEventListener( 'change', zet ); } else if ( breed.addListener ) { breed.addListener( zet ); }
+			zet();
+		}
+
 		/* ---- Starten ---- */
 		function begin() {
 			laden.textContent = tx( 'tool_pk_laden' );
@@ -364,6 +388,7 @@
 				tekenAlles();
 				laden.hidden = true;
 				werk.hidden = false;
+				if ( ! zijGezet ) { zijGezet = true; zijkolom(); }
 			} ).catch( function () {
 				laden.textContent = tx( 'tool_pk_laden_fout' );
 				laden.classList.add( 'is-fout' );

@@ -1283,9 +1283,16 @@ function sfp_page_config_artikel_render( $post ) {
     // (inhoudsopgave, bronnen, promokaart); tot 3.27.1 alleen de promokaart,
     // waardoor een begrip zonder boek gecentreerd zonder zijkolom stond.
     $zij = $tool ? '' : sfp_page_config_artikel_zijkolom( $post, $hoofdstukken );
+    // De kaartmaker (variant printkaarten, 3.87.1) houdt zijn voorbeeld rechts
+    // in beeld, zoals de inhoudsopgave bij een artikel: een lege zijkolom
+    // waar het script het voorbeeld in zet. De tekst staat dan links.
+    $pk_zij = $tool && function_exists( 'sfp_page_config_printkaarten_zijkolom' ) ? sfp_page_config_printkaarten_zijkolom( $post ) : '';
+    if ( '' !== $pk_zij ) {
+        $zij = $pk_zij;
+    }
     $kaal = $begrip || $tool;
 
-    $html  = '<article id="post-' . (int) $post->ID . '" class="' . esc_attr( implode( ' ', get_post_class( 'sfp-artikel' . ( $begrip ? ' sfp-artikel--begrip' : '' ) . ( $tool ? ' sfp-artikel--tool' : '' ) . ( '' === $zij ? ' sfp-artikel--zonder-zij' : '' ), $post ) ) ) . '">';
+    $html  = '<article id="post-' . (int) $post->ID . '" class="' . esc_attr( implode( ' ', get_post_class( 'sfp-artikel' . ( $begrip ? ' sfp-artikel--begrip' : '' ) . ( $tool ? ' sfp-artikel--tool' : '' ) . ( '' !== $pk_zij ? ' sfp-artikel--pk-zij' : '' ) . ( '' === $zij ? ' sfp-artikel--zonder-zij' : '' ), $post ) ) ) . '">';
     $html .= '<div class="sfp-artikel__raster"><div class="sfp-artikel__kolom">';
     $html .= $tool ? sfp_page_config_tool_pijlerregel( $post ) : ( $begrip ? sfp_page_config_begrip_pijlerregel( $post ) : sfp_page_config_artikel_pijlerregel( $post ) );
     $titel = get_the_title( $post );

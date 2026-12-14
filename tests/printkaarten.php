@@ -138,6 +138,21 @@ ok( array() === $voorbeeld['fouten'] && array() === $voorbeeld['let_op'], 'tests
 $bv = sfp_page_config_tool_normaliseer( json_decode( (string) file_get_contents( __DIR__ . '/printkaarten-voorbeeld.json' ), true ) );
 ok( 'presentatiekaartjes-a7' === $bv['acties']['pdf_bestandsnaam'] && 2 === count( $bv['printkaarten']['voorbeelden'] ), 'voorbeeld: bestandsnaam en twee kaarten' );
 
+// De zijkolom voor het voorbeeld (3.87.1): alleen bij de variant.
+function esc_attr( $s ) {
+    return htmlspecialchars( (string) $s, ENT_QUOTES, 'UTF-8' );
+}
+$GLOBALS['sfp_test_beschrijving'] = $b;
+function sfp_page_config_tool_beschrijving( $id ) {
+    return $GLOBALS['sfp_test_beschrijving'];
+}
+$zij = sfp_page_config_printkaarten_zijkolom( (object) array( 'ID' => 12 ) );
+ok( false !== strpos( $zij, 'class="sfp-artikel__zij sfp-artikel__zij--pk"' ) && false !== strpos( $zij, 'data-sfp-pk-zij="12"' ) && false !== strpos( $zij, 'aria-label="Zo wordt je kaart"' ), 'zijkolom voor het voorbeeld bij de variant' );
+$GLOBALS['sfp_test_beschrijving'] = sfp_page_config_tool_normaliseer( array( 'soort' => 'generator', 'stappen' => array(), 'uitvoer' => array() ) );
+ok( '' === sfp_page_config_printkaarten_zijkolom( (object) array( 'ID' => 12 ) ), 'geen zijkolom bij een gewone generator' );
+$css = (string) file_get_contents( SFP_PAGE_CONFIG_DIR . 'assets/tool/tool-printkaarten.css' );
+ok( false !== strpos( $css, '.sfp-artikel--pk-zij .sfp-artikel__raster' ) && false !== strpos( (string) file_get_contents( SFP_PAGE_CONFIG_DIR . 'assets/tool/printkaarten.js' ), '[data-sfp-pk-zij]' ), 'opmaak en script kennen de zijkolom' );
+
 /* ---------- 2. Een gewone generator verandert niet ---------- */
 
 $gewoon = array(

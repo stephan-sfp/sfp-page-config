@@ -4,6 +4,12 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.87.1] - 2026-12-14
+
+### Gewijzigd
+- Kaartmaker (printkaarten): op de pagina van de tool zelf staat de tekst links en het voorbeeld van de kaart rechts, en het voorbeeld blijft bij het scrollen in beeld, zoals de inhoudsopgave naast een artikel. In de leeskolom van 680 px stond het voorbeeld onder de invoer en verdween het uit beeld tijdens het typen (wens Stephan 14-12). Tot 1024 px breed blijft het voorbeeld onder de invoer staan.
+- De uitleg over de volgorde staat nu onder de invoer en niet meer bij het voorbeeld, zodat de zijkolom kort blijft.
+
 ## [3.87.0] - 2026-12-14
 
 ### Toegevoegd
