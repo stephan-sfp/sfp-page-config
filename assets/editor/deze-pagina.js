@@ -597,7 +597,10 @@
 			var sv = uit.samenvatting || {};
 			if ( sv.soort ) {
 				stukken.push( regel( 'Soort', sv.soort ) );
-				if ( [ 'generator', 'rekenaar', 'checklist' ].indexOf( sv.soort ) >= 0 ) {
+				if ( sv.variant ) {
+					stukken.push( regel( 'Variant', sv.variant ) );
+					if ( undefined !== sv.voorbeelden ) { stukken.push( regel( 'Voorbeeldkaarten', sv.voorbeelden + ' (hoogstens ' + sv.max + ' kaarten)' ) ); }
+				} else if ( [ 'generator', 'rekenaar', 'checklist' ].indexOf( sv.soort ) >= 0 ) {
 					stukken.push( regel( 'Stappen', String( sv.stappen ) ) );
 					stukken.push( regel( 'Velden', String( sv.velden ) ) );
 					stukken.push( regel( 'Onderdelen van het resultaat', String( sv.secties ) ) );

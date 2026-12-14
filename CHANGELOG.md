@@ -4,6 +4,19 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.87.0] - 2026-12-14
+
+### Toegevoegd
+- Tools: een variant van de generator, `"variant": "printkaarten"`. De bezoeker vult kaartjes in (titel, steekwoorden, regie), ziet direct het voorbeeld en downloadt een pdf met vier kaarten van A7 liggend (105 × 74 mm) per A4 liggend, met snijtekens buiten de kaarten en een controlelijn van 50 mm. 1 tot en met 40 kaarten; toevoegen, verplaatsen, verwijderen en ongedaan maken. Voor de printtool van DPS; de gewone pdf van de motor is een staande tekst-pdf en kan geen vaste posities zetten.
+- De kaartmaker meet de tekst in het font van de pdf. Een te lang woord, een teken dat het font niet heeft en te veel regels worden per veld en per kaart gemeld en houden de download tegen; er wordt niets ingekort.
+- De pdf gebruikt de fonts van de site (de TTF-bestanden die het deelbeeld al in uploads bewaart) en de kleuren uit Astra; zonder die bestanden de fonts van de gewone pdf. Bij het opslaan van een tool met deze variant zet de plugin de fonts klaar.
+- De motor kent varianten: een beschrijving met `variant` start de fabriek die zich als `soort:variant` meldt. De scripts en de opmaak van de kaartmaker laden alleen op de pagina waar hij staat; `generator.js` laadt daar niet.
+- Tests: `tests/printkaarten.php` en `tests/printkaarten.js`, met de beschrijving voor DPS in `tests/printkaarten-voorbeeld.json`.
+
+### Gewijzigd
+- Bij deze variant staan mail, deellink, kopieer, Word, duimpjes en het formulier altijd uit: de invoer van de bezoeker blijft in het tabblad en gaat niet naar opslag, het adres, de server of de dataLayer. De meting kent alleen `start` en `download_pdf`.
+- Een generator met een onbekende `variant` wordt bij het controleren geweigerd. Een beschrijving zonder `variant` verandert niet.
+
 ## [3.86.2] - 2026-12-13
 
 ### Gerepareerd

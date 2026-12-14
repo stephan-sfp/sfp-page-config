@@ -234,6 +234,29 @@ function sfp_page_config_tool_beschrijving_wis( $meta_id, $post_id, $sleutel ) {
     }
 }
 
+add_action( 'added_post_meta', 'sfp_page_config_tool_variant_opgeslagen', 20, 4 );
+add_action( 'updated_post_meta', 'sfp_page_config_tool_variant_opgeslagen', 20, 4 );
+
+/**
+ * Na een opslag van de beschrijving: wat een variant van de generator
+ * vooraf nodig heeft (3.87.0). Printkaarten zet de fonts van de site als
+ * TTF klaar, zie includes/tool-printkaarten.php.
+ *
+ * @param int|array $meta_id Meta-id (ongebruikt).
+ * @param int       $post_id Bericht.
+ * @param string    $sleutel Metasleutel.
+ * @param mixed     $waarde  De opgeslagen waarde.
+ */
+function sfp_page_config_tool_variant_opgeslagen( $meta_id, $post_id, $sleutel, $waarde ) {
+    if ( 'sfp_tool' !== $sleutel || ! is_string( $waarde ) || false === strpos( $waarde, '"variant"' ) || wp_is_post_revision( $post_id ) ) {
+        return;
+    }
+    sfp_page_config_tool_motor();
+    if ( function_exists( 'sfp_page_config_printkaarten_fonts_klaar' ) ) {
+        sfp_page_config_printkaarten_fonts_klaar( $waarde );
+    }
+}
+
 /**
  * De beschrijving opnieuw uit de database, buiten het geheugen om.
  *

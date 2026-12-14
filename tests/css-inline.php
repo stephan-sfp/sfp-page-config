@@ -81,6 +81,7 @@ $bestanden = array(
     'sfp-tool-generator'    => 'tool/tool-generator.css',
     'sfp-tool-tekstanalyse' => 'tool/tool-tekstanalyse.css',
     'sfp-tool-kaart'        => 'tool/tool-kaart.css',
+    'sfp-tool-printkaarten' => 'tool/tool-printkaarten.css',
     'sfp-longread-nav'      => 'longread-nav.css',
     'sfp-zelftest'          => 'zelftest/zelftest.css',
     'sfp-calculator'        => 'calculator/calculator.css',

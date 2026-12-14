@@ -90,6 +90,8 @@ function sfp_page_config_css_inline_handles() {
         'sfp-tool-generator',
         'sfp-tool-tekstanalyse',
         'sfp-tool-kaart',
+        // Sinds 3.87.0: de kaartmaker (printkaarten) bouwt zijn scherm in de browser.
+        'sfp-tool-printkaarten',
         'sfp-longread-nav',
         'sfp-zelftest',
         // Sinds 3.36.0: de incompanycalculator.
@@ -191,6 +193,8 @@ function sfp_page_config_rocket_delay_lijst() {
         'sfpAlleenWachtlijst',
         'sfpDropdownConfig',
         'sfpToolConfig',
+        // Sinds 3.87.0: de teksten en fonts van de kaartmaker (printkaarten).
+        'sfpPrintkaartenConfig',
         'sfpZelftest',
         'sfpArtikel',
         'sfp-artikel-js',

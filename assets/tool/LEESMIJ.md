@@ -2,6 +2,28 @@
 
 De toolmotor (`motor.js`) bouwt elke tool van het type `tool` in de browser uit de beschrijving in het bericht. De soorten registreren zich bij de motor: `test.js` (test), `generator.js` met `generator-bouw.js` (generator, rekenaar, checklist) en `tekstanalyse.js` (tekstanalyse). De motor bewaart niets op de server.
 
+## Variant printkaarten (sinds 3.87.0)
+
+Een generator met `"variant": "printkaarten"` heeft geen stappen en geen uitvoer, maar een eigen scherm: kaartjes invullen en een pdf downloaden met vier kaarten van A7 liggend per A4 liggend. `printkaarten.js` (het scherm) meldt zich bij de motor als `generator:printkaarten`; `printkaarten-motor.js` doet het zetwerk (maten, meten, voorbeeld als SVG, pdf) en is zonder browser te testen (`node tests/printkaarten.js`). Alleen deze twee scripts en `tool-printkaarten.css` laden, en alleen op de pagina van die tool; jsPDF komt uit de lader van de motor.
+
+```json
+{ "versie": 1, "soort": "generator", "variant": "printkaarten",
+  "printkaarten": {
+    "max": 40,
+    "pdf_kop": "Presentatiekaartjes",
+    "start": "Vervang de twee voorbeelden door je eigen tekst.",
+    "voorbeelden": [ { "titel": "De eerste test", "steekwoorden": "gebroken prototype\nbarst bij belasting", "regie": "Pauze." } ]
+  },
+  "acties": { "pdf_bestandsnaam": "presentatiekaartjes-a7" } }
+```
+
+- De maten staan vast in `printkaarten-motor.js`: vel 297 × 210 mm, kaart 105 × 74 mm, 6 mm tussenruimte, snijtekens buiten de kaart, controlelijn 50 mm. Titel twee regels, steekwoorden vier (verplicht), regie twee.
+- De tekst wordt gemeten in het font van de pdf. Wat niet past (te lang woord, ontbrekend teken, te veel regels) is een melding bij dat veld van die kaart en houdt de download tegen. Niets wordt ingekort of verkleind.
+- Fonts: de drie TTF-bestanden van de site uit `uploads/sfp-deelbeeld/fonts` (kop, tekst, vet; dezelfde als het deelbeeld). Ontbreken ze, dan de DejaVu-fonts van de gewone pdf. Kleuren: `--sfp-b-primair` en `--sfp-b-body`.
+- De invoer blijft in het tabblad: geen opslag, geen deellink, geen verzoek, niets in de console of de dataLayer. Mail, deellink, kopieer, Word, duimpjes en formulier staan bij deze variant altijd uit. Alle invoer staat binnen `.sfp-pk`; gebruik die selector om het blok in een opnametool af te schermen.
+- Meting: `start` bij de eerste handeling (van de motor) en `download_pdf` na een gelukte export. Geen `stap` en geen `afgerond`.
+- Vaste teksten: `tool_pk_*` in `includes/artikel-teksten.php` (nl, en, pt), alleen meegestuurd op de pagina van de kaartmaker (`sfpPrintkaartenConfig`). De beschrijving kan ze per tool vervangen met `teksten`.
+
 ## Hulptegel bij een keuze (sinds 3.27.0)
 
 Een keuzeveld in de kaartweergave kan naast de opties een hulptegel krijgen. Zet bij het veld `"hulp": "What is the difference?"` en bij de opties een `uitleg`. De motor tekent dan een extra tegel met een vraagteken; die opent een paneel onder de tegels met per optie de uitleg, en toont die uitleg niet meer in de tegels zelf. Tikken, Enter en spatie openen en sluiten het paneel, Escape sluit het. De tegel is geen keuze en telt niet mee. Zonder `hulp` verandert er niets.
