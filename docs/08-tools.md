@@ -20,6 +20,14 @@ Netwerkprincipe (besluit 30-10): elk scherm van een tool vraagt één handeling.
 
 Een generator kan de variant **printkaarten** hebben: de bezoeker vult kaartjes in (titel, steekwoorden, regie), ziet het voorbeeld en downloadt een pdf met vier kaarten van A7 per A4, met snijtekens en een controlelijn van 50 mm. Voorbeeld: DPS "Presentatiekaartjes printen op A7". In de beschrijving staat `"soort": "generator"` met `"variant": "printkaarten"`; Controleren toont de variant en het aantal voorbeeldkaarten. De invoer van de bezoeker blijft in zijn browser; mail, deellink, kopieer, Word, duimpjes en een formulier bestaan bij deze variant niet. De redacteur zet de uitleg over het printen als blokken onder de tool (Stappen, Uitklap), zodat die ook zonder JavaScript te lezen is. De technische beschrijving staat in `assets/tool/LEESMIJ.md`.
 
+### Indeling van de kaartmaker (sinds 3.88.0)
+
+- Eén beslissing, in `indeling()` in `printkaarten.js`: breed vanaf 881 px beschikbare breedte van het artikel (staat de tool in een artikel: van de tool zelf), anders smal. Het script zet `sfp-pk--breed` of `sfp-pk--smal` en verplaatst het ene voorbeeld; in de opmaak beslist geen breedteregel mee.
+- Breed: invoer links, voorbeeld rechts en vastgezet onder de sitekop. Smal: kaartnummers, kaart, tabjes met één veld, uitklap Volgorde en verwijderen, download.
+- Typen (`sfp-pk--typen`): alleen op een aanraakscherm met een veld actief en weinig hoogte. Bij minder dan 435 px hoogte toont het voorbeeld de uitsnede van het actieve veld (`sfp-pk--uitsnede`).
+- Past de tekst niet, dan toont het smalle scherm de laatste passende versie. Die staat alleen in het geheugen van het tabblad.
+
+
 ## De toolpagina
 
 **Boven de titel:** de soort als regel (Generator; met pijler: Self-test in Presence). **Onder de titel:** één alinea (wat de tool doet, hoe lang het duurt, wat je krijgt; gemeten 1076: "Answer a few short questions and get a plan for your talk: ..."). **Dan de tool** (komt vanzelf). **Daarna de pagina-inhoud** die de redacteur schrijft: Stappen (de methode in stappen), een Uitklap compact "How your plan is built" met de regels achter de uitkomst als tekst, FAQ. **Onderaan:** makerskaart Made by (foto, naam, rol, bio, Updated, Fact-checked, Based on), voet, geen promokaart.

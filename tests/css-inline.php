@@ -158,6 +158,8 @@ $uitzondering = array(
     'reviews/reviews.css'   => 15000,
     // Alleen op de calculatorpagina; zelftest-opbouw (besluit 10-11-2026).
     'calculator/calculator.css' => 16000,
+    // Alleen op de pagina van de kaartmaker; indeling voor telefoon en tablet (besluit 14-12-2026).
+    'tool/tool-printkaarten.css' => 14000,
 );
 $voorkant     = array_merge(
     array_values( $bestanden ),

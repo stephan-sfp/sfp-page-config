@@ -4,6 +4,20 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.88.0] - 2026-12-14
+
+### Toegevoegd
+- Kaartmaker (printkaarten), telefoon en smalle tablet: bovenaan de kaartnummers en de plusknop, daaronder de hele kaart, dan drie tabjes (Titel, Steekwoorden, Regie) met één invoerveld en een regelteller. Het scherm opent op Steekwoorden. Zo staan kaart en invoer samen in beeld; onder elkaar stond het voorbeeld buiten beeld tijdens het typen.
+- Met het schermtoetsenbord open blijven het actieve veld en de kaart samen in beeld. Is er te weinig hoogte voor de hele kaart, dan toont het voorbeeld alleen het deel van het actieve veld, met dezelfde regelafbreking als de pdf. Klaar sluit het toetsenbord en de hele kaart komt terug.
+- Past een tekst niet, dan blijft op een smal scherm de laatste passende versie van de kaart staan, met een regel erbij. De melding zelf staat bij het veld.
+- Volgorde en verwijderen staat op een smal scherm in een uitklap, standaard dicht. De downloadknop voor alle kaarten staat er direct onder.
+
+### Gewijzigd
+- De keuze tussen breed en smal valt op één plek, in het script, bij 881 px beschikbare breedte van het artikel (of van de tool als die in een artikel staat). Dat is de ruimte die invoer en voorbeeld naast elkaar nodig hebben. De losse breedteregels van 760 en 1025 px zijn vervallen: daartussen kon het voorbeeld onder de invoer vallen.
+- Er is steeds één set invoervelden en één voorbeeld; bij draaien of vergroten blijven invoer, gekozen kaart, actief veld en de plek van de cursor staan.
+- Een foutmelding over een veld dat niet open staat, opent de juiste kaart en het juiste tabje en zet de cursor in het veld.
+- De brede indeling (invoer links, voorbeeld rechts dat in beeld blijft) is ongewijzigd.
+
 ## [3.87.1] - 2026-12-14
 
 ### Gewijzigd

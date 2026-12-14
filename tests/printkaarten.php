@@ -150,6 +150,15 @@ $zij = sfp_page_config_printkaarten_zijkolom( (object) array( 'ID' => 12 ) );
 ok( false !== strpos( $zij, 'class="sfp-artikel__zij sfp-artikel__zij--pk"' ) && false !== strpos( $zij, 'data-sfp-pk-zij="12"' ) && false !== strpos( $zij, 'aria-label="Zo wordt je kaart"' ), 'zijkolom voor het voorbeeld bij de variant' );
 $GLOBALS['sfp_test_beschrijving'] = sfp_page_config_tool_normaliseer( array( 'soort' => 'generator', 'stappen' => array(), 'uitvoer' => array() ) );
 ok( '' === sfp_page_config_printkaarten_zijkolom( (object) array( 'ID' => 12 ) ), 'geen zijkolom bij een gewone generator' );
+// De indeling (3.88.0): één beslissing in het script, geen breedteregel in de opmaak die meebeslist.
+$pk_js  = (string) file_get_contents( SFP_PAGE_CONFIG_DIR . 'assets/tool/printkaarten.js' );
+$pk_css = (string) file_get_contents( SFP_PAGE_CONFIG_DIR . 'assets/tool/tool-printkaarten.css' );
+ok( false !== strpos( $pk_js, 'var OMSLAG = 881;' ) && 1 === substr_count( $pk_js, '>= OMSLAG' ), 'de omslag tussen breed en smal staat op een plek' );
+ok( false === strpos( $pk_css, '760px' ) && false === strpos( $pk_css, '1025px' ) && false === strpos( $pk_css, '1024px' ), 'geen losse breedteregels van 760 of 1025 px meer' );
+ok( false !== strpos( $pk_css, '.sfp-pk--smal' ) && false !== strpos( $pk_css, '.sfp-pk--typen' ) && false !== strpos( $pk_css, '.sfp-pk--breed' ), 'opmaak kent breed, smal en typen' );
+foreach ( array( 'tool_pk_veld_kies', 'tool_pk_teller', 'tool_pk_meer', 'tool_pk_klaar_knop', 'tool_pk_laatst', 'tool_pk_plaats' ) as $pk_sleutel ) {
+	ok( false !== strpos( $pk_js, "'" . $pk_sleutel . "'" ), 'script gebruikt ' . $pk_sleutel );
+}
 $css = (string) file_get_contents( SFP_PAGE_CONFIG_DIR . 'assets/tool/tool-printkaarten.css' );
 ok( false !== strpos( $css, '.sfp-artikel--pk-zij .sfp-artikel__raster' ) && false !== strpos( (string) file_get_contents( SFP_PAGE_CONFIG_DIR . 'assets/tool/printkaarten.js' ), '[data-sfp-pk-zij]' ), 'opmaak en script kennen de zijkolom' );
 
