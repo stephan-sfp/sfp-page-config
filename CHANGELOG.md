@@ -4,17 +4,9 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
-## [3.89.0-beta.2] - 2026-12-14
+## [3.89.0] - 2026-12-15
 
-Ontwikkelversie, niet uitgebracht (besluit Stephan 14-12-2026: niets live). Verwerkt het goedgekeurde archief met zes kaarten.
-
-### Gewijzigd
-- Infographics, archief: de punt van de tekstballon wijst naar de spreker. De redactie vult per infographic in waar de spreker in de illustratie staat (procent vanaf links); de opmaak rekent daaruit de punt, op elk scherm en bij elke uitspraak. Eerder was het veld de plek van de punt binnen de ballon, en die verschoof mee met de lengte van de uitspraak. De punt blijft binnen de ballon, ook bij een korte uitspraak.
-- De breedte van de illustratie per weergave staat op één plek in de opmaak. Kaartopbouw, uitlijning, witruimte en ballonnen zijn gelijk gebleven: twee kolommen op een computer, één op een telefoon.
-
-## [3.89.0-beta.1] - 2026-12-14
-
-Proef op DGA (akkoord Stephan 14-12-2026). Beide onderdelen staan standaard uit.
+Beide nieuwe onderdelen (Infographics en Infographics: downloads per e-mail) staan standaard uit: een site verandert pas als ze in SFP Beheer worden aangezet.
 
 ### Toegevoegd
 - Infographics als eigen soort bericht, voor alle acht sites (briefing en ontwerp akkoord Stephan 14-12-2026). Eén publicatie voedt drie weergaven: het archief, de eigen pagina van de infographic en een kaart in een artikel. Aan per site met het nieuwe onderdeel Infographics; het staat standaard uit, dus een site verandert pas als iemand het aanzet.
@@ -28,6 +20,15 @@ Proef op DGA (akkoord Stephan 14-12-2026). Beide onderdelen staan standaard uit.
 - De redactie vult alles in bij de publicatie zelf: titel, kaartbeeld (uitgelichte afbeelding), toelichting (samenvatting) en tekstversie (de inhoud) zijn de gewone velden; de rest staat in het vak Infographic. Het vak en de lijst tonen wat er nog ontbreekt.
 - Twee talen op één site (SFP en SLB): een publicatie heeft een eigen taalveld. Het archief toont alleen de taal van de site; de tweede taal krijgt een eigen archief op `/<taal>/infographics/`. Alle vaste teksten staan in het Nederlands, Engels en Braziliaans-Portugees op het scherm Teksten, groep Infographics.
 - Tests: `tests/infographic.php`. Proefpagina's zonder WordPress: `bouw/infographic-proef.php`.
+
+### Gewijzigd
+- Infographics, archief: de punt van de tekstballon wijst naar de spreker. De redactie vult per infographic in waar de spreker in de illustratie staat (procent vanaf links); de opmaak rekent daaruit de punt, op elk scherm en bij elke uitspraak. Eerder was het veld de plek van de punt binnen de ballon, en die verschoof mee met de lengte van de uitspraak. De punt blijft binnen de ballon, ook bij een korte uitspraak.
+- De breedte van de illustratie per weergave staat op één plek in de opmaak. Kaartopbouw, uitlijning, witruimte en ballonnen zijn gelijk gebleven: twee kolommen op een computer, één op een telefoon.
+
+### Gerepareerd
+- Kaartmaker: de regel "Gebaseerd op" staat niet meer in de auteurskaart. De printtool geeft geen uitslag en de link wees naar een plek die niet bestaat.
+- Kaartmaker: de titel past in de kolom, ook op 320 px en bij vergroting. Is het langste woord breder dan de kolom, dan maakt het script de titel zoveel kleiner dat het past; waar de titel al paste verandert niets. Zonder script breekt het woord af in plaats van uit de kolom te lopen.
+- Kaartmaker: de printstappen staan gelijk als ze naast elkaar staan (vanaf 981 px). De tweede en derde stap stonden 6 px lager door de bovenmarge die een lijst in een artikel aan elk volgend punt geeft. Gestapeld blijft die ruimte, en stappen op andere pagina's blijven zoals ze zijn.
 
 ## [3.88.0] - 2026-12-14
 

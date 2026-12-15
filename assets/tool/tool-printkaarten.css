@@ -19,6 +19,10 @@
 .sfp-artikel--pk-zij .sfp-artikel__zij--pk{display:none}
 .sfp-artikel--pk-zij.sfp-artikel--pk-breed .sfp-artikel__raster{max-width:1180px;grid-template-columns:minmax(0,680px) minmax(300px,380px);gap:clamp(32px,5vw,72px);justify-content:space-between}
 .sfp-artikel--pk-zij.sfp-artikel--pk-breed .sfp-artikel__zij--pk{display:block;overflow:visible}
+/* 3.89.0. De titel: een lang woord loopt de kolom niet uit. Het script verkleint de titel tot het langste woord past; zonder script breekt het woord af.
+   De printstappen: staan ze naast elkaar (vanaf 981 px), dan vervalt de 6 px bovenmarge die een lijst in een artikel aan elk volgend punt geeft, zodat lijn, nummer en kop gelijk staan. Gestapeld blijft die ruimte. */
+.sfp-artikel--pk-zij .sfp-art-titel{overflow-wrap:break-word}
+@media (min-width:981px){:root .sfp-artikel--pk-zij .sfp-art-inhoud .sfp-stappen>.sfp-stap{margin-top:0}}
 .sfp-pk--zij .sfp-pk__beeld{padding:0}.sfp-pk--zij .sfp-pk__past{margin-bottom:0!important}
 .sfp-pk{scroll-margin-top:calc(var(--sfp-art-kop-offset,0px) + 8px)}
 .sfp-pk__top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;margin:0 0 6px}

@@ -150,6 +150,16 @@ $zij = sfp_page_config_printkaarten_zijkolom( (object) array( 'ID' => 12 ) );
 ok( false !== strpos( $zij, 'class="sfp-artikel__zij sfp-artikel__zij--pk"' ) && false !== strpos( $zij, 'data-sfp-pk-zij="12"' ) && false !== strpos( $zij, 'aria-label="Zo wordt je kaart"' ), 'zijkolom voor het voorbeeld bij de variant' );
 $GLOBALS['sfp_test_beschrijving'] = sfp_page_config_tool_normaliseer( array( 'soort' => 'generator', 'stappen' => array(), 'uitvoer' => array() ) );
 ok( '' === sfp_page_config_printkaarten_zijkolom( (object) array( 'ID' => 12 ) ), 'geen zijkolom bij een gewone generator' );
+// De makerskaart van de kaartmaker verwijst niet naar een uitlegblok dat er niet is.
+$pk_vorm = (string) file_get_contents( SFP_PAGE_CONFIG_DIR . 'includes/tool-vorm.php' );
+ok( false !== strpos( $pk_vorm, 'if ( $b && ! ( function_exists( \'sfp_page_config_printkaarten_is\' ) && sfp_page_config_printkaarten_is( $b ) ) ) {' ), 'makerskaart: geen regel Gebaseerd op bij de kaartmaker' );
+ok( 1 === substr_count( $pk_vorm, '-hoe">\'' ), 'makerskaart: de verwijzing voor andere tools staat er nog, een keer' );
+// 3.89.0: de titel past in de kolom en de printstappen staan gelijk als ze naast elkaar staan.
+$pk_css389 = (string) file_get_contents( SFP_PAGE_CONFIG_DIR . 'assets/tool/tool-printkaarten.css' );
+$pk_js389  = (string) file_get_contents( SFP_PAGE_CONFIG_DIR . 'assets/tool/printkaarten.js' );
+ok( false !== strpos( $pk_css389, '.sfp-artikel--pk-zij .sfp-art-titel{overflow-wrap:break-word}' ), 'titel van de kaartmaker loopt nooit de kolom uit' );
+ok( false !== strpos( $pk_js389, 'function titelPast(' ) && false !== strpos( $pk_js389, "'.sfp-artikel--pk-zij .sfp-art-titel'" ), 'het script verkleint de titel alleen op de pagina van de kaartmaker' );
+ok( false !== strpos( $pk_css389, '@media (min-width:981px){:root .sfp-artikel--pk-zij .sfp-art-inhoud .sfp-stappen>.sfp-stap{margin-top:0}}' ), 'printstappen naast elkaar: gelijke bovenkant, alleen bij de kaartmaker' );
 // De indeling (3.88.0): één beslissing in het script, geen breedteregel in de opmaak die meebeslist.
 $pk_js  = (string) file_get_contents( SFP_PAGE_CONFIG_DIR . 'assets/tool/printkaarten.js' );
 $pk_css = (string) file_get_contents( SFP_PAGE_CONFIG_DIR . 'assets/tool/tool-printkaarten.css' );
