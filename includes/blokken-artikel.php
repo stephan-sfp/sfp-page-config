@@ -66,7 +66,7 @@ function sfp_page_config_blokken_artikel() {
             'attributes'   => array(
                 'label'     => $tekst,
                 'onderwerp' => $tekst,
-                // 3.58.0: volledige kop op het deelbeeld; vervangt label en onderwerp.
+                // Oude attributen behouden voor terugdraaien. V7 gebruikt de artikeltitel.
                 'kop'       => $tekst,
             ),
             'render'       => 'sfp_page_config_render_samenvatting',
@@ -271,28 +271,27 @@ function sfp_page_config_render_samenvatting( $attrs, $content ) {
     $paneel = '';
     if ( is_singular() && ! is_feed() ) {
         $post_id   = (int) get_the_ID();
-        $onderwerp = sfp_page_config_blok_attr( $attrs, 'onderwerp' );
-        if ( '' === $onderwerp ) {
-            $onderwerp = get_the_title( $post_id );
-        }
-        preg_match_all( '#<li[^>]*>(.*?)</li>#s', (string) $content, $m );
-        $punten = array_values( array_filter( array_map( 'wp_strip_all_tags', $m[1] ), 'strlen' ) );
-        // Alleen het beeld dat bij deze punten hoort; anders de kaart in HTML.
-        $beeld = function_exists( 'sfp_page_config_deelbeeld_voor' ) ? sfp_page_config_deelbeeld_voor( $post_id, 'samenvatting', $nr, sfp_page_config_deelbeeld_controle( implode( "\n", $punten ) ) ) : null;
-        // 3.58.0: een eigen volledige kop staat er één keer, zonder label en zonder titel.
-        $eigen  = trim( wp_strip_all_tags( sfp_page_config_blok_attr( $attrs, 'kop' ) ) );
-        $kopalt = '' !== $eigen ? $eigen : sprintf( sfp_page_config_artikel_tekst( 'dingen' ), count( $punten ) ) . ' ' . $onderwerp;
+        $kopalt    = sfp_page_config_deelkaart_titel( $post_id );
+        $punten    = sfp_page_config_deelbeeld_punten( $content );
+        // Ook een passende kaart van voor versie 7 blijft staan tot het artikel een nieuwe heeft.
+        $beeld     = sfp_page_config_deelkaart_beeld( $post_id, $nr, $kopalt, $punten, $attrs );
 
         if ( $beeld ) {
-            $kaart = '<img class="sfp-samenvatting__beeld" src="' . esc_url( $beeld['url'] ) . '" width="' . (int) $beeld['breedte'] . '" height="' . (int) $beeld['hoogte'] . '" loading="lazy" decoding="async" alt="' . esc_attr( sprintf( sfp_page_config_artikel_tekst( 'deelbeeld_alt' ), $kopalt ) ) . '">';
+            $kaart = '<img class="sfp-samenvatting__beeld" src="' . esc_url( $beeld['url'] ) . '" width="' . (int) $beeld['breedte'] . '" height="' . (int) $beeld['hoogte'] . '" loading="lazy" decoding="async" alt="' . esc_attr( sprintf( sfp_page_config_artikel_tekst( 'deelbeeld_alt' ), $beeld['alt'] ) ) . '">';
         } else {
             $lijst = '';
             foreach ( $punten as $punt ) {
                 $lijst .= '<li>' . esc_html( $punt ) . '</li>';
             }
-            $kop   = '' !== $eigen ? '<span class="sfp-deelkaart__titel">' . esc_html( $eigen ) . '</span>' : '<span class="sfp-deelkaart__label">' . esc_html( sprintf( sfp_page_config_artikel_tekst( 'dingen' ), count( $punten ) ) ) . '</span><span class="sfp-deelkaart__titel">' . esc_html( $onderwerp ) . '</span>';
-            $stijl = function_exists( 'sfp_page_config_deelkaart_stijl' ) ? sfp_page_config_deelkaart_stijl() : '';
-            $kaart = '<div class="sfp-deelkaart sfp-deelkaart--vierkant"' . ( '' !== $stijl ? ' style="' . esc_attr( $stijl ) . '"' : '' ) . '>' . $kop . '<ol>' . $lijst . '</ol>' . sfp_page_config_deelkaart_voet() . '</div>';
+            $merk    = sfp_page_config_deelkaart_merk();
+            $kleuren = sfp_page_config_deelbeeld_kleuren();
+            $stijl   = sfp_page_config_deelkaart_stijl( $kleuren ) . ';--sfp-dk-woord:' . (float) ( $merk['spatie'] ?? 0 ) . 'em';
+            if ( $kleuren ) {
+                $stijl .= ';--sfp-dk-lijn:' . sfp_page_config_deelkaart_lijn( $kleuren );
+            }
+            $kaart   = '<div class="sfp-deelkaart sfp-deelkaart--vierkant" style="' . esc_attr( $stijl ) . '">'
+                . '<span class="sfp-deelkaart__titel">' . esc_html( $kopalt ) . '</span><ol>' . $lijst . '</ol>'
+                . sfp_page_config_deelkaart_vierkante_voet( $post_id, $merk, $kleuren ) . '</div>';
         }
         $paneel = '<div class="sfp-samenvatting__paneel" id="' . esc_attr( $id ) . '" hidden>' . $kaart
             . '<div class="sfp-samenvatting__knoppen"><span>' . esc_html( sfp_page_config_artikel_tekst( 'deel_samenvatting' ) ) . '</span>'

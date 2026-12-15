@@ -10,3 +10,6 @@ Thumbs.db
 .idea/
 *.swp
 dist/
+
+# Lokale uitvoer van bouw/deelkaart.mjs
+/assets/deelkaart/

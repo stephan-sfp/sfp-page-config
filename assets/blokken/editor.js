@@ -793,9 +793,7 @@
 		var inner = useInnerBlocksProps( {}, { allowedBlocks: [ 'core/list' ], template: [ [ 'core/list' ] ], templateLock: 'insert' } );
 		return el( Fragment, null,
 			paneel( 'Samenvatting', [
-				tekstveld( 'Volledige kop op het beeld', a.kop, function ( v ) { props.setAttributes( { kop: v } ); }, 'Bijvoorbeeld: 4 dingen om te weten over presentatiekaartjes. Staat er een kop, dan komt alleen deze tekst op het beeld, zonder label en zonder de titel van het artikel; hij blijft staan als de titel verandert.' ),
-				a.kop ? null : tekstveld( 'Onderwerp op het beeld om te delen', a.onderwerp, function ( v ) { props.setAttributes( { onderwerp: v } ); }, 'Leeg: de titel van het artikel.' ),
-				uitleg( 'Het label en de punten typ je in het blok zelf.' ),
+				uitleg( 'De deelkaart gebruikt de artikeltitel en de punten uit dit blok. Het label staat alleen boven de lijst in het artikel.' ),
 			] ),
 			el( 'aside', blockProps,
 				el( 'div', { className: 'sfp-samenvatting__kop' }, el( RichText, { tagName: 'span', className: 'sfp-blok-label', value: a.label, placeholder: t( 'samenvatting', 'What you need to know' ), allowedFormats: [], onChange: function ( v ) { props.setAttributes( { label: v } ); } } ) ),

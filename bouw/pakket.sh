@@ -12,6 +12,7 @@ trap 'rm -rf "$werk"' EXIT
 mkdir -p "$uit"
 uit="$(cd "$uit" && pwd)"
 git archive --format=tar --prefix=sfp-page-config/ HEAD | tar -x -C "$werk"
+node bouw/deelkaart.mjs "$werk/sfp-page-config" ${SFP_MERKBRON_MAP:+"$SFP_MERKBRON_MAP"}
 if [ -d bouw/node_modules ]; then
   node bouw/verklein.js "$werk/sfp-page-config"
 else

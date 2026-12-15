@@ -4,6 +4,26 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.90.0] - 2026-12-15
+
+De vierkante deelkaart van het blok Samenvatting in versie 7, voor alle acht sites (opdracht Stephan via SFP-illustrator, 15-12-2026). De liggende kaart van het blok Inzicht en de sociale voorvertoning zijn niet gewijzigd.
+
+### Gewijzigd
+- Vierkante deelkaart (1080 x 1080) volgens versie 7: bovenaan de titel van het artikel, woordelijk en met leestekens, zonder bovenregel. Daaronder alle punten in hun volgorde, elk nummer midden naast zijn tekst, de vrije ruimte verdeeld. Titel en punten breken af op woorden; er wordt niets ingekort.
+- Voet: één dunne doorlopende lijn die links begint op de marge van de nummers en de foto en rechts eindigt bij het logo. Links de foto van de auteur, de naam en de vaste onderregel in de taal van de publicatie (Nederlands, Engels, Braziliaans-Portugees). Rechts het originele logo van de site zonder tagline, in de versie die bij de achtergrond hoort. Geen domein meer.
+- De foto is op elke kaart 88 x 88 px, ook naast een breed logo. Een breed logo (SLB, SwS) wordt apart kleiner gemaakt binnen zijn eigen ruimte; foto, auteursblok en logo staan op één middenlijn.
+- De kaart gebruikt de lettertypen en logo's uit de merkbron. Het pakket neemt ze bij het bouwen over uit één vastgelegde versie van sfp-brand-source; voor deze kaart haalt een site niets meer op bij Google Fonts.
+- De kaart in HTML (als er geen beeld is) heeft dezelfde opbouw en verhoudingen, ook op 320 en 390 px. Past de tekst niet in het vierkant, dan groeit de kaart in de hoogte mee.
+- De velden Volledige kop op het beeld en Onderwerp op het beeld staan niet meer in het paneel van het blok. Wat er was ingevuld blijft bewaard, maar de kaart toont de titel van het artikel.
+
+### Toegevoegd
+- Overgang zonder alles opnieuw te maken: een bestaande kaart die nog bij de punten en de kop van toen past, blijft staan met de downloadknop tot het artikel een nieuwe kaart heeft. Een nieuwe kaart komt bij het opslaan van het artikel, of gericht via de bestaande route om een beeld opnieuw te maken, en houdt hetzelfde bestand in de mediabibliotheek. Is de inhoud veranderd en lukt een nieuwe kaart niet, dan toont het artikel de kaart in HTML en geen verouderd beeld.
+- Een auteur zonder foto krijgt een kaart waarop naam en onderregel op de linkermarge beginnen.
+- Tests: `tests/deelkaart.php`.
+
+### Gerepareerd
+- De kaart in HTML sneed bij een lange titel of veel punten de voet af. De kaart groeit nu mee en blijft binnen de breedte van het scherm.
+
 ## [3.89.0] - 2026-12-15
 
 Beide nieuwe onderdelen (Infographics en Infographics: downloads per e-mail) staan standaard uit: een site verandert pas als ze in SFP Beheer worden aangezet.

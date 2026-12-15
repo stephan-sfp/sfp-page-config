@@ -99,20 +99,20 @@ if ( function_exists( 'sfp_page_config_deelbeeld_slots' ) ) {
     $weg[] = $pid;
     $s = sfp_page_config_deelbeeld_slots( get_post( $pid ) );
     $is( 'Oude titel', $s['samenvatting-1']['titel'], 'zonder kop: titel van het artikel' );
-    $is( true, '' !== $s['samenvatting-1']['label'], 'zonder kop: label' );
+    $is( '', $s['samenvatting-1']['label'], 'v7: geen bovenregel' );
     wp_update_post( array( 'ID' => $pid, 'post_content' => sprintf( $sv, '{"kop":"4 dingen om te weten over kaartjes"}' ) ) );
     $s = sfp_page_config_deelbeeld_slots( get_post( $pid ) );
-    $is( '4 dingen om te weten over kaartjes', $s['samenvatting-1']['titel'], 'eigen kop als titel' );
+    $is( 'Oude titel', $s['samenvatting-1']['titel'], 'v7: artikel blijft leidend' );
     $is( '', $s['samenvatting-1']['label'], 'eigen kop zonder label' );
-    $is( '4 dingen om te weten over kaartjes', $s['samenvatting-1']['alt'], 'alt is de eigen kop' );
+    $is( 'Oude titel', $s['samenvatting-1']['alt'], 'v7: alt is de artikeltitel' );
     wp_update_post( array( 'ID' => $pid, 'post_title' => 'Nieuwe titel' ) );
     $s = sfp_page_config_deelbeeld_slots( get_post( $pid ) );
-    $is( '4 dingen om te weten over kaartjes', $s['samenvatting-1']['titel'], 'eigen kop blijft bij titelwijziging' );
+    $is( 'Nieuwe titel', $s['samenvatting-1']['titel'], 'v7: volg de nieuwe titel' );
     if ( sfp_page_config_deelbeeld_kan() && '' === sfp_page_config_deelbeeld_voorwaarden()['reden'] ) {
         $b1 = get_post_meta( $pid, '_sfp_deelbeeld', true );
         wp_update_post( array( 'ID' => $pid, 'post_content' => sprintf( $sv, '{"kop":"Andere kop"}' ) ) );
         $b2 = get_post_meta( $pid, '_sfp_deelbeeld', true );
-        $is( true, $b1['samenvatting-1']['hash'] !== $b2['samenvatting-1']['hash'], 'nieuwe kop maakt nieuw beeld' );
+        $is( true, $b1['samenvatting-1']['hash'] === $b2['samenvatting-1']['hash'], 'v7: oude kop heeft geen effect' );
         wp_update_post( array( 'ID' => $pid, 'post_content' => sprintf( $sv, '' ) ) );
         $b3 = get_post_meta( $pid, '_sfp_deelbeeld', true );
         $u3 = wp_get_attachment_url( $b3['samenvatting-1']['id'] );
