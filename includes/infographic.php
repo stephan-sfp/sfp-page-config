@@ -597,6 +597,8 @@ function sfp_page_config_infographic_ontbreekt( array $ig ) {
     }
     if ( ! function_exists( 'sfp_page_config_infographic_download_aan' ) || ! sfp_page_config_infographic_download_aan() ) {
         $mist[] = 'Downloads per e-mail staan uit op deze site: bezoekers zien geen knop Pdf.';
+    } elseif ( sfp_page_config_infographic_download_bestanden( (int) $ig['id'] ) && ! sfp_page_config_infographic_download_vrij( (int) $ig['id'] ) ) {
+        $mist[] = 'Downloads staan in de testmodus: bezoekers zien geen knop Pdf tot je ze bij deze infographic vrijgeeft.';
     } elseif ( ! in_array( 'klikbaar', $ig['pdf'], true ) ) {
         $mist[] = 'Klikbare pdf: ' . ( $ig['pdf'] ? 'de bezoeker ontvangt alleen de printversie.' : 'de knop Pdf verdwijnt.' );
     }

@@ -49,6 +49,17 @@ Sinds het besluit van 14-12-2026 krijgt een bezoeker de downloadbestanden alleen
 
 Dit staat per site aan of uit met het onderdeel **Infographics: downloads per e-mail** (standaard uit). Uit: geen knop Pdf en geen mail. De teksten van het formulier en de mail staan in SFP Beheer, Teksten, groep Infographics.
 
+### Testmodus en vrijgeven
+
+Een infographic met downloadbestanden staat in de **testmodus** tot je de downloads bij die infographic vrijgeeft.
+
+- Testmodus: de bestanden staan afgeschermd opgeslagen. Bezoekers zien geen knop Pdf en geen formulier, en de site weigert elke aanvraag.
+- **Stuur mij een proefmail** (vak Infographic, onder Testmodus en vrijgeven): één mail naar het adres van je eigen account, met een link per opgeslagen bestand. De links werken 24 uur. Een ander adres opgeven kan niet. Je wordt nergens voor ingeschreven. Hooguit vijf proefmails per uur.
+- De proefmail werkt alleen als het onderdeel op de site aanstaat en de infographic gepubliceerd is. Het onderdeel aanzetten verandert niets voor bezoekers zolang een infographic in de testmodus staat.
+- **Vrijgeven**: vink **Downloads van deze infographic vrijgeven voor bezoekers** aan en sla op. Dat geldt alleen voor deze infographic. Het kan niet in dezelfde stap als het opslaan van een nieuw bestand: test eerst.
+- Terug naar de testmodus: vink uit en sla op. Haal je alle bestanden weg, dan vervalt de vrijgave vanzelf.
+- Leeg na het vrijgeven of terugzetten de caches van de pagina van de infographic.
+
 ## Een infographic in een artikel zetten
 
 Voeg in het artikel het blok **Infographic** toe (groep Bouwstenen) en kies de publicatie. Het blok bewaart alleen de verwijzing. Je ziet de kaart meteen in de editor.

@@ -4,6 +4,16 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.91.0] - 2026-12-16
+
+### Toegevoegd
+- Infographics, downloads per e-mail: een testmodus per infographic. Een infographic met downloadbestanden staat in de testmodus tot een beheerder de downloads bij die infographic vrijgeeft. In de testmodus ziet een bezoeker geen knop Pdf en geen formulier, en weigert de site elke aanvraag.
+- De knop "Stuur mij een proefmail" in het vak Infographic: één mail naar het adres van het eigen account, met een tijdelijke link per opgeslagen bestand (24 uur). Een ander adres kan niet. Geen inschrijving, geen opvolging. Hooguit vijf per uur per beheerder.
+- Vrijgeven is een eigen vinkje per infographic en kan niet in dezelfde stap als het opslaan van een nieuw bestand.
+
+### Gewijzigd
+- Bestaande infographics met downloadbestanden staan na deze versie in de testmodus tot ze worden vrijgegeven. Op de sites staat nog geen bestand, dus er verandert niets voor bezoekers.
+
 ## [3.90.1] - 2026-12-15
 
 ### Gerepareerd
