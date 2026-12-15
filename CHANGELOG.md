@@ -4,6 +4,32 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.89.0] - 2026-12-15
+
+Beide nieuwe onderdelen (Infographics en Infographics: downloads per e-mail) staan standaard uit: een site verandert pas als ze in SFP Beheer worden aangezet.
+
+### Toegevoegd
+- Infographics als eigen soort bericht, voor alle acht sites (briefing en ontwerp akkoord Stephan 14-12-2026). Eén publicatie voedt drie weergaven: het archief, de eigen pagina van de infographic en een kaart in een artikel. Aan per site met het nieuwe onderdeel Infographics; het staat standaard uit, dus een site verandert pas als iemand het aanzet.
+- Het archief (`/infographics/`, op FL `/infograficos/`) vult zichzelf met de gepubliceerde infographics in de taal van de site. Eén publicatie: één brede kaart. Twee of meer: twee kaarten per rij, waarin beeld, kop, toelichting en pijllink per rij op één lijn staan. Geen publicaties: een korte melding. Onder de kaarten de vraag over hergebruik, met een link naar een voorbeeld van de insluitcode. Het archief laadt alleen de kleine kaartbeelden en geen script.
+- De eigen pagina van een infographic (`/infographics/<naam>/`): links de kop, de introductie en de knoppen Delen en Pdf, rechts het volledige beeld met vergrootglas, onderschrift, tekstversie en de kaart naar het artikel. De introductie blijft op een breed scherm in beeld. Ontbreekt een onderdeel (pdf, artikel, tekstversie, beeld), dan blijft het weg: geen lege knop en geen kapotte link.
+- Downloadbestanden alleen per e-mail (besluit Stephan 14-12-2026), met het eigen onderdeel Infographics: downloads per e-mail, standaard uit. De knop Pdf opent een formulier met één veld. De bezoeker krijgt één mail met tijdelijke links (24 uur) naar de klikbare pdf en de eventuele printversie, in de taal van de publicatie en op het eigen domein. De bevestiging op de site bevat geen link. Een verlopen link brengt de bezoeker terug naar de pagina, met het formulier open. Geen nieuwsbrief, geen CRM, geen opvolging: de plugin bewaart het adres niet. Limieten per adres, per bezoeker en per site.
+- De downloadbestanden staan in een eigen map buiten de mediabibliotheek, onder een willekeurige naam, en hebben geen openbaar adres. De redactie plaatst ze in het vak Infographic. De pagina, het archief, de kaart in een artikel, de insluitcode en de openbare REST-API bevatten geen downloadlink.
+- Delen: drie regels met de exacte inhoud en een kopieerknop: de link, de bronvermelding (Merknaam • Titel, klikbaar en als platte tekst met het adres) en de insluitcode (het volledige, meeschalende beeld met eronder een klikbare bronlink, zonder scripts of stijlen van de site). De bevestiging komt pas na een gelukte kopie; lukt het niet, dan is de tekst geselecteerd.
+- Een stabiel beeldadres per publicatie (`/infographics/<naam>/beeld/`): het stuurt door naar het actuele bestand, zodat een al uitgegeven insluitcode na het vervangen van het beeld de nieuwe versie toont.
+- Blok Infographic voor in een artikel: de redacteur kiest één gepubliceerde infographic, het blok bewaart alleen de verwijzing. De compacte kaart opent de infographic boven het artikel, met vergroten, tekstversie en terugkeer naar dezelfde leesplek; het grote beeld laadt pas bij openen. Een ingetrokken publicatie toont niets. Staat dezelfde infographic twee keer in een artikel, dan is er één venster.
+- De redactie vult alles in bij de publicatie zelf: titel, kaartbeeld (uitgelichte afbeelding), toelichting (samenvatting) en tekstversie (de inhoud) zijn de gewone velden; de rest staat in het vak Infographic. Het vak en de lijst tonen wat er nog ontbreekt.
+- Twee talen op één site (SFP en SLB): een publicatie heeft een eigen taalveld. Het archief toont alleen de taal van de site; de tweede taal krijgt een eigen archief op `/<taal>/infographics/`. Alle vaste teksten staan in het Nederlands, Engels en Braziliaans-Portugees op het scherm Teksten, groep Infographics.
+- Tests: `tests/infographic.php`. Proefpagina's zonder WordPress: `bouw/infographic-proef.php`.
+
+### Gewijzigd
+- Infographics, archief: de punt van de tekstballon wijst naar de spreker. De redactie vult per infographic in waar de spreker in de illustratie staat (procent vanaf links); de opmaak rekent daaruit de punt, op elk scherm en bij elke uitspraak. Eerder was het veld de plek van de punt binnen de ballon, en die verschoof mee met de lengte van de uitspraak. De punt blijft binnen de ballon, ook bij een korte uitspraak.
+- De breedte van de illustratie per weergave staat op één plek in de opmaak. Kaartopbouw, uitlijning, witruimte en ballonnen zijn gelijk gebleven: twee kolommen op een computer, één op een telefoon.
+
+### Gerepareerd
+- Kaartmaker: de regel "Gebaseerd op" staat niet meer in de auteurskaart. De printtool geeft geen uitslag en de link wees naar een plek die niet bestaat.
+- Kaartmaker: de titel past in de kolom, ook op 320 px en bij vergroting. Is het langste woord breder dan de kolom, dan maakt het script de titel zoveel kleiner dat het past; waar de titel al paste verandert niets. Zonder script breekt het woord af in plaats van uit de kolom te lopen.
+- Kaartmaker: de printstappen staan gelijk als ze naast elkaar staan (vanaf 981 px). De tweede en derde stap stonden 6 px lager door de bovenmarge die een lijst in een artikel aan elk volgend punt geeft. Gestapeld blijft die ruimte, en stappen op andere pagina's blijven zoals ze zijn.
+
 ## [3.88.0] - 2026-12-14
 
 ### Toegevoegd

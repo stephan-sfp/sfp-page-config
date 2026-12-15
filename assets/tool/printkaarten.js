@@ -449,6 +449,20 @@
 			var v = parseFloat( window.getComputedStyle( document.documentElement ).getPropertyValue( '--sfp-art-kop-offset' ) );
 			return v > 0 ? v : 0;
 		}
+		/* De titel van de pagina past in de kolom (3.89.0): is het langste woord breder dan de kolom, dan wordt de
+		   titel zoveel kleiner dat het past. Past hij al, dan blijft de grootte van de site staan. */
+		function titelPast( art ) {
+			var h = art ? art.querySelector( '.sfp-artikel--pk-zij .sfp-art-titel' ) : null;
+			if ( ! h || h.clientWidth === h._sfpPkBreedte ) { return; }
+			h._sfpPkBreedte = h.clientWidth;
+			h.style.removeProperty( 'font-size' );
+			h.style.setProperty( 'overflow-wrap', 'normal' );
+			for ( var i = 0; i < 4 && h.scrollWidth > h.clientWidth; i++ ) {
+				var g = parseFloat( window.getComputedStyle( h ).fontSize );
+				h.style.setProperty( 'font-size', ( Math.floor( g * h.clientWidth / h.scrollWidth * 10 ) / 10 ) + 'px', 'important' );
+			}
+			h.style.removeProperty( 'overflow-wrap' );
+		}
 		function indeling() {
 			if ( ! kader ) { return; }
 			var breed = kader.clientWidth >= OMSLAG;
@@ -463,6 +477,7 @@
 			pk.classList.toggle( 'sfp-pk--smal', smal );
 			pk.classList.toggle( 'sfp-pk--zijkolom', breed && !! houder );
 			if ( breed ) { meer.open = true; } else if ( ! was.smal ) { meer.open = false; }
+			if ( plek ) { titelPast( artikel ); }
 			/* Met het schermtoetsenbord erbij: alleen kaart, tabjes en veld, passend in wat er van het scherm over is. */
 			var zicht = window.visualViewport;
 			var hoogte = Math.round( zicht ? zicht.height : window.innerHeight ) - kopHoogte();
@@ -501,6 +516,14 @@
 			window.addEventListener( 'resize', indeling );
 			if ( window.visualViewport ) { window.visualViewport.addEventListener( 'resize', indeling ); }
 			indeling();
+			/* Het kopfont kan later laden en is breder of smaller dan de terugval: dan opnieuw passen. */
+			if ( plek && document.fonts && document.fonts.ready ) {
+				document.fonts.ready.then( function () {
+					var h = artikel.querySelector( '.sfp-art-titel' );
+					if ( h ) { h._sfpPkBreedte = -1; }
+					titelPast( artikel );
+				} );
+			}
 		}
 
 		/* ---- Starten ---- */
