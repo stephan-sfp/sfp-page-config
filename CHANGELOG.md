@@ -4,6 +4,11 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.90.1] - 2026-12-15
+
+### Gerepareerd
+- Deelkaart, keuze Donker of Licht: koos een bezoeker een andere kaart voordat het beeld in beeld was geweest, dan zette het lui laden van WP Rocket de voorvertoning terug naar de eerste kaart, terwijl de download de gekozen kaart bleef. Het beeld in het deelvenster wordt nu niet meer door WP Rocket lui geladen (het laadt al pas als het venster opengaat), en het script werkt ook het adres bij dat een lui-laadscript gebruikt. Vastgesteld op DPS na de uitrol van 3.90.0; daar had nog geen artikel twee kaarten.
+
 ## [3.90.0] - 2026-12-15
 
 De vierkante deelkaart van het blok Samenvatting in versie 7, voor alle acht sites (opdracht Stephan via SFP-illustrator, 15-12-2026). De liggende kaart van het blok Inzicht en de sociale voorvertoning zijn niet gewijzigd.
