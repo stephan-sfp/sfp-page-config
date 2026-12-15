@@ -437,17 +437,21 @@ function sfp_page_config_deelbeeld_slots( $post ) {
                 $punten = sfp_page_config_deelbeeld_punten( serialize_blocks( isset( $blok['innerBlocks'] ) ? $blok['innerBlocks'] : array() ) );
                 if ( $punten ) {
                     $titel = sfp_page_config_deelkaart_titel( $post );
-                    $slots[ 'samenvatting-' . $nr ] = array(
-                        'soort'    => 'samenvatting',
-                        'label'    => '',
-                        'titel'    => $titel,
-                        'punten'   => array_map( static fn( $p ) => html_entity_decode( $p, ENT_QUOTES | ENT_HTML5, 'UTF-8' ), $punten ),
-                        'alt'      => $titel,
-                        'controle' => sfp_page_config_deelkaart_controle( $titel, $punten ),
-                        // Alleen om een kaart van voor versie 7 te herkennen; telt niet mee in het beeld.
-                        'vorige'   => sfp_page_config_deelkaart_vorige_kop( $post, $attrs, count( $punten ) ),
-                        'punten_ruw' => $punten,
-                    );
+                    // Eén kaart per achtergrond; de bezoeker kiest in het deelvenster.
+                    foreach ( array_keys( sfp_page_config_deelkaart_varianten() ) ?: array( 'donker' ) as $variant ) {
+                        $slots[ sfp_page_config_deelkaart_sleutel( $nr, $variant ) ] = array(
+                            'soort'      => 'samenvatting',
+                            'variant'    => $variant,
+                            'label'      => '',
+                            'titel'      => $titel,
+                            'punten'     => array_map( static fn( $p ) => html_entity_decode( $p, ENT_QUOTES | ENT_HTML5, 'UTF-8' ), $punten ),
+                            'alt'        => $titel,
+                            'controle'   => sfp_page_config_deelkaart_controle( $titel, $punten ),
+                            // Alleen om een kaart van voor versie 7 te herkennen; telt niet mee in het beeld.
+                            'vorige'     => sfp_page_config_deelkaart_vorige_kop( $post, $attrs, count( $punten ) ),
+                            'punten_ruw' => $punten,
+                        );
+                    }
                 }
                 continue; // De lijst in een samenvatting bevat geen andere deelblokken.
             }
@@ -500,9 +504,16 @@ function sfp_page_config_deelbeeld_maak( $post_id, $forceer = false ) {
     $soorten = array_column( $slots, 'soort' );
     $inzicht_nodig = in_array( 'inzicht', $soorten, true );
     $kan = $slots ? sfp_page_config_deelbeeld_voorwaarden( $inzicht_nodig ) : array( 'reden' => '' );
-    $vierkant = null;
+    // Per achtergrond de kleuren en de merkbestanden van de vierkante kaart.
+    $vierkant = array();
     if ( ! empty( $kan['kleuren'] ) && in_array( 'samenvatting', $soorten, true ) ) {
-        $vierkant = sfp_page_config_deelkaart_opmaak( $post_id, $kan['kleuren'] );
+        foreach ( array_keys( sfp_page_config_deelkaart_varianten() ) as $variant ) {
+            $kleuren = sfp_page_config_deelkaart_kleuren( $variant );
+            $opmaak  = $kleuren ? sfp_page_config_deelkaart_opmaak( $post_id, $kleuren ) : null;
+            if ( $opmaak ) {
+                $vierkant[ $variant ] = array_merge( $kleuren, $opmaak );
+            }
+        }
     }
     if ( '' !== $kan['reden'] && ! $vierkant ) {
         foreach ( $slots as $sleutel => $slot ) {
@@ -540,8 +551,8 @@ function sfp_page_config_deelbeeld_maak( $post_id, $forceer = false ) {
         $ontwerp      = SFP_PAGE_CONFIG_DEELBEELD_ONTWERP;
         if ( $samenvatting ) {
             $ontwerp = SFP_PAGE_CONFIG_SAMENVATTING_ONTWERP;
-            if ( $vierkant ) {
-                $gegevens = array_merge( $gegevens, $vierkant );
+            if ( isset( $vierkant[ $slot['variant'] ] ) ) {
+                $gegevens = array_merge( $gegevens, $vierkant[ $slot['variant'] ] );
             }
         }
         $hash = md5( wp_json_encode( array( $ontwerp, $gegevens, '' !== $portret ? filemtime( $portret ) : 0 ) ) );
@@ -549,7 +560,7 @@ function sfp_page_config_deelbeeld_maak( $post_id, $forceer = false ) {
         $bestaat  = ! empty( $oud['id'] ) && 'attachment' === get_post_type( (int) $oud['id'] ) && is_readable( (string) get_attached_file( (int) $oud['id'] ) );
 
         // Een ontbrekende bron voor één formaat blokkeert het andere formaat niet.
-        if ( ( $samenvatting && ! $vierkant ) || ( ! $samenvatting && ! $kan['fonts'] ) ) {
+        if ( ( $samenvatting && ! isset( $vierkant[ $slot['variant'] ] ) ) || ( ! $samenvatting && ! $kan['fonts'] ) ) {
             $verslag['reden'] = $samenvatting ? 'Het merk of het bronpakket van de samenvatting ontbreekt.' : $kan['reden'];
             $verslag['mislukt'][] = $sleutel;
             if ( $oud ) {

@@ -66,28 +66,40 @@ function sfp_page_config_deelkaart_past( $slot, $titel, $punten, $vorige ) {
 }
 
 /**
- * Het beeld bij een samenvatting op de voorkant, met de alt van dat beeld.
+ * De beelden bij een samenvatting op de voorkant: alleen wat er werkelijk is
+ * en bij de inhoud past. Een kaart van voor versie 7 telt als enige beeld,
+ * zonder keuze, tot het artikel nieuwe kaarten heeft.
  *
  * @param  int      $post_id Bericht.
  * @param  int      $nr      Volgnummer van het blok.
  * @param  string   $titel   Artikeltitel.
  * @param  string[] $punten  Punten van het blok.
  * @param  array    $attrs   Attributen van het blok.
- * @return array{url: string, breedte: int, hoogte: int, klein: string, alt: string}|null
+ * @return array<int, array{variant: string, url: string, breedte: int, hoogte: int}> variant is donker, licht of '' voor een kaart van voor versie 7.
  */
-function sfp_page_config_deelkaart_beeld( $post_id, $nr, $titel, $punten, $attrs ) {
+function sfp_page_config_deelkaart_beelden( $post_id, $nr, $titel, $punten, $attrs ) {
     $bewaard = get_post_meta( $post_id, '_sfp_deelbeeld', true );
-    $slot    = is_array( $bewaard ) && isset( $bewaard[ 'samenvatting-' . (int) $nr ] ) ? $bewaard[ 'samenvatting-' . (int) $nr ] : null;
-    if ( ! sfp_page_config_deelkaart_past( $slot, $titel, $punten, sfp_page_config_deelkaart_vorige_kop( $post_id, $attrs, count( $punten ) ) ) ) {
-        return null;
+    $vorige  = sfp_page_config_deelkaart_vorige_kop( $post_id, $attrs, count( $punten ) );
+    $nieuw   = sfp_page_config_deelkaart_controle( $titel, $punten );
+    $uit     = array();
+    foreach ( array( 'donker', 'licht' ) as $variant ) {
+        $sleutel = sfp_page_config_deelkaart_sleutel( $nr, $variant );
+        $slot    = is_array( $bewaard ) && isset( $bewaard[ $sleutel ] ) ? $bewaard[ $sleutel ] : null;
+        if ( ! sfp_page_config_deelkaart_past( $slot, $titel, $punten, $vorige ) || empty( $slot['actueel'] ) ) {
+            continue;
+        }
+        $url = wp_get_attachment_url( (int) $slot['id'] );
+        if ( ! $url ) {
+            continue;
+        }
+        $uit[] = array(
+            'variant' => $slot['controle'] === $nieuw ? $variant : '',
+            'url'     => $url,
+            'breedte' => (int) $slot['breedte'],
+            'hoogte'  => (int) $slot['hoogte'],
+        );
     }
-    $beeld = sfp_page_config_deelbeeld_voor( $post_id, 'samenvatting', $nr, $slot['controle'] );
-    if ( ! $beeld ) {
-        return null;
-    }
-    $alt          = (string) get_post_meta( (int) $slot['id'], '_wp_attachment_image_alt', true );
-    $beeld['alt'] = '' !== $alt ? $alt : $titel;
-    return $beeld;
+    return $uit;
 }
 
 /** Bron bij de release. De domeinen, fontnamen en correcties staan in branding.md. */
@@ -128,6 +140,150 @@ function sfp_page_config_deelkaart_logo( $merk, $kleuren ) {
         $variant = 'ac';
     }
     return $merk['logos'][ $variant ] ?? '';
+}
+
+/**
+ * Verdeel een titel over hooguit twee regels en kies de grootste letter waarbij dat past.
+ *
+ * De titel komt nooit op drie regels en wordt nooit ingekort: past hij niet,
+ * dan wordt alleen de letter kleiner. Bij gelijke lettergrootte gaat een breuk
+ * na een leesteken voor, daarna de verdeling met de meest gelijke regels.
+ *
+ * @param  string[] $woorden Woorden van de titel, in volgorde.
+ * @param  callable $breedte function ( string $tekst, float $px ): float, de breedte van een regel.
+ * @param  float    $ruimte  Beschikbare breedte.
+ * @param  int      $max     Grootste letter in px.
+ * @param  int      $min     Kleinste letter in px.
+ * @return array{breuk: int, px: int}|null breuk is het aantal woorden op de eerste regel; null als het niet past.
+ */
+function sfp_page_config_deelkaart_titel_verdeel( array $woorden, callable $breedte, $ruimte, $max = 58, $min = 16 ) {
+    $n = count( $woorden );
+    if ( ! $n || $ruimte <= 0 ) {
+        return null;
+    }
+    $deel = static fn( $van, $aantal ) => implode( ' ', array_slice( $woorden, $van, $aantal ) );
+    $keus = null;
+    if ( $breedte( $deel( 0, $n ), $max ) <= $ruimte ) {
+        $keus = array( 'breuk' => $n, 'px' => (int) $max );
+    } else {
+        $opties = array();
+        for ( $i = 1; $i < $n; ++$i ) {
+            $a  = $breedte( $deel( 0, $i ), $max );
+            $b  = $breedte( $deel( $i, $n - $i ), $max );
+            $px = (int) min( $max, floor( $max * $ruimte / max( $a, $b, 1 ) ) );
+            // Breuk na een zinsteken weegt het zwaarst, dan na een komma of streepje.
+            $slot     = $woorden[ $i - 1 ];
+            $teken    = preg_match( '/[:?!.;\x{2026}]$/u', $slot ) ? 2 : ( preg_match( '/[,\-\x{2013}\x{2014}]$/u', $slot ) ? 1 : 0 );
+            $opties[] = array( 'breuk' => $i, 'px' => $px, 'teken' => $teken, 'verschil' => abs( $a - $b ) );
+        }
+        if ( ! $opties ) {
+            // Eén woord dat breder is dan de regel: alleen de letter wordt kleiner.
+            $opties[] = array( 'breuk' => $n, 'px' => (int) min( $max, floor( $max * $ruimte / max( $breedte( $deel( 0, $n ), $max ), 1 ) ) ), 'teken' => 0, 'verschil' => 0 );
+        }
+        $top = max( array_column( $opties, 'px' ) );
+        // Een breuk na een leesteken mag de letter hooguit 15 procent kleiner maken.
+        $opties = array_values( array_filter( $opties, static fn( $o ) => $o['px'] >= $top * .85 ) );
+        usort( $opties, static fn( $x, $y ) => array( $y['teken'], $x['verschil'], $y['px'] ) <=> array( $x['teken'], $y['verschil'], $x['px'] ) );
+        $keus = array( 'breuk' => $opties[0]['breuk'], 'px' => $opties[0]['px'] );
+    }
+    // Nameten op de gekozen grootte: letterbreedtes schalen niet exact mee.
+    while ( $keus['px'] >= $min ) {
+        $a = $breedte( $deel( 0, $keus['breuk'] ), $keus['px'] );
+        $b = $keus['breuk'] < $n ? $breedte( $deel( $keus['breuk'], $n - $keus['breuk'] ), $keus['px'] ) : 0;
+        if ( max( $a, $b ) <= $ruimte ) {
+            return $keus;
+        }
+        --$keus['px'];
+    }
+    return null;
+}
+
+/**
+ * De titel voor de kaart in HTML: de regels en de lettergrootte, zodat hij
+ * ook zonder script op hooguit twee regels staat. Met het lettertype uit het
+ * pakket wordt gemeten; zonder (geen FreeType of geen bronpakket) geschat.
+ *
+ * @param  string $titel Artikeltitel.
+ * @param  array  $merk  Merk uit het bronpakket, of leeg.
+ * @return array{regels: string[], cqi: float}
+ */
+function sfp_page_config_deelkaart_titel_html( $titel, $merk ) {
+    $woorden = preg_split( '/\s+/u', trim( (string) $titel ), -1, PREG_SPLIT_NO_EMPTY );
+    $spatie  = (float) ( $merk['spatie'] ?? 0 );
+    $font    = ! empty( $merk['kop'] ) ? SFP_PAGE_CONFIG_DIR . 'assets/deelkaart/' . $merk['kop'] : '';
+    if ( '' !== $font && is_readable( $font ) && function_exists( 'imagettfbbox' ) ) {
+        require_once __DIR__ . '/deelkaart-tekenen.php';
+        $breedte = static fn( $tekst, $px ) => sfp_page_config_dk_regel( mb_strtoupper( $tekst, 'UTF-8' ), $font, .75 * $px, $spatie * $px )['breed'];
+        // Het lettertype op de site kan een fractie afwijken van het bestand in het pakket.
+        $ruimte = 940 * .96;
+    } else {
+        // Ruime schatting per teken, voor een onbekend of breed lettertype.
+        $per     = $merk && ! $spatie ? .78 : 1.02;
+        $breedte = static fn( $tekst, $px ) => $px * ( $per * mb_strlen( $tekst ) + $spatie * substr_count( $tekst, ' ' ) );
+        $ruimte  = 940 * .94;
+    }
+    $keus = $woorden ? sfp_page_config_deelkaart_titel_verdeel( $woorden, $breedte, $ruimte, 57, 2 ) : null;
+    if ( ! $keus ) {
+        return array( 'regels' => array( (string) $titel ), 'cqi' => 5.25 );
+    }
+    $regels = array( implode( ' ', array_slice( $woorden, 0, $keus['breuk'] ) ) );
+    if ( $keus['breuk'] < count( $woorden ) ) {
+        $regels[] = implode( ' ', array_slice( $woorden, $keus['breuk'] ) );
+    }
+    return array( 'regels' => $regels, 'cqi' => round( $keus['px'] / 10.8, 3 ) );
+}
+
+/**
+ * De achtergrond per variant van de vierkante kaart, uit de kleurrollen van de site.
+ * Donker is het primair. Licht is Tint 1; een site zonder Tint 1 gebruikt het secundair.
+ *
+ * @return array<string, string> variant => hex; leeg als de kleurrollen niet bekend zijn.
+ */
+function sfp_page_config_deelkaart_varianten() {
+    $basis = sfp_page_config_deelbeeld_kleuren();
+    if ( ! $basis ) {
+        return array();
+    }
+    $slots = (array) apply_filters( 'sfp_page_config_deelbeeld_slots', function_exists( 'sfp_page_config_kleurrollen_slots' ) ? (array) sfp_page_config_kleurrollen_slots() : array() );
+    $tint  = isset( $slots['tint-1'] ) ? sfp_page_config_deelbeeld_slot_hex( (int) $slots['tint-1'] ) : '';
+    $uit   = array( 'donker' => $basis['primair'] );
+    $licht = '' !== $tint ? $tint : $basis['secundair'];
+    if ( 0 !== strcasecmp( $licht, $basis['primair'] ) ) {
+        $uit['licht'] = $licht;
+    }
+    return $uit;
+}
+
+/**
+ * Met welke variant het deelvenster opent: donker, of licht op een site
+ * zonder Tint 1 (daar is de lichte variant de merkkleur).
+ *
+ * @return string
+ */
+function sfp_page_config_deelkaart_standaard() {
+    $slots = (array) apply_filters( 'sfp_page_config_deelbeeld_slots', function_exists( 'sfp_page_config_kleurrollen_slots' ) ? (array) sfp_page_config_kleurrollen_slots() : array() );
+    $tint  = isset( $slots['tint-1'] ) ? sfp_page_config_deelbeeld_slot_hex( (int) $slots['tint-1'] ) : '';
+    return '' === $tint && isset( sfp_page_config_deelkaart_varianten()['licht'] ) ? 'licht' : 'donker';
+}
+
+/**
+ * De kleuren van een variant, in dezelfde vorm als sfp_page_config_deelbeeld_kleuren().
+ *
+ * @param  string $variant donker of licht.
+ * @return array|null
+ */
+function sfp_page_config_deelkaart_kleuren( $variant ) {
+    $basis     = sfp_page_config_deelbeeld_kleuren();
+    $varianten = sfp_page_config_deelkaart_varianten();
+    if ( ! $basis || ! isset( $varianten[ $variant ] ) ) {
+        return null;
+    }
+    return array_merge( $basis, sfp_page_config_deelbeeld_schema( $basis, $varianten[ $variant ] ) );
+}
+
+/** De sleutel van een variant in _sfp_deelbeeld. Donker staat op de sleutel van voor de varianten. */
+function sfp_page_config_deelkaart_sleutel( $nr, $variant ) {
+    return 'samenvatting-' . (int) $nr . ( 'licht' === $variant ? '-licht' : '' );
 }
 
 /**

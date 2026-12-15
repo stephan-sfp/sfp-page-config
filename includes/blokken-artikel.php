@@ -224,6 +224,53 @@ function sfp_page_config_deelknoppen( $url, $titel, $download = '' ) {
 }
 
 /**
+ * Het deel van het deelvenster voor de afbeelding: de keuze voor de achtergrond
+ * (alleen bij meer dan één kaart), de voorvertoning en de acties Delen en
+ * Downloaden. Voorvertoning, delen en downloaden gebruiken hetzelfde bestand.
+ *
+ * @param  string $id      Id van het paneel, voor unieke namen per samenvatting.
+ * @param  int    $post_id Bericht.
+ * @param  string $titel   Artikeltitel.
+ * @param  array  $beelden Uit sfp_page_config_deelkaart_beelden().
+ * @return string
+ */
+function sfp_page_config_deelkaart_venster( $id, $post_id, $titel, array $beelden ) {
+    $t         = 'sfp_page_config_artikel_tekst';
+    $varianten = sfp_page_config_deelkaart_varianten();
+    $standaard = sfp_page_config_deelkaart_standaard();
+    $slug      = get_post_field( 'post_name', $post_id );
+    $slug      = '' !== (string) $slug ? (string) $slug : 'artikel-' . (int) $post_id;
+    $gekozen   = 0;
+    foreach ( $beelden as $i => $beeld ) {
+        $label                     = '' !== $beeld['variant'] ? $t( 'deelkaart_' . $beeld['variant'] ) : '';
+        $beelden[ $i ]['label']    = $label;
+        $beelden[ $i ]['alt']      = sprintf( $t( 'deelbeeld_alt' ), $titel ) . ( '' !== $label ? ' (' . $label . ')' : '' );
+        $beelden[ $i ]['bestand']  = sanitize_file_name( $slug . ( '' !== $label ? '-' . sanitize_title( $label ) : '' ) . '.jpg' );
+        if ( $beeld['variant'] === $standaard ) {
+            $gekozen = $i;
+        }
+    }
+    $nu    = $beelden[ $gekozen ];
+    $keuze = '';
+    if ( count( $beelden ) > 1 ) {
+        foreach ( $beelden as $i => $beeld ) {
+            $staal  = isset( $varianten[ $beeld['variant'] ] ) ? $varianten[ $beeld['variant'] ] : '';
+            $keuze .= '<label class="sfp-deelbeeld__optie sfp-deelbeeld__optie--' . esc_attr( $beeld['variant'] ) . '"><input type="radio" name="' . esc_attr( $id . '-achtergrond' ) . '" value="' . esc_url( $beeld['url'] ) . '" data-alt="' . esc_attr( $beeld['alt'] ) . '" data-bestand="' . esc_attr( $beeld['bestand'] ) . '"' . checked( $i, $gekozen, false ) . '>'
+                . '<span class="sfp-deelbeeld__vak"><b aria-hidden="true"' . ( '' !== $staal ? ' style="background:' . esc_attr( $staal ) . '"' : '' ) . '>' . sfp_page_config_artikel_icoon( 'vink' ) . '</b>' . esc_html( $beeld['label'] ) . '</span></label>';
+        }
+        $keuze = '<div class="sfp-deelbeeld__keuze" role="radiogroup" aria-label="' . esc_attr( $t( 'deelkaart_achtergrond' ) ) . '">' . $keuze . '</div>';
+    }
+    return '<div class="sfp-deelbeeld" data-sfp-deelbeeld data-terugval="' . esc_attr( $t( 'deelkaart_terugval' ) ) . '">'
+        . '<span class="sfp-deelbeeld__kop">' . esc_html( $t( 'deelkaart_kop' ) ) . '</span>' . $keuze
+        . '<img class="sfp-samenvatting__beeld" src="' . esc_url( $nu['url'] ) . '" width="' . (int) $nu['breedte'] . '" height="' . (int) $nu['hoogte'] . '" loading="lazy" decoding="async" alt="' . esc_attr( $nu['alt'] ) . '">'
+        . '<div class="sfp-deelbeeld__acties">'
+        . '<button type="button" class="sfp-deelbeeld__actie" data-sfp-deelbeeld-deel hidden>' . sfp_page_config_artikel_icoon( 'delen' ) . '<span>' . esc_html( $t( 'delen' ) ) . '</span></button>'
+        . '<a class="sfp-deelbeeld__actie" data-sfp-deelbeeld-download href="' . esc_url( $nu['url'] ) . '" download="' . esc_attr( $nu['bestand'] ) . '">' . sfp_page_config_artikel_icoon( 'download' ) . '<span>' . esc_html( $t( 'deelkaart_download' ) ) . '</span></a>'
+        . '</div><p class="sfp-deelbeeld__melding" role="status"></p>'
+        . '<p class="sfp-deelbeeld__formaat">' . esc_html( $t( 'deelkaart_formaat' ) ) . '</p></div>';
+}
+
+/**
  * De voet van een deelkaart in HTML: foto, naam en domein. Alleen gebruikt
  * als de server (nog) geen beeld heeft gemaakt.
  *
@@ -271,31 +318,40 @@ function sfp_page_config_render_samenvatting( $attrs, $content ) {
     $paneel = '';
     if ( is_singular() && ! is_feed() ) {
         $post_id   = (int) get_the_ID();
-        $kopalt    = sfp_page_config_deelkaart_titel( $post_id );
-        $punten    = sfp_page_config_deelbeeld_punten( $content );
-        // Ook een passende kaart van voor versie 7 blijft staan tot het artikel een nieuwe heeft.
-        $beeld     = sfp_page_config_deelkaart_beeld( $post_id, $nr, $kopalt, $punten, $attrs );
+        $kopalt  = sfp_page_config_deelkaart_titel( $post_id );
+        $punten  = sfp_page_config_deelbeeld_punten( $content );
+        // Alleen kaarten die er werkelijk zijn; een passende kaart van voor versie 7 blijft staan.
+        $beelden = sfp_page_config_deelkaart_beelden( $post_id, $nr, $kopalt, $punten, $attrs );
 
-        if ( $beeld ) {
-            $kaart = '<img class="sfp-samenvatting__beeld" src="' . esc_url( $beeld['url'] ) . '" width="' . (int) $beeld['breedte'] . '" height="' . (int) $beeld['hoogte'] . '" loading="lazy" decoding="async" alt="' . esc_attr( sprintf( sfp_page_config_artikel_tekst( 'deelbeeld_alt' ), $beeld['alt'] ) ) . '">';
+        if ( $beelden ) {
+            $kaart = sfp_page_config_deelkaart_venster( $id, $post_id, $kopalt, $beelden );
         } else {
             $lijst = '';
             foreach ( $punten as $punt ) {
                 $lijst .= '<li>' . esc_html( $punt ) . '</li>';
             }
-            $merk    = sfp_page_config_deelkaart_merk();
-            $kleuren = sfp_page_config_deelbeeld_kleuren();
-            $stijl   = sfp_page_config_deelkaart_stijl( $kleuren ) . ';--sfp-dk-woord:' . (float) ( $merk['spatie'] ?? 0 ) . 'em';
+            $merk     = sfp_page_config_deelkaart_merk();
+            $variant  = sfp_page_config_deelkaart_standaard();
+            $kleuren  = sfp_page_config_deelkaart_kleuren( $variant );
+            $kleuren  = $kleuren ? $kleuren : sfp_page_config_deelbeeld_kleuren();
+            $stijl    = sfp_page_config_deelkaart_stijl( $kleuren ) . ';--sfp-dk-woord:' . (float) ( $merk['spatie'] ?? 0 ) . 'em';
             if ( $kleuren ) {
                 $stijl .= ';--sfp-dk-lijn:' . sfp_page_config_deelkaart_lijn( $kleuren );
             }
-            $kaart   = '<div class="sfp-deelkaart sfp-deelkaart--vierkant" style="' . esc_attr( $stijl ) . '">'
-                . '<span class="sfp-deelkaart__titel">' . esc_html( $kopalt ) . '</span><ol>' . $lijst . '</ol>'
+            // De titel staat op hooguit twee vaste regels; de letter is daarop berekend.
+            $titel  = sfp_page_config_deelkaart_titel_html( $kopalt, $merk );
+            $regels = '';
+            foreach ( $titel['regels'] as $regel ) {
+                $regels .= '<span>' . esc_html( $regel ) . '</span>';
+            }
+            $kaart = '<div class="sfp-deelkaart sfp-deelkaart--vierkant" style="' . esc_attr( $stijl ) . '">'
+                . '<span class="sfp-deelkaart__titel" style="font-size:' . esc_attr( $titel['cqi'] ) . 'cqi">' . $regels . '</span><ol>' . $lijst . '</ol>'
                 . sfp_page_config_deelkaart_vierkante_voet( $post_id, $merk, $kleuren ) . '</div>';
         }
+        // Het artikel delen staat apart van de afbeelding.
         $paneel = '<div class="sfp-samenvatting__paneel" id="' . esc_attr( $id ) . '" hidden>' . $kaart
-            . '<div class="sfp-samenvatting__knoppen"><span>' . esc_html( sfp_page_config_artikel_tekst( 'deel_samenvatting' ) ) . '</span>'
-            . sfp_page_config_deelknoppen( get_permalink( $post_id ), get_the_title( $post_id ), $beeld ? $beeld['url'] : '' ) . '</div></div>';
+            . '<div class="sfp-samenvatting__knoppen"><span>' . esc_html( sfp_page_config_artikel_tekst( $beelden ? 'deel_artikel' : 'deel_samenvatting' ) ) . '</span>'
+            . sfp_page_config_deelknoppen( get_permalink( $post_id ), get_the_title( $post_id ) ) . '</div></div>';
         if ( function_exists( 'sfp_page_config_artikel_js_nodig' ) ) {
             sfp_page_config_artikel_js_nodig( true );
         }

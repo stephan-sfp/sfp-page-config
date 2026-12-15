@@ -70,5 +70,31 @@ same( false, sfp_page_config_deelkaart_past( array( 'controle' => $oud['controle
 same( false, sfp_page_config_deelkaart_past( null, $titel, $punten, $kop ), 'Geen slot' );
 same( false, $oud['controle'] === $nieuw['controle'], 'Controlewaarde van versie 7 verschilt van de oude' );
 
+// Titel: nooit meer dan twee regels, nooit ingekort; alleen de letter wordt kleiner.
+$meet = static fn( $tekst, $px ) => $px * .6 * mb_strlen( $tekst ); // elk teken 0,6 em breed.
+$zin  = static fn( $t ) => preg_split( '/\s+/u', $t, -1, PREG_SPLIT_NO_EMPTY );
+$k    = sfp_page_config_deelkaart_titel_verdeel( $zin( 'Pitchen' ), $meet, 940 );
+same( array( 'breuk' => 1, 'px' => 58 ), $k, 'Korte titel: één regel op de grootste letter' );
+$w = $zin( 'Een presentatie opbouwen: hoe doe je dat?' );
+$k = sfp_page_config_deelkaart_titel_verdeel( $w, $meet, 940 );
+same( 3, $k['breuk'], 'Breuk na de dubbele punt' );
+same( 58, $k['px'], 'Past op twee regels zonder verkleinen' );
+$k = sfp_page_config_deelkaart_titel_verdeel( $zin( 'How do you structure a presentation?' ), $meet, 940 );
+same( 4, $k['breuk'], 'Zonder leesteken: de meest gelijke regels' );
+foreach ( array( 60, 130, 200, 320 ) as $lengte ) {
+    $w = $zin( trim( str_repeat( 'woord langer ', (int) ( $lengte / 13 ) ) ) );
+    $k = sfp_page_config_deelkaart_titel_verdeel( $w, $meet, 940, 58, 2 );
+    $a = implode( ' ', array_slice( $w, 0, $k['breuk'] ) );
+    $b = implode( ' ', array_slice( $w, $k['breuk'] ) );
+    same( true, $meet( $a, $k['px'] ) <= 940 && $meet( $b, $k['px'] ) <= 940, "Titel van $lengte tekens past op twee regels" );
+    same( implode( ' ', $w ), trim( $a . ' ' . $b ), "Titel van $lengte tekens is volledig" );
+}
+$k = sfp_page_config_deelkaart_titel_verdeel( array( str_repeat( 'x', 80 ) ), $meet, 940 );
+same( array( 'breuk' => 1, 'px' => 19 ), $k, 'Eén te lang woord: kleinere letter, geen breuk in het woord' );
+same( null, sfp_page_config_deelkaart_titel_verdeel( $zin( str_repeat( 'woord ', 80 ) ), $meet, 940 ), 'Onder de kleinste letter: geen beeld' );
+same( null, sfp_page_config_deelkaart_titel_verdeel( array(), $meet, 940 ), 'Lege titel' );
+same( 'samenvatting-2', sfp_page_config_deelkaart_sleutel( 2, 'donker' ), 'Donker houdt de sleutel van voor de varianten' );
+same( 'samenvatting-2-licht', sfp_page_config_deelkaart_sleutel( 2, 'licht' ), 'Licht heeft een eigen sleutel' );
+
 echo $fout ? "FOUT: $fout checks\n" : "OK deelkaart\n";
 exit( $fout ? 1 : 0 );

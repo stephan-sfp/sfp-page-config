@@ -106,6 +106,68 @@
         });
     });
 
+    /* Deelvenster (3.90.0): de gekozen achtergrond bepaalt voorvertoning, delen en downloaden; alle drie hetzelfde bestand. */
+    alle('[data-sfp-deelbeeld]').forEach(function (blok) {
+        var beeld = blok.querySelector('img');
+        var link = blok.querySelector('[data-sfp-deelbeeld-download]');
+        var deel = blok.querySelector('[data-sfp-deelbeeld-deel]');
+        var melding = blok.querySelector('[role="status"]');
+        var keuzes = alle('input[type="radio"]', blok);
+        var bestand = null;
+        var teller = 0;
+        if (!beeld || !link) { return; }
+        /* Delen van het bestand alleen tonen als dit apparaat het kan; anders blijft downloaden over. */
+        function klaarzetten() {
+            var mijn = ++teller;
+            var naam = link.getAttribute('download') || 'afbeelding.jpg';
+            bestand = null;
+            if (!deel) { return; }
+            deel.hidden = true;
+            if (!navigator.share || !navigator.canShare || !window.fetch || !window.File) { return; }
+            window.fetch(link.href).then(function (antwoord) {
+                if (!antwoord.ok) { throw new Error('geen beeld'); }
+                return antwoord.blob();
+            }).then(function (blob) {
+                if (mijn !== teller) { return; }
+                var f = new window.File([blob], naam, { type: 'image/jpeg' });
+                if (navigator.canShare({ files: [f] })) { bestand = f; deel.hidden = false; }
+            }).catch(function () {});
+        }
+        function kies(keuze) {
+            beeld.src = keuze.value;
+            beeld.alt = keuze.getAttribute('data-alt') || '';
+            link.href = keuze.value;
+            link.setAttribute('download', keuze.getAttribute('data-bestand') || '');
+            if (melding) { melding.textContent = ''; }
+        }
+        keuzes.forEach(function (keuze) {
+            keuze.addEventListener('change', function () {
+                if (keuze.checked) { kies(keuze); klaarzetten(); }
+            });
+            /* Na terug in de browser kan de keuze afwijken van het beeld. */
+            if (keuze.checked && link.getAttribute('href') !== keuze.value) { kies(keuze); }
+        });
+        if (deel) {
+            deel.addEventListener('click', function () {
+                var f = bestand;
+                if (!f) { return; }
+                navigator.share({ files: [f] }).catch(function (fout) {
+                    if (fout && fout.name !== 'AbortError' && bestand === f && melding) { melding.textContent = blok.getAttribute('data-terugval') || ''; }
+                });
+            });
+        }
+        /* Het bestand pas ophalen als het venster voor het eerst opengaat. */
+        var paneel = blok.closest ? blok.closest('.sfp-samenvatting__paneel') : null;
+        var gedaan = false;
+        knoppen.forEach(function (knop) {
+            if (paneel && knop.getAttribute('aria-controls') === paneel.id) {
+                knop.addEventListener('click', function () {
+                    if (!gedaan) { gedaan = true; klaarzetten(); }
+                });
+            }
+        });
+    });
+
     /* Tekstgrootte (3.29.0): Normaal, Groter of Grootst op de leeskolom; de keuze blijft in deze browser. */
     alle('.sfp-art-tekst').forEach(function (groep) {
         var knoppenTekst = alle('button[data-sfp-tekstgrootte]', groep);

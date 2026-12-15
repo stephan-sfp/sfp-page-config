@@ -94,16 +94,30 @@ function sfp_page_config_dk_indeling( $s, $f ) {
     if ( ! $n || $n > 12 || mb_strlen( $s['titel'] ) > 600 ) {
         return null;
     }
-    $titel = mb_strtoupper( $s['titel'], 'UTF-8' );
-    for ( $grootte = 58; $grootte >= 30; $grootte -= 2 ) {
-        $kop = sfp_page_config_dk_blok( $titel, $s['fonts']['kop'], $grootte * $f, $breed, 1.14, 4, $s['spatie'] );
-        if ( $kop && $kop['hoogte'] <= 196 * $f ) {
-            break;
-        }
-    }
-    if ( ! $kop || $kop['hoogte'] > 196 * $f ) {
+    // De titel staat op hooguit twee regels; past hij niet, dan wordt alleen de letter kleiner.
+    $woorden = preg_split( '/\s+/u', trim( mb_strtoupper( $s['titel'], 'UTF-8' ) ), -1, PREG_SPLIT_NO_EMPTY );
+    $font    = $s['fonts']['kop'];
+    $spatie  = (float) $s['spatie'];
+    $keus    = sfp_page_config_deelkaart_titel_verdeel(
+        $woorden,
+        static fn( $tekst, $px ) => sfp_page_config_dk_regel( $tekst, $font, .75 * $px * $f, $spatie * $px * $f )['breed'],
+        $breed
+    );
+    if ( ! $keus ) {
         return null;
     }
+    $regels = array( sfp_page_config_dk_regel( implode( ' ', array_slice( $woorden, 0, $keus['breuk'] ) ), $font, .75 * $keus['px'] * $f, $spatie * $keus['px'] * $f ) );
+    if ( $keus['breuk'] < count( $woorden ) ) {
+        $regels[] = sfp_page_config_dk_regel( implode( ' ', array_slice( $woorden, $keus['breuk'] ) ), $font, .75 * $keus['px'] * $f, $spatie * $keus['px'] * $f );
+    }
+    $stap = round( $keus['px'] * $f * 1.14 );
+    $kop  = array(
+        'regels' => $regels,
+        'stap'   => $stap,
+        'hoogte' => $regels[0]['boven'] + ( count( $regels ) - 1 ) * $stap + end( $regels )['onder'],
+        'font'   => $font,
+        'pt'     => .75 * $keus['px'] * $f,
+    );
     $boven = 80 * $f + $kop['hoogte'];
     $ruimte = 915 * $f - $boven;
     for ( $maat = 39; $maat >= 26; --$maat ) {

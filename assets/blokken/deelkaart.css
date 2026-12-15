@@ -15,7 +15,9 @@
 .sfp-deelkaart--liggend{aspect-ratio:1200/627;border-radius:var(--sfp-b-r-kaart);padding:clamp(18px,4%,36px);grid-template-rows:auto 1fr auto}
 .sfp-deelkaart__label{font-family:var(--sfp-b-kop);font-weight:900;font-size:10px;line-height:1;text-transform:uppercase;letter-spacing:.1em;color:var(--sfp-dk-accent,var(--sfp-b-secundair))}
 .sfp-deelkaart--liggend .sfp-deelkaart__label{font-size:12px}
-.sfp-deelkaart__titel{margin:7.4cqi 6.48cqi 0;font-family:var(--ux-display-font,var(--sfp-b-kop));font-weight:var(--sfp-h1-gewicht,900);font-size:5.25cqi;word-spacing:var(--sfp-dk-woord,normal);line-height:1.14;text-transform:uppercase;text-wrap:balance}
+.sfp-deelkaart__titel{margin:7.4cqi 6.48cqi 0;font-family:var(--ux-display-font,var(--sfp-b-kop));font-weight:var(--sfp-h1-gewicht,900);font-size:5.25cqi;word-spacing:var(--sfp-dk-woord,normal);line-height:1.14;text-transform:uppercase}
+/* De titel staat op hooguit twee vaste regels; de lettergrootte komt berekend van de server. */
+.sfp-deelkaart__titel>span{display:block;white-space:nowrap}
 :root .sfp-deelkaart ol{margin:4cqi 6.48cqi 3cqi;padding:0;list-style:none;display:grid;gap:2.1cqi;align-content:space-evenly;counter-reset:sfp-dk}
 :root .sfp-deelkaart li{margin:0;color:var(--sfp-dk-voor,var(--sfp-b-wit));font-size:3.58cqi;line-height:1.4;padding-left:7cqi;position:relative;counter-increment:sfp-dk}
 :root .sfp-deelkaart li::before{content:counter(sfp-dk);position:absolute;left:0;top:50%;transform:translateY(-50%);width:4.85cqi;height:4.85cqi;display:grid;place-items:center;border-radius:50%;box-sizing:border-box;background:var(--sfp-dk-achter,var(--sfp-b-primair));border:1px solid var(--sfp-dk-accent,var(--sfp-b-secundair));color:var(--sfp-dk-voor,var(--sfp-b-wit));font-family:inherit;font-weight:700;font-size:2.6cqi;line-height:1;text-align:center}
