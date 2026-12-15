@@ -262,7 +262,8 @@ function sfp_page_config_deelkaart_venster( $id, $post_id, $titel, array $beelde
     }
     return '<div class="sfp-deelbeeld" data-sfp-deelbeeld data-terugval="' . esc_attr( $t( 'deelkaart_terugval' ) ) . '">'
         . '<span class="sfp-deelbeeld__kop">' . esc_html( $t( 'deelkaart_kop' ) ) . '</span>' . $keuze
-        . '<img class="sfp-samenvatting__beeld" src="' . esc_url( $nu['url'] ) . '" width="' . (int) $nu['breedte'] . '" height="' . (int) $nu['hoogte'] . '" loading="lazy" decoding="async" alt="' . esc_attr( $nu['alt'] ) . '">'
+        // data-no-lazy: WP Rocket mag dit beeld niet zelf lui laden; dat zou een gekozen variant terugzetten.
+        . '<img class="sfp-samenvatting__beeld" src="' . esc_url( $nu['url'] ) . '" width="' . (int) $nu['breedte'] . '" height="' . (int) $nu['hoogte'] . '" loading="lazy" decoding="async" data-no-lazy="1" alt="' . esc_attr( $nu['alt'] ) . '">'
         . '<div class="sfp-deelbeeld__acties">'
         . '<button type="button" class="sfp-deelbeeld__actie" data-sfp-deelbeeld-deel hidden>' . sfp_page_config_artikel_icoon( 'delen' ) . '<span>' . esc_html( $t( 'delen' ) ) . '</span></button>'
         . '<a class="sfp-deelbeeld__actie" data-sfp-deelbeeld-download href="' . esc_url( $nu['url'] ) . '" download="' . esc_attr( $nu['bestand'] ) . '">' . sfp_page_config_artikel_icoon( 'download' ) . '<span>' . esc_html( $t( 'deelkaart_download' ) ) . '</span></a>'

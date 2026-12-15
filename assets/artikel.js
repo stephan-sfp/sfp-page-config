@@ -134,6 +134,9 @@
             }).catch(function () {});
         }
         function kies(keuze) {
+            /* Een script dat lui laadt, zet anders later zijn eigen adres terug. */
+            if (beeld.hasAttribute('data-lazy-src')) { beeld.setAttribute('data-lazy-src', keuze.value); }
+            if (beeld.hasAttribute('data-src')) { beeld.setAttribute('data-src', keuze.value); }
             beeld.src = keuze.value;
             beeld.alt = keuze.getAttribute('data-alt') || '';
             link.href = keuze.value;
