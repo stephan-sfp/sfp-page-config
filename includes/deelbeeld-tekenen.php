@@ -4,7 +4,7 @@
  *
  * Tekent de deelbare beelden van de artikelopmaak met GD en FreeType:
  * het inzicht (1200 x 627, LinkedIn-formaat) en de samenvatting
- * (1080 x 1080). Ontwerp goedgekeurd door Stephan op 10 oktober 2026.
+ * (1080 x 1080). De samenvatting volgt deelkaart v7.
  *
  * Zuivere functies: ze krijgen kleuren, fontbestanden en tekst en geven
  * een GD-beeld terug. Er staat hier geen merkwaarde; kleuren en fonts
@@ -185,7 +185,7 @@ function sfp_page_config_db_portret( $im, $bestand, $x, $y, $d ) {
  *
  * @param array $s soort (inzicht|samenvatting), kleuren (primair, secundair, wit),
  *                 fonts (kop, tekst, vet), label, tekst of titel + punten, naam, domein, portret.
- * @return GdImage
+ * @return GdImage|false
  */
 function sfp_page_config_deelbeeld_teken( array $s ) {
     $inzicht = 'samenvatting' !== $s['soort'];
@@ -239,69 +239,10 @@ function sfp_page_config_deelbeeld_teken( array $s ) {
         $y    = $boven + ( ( $onder - $boven ) - $blok ) / 2 + $maat * $f * 0.86;
         sfp_page_config_db_schrijf_regels( $im, $regels, $spatie, $rand, $y, $kop, $pt( $maat ), $rh, $wit, $sec );
     } else {
+        require_once __DIR__ . '/deelkaart-tekenen.php';
         sfp_page_config_db_band( $im, $B, $H, sfp_page_config_db_kleur( $im, $baan ), -0.30, -0.20, 0.70, 1.40 );
-        $rand = 70 * $f;
-        $y    = $rand + 30 * $f;
-        if ( '' !== (string) $s['label'] ) {
-            sfp_page_config_db_schrijf( $im, mb_strtoupper( $s['label'] ), $rand, $y, $kop, $pt( 30 ), $sec, 30 * $f * .1 );
-            $y += 30 * $f;
-        } else {
-            // 3.58.0: eigen kop zonder label; de kop begint waar het label stond.
-            $y -= 32 * $f;
-        }
-        list( $regels, $spatie ) = sfp_page_config_db_regels( mb_strtoupper( $s['titel'] ), $kop, $pt( 58 ), $B - 2 * $rand );
-        $y                       = sfp_page_config_db_schrijf_regels( $im, $regels, $spatie, $rand, $y + 54 * $f, $kop, $pt( 58 ), 58 * 1.15 * $f, $wit, $sec );
-        // Voet.
-        $d     = 88 * $f;
-        $vy    = $H - $rand - $d;
-        $heeft = ! empty( $s['portret'] ) && sfp_page_config_db_portret( $im, $s['portret'], $rand, $vy, $d );
-        $vx    = $rand + ( $heeft ? $d + 24 * $f : 0 );
-        sfp_page_config_db_schrijf( $im, $s['naam'], $vx, $vy + 36 * $f, $vet, $pt( 32 ), $wit );
-        sfp_page_config_db_schrijf( $im, $s['domein'], $vx, $vy + 76 * $f, $tekst, $pt( 32 ), $wit );
-        // Punten: zo groot als past.
-        $boven = $y - 10 * $f;
-        $onder = $vy - 40 * $f;
-        $inspr = 76 * $f;
-        foreach ( array( 40, 37, 34, 31, 28 ) as $maat ) {
-            $rh     = $maat * 1.4 * $f;
-            $tussen = $maat * 0.75 * $f;
-            // 3.60.0: een halve regel extra lucht tussen de kop en het eerste punt.
-            $hoogte = $rh / 2;
-            $sets   = array();
-            foreach ( $s['punten'] as $punt ) {
-                $set     = sfp_page_config_db_regels( $punt, $tekst, $pt( $maat ), $B - 2 * $rand - $inspr );
-                $sets[]  = $set;
-                $hoogte += count( $set[0] ) * $rh + $tussen;
-            }
-            if ( $hoogte - $tussen <= $onder - $boven ) {
-                break;
-            }
-        }
-        $y  = $boven + $rh / 2 + $maat * $f;
-        $nr = 1;
-        foreach ( $sets as $set ) {
-            // Het rondje staat op het optische midden van de eerste regel: halverwege
-            // de basislijn en de bovenkant van de kleine letters, iets opgehoogd
-            // voor de hoofdletter. Het cijfer staat op zijn eigen omtrek gecentreerd.
-            $xb = imagettfbbox( $pt( $maat ), 0, $tekst, 'x' );
-            $hb = imagettfbbox( $pt( $maat ), 0, $tekst, 'H' );
-            $xh = abs( $xb[7] - $xb[1] );
-            $ch = abs( $hb[7] - $hb[1] );
-            $cd = (int) round( $maat * 1.3 * $f );
-            $cx = (int) round( $rand + $cd / 2 );
-            // Midden van de hele zin: bij meer regels zakt het rondje een halve regel per extra regel.
-            $cy = (int) round( $y - ( $xh + $ch ) / 4 + ( count( $set[0] ) - 1 ) * $rh / 2 );
-            // 3.60.0: rondje in de achtergrondkleur met een rand in het accent, cijfer in de voorgrond.
-            $rd = (int) max( 2 * $f, round( $maat * 0.08 * $f ) );
-            imagefilledellipse( $im, $cx, $cy, $cd, $cd, $sec );
-            imagefilledellipse( $im, $cx, $cy, $cd - 2 * $rd, $cd - 2 * $rd, $prim );
-            $nm = $pt( $maat * 0.72 );
-            $nb = imagettfbbox( $nm, 0, $kop, (string) $nr );
-            $nx = $cx - ( $nb[0] + $nb[2] ) / 2;
-            $ny = $cy - ( $nb[1] + $nb[7] ) / 2;
-            imagettftext( $im, $nm, 0, (int) round( $nx ), (int) round( $ny ), $wit, $kop, (string) $nr );
-            $y = sfp_page_config_db_schrijf_regels( $im, $set[0], $set[1], $rand + $inspr, $y, $tekst, $pt( $maat ), $rh, $wit, $wit ) + $tussen;
-            ++$nr;
+        if ( ! sfp_page_config_dk_teken( $im, $s, $f, $wit, $sec, $prim ) ) {
+            return false;
         }
     }
 
