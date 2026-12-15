@@ -197,6 +197,12 @@ function wp_delete_file( $pad ) {
 		unlink( $pad );
 	}
 }
+function wp_create_nonce( $actie ) {
+	return 'nonce-' . $actie;
+}
+function size_format( $bytes ) {
+	return (int) $bytes . ' B';
+}
 /* Zet een proefbestand in een tijdelijke kluis en koppel het aan een publicatie. */
 function ig_test_kluis_bestand( $post_id, $soort, $naam = 'download.pdf' ) {
 	if ( empty( $GLOBALS['ig_test']['opties']['sfp_ig_kluis'] ) ) {
@@ -209,6 +215,8 @@ function ig_test_kluis_bestand( $post_id, $soort, $naam = 'download.pdf' ) {
 	$meta           = isset( $GLOBALS['ig_test']['meta'][ $post_id ]['_sfp_ig_dl'] ) ? $GLOBALS['ig_test']['meta'][ $post_id ]['_sfp_ig_dl'] : array();
 	$meta[ $soort ] = array( 'bestand' => $bestand, 'naam' => $naam, 'grootte' => 20 );
 	$GLOBALS['ig_test']['meta'][ $post_id ]['_sfp_ig_dl'] = $meta;
+	// De bestaande controles en de proefpagina's gaan over vrijgegeven downloads; de testmodus heeft eigen controles.
+	$GLOBALS['ig_test']['meta'][ $post_id ]['_sfp_ig_dl_vrij'] = '1';
 	return $bestand;
 }
 function esc_html( $t ) {

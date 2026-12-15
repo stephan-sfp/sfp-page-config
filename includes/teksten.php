@@ -1776,6 +1776,20 @@ function sfp_page_config_teksten_register() {
             'en'    => 'Your download: %s',
             'pt'    => 'Seu download: %s',
         ),
+        'ig_mail_proef_onderwerp' => array(
+            'groep' => 'Infographics',
+            'label' => 'Proefmail aan de beheerder: onderwerp (%s is het gewone onderwerp)',
+            'nl'    => 'Proef: %s',
+            'en'    => 'Test: %s',
+            'pt'    => 'Teste: %s',
+        ),
+        'ig_mail_proef' => array(
+            'groep' => 'Infographics',
+            'label' => 'Proefmail aan de beheerder: eerste regel',
+            'nl'    => 'Dit is een proefmail uit de testmodus. Bezoekers kunnen deze downloads nog niet aanvragen.',
+            'en'    => 'This is a test email from test mode. Visitors cannot request these downloads yet.',
+            'pt'    => 'Este é um e-mail de teste do modo de teste. Os visitantes ainda não podem pedir estes arquivos.',
+        ),
         'ig_mail_intro' => array(
             'groep' => 'Infographics',
             'label' => 'Downloadmail: eerste regel (%s is de titel)',

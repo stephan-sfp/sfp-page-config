@@ -178,13 +178,29 @@ function sfp_page_config_infographic_download_bestanden( $post_id ) {
 }
 
 /**
- * Welke downloads biedt deze publicatie aan? Zonder het onderdeel: geen.
+ * Zijn de downloads van deze publicatie vrijgegeven voor bezoekers (3.90.0)?
+ *
+ * Standaard niet: een publicatie met downloadbestanden staat in de testmodus
+ * tot een beheerder ze bij die publicatie bewust vrijgeeft. In de testmodus
+ * ziet een bezoeker geen knop Pdf en geen formulier, en weigert de site elke
+ * aanvraag. Alleen de proefmail van een beheerder werkt dan.
+ *
+ * @param  int $post_id Publicatie.
+ * @return bool
+ */
+function sfp_page_config_infographic_download_vrij( $post_id ) {
+    return '1' === (string) get_post_meta( (int) $post_id, '_sfp_ig_dl_vrij', true );
+}
+
+/**
+ * Welke downloads biedt deze publicatie aan bezoekers aan? Zonder het
+ * onderdeel of zonder vrijgave: geen.
  *
  * @param  int $post_id Publicatie.
  * @return string[]     Soorten, bijvoorbeeld array( 'klikbaar', 'print' ).
  */
 function sfp_page_config_infographic_download_aanbod( $post_id ) {
-    if ( ! sfp_page_config_infographic_download_aan() ) {
+    if ( ! sfp_page_config_infographic_download_aan() || ! sfp_page_config_infographic_download_vrij( $post_id ) ) {
         return array();
     }
     return array_keys( sfp_page_config_infographic_download_bestanden( $post_id ) );
@@ -313,6 +329,58 @@ function sfp_page_config_infographic_download_velden( $post ) {
         echo '</td></tr>';
     }
     echo '</tbody></table>';
+
+    // Testmodus, proefmail en vrijgeven (3.90.0).
+    $vrij     = sfp_page_config_infographic_download_vrij( $post->ID );
+    $aan      = sfp_page_config_infographic_download_aan();
+    $openbaar = 'publish' === $post->post_status;
+    echo '<h3>Testmodus en vrijgeven</h3>';
+    if ( ! $bestanden ) {
+        echo '<p>Sla eerst een downloadbestand op. Daarna kun je jezelf een proefmail sturen en de downloads vrijgeven.</p>';
+        return;
+    }
+    echo '<p><strong>' . esc_html( $vrij ? 'Vrijgegeven.' : 'Testmodus.' ) . '</strong> '
+        . esc_html(
+            $vrij
+                ? ( $aan ? 'Bezoekers zien de knop Pdf en kunnen de bestanden per e-mail aanvragen.' : 'Bezoekers zien nog niets, omdat het onderdeel op deze site uitstaat.' )
+                : 'Bezoekers zien geen knop Pdf en kunnen niets aanvragen. Alleen de proefmail hieronder werkt.'
+        ) . '</p>';
+    echo '<p><button type="button" class="button" id="sfp-ig-proefmail" data-id="' . (int) $post->ID . '" data-route="' . esc_url( rest_url( 'sfp/v1/infographic/proefmail' ) ) . '" data-nonce="' . esc_attr( wp_create_nonce( 'wp_rest' ) ) . '"' . ( $aan && $openbaar ? '' : ' disabled' ) . '>Stuur mij een proefmail</button> '
+        . '<span id="sfp-ig-proefmail-uit" role="status" aria-live="polite"></span></p>';
+    echo '<p class="description">' . esc_html(
+        ! $aan
+            ? 'Zet eerst het onderdeel Infographics: downloads per e-mail aan (SFP Beheer, Onderdelen). In de testmodus verandert dat niets voor bezoekers.'
+            : ( ! $openbaar
+                ? 'Publiceer de infographic eerst: de links uit de mail openen alleen bij een gepubliceerde infographic.'
+                : 'Eén mail naar het adres van je eigen account, met de links naar de opgeslagen bestanden. De links werken ' . sfp_page_config_infographic_download_uren() . ' uur. Je wordt nergens voor ingeschreven.' )
+    ) . '</p>';
+    echo '<input type="hidden" name="sfp_ig_dl_vrij_veld" value="1">';
+    echo '<p><label><input type="checkbox" name="sfp_ig_dl_vrij" value="1"' . ( $vrij ? ' checked' : '' ) . '> <strong>Downloads van deze infographic vrijgeven voor bezoekers</strong></label></p>';
+    echo '<p class="description">Vink aan en sla de infographic op. Vrijgeven geldt alleen voor deze infographic en kan niet in dezelfde stap als het opslaan van een nieuw bestand: test eerst met de proefmail. Vink uit om terug te gaan naar de testmodus.</p>';
+    ?>
+    <script>
+    ( function () {
+        var knop = document.getElementById( 'sfp-ig-proefmail' ), uit = document.getElementById( 'sfp-ig-proefmail-uit' );
+        if ( ! knop || ! uit ) { return; }
+        knop.addEventListener( 'click', function () {
+            knop.disabled = true;
+            uit.textContent = 'Bezig...';
+            window.fetch( knop.getAttribute( 'data-route' ), {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': knop.getAttribute( 'data-nonce' ) },
+                body: JSON.stringify( { infographic: parseInt( knop.getAttribute( 'data-id' ), 10 ) } )
+            } ).then( function ( r ) { return r.json(); } ).then( function ( d ) {
+                uit.textContent = d && d.message ? d.message : 'Er ging iets mis.';
+                knop.disabled = false;
+            } ).catch( function () {
+                uit.textContent = 'Er ging iets mis. Probeer het opnieuw.';
+                knop.disabled = false;
+            } );
+        } );
+    }() );
+    </script>
+    <?php
 }
 
 add_action( 'save_post_infographic', 'sfp_page_config_infographic_download_bewaar', 20 );
@@ -333,6 +401,7 @@ function sfp_page_config_infographic_download_bewaar( $post_id ) {
     $ruw     = is_array( $ruw ) ? $ruw : array();
     $fouten  = array();
     $anders  = false;
+    $nieuw_bestand = false;
     foreach ( array_keys( sfp_page_config_infographic_download_soorten() ) as $soort ) {
         $veld = 'sfp_ig_dl_' . $soort;
         // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- een bestand; gecontroleerd in sfp_page_config_infographic_download_plaats().
@@ -348,6 +417,7 @@ function sfp_page_config_infographic_download_bewaar( $post_id ) {
             }
             $ruw[ $soort ] = $nieuw;
             $anders        = true;
+            $nieuw_bestand = true;
         } elseif ( ! empty( $_POST[ $veld . '_weg' ] ) && ! empty( $ruw[ $soort ]['bestand'] ) ) {
             sfp_page_config_infographic_download_wis( $ruw[ $soort ]['bestand'] );
             unset( $ruw[ $soort ] );
@@ -359,6 +429,21 @@ function sfp_page_config_infographic_download_bewaar( $post_id ) {
             update_post_meta( $post_id, '_sfp_ig_dl', $ruw );
         } else {
             delete_post_meta( $post_id, '_sfp_ig_dl' );
+        }
+    }
+    // Vrijgeven of terug naar de testmodus (3.90.0): een eigen vinkje per publicatie.
+    // Niet in dezelfde stap als een nieuw bestand, en nooit zonder bestand.
+    if ( ! $ruw ) {
+        delete_post_meta( $post_id, '_sfp_ig_dl_vrij' );
+    } elseif ( ! empty( $_POST['sfp_ig_dl_vrij_veld'] ) ) {
+        if ( empty( $_POST['sfp_ig_dl_vrij'] ) ) {
+            delete_post_meta( $post_id, '_sfp_ig_dl_vrij' );
+        } elseif ( ! sfp_page_config_infographic_download_vrij( $post_id ) ) {
+            if ( $nieuw_bestand ) {
+                $fouten[] = 'De downloads zijn niet vrijgegeven: er is in dezelfde stap een nieuw bestand opgeslagen. Test eerst met de proefmail en geef daarna vrij.';
+            } else {
+                update_post_meta( $post_id, '_sfp_ig_dl_vrij', '1' );
+            }
         }
     }
     if ( $fouten ) {
@@ -445,9 +530,10 @@ function sfp_page_config_infographic_download_link( $post, $soort, $sleutel ) {
  * @param  WP_Post $post    Publicatie.
  * @param  string  $sleutel Sleutel.
  * @param  array   $soorten Beschikbare soorten.
+ * @param  bool    $proef   Een proefmail van een beheerder uit de testmodus (3.90.0).
  * @return array{onderwerp: string, tekst: string}
  */
-function sfp_page_config_infographic_download_mail( $post, $sleutel, array $soorten ) {
+function sfp_page_config_infographic_download_mail( $post, $sleutel, array $soorten, $proef = false ) {
     $taal   = sfp_page_config_infographic_taal( $post->ID );
     $t      = function ( $naam ) use ( $taal ) {
         return sfp_page_config_infographic_tekst( $naam, $taal );
@@ -455,7 +541,7 @@ function sfp_page_config_infographic_download_mail( $post, $sleutel, array $soor
     $titel  = trim( wp_specialchars_decode( wp_strip_all_tags( get_the_title( $post ) ), ENT_QUOTES ) );
     $merk   = trim( wp_specialchars_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES ) );
     $labels = sfp_page_config_infographic_download_soorten();
-    $tekst  = sprintf( $t( 'mail_intro' ), $titel ) . "\n\n";
+    $tekst  = ( $proef ? $t( 'mail_proef' ) . "\n\n" : '' ) . sprintf( $t( 'mail_intro' ), $titel ) . "\n\n";
     foreach ( $soorten as $soort ) {
         if ( isset( $labels[ $soort ] ) ) {
             $tekst .= $t( $labels[ $soort ] ) . ":\n" . sfp_page_config_infographic_download_link( $post, $soort, $sleutel ) . "\n\n";
@@ -465,7 +551,7 @@ function sfp_page_config_infographic_download_mail( $post, $sleutel, array $soor
         . sprintf( $t( 'mail_slot' ), (string) wp_parse_url( home_url(), PHP_URL_HOST ) ) . "\n\n"
         . $merk . "\n";
     return array(
-        'onderwerp' => sanitize_text_field( sprintf( $t( 'mail_onderwerp' ), $titel ) ),
+        'onderwerp' => sanitize_text_field( $proef ? sprintf( $t( 'mail_proef_onderwerp' ), sprintf( $t( 'mail_onderwerp' ), $titel ) ) : sprintf( $t( 'mail_onderwerp' ), $titel ) ),
         'tekst'     => wp_strip_all_tags( wp_check_invalid_utf8( $tekst, true ) ),
     );
 }
@@ -529,6 +615,100 @@ function sfp_page_config_infographic_download_aanvraag( $post_id, $email, $lokve
 }
 
 /**
+ * De proefmail van een beheerder (3.90.0): één mail met de tijdelijke links
+ * naar de opgeslagen bestanden, ook in de testmodus. Het adres is altijd dat
+ * van het eigen account; een ander adres kan niet worden opgegeven. Niemand
+ * wordt ingeschreven en er start geen opvolging.
+ *
+ * @param  int    $post_id   Publicatie.
+ * @param  string $email     Adres van het account van de beheerder.
+ * @param  int    $gebruiker Gebruiker, voor de limiet.
+ * @return array{ok: bool, code: string, status: int}
+ */
+function sfp_page_config_infographic_download_proefmail( $post_id, $email, $gebruiker ) {
+    $uit = function ( $ok, $code, $status ) {
+        return array(
+            'ok'     => $ok,
+            'code'   => $code,
+            'status' => $status,
+        );
+    };
+    if ( ! sfp_page_config_infographic_download_aan() ) {
+        return $uit( false, 'uit', 409 );
+    }
+    $post = get_post( (int) $post_id );
+    if ( ! $post || 'infographic' !== $post->post_type ) {
+        return $uit( false, 'onbekend', 404 );
+    }
+    if ( ! sfp_page_config_infographic_openbaar( $post ) ) {
+        return $uit( false, 'concept', 409 );
+    }
+    $soorten = array_keys( sfp_page_config_infographic_download_bestanden( $post->ID ) );
+    if ( ! $soorten ) {
+        return $uit( false, 'leeg', 409 );
+    }
+    $email = sanitize_email( (string) $email );
+    if ( '' === $email || ! is_email( $email ) ) {
+        return $uit( false, 'ongeldig', 400 );
+    }
+    if ( ! sfp_page_config_tool_limiet( 'ig-dl-proef-' . (int) $gebruiker, 5, HOUR_IN_SECONDS ) ) {
+        return $uit( false, 'teveel', 429 );
+    }
+    $sleutel = sfp_page_config_infographic_download_sleutel( $post->ID );
+    $mail    = sfp_page_config_infographic_download_mail( $post, $sleutel, $soorten, true );
+    $gelukt  = wp_mail( $email, $mail['onderwerp'], $mail['tekst'], array( 'Content-Type: text/plain; charset=UTF-8' ) );
+    if ( ! $gelukt ) {
+        delete_transient( sfp_page_config_infographic_download_opslagnaam( $sleutel ) );
+        return $uit( false, 'fout', 500 );
+    }
+    return $uit( true, 'ok', 200 );
+}
+
+/**
+ * De melding in het beheer bij een uitkomst van de proefmail.
+ *
+ * @param  string $code   Uitkomst.
+ * @param  int    $aantal Aantal bestanden in de mail.
+ * @return string
+ */
+function sfp_page_config_infographic_download_proefmelding( $code, $aantal = 0 ) {
+    $meldingen = array(
+        'ok'       => 1 === $aantal ? 'Verstuurd naar het adres van je account, met één link.' : 'Verstuurd naar het adres van je account, met ' . (int) $aantal . ' links.',
+        'uit'      => 'Niet verstuurd: het onderdeel Infographics: downloads per e-mail staat uit.',
+        'concept'  => 'Niet verstuurd: publiceer de infographic eerst.',
+        'leeg'     => 'Niet verstuurd: er is geen downloadbestand opgeslagen.',
+        'ongeldig' => 'Niet verstuurd: je account heeft geen geldig e-mailadres.',
+        'teveel'   => 'Niet verstuurd: je hebt dit uur al vijf proefmails aangevraagd.',
+        'fout'     => 'Niet verstuurd: de site kon de mail niet versturen.',
+        'onbekend' => 'Niet verstuurd: deze infographic bestaat niet.',
+    );
+    return isset( $meldingen[ $code ] ) ? $meldingen[ $code ] : $meldingen['fout'];
+}
+
+/**
+ * De proefmail via REST: alleen voor wie deze infographic mag bewerken. Het
+ * antwoord bevat de uitkomst en een melding, nooit een link en nooit het adres.
+ *
+ * @param  WP_REST_Request $verzoek Verzoek.
+ * @return WP_REST_Response
+ */
+function sfp_page_config_infographic_download_proefmail_rest( WP_REST_Request $verzoek ) {
+    $post_id   = (int) $verzoek->get_param( 'infographic' );
+    $gebruiker = wp_get_current_user();
+    $uit       = sfp_page_config_infographic_download_proefmail( $post_id, $gebruiker ? (string) $gebruiker->user_email : '', $gebruiker ? (int) $gebruiker->ID : 0 );
+    $antwoord  = new WP_REST_Response(
+        array(
+            'ok'      => $uit['ok'],
+            'code'    => $uit['code'],
+            'message' => sfp_page_config_infographic_download_proefmelding( $uit['code'], count( sfp_page_config_infographic_download_bestanden( $post_id ) ) ),
+        ),
+        $uit['status']
+    );
+    $antwoord->header( 'Cache-Control', 'no-store, private, max-age=0' );
+    return $antwoord;
+}
+
+/**
  * De melding bij een uitkomst, in de taal van de publicatie.
  *
  * @param  string $code Uitkomst: ok, ongeldig, teveel, fout, verlopen, onbekend, uit.
@@ -571,6 +751,25 @@ function sfp_page_config_infographic_download_route() {
                 ),
                 'email'       => array(
                     'type'     => 'string',
+                    'required' => true,
+                ),
+            ),
+        )
+    );
+    // De proefmail uit de testmodus (3.90.0): alleen ingelogd, alleen wie de infographic mag bewerken.
+    register_rest_route(
+        'sfp/v1',
+        '/infographic/proefmail',
+        array(
+            'methods'             => 'POST',
+            'callback'            => 'sfp_page_config_infographic_download_proefmail_rest',
+            'permission_callback' => function ( WP_REST_Request $verzoek ) {
+                $id = (int) $verzoek->get_param( 'infographic' );
+                return $id > 0 && current_user_can( 'edit_post', $id );
+            },
+            'args'                => array(
+                'infographic' => array(
+                    'type'     => 'integer',
                     'required' => true,
                 ),
             ),

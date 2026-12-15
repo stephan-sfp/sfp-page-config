@@ -334,6 +334,81 @@ ig_check( array() === $uit['pdf'] && false === strpos( sfp_page_config_infograph
 ig_check( 'uit' === $r['code'] && $n === count( $GLOBALS['ig_test']['mails'] ), 'downloads uit: geen mail' );
 ig_check( false !== strpos( implode( ' ', sfp_page_config_infographic_ontbreekt( $uit ) ), 'Downloads per e-mail staan uit' ), 'de redactie ziet dat de downloads uit staan' );
 $GLOBALS['ig_test']['dl_aan'] = true;
+
+// ---------- Testmodus: bestanden opgeslagen, niet vrijgegeven (3.90.0) ----------
+ig_test_kluis_bestand( 10, 'print', 'lsd-print-a4.pdf' );
+unset( $GLOBALS['ig_test']['meta'][10]['_sfp_ig_dl_vrij'] );
+$GLOBALS['ig_test']['tijdelijk'] = array();
+ig_check( ! sfp_page_config_infographic_download_vrij( 10 ), 'zonder vrijgave staat een infographic in de testmodus' );
+ig_check( array( 'klikbaar', 'print' ) === array_keys( sfp_page_config_infographic_download_bestanden( 10 ) ), 'testmodus: beide bestanden staan opgeslagen' );
+$test = sfp_page_config_infographic_gegevens( $lsd );
+$blad = sfp_page_config_infographic_render_pagina( $test );
+ig_check( array() === $test['pdf'] && false === strpos( $blad, 'sfp-ig-pdf' ) && false === stripos( $blad, '.pdf' ), 'testmodus: de bezoeker ziet geen knop Pdf, geen formulier en geen bestandsnaam' );
+ig_check( false === strpos( sfp_page_config_infographic_render_archief( array( $test ), 'nl' ), 'sfp-ig-pdf' ), 'testmodus: ook het archief biedt geen download aan' );
+$n = count( $GLOBALS['ig_test']['mails'] );
+$r = sfp_page_config_infographic_download_aanvraag( 10, 'lezer@example.org' );
+ig_check( false === $r['ok'] && 'onbekend' === $r['code'] && 404 === $r['status'] && $n === count( $GLOBALS['ig_test']['mails'] ), 'testmodus: een aanvraag van een bezoeker wordt geweigerd en er gaat geen mail uit' );
+ig_check( false !== strpos( implode( ' ', sfp_page_config_infographic_ontbreekt( $test ) ), 'Downloads staan in de testmodus' ), 'testmodus: de redactie ziet dat de downloads nog niet zijn vrijgegeven' );
+$r = sfp_page_config_infographic_download_proefmail( 10, 'beheer@degespreksacademie.nl', 7 );
+ig_check( true === $r['ok'] && 'ok' === $r['code'] && $n + 1 === count( $GLOBALS['ig_test']['mails'] ), 'testmodus: de proefmail van een beheerder is één mail' );
+$pm = $GLOBALS['ig_test']['mails'][ $n ];
+ig_check( 'beheer@degespreksacademie.nl' === $pm['aan'] && 'Proef: Je download: De LSD-techniek toepassen in gesprekken' === $pm['onderwerp'], 'proefmail: naar het adres van het account, herkenbaar als proef' );
+preg_match_all( '#https://degespreksacademie\.nl/infographics/lsd-techniek/download/\?b=(klikbaar|print)&t=([a-z0-9]{40})#', $pm['tekst'], $pl );
+ig_check( array( 'klikbaar', 'print' ) === $pl[1] && $pl[2][0] === $pl[2][1], 'proefmail: twee links, een per bestand, met dezelfde sleutel' );
+ig_check( sfp_page_config_infographic_download_geldig( $pl[2][0], 10 ) && false !== strpos( $pm['tekst'], 'De links werken 24 uur.' ), 'proefmail: de sleutel geldt en de mail noemt 24 uur' );
+ig_check( 0 === strpos( $pm['tekst'], 'Dit is een proefmail uit de testmodus.' ) && false !== strpos( $pm['tekst'], 'Je bent nergens voor ingeschreven.' ), 'proefmail: zegt dat het een proef is en dat er geen inschrijving is' );
+ig_check( false === strpos( $pm['tekst'], '.sfpdl' ) && false === strpos( $pm['tekst'], $kluis ) && false === stripos( $pm['tekst'], 'beheer@' ), 'proefmail: geen kluispad en geen adres in de tekst' );
+$GLOBALS['ig_test']['dl_aan'] = false;
+$r                            = sfp_page_config_infographic_download_proefmail( 10, 'beheer@degespreksacademie.nl', 7 );
+ig_check( 'uit' === $r['code'], 'proefmail: niet als het onderdeel uitstaat' );
+$GLOBALS['ig_test']['dl_aan'] = true;
+$lsd->post_status             = 'draft';
+$r                            = sfp_page_config_infographic_download_proefmail( 10, 'beheer@degespreksacademie.nl', 7 );
+ig_check( 'concept' === $r['code'], 'proefmail: niet bij een concept, want de links openen dan niet' );
+$lsd->post_status = 'publish';
+$r                = sfp_page_config_infographic_download_proefmail( 11, 'beheer@degespreksacademie.nl', 7 );
+ig_check( 'leeg' === $r['code'], 'proefmail: niet zonder opgeslagen bestand' );
+$r = sfp_page_config_infographic_download_proefmail( 1436, 'beheer@degespreksacademie.nl', 7 );
+ig_check( 'onbekend' === $r['code'], 'proefmail: niet voor een gewoon bericht' );
+$r = sfp_page_config_infographic_download_proefmail( 10, 'geen-adres', 7 );
+ig_check( 'ongeldig' === $r['code'], 'proefmail: niet zonder geldig adres op het account' );
+$GLOBALS['ig_test']['tijdelijk'] = array();
+$codes                           = array();
+for ( $i = 0; $i < 6; $i++ ) {
+	$r       = sfp_page_config_infographic_download_proefmail( 10, 'beheer@degespreksacademie.nl', 7 );
+	$codes[] = $r['code'];
+}
+ig_check( array( 'ok', 'ok', 'ok', 'ok', 'ok', 'teveel' ) === $codes, 'proefmail: hooguit vijf per uur per beheerder' );
+$GLOBALS['ig_test']['tijdelijk'] = array();
+ig_check( 'Verstuurd naar het adres van je account, met 2 links.' === sfp_page_config_infographic_download_proefmelding( 'ok', 2 ), 'proefmail: de melding in het beheer bevat geen link en geen adres' );
+// Het vak in het beheer: testmodus, proefmail en het vinkje om vrij te geven.
+ob_start();
+sfp_page_config_infographic_download_velden( $lsd );
+$vak = (string) ob_get_clean();
+ig_check( false !== strpos( $vak, '<strong>Testmodus.</strong>' ) && false !== strpos( $vak, 'Bezoekers zien geen knop Pdf en kunnen niets aanvragen.' ), 'beheer: de testmodus staat er in gewone taal' );
+ig_check( 1 === preg_match( '#<button type="button" class="button" id="sfp-ig-proefmail" data-id="10" data-route="[^"]*sfp/v1/infographic/proefmail" data-nonce="nonce-wp_rest">Stuur mij een proefmail</button>#', $vak ), 'beheer: de knop voor de proefmail, zonder adresveld' );
+ig_check( 1 === preg_match( '#<input type="checkbox" name="sfp_ig_dl_vrij" value="1"> <strong>Downloads van deze infographic vrijgeven voor bezoekers</strong>#', $vak ) && false !== strpos( $vak, 'name="sfp_ig_dl_vrij_veld"' ), 'beheer: vrijgeven is een eigen vinkje, standaard uit' );
+ig_check( false !== strpos( $vak, 'lsd-print-a4.pdf' ) && false === strpos( $vak, '.sfpdl' ) && false === strpos( $vak, $kluis ), 'beheer: toont de bestandsnamen, niet de opslagnaam of het kluispad' );
+$GLOBALS['ig_test']['dl_aan'] = false;
+ob_start();
+sfp_page_config_infographic_download_velden( $lsd );
+$vak_uit = (string) ob_get_clean();
+ig_check( false !== strpos( $vak_uit, 'id="sfp-ig-proefmail"' ) && false !== strpos( $vak_uit, ' disabled>Stuur mij een proefmail' ) && false !== strpos( $vak_uit, 'Zet eerst het onderdeel' ), 'beheer: onderdeel uit, dan staat de proefknop uit met de reden erbij' );
+$GLOBALS['ig_test']['dl_aan'] = true;
+ob_start();
+sfp_page_config_infographic_download_velden( get_post( 11 ) );
+$vak_leeg = (string) ob_get_clean();
+ig_check( false === strpos( $vak_leeg, 'sfp-ig-proefmail' ) && false === strpos( $vak_leeg, 'sfp_ig_dl_vrij' ) && false !== strpos( $vak_leeg, 'Sla eerst een downloadbestand op.' ), 'beheer: zonder bestand geen proefknop en geen vrijgave' );
+// Vrijgeven is een eigen stap per infographic.
+$GLOBALS['ig_test']['meta'][10]['_sfp_ig_dl_vrij'] = '1';
+$vrij = sfp_page_config_infographic_gegevens( $lsd );
+ig_check( sfp_page_config_infographic_download_vrij( 10 ) && array( 'klikbaar', 'print' ) === $vrij['pdf'] && false !== strpos( sfp_page_config_infographic_render_pagina( $vrij ), 'sfp-ig-pdf' ), 'na vrijgeven: de bezoeker ziet de knop Pdf en het formulier' );
+ig_check( ! sfp_page_config_infographic_download_vrij( 11 ), 'vrijgeven geldt per infographic' );
+$dl_bron = (string) file_get_contents( dirname( __DIR__ ) . '/includes/infographic-download.php' );
+ig_check( 1 === substr_count( $dl_bron, "update_post_meta( \$post_id, '_sfp_ig_dl_vrij', '1' )" ) && false !== strpos( $dl_bron, 'if ( $nieuw_bestand ) {' ), 'vrijgeven gebeurt op één plek, en niet in dezelfde stap als een nieuw bestand' );
+ig_check( false !== strpos( $dl_bron, "return \$id > 0 && current_user_can( 'edit_post', \$id );" ), 'de proefmailroute is alleen voor wie de infographic mag bewerken' );
+ig_check( ! isset( sfp_page_config_infographic_velden()['_sfp_ig_dl_vrij'] ), 'de vrijgave is geen openbaar veld' );
+unset( $GLOBALS['ig_test']['meta'][10]['_sfp_ig_dl']['print'] );
 // Alleen een eigen bestandsnaam uit de kluis telt: geen pad naar een andere map.
 $GLOBALS['ig_test']['meta'][11]['_sfp_ig_dl'] = array( 'klikbaar' => array( 'bestand' => '../../wp-config.php', 'naam' => 'x.pdf', 'grootte' => 1 ) );
 ig_check( array() === sfp_page_config_infographic_download_bestanden( 11 ), 'een pad buiten de kluis wordt genegeerd' );

@@ -161,6 +161,8 @@ foreach ( $items as $i => $item ) {
 			ig_test_kluis_bestand( 10, 'print', 'proef-a4.pdf' );
 		}
 		$meta['_sfp_ig_dl'] = $GLOBALS['ig_test']['meta'][10]['_sfp_ig_dl'];
+		// De proefpagina toont vrijgegeven downloads; de testmodus heeft eigen controles in tests/infographic.php.
+		$meta['_sfp_ig_dl_vrij'] = '1';
 	}
 	$post       = ig_test_post( array( 'ID' => 10 + $i, 'post_name' => 0 === $i ? $slug1 : 'proef-' . ( $i + 1 ), 'post_title' => $item[0], 'post_excerpt' => $item[2], 'post_content' => $tekst ), $meta );
 	$gegevens[] = sfp_page_config_infographic_gegevens( $post );
