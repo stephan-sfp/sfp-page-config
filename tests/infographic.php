@@ -280,6 +280,36 @@ preg_match_all( '#/download/\?b=(klikbaar|print)&t=([a-z0-9]{40})#', $GLOBALS['i
 ig_check( 2 === count( $GLOBALS['ig_test']['mails'] ) && array( 'klikbaar', 'print' ) === $links2[1] && $links2[2][0] === $links2[2][1], 'één aanvraag volstaat voor beide pdf\'s' );
 ig_check( false !== strpos( $GLOBALS['ig_test']['mails'][1]['tekst'], "Klikbare pdf:\n" ) && false !== strpos( $GLOBALS['ig_test']['mails'][1]['tekst'], "Printversie (A4):\n" ), 'de mail benoemt elk bestand' );
 unset( $GLOBALS['ig_test']['meta'][10]['_sfp_ig_dl']['print'] );
+// 3.91.5: de sleutel staat als optie (niet automatisch geladen), niet in de objectcache.
+$naam_sl = sfp_page_config_infographic_download_opslagnaam( $sleutel );
+ig_check( isset( $GLOBALS['ig_test']['opties'][ $naam_sl ] ) && false === $GLOBALS['ig_test']['autoload'][ $naam_sl ] && ! isset( $GLOBALS['ig_test']['tijdelijk'][ $naam_sl ] ), 'sleutel: als optie bewaard, niet automatisch geladen, geen transient' );
+$tot_sl = (int) $GLOBALS['ig_test']['opties'][ $naam_sl ]['tot'];
+$GLOBALS['ig_test']['tijdelijk'] = array();
+ig_check( sfp_page_config_infographic_download_geldig( $sleutel, 10 ), 'sleutel: overleeft het legen van de objectcache (alle transients weg)' );
+for ( $k = 0; $k < 5; $k++ ) {
+	sfp_page_config_infographic_download_geldig( $sleutel, 10 );
+}
+ig_check( sfp_page_config_infographic_download_geldig( $sleutel, 10 ), 'sleutel: klikken telt niet af, ook na zes keer nog geldig' );
+$GLOBALS['ig_test']['nu'] = $tot_sl - 1 - time();
+ig_check( sfp_page_config_infographic_download_geldig( $sleutel, 10 ), 'testklok: een seconde voor 24 uur nog geldig' );
+$GLOBALS['ig_test']['nu'] = $tot_sl - time();
+ig_check( ! sfp_page_config_infographic_download_geldig( $sleutel, 10 ), 'testklok: op precies 24 uur geweigerd' );
+$GLOBALS['ig_test']['nu'] = 0;
+// Een link van voor 3.91.5 (transient) blijft werken zolang die transient er is.
+$oud = str_repeat( 'b', 40 );
+set_transient( sfp_page_config_infographic_download_opslagnaam( $oud ), array( 'id' => 10, 'tot' => time() + 3600 ), 3600 );
+ig_check( sfp_page_config_infographic_download_geldig( $oud, 10 ), 'overgang: een oude link uit een transient geldt nog' );
+// Opruimen: een nieuwe sleutel ruimt verlopen sleutels op, geldige blijven.
+$verlopen = 'sfp_ig_dl_' . str_repeat( 'c', 40 );
+$GLOBALS['ig_test']['opties'][ $verlopen ] = array( 'id' => 10, 'tot' => time() - 10 );
+sfp_page_config_infographic_download_opruimen_sleutels();
+ig_check( ! isset( $GLOBALS['ig_test']['opties'][ $verlopen ] ) && isset( $GLOBALS['ig_test']['opties'][ $naam_sl ] ), 'opruimen: verlopen sleutel weg, geldige sleutel blijft' );
+$GLOBALS['ig_test']['opties']['sfp_ig_dl_anders'] = array( 'tot' => 0 );
+sfp_page_config_infographic_download_opruimen_sleutels();
+ig_check( isset( $GLOBALS['ig_test']['opties']['sfp_ig_dl_anders'] ), 'opruimen: raakt alleen namen van 50 tekens met het voorvoegsel' );
+unset( $GLOBALS['ig_test']['opties']['sfp_ig_dl_anders'] );
+$src_dl = file_get_contents( $root . '/includes/infographic-download.php' );
+ig_check( false === strpos( $src_dl, 'set_transient( sfp_page_config_infographic_download_opslagnaam' ) && 2 === substr_count( $src_dl, 'sfp_page_config_infographic_download_sleutel_weg( $sleutel );' ), 'sleutel: nergens meer als transient gezet; een mislukte mail haalt de sleutel weg' );
 // Verlopen: na 24 uur geldt de sleutel niet meer.
 $GLOBALS['ig_test']['nu'] = 24 * 3600 + 5;
 ig_check( ! sfp_page_config_infographic_download_geldig( $sleutel, 10 ), 'na 24 uur is de link verlopen' );
@@ -303,8 +333,10 @@ $lsd->post_status = 'publish';
 ig_check( $n === count( $GLOBALS['ig_test']['mails'] ), 'bij een geweigerde aanvraag gaat er geen mail uit' );
 $GLOBALS['ig_test']['mail_ok'] = false;
 $voor = count( $GLOBALS['ig_test']['tijdelijk'] );
+$sl_voor = count( preg_grep( '/^sfp_ig_dl_[0-9a-f]{40}$/', array_keys( $GLOBALS['ig_test']['opties'] ) ) );
 $r    = sfp_page_config_infographic_download_aanvraag( 10, 'ander@example.org' );
 ig_check( false === $r['ok'] && 'fout' === $r['code'] && 500 === $r['status'], 'mislukte verzending: foutmelding' );
+ig_check( 0 === count( preg_grep( '/^sfp_ig_dl_[0-9a-f]{40}$/', array_keys( $GLOBALS['ig_test']['opties'] ) ) ) - $sl_voor, 'mislukte verzending: geen sleutel achtergebleven' );
 $GLOBALS['ig_test']['mail_ok'] = true;
 ig_check( 'Versturen lukte niet. Probeer het later opnieuw.' === sfp_page_config_infographic_download_melding( 'fout', 'nl' ), 'melding bij een mislukte verzending' );
 ig_check( 'De mail is onderweg. De downloadlink werkt 24 uur. Niets ontvangen? Kijk ook in je spammap.' === sfp_page_config_infographic_download_melding( 'ok', 'nl' ), 'de bevestiging bevat geen downloadlink' );

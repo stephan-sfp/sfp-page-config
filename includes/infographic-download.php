@@ -553,27 +553,76 @@ function sfp_page_config_infographic_download_opslagnaam( $sleutel ) {
 }
 
 /**
+ * De klok voor de geldigheid van downloadlinks. Alleen de tests zetten hem
+ * via het filter vooruit.
+ *
+ * @return int Unix-tijd.
+ */
+function sfp_page_config_infographic_download_nu() {
+    return (int) apply_filters( 'sfp_page_config_infographic_download_nu', time() );
+}
+
+/**
  * Maak een sleutel voor de bestanden van één publicatie. Zonder e-mailadres.
+ *
+ * Sinds 3.91.5 staat de sleutel als optie in de database (niet automatisch
+ * geladen) en niet meer als transient. Met een blijvende objectcache, zoals
+ * Memcached bij SiteGround, staat een transient alleen in die cache; het
+ * legen ervan (alles legen, een update) maakte elke openstaande link
+ * ongeldig, ruim binnen de beloofde geldigheid.
  *
  * @param  int $post_id Publicatie.
  * @return string       De sleutel voor in de link.
  */
 function sfp_page_config_infographic_download_sleutel( $post_id ) {
+    sfp_page_config_infographic_download_opruimen_sleutels();
     $sleutel = strtolower( wp_generate_password( 40, false, false ) );
-    $duur    = sfp_page_config_infographic_download_uren() * HOUR_IN_SECONDS;
-    set_transient(
+    add_option(
         sfp_page_config_infographic_download_opslagnaam( $sleutel ),
         array(
             'id'  => (int) $post_id,
-            'tot' => time() + $duur,
+            'tot' => sfp_page_config_infographic_download_nu() + sfp_page_config_infographic_download_uren() * HOUR_IN_SECONDS,
         ),
-        $duur
+        '',
+        false
     );
     return $sleutel;
 }
 
 /**
- * Geldt deze sleutel nog voor deze publicatie?
+ * Haal een sleutel weg (een mail die niet verstuurd kon worden).
+ *
+ * @param string $sleutel Sleutel uit de link.
+ */
+function sfp_page_config_infographic_download_sleutel_weg( $sleutel ) {
+    $naam = sfp_page_config_infographic_download_opslagnaam( $sleutel );
+    delete_option( $naam );
+    delete_transient( $naam );
+}
+
+/**
+ * Ruim verlopen sleutels op, hooguit vijftig per keer.
+ */
+function sfp_page_config_infographic_download_opruimen_sleutels() {
+    global $wpdb;
+    $rijen = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+        $wpdb->prepare(
+            "SELECT option_name, option_value FROM {$wpdb->options} WHERE option_name LIKE %s AND CHAR_LENGTH(option_name) = 50 LIMIT 50",
+            $wpdb->esc_like( 'sfp_ig_dl_' ) . '%'
+        )
+    );
+    $nu = sfp_page_config_infographic_download_nu();
+    foreach ( (array) $rijen as $rij ) {
+        $stand = maybe_unserialize( $rij->option_value );
+        if ( ! is_array( $stand ) || ! isset( $stand['tot'] ) || (int) $stand['tot'] <= $nu ) {
+            delete_option( $rij->option_name );
+        }
+    }
+}
+
+/**
+ * Geldt deze sleutel nog voor deze publicatie? Een link telt niet af per
+ * klik: binnen de geldigheid werkt hij zo vaak als nodig.
  *
  * @param  string $sleutel Sleutel uit de link.
  * @param  int    $post_id Publicatie.
@@ -584,8 +633,13 @@ function sfp_page_config_infographic_download_geldig( $sleutel, $post_id ) {
     if ( ! preg_match( '/^[a-z0-9]{40}$/', $sleutel ) ) {
         return false;
     }
-    $stand = get_transient( sfp_page_config_infographic_download_opslagnaam( $sleutel ) );
-    return is_array( $stand ) && isset( $stand['id'], $stand['tot'] ) && (int) $stand['id'] === (int) $post_id && (int) $stand['tot'] > time();
+    $naam  = sfp_page_config_infographic_download_opslagnaam( $sleutel );
+    $stand = get_option( $naam, null );
+    if ( ! is_array( $stand ) ) {
+        // Een link van voor 3.91.5, zolang die transient er nog is.
+        $stand = get_transient( $naam );
+    }
+    return is_array( $stand ) && isset( $stand['id'], $stand['tot'] ) && (int) $stand['id'] === (int) $post_id && (int) $stand['tot'] > sfp_page_config_infographic_download_nu();
 }
 
 /**
@@ -695,7 +749,7 @@ function sfp_page_config_infographic_download_aanvraag( $post_id, $email, $lokve
     $mail    = sfp_page_config_infographic_download_mail( $post, $sleutel, $soorten );
     $gelukt  = wp_mail( $email, $mail['onderwerp'], $mail['tekst'], array( 'Content-Type: text/plain; charset=UTF-8' ) );
     if ( ! $gelukt ) {
-        delete_transient( sfp_page_config_infographic_download_opslagnaam( $sleutel ) );
+        sfp_page_config_infographic_download_sleutel_weg( $sleutel );
         return $uit( false, 'fout', 500 );
     }
     return $uit( true, 'ok', 200 );
@@ -745,7 +799,7 @@ function sfp_page_config_infographic_download_proefmail( $post_id, $email, $gebr
     $mail    = sfp_page_config_infographic_download_mail( $post, $sleutel, $soorten, true );
     $gelukt  = wp_mail( $email, $mail['onderwerp'], $mail['tekst'], array( 'Content-Type: text/plain; charset=UTF-8' ) );
     if ( ! $gelukt ) {
-        delete_transient( sfp_page_config_infographic_download_opslagnaam( $sleutel ) );
+        sfp_page_config_infographic_download_sleutel_weg( $sleutel );
         return $uit( false, 'fout', 500 );
     }
     return $uit( true, 'ok', 200 );
