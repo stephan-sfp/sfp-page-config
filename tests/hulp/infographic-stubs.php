@@ -96,8 +96,50 @@ function ig_test_nu() {
 	return time() + $GLOBALS['ig_test']['nu'];
 }
 function apply_filters( $naam, $waarde ) {
+	if ( 'sfp_page_config_infographic_download_nu' === $naam ) {
+		return ig_test_nu();
+	}
 	return $waarde;
 }
+function add_option( $naam, $waarde = '', $leeg = '', $autoload = null ) {
+	if ( array_key_exists( $naam, $GLOBALS['ig_test']['opties'] ) ) {
+		return false;
+	}
+	$GLOBALS['ig_test']['opties'][ $naam ] = $waarde;
+	$GLOBALS['ig_test']['autoload'][ $naam ] = $autoload;
+	return true;
+}
+function delete_option( $naam ) {
+	unset( $GLOBALS['ig_test']['opties'][ $naam ] );
+	return true;
+}
+if ( ! function_exists( 'maybe_unserialize' ) ) {
+	function maybe_unserialize( $w ) {
+		return is_string( $w ) && false !== @unserialize( $w ) ? unserialize( $w ) : $w;
+	}
+}
+/* Een kleine wpdb: alleen de query van het opruimen, over de opties van de test. */
+class IG_Test_Wpdb {
+	public $options = 'wp_options';
+	public function esc_like( $t ) {
+		return addcslashes( $t, '_%\\' );
+	}
+	public function prepare( $q, ...$a ) {
+		$this->laatste = array( $q, $a );
+		return $q;
+	}
+	public function get_results( $q ) {
+		$voor = stripslashes( rtrim( $this->laatste[1][0], '%' ) );
+		$uit  = array();
+		foreach ( $GLOBALS['ig_test']['opties'] as $n => $w ) {
+			if ( 0 === strpos( $n, $voor ) && 50 === strlen( $n ) ) {
+				$uit[] = (object) array( 'option_name' => $n, 'option_value' => serialize( $w ) );
+			}
+		}
+		return array_slice( $uit, 0, 50 );
+	}
+}
+$GLOBALS['wpdb'] = new IG_Test_Wpdb();
 function get_option( $naam, $standaard = false ) {
 	return array_key_exists( $naam, $GLOBALS['ig_test']['opties'] ) ? $GLOBALS['ig_test']['opties'][ $naam ] : $standaard;
 }
