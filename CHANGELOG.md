@@ -4,6 +4,11 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.91.1] - 2026-12-16
+
+### Gerepareerd
+- Infographics, archief: bij twee of meer kaarten stonden de kaarten op een computer onder elkaar in plaats van twee naast elkaar. WP Rocket (Remove Unused CSS) leegde het stijlblok van de infographics en hield alleen de regels over die het archief had toen er één kaart was. Het stijlblok staat nu op de lijst die WP Rocket ongemoeid laat, net als de andere stijlblokken van de plugin.
+
 ## [3.91.0] - 2026-12-16
 
 ### Toegevoegd
