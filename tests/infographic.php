@@ -397,8 +397,28 @@ ig_check( false !== strpos( $vak_uit, 'id="sfp-ig-proefmail"' ) && false !== str
 $GLOBALS['ig_test']['dl_aan'] = true;
 ob_start();
 sfp_page_config_infographic_download_velden( get_post( 11 ) );
-$vak_leeg = (string) ob_get_clean();
+$vak_leeg = (string) preg_replace( '#<script>.*?</script>#s', '', (string) ob_get_clean() );
 ig_check( false === strpos( $vak_leeg, 'sfp-ig-proefmail' ) && false === strpos( $vak_leeg, 'sfp_ig_dl_vrij' ) && false !== strpos( $vak_leeg, 'Sla eerst een downloadbestand op.' ), 'beheer: zonder bestand geen proefknop en geen vrijgave' );
+// 3.91.4: het vak ververst na opslaan in de blokeditor en de proefknop werkt daarna nog.
+ig_check( 0 === strpos( $vak, '<div id="sfp-ig-dl-vak" data-id="10" data-route="' ) && false !== strpos( $vak, 'sfp/v1/infographic/vak' ), 'beheer: het deel Downloadbestanden staat in een eigen houder met de route om te verversen' );
+ig_check( false !== strpos( $vak, "isSavingMetaBoxes()" ) && false !== strpos( $vak, 'vak.innerHTML = d.html' ), 'beheer: na het opslaan van de vakken haalt het script de verse stand op' );
+ig_check( false !== strpos( $vak, "closest( '#sfp-ig-proefmail' )" ) && false !== strpos( $vak, 'window.sfpIgDlVak' ), 'beheer: de proefknop werkt via de pagina, ook na verversen, en het script draait maar een keer' );
+ob_start();
+sfp_page_config_infographic_download_velden_binnen( $lsd );
+$binnen = (string) ob_get_clean();
+ig_check( false === strpos( $binnen, '<script' ) && false === strpos( $binnen, 'sfp-ig-dl-vak' ) && false !== strpos( $binnen, 'id="sfp-ig-proefmail"' ), 'beheer: de verse inhoud bevat de knop, zonder houder en zonder script' );
+$dl_src = file_get_contents( $root . '/includes/infographic-download.php' );
+ig_check( (bool) preg_match( "#'/infographic/vak',\s*array\(\s*'methods'\s*=> 'GET',\s*'callback'\s*=> 'sfp_page_config_infographic_download_vak_rest',\s*'permission_callback' => function \( WP_REST_Request \\\$verzoek \) \{\s*\\\$id = \(int\) \\\$verzoek->get_param\( 'infographic' \);\s*return \\\$id > 0 && current_user_can\( 'edit_post', \\\$id \);#", $dl_src ), 'route vak: alleen voor wie deze infographic mag bewerken' );
+// 3.91.4: de bestandsnaam in de downloadkop.
+$kop = sfp_page_config_infographic_download_kop( "DGA \u{2022} LSD-infographic print A4 v39 \u{2022} 2026-12-16.pdf" );
+ig_check( 'attachment; filename="DGA - LSD-infographic print A4 v39 - 2026-12-16.pdf"; filename*=UTF-8\'\'DGA%20%E2%80%A2%20LSD-infographic%20print%20A4%20v39%20%E2%80%A2%202026-12-16.pdf' === $kop, 'downloadkop: gewone naam en de echte naam in UTF-8' );
+$kop = sfp_page_config_infographic_download_kop( "DGA-\u{2022}-LSD.pdf" );
+ig_check( 0 === strpos( $kop, 'attachment; filename="DGA-LSD.pdf"; filename*=' ), 'downloadkop: geen dubbele streepjes in de gewone naam' );
+$kop = sfp_page_config_infographic_download_kop( "a\"b\r\nc.pdf" );
+ig_check( 0 === strpos( $kop, 'attachment; filename="abc.pdf"; filename*=UTF-8\'\'abc.pdf' ), 'downloadkop: geen aanhalingsteken of regeleinde' );
+ig_check( 0 === strpos( sfp_page_config_infographic_download_kop( "\u{2022}\u{2022}.pdf" ), 'attachment; filename="-.pdf"' ) || 0 === strpos( sfp_page_config_infographic_download_kop( "\u{2022}\u{2022}" ), 'attachment; filename="download.pdf"' ), 'downloadkop: lege gewone naam wordt download.pdf' );
+ig_check( false !== strpos( $dl_src, "header( 'Content-Disposition: ' . sfp_page_config_infographic_download_kop(" ), 'downloadkop: de download gebruikt de nieuwe kop' );
+
 // Vrijgeven is een eigen stap per infographic.
 $GLOBALS['ig_test']['meta'][10]['_sfp_ig_dl_vrij'] = '1';
 $vrij = sfp_page_config_infographic_gegevens( $lsd );

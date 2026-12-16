@@ -297,6 +297,19 @@ function sfp_page_config_infographic_download_formtag( $post ) {
  * @param WP_Post $post Publicatie.
  */
 function sfp_page_config_infographic_download_velden( $post ) {
+    echo '<div id="sfp-ig-dl-vak" data-id="' . (int) $post->ID . '" data-route="' . esc_url( rest_url( 'sfp/v1/infographic/vak' ) ) . '" data-nonce="' . esc_attr( wp_create_nonce( 'wp_rest' ) ) . '">';
+    sfp_page_config_infographic_download_velden_binnen( $post );
+    echo '</div>';
+    sfp_page_config_infographic_download_vak_script();
+}
+
+/**
+ * De inhoud van het deel Downloadbestanden. Los opvraagbaar, zodat het vak na
+ * opslaan in de blokeditor ververst zonder de pagina te herladen (3.91.4).
+ *
+ * @param WP_Post $post Publicatie.
+ */
+function sfp_page_config_infographic_download_velden_binnen( $post ) {
     $bestanden = sfp_page_config_infographic_download_bestanden( $post->ID );
     $namen     = array(
         'klikbaar' => 'Klikbare pdf',
@@ -357,12 +370,24 @@ function sfp_page_config_infographic_download_velden( $post ) {
     echo '<input type="hidden" name="sfp_ig_dl_vrij_veld" value="1">';
     echo '<p><label><input type="checkbox" name="sfp_ig_dl_vrij" value="1"' . ( $vrij ? ' checked' : '' ) . '> <strong>Downloads van deze infographic vrijgeven voor bezoekers</strong></label></p>';
     echo '<p class="description">Vink aan en sla de infographic op. Vrijgeven geldt alleen voor deze infographic en kan niet in dezelfde stap als het opslaan van een nieuw bestand: test eerst met de proefmail. Vink uit om terug te gaan naar de testmodus.</p>';
+}
+
+/**
+ * Het script van het deel Downloadbestanden: de proefmailknop (via de pagina,
+ * zodat hij ook na verversen werkt) en verversen na opslaan in de blokeditor.
+ * De blokeditor slaat het vak op zonder het opnieuw te tonen; zonder verversen
+ * bleef de oude stand staan en hield het bestandsveld het gekozen bestand vast.
+ */
+function sfp_page_config_infographic_download_vak_script() {
     ?>
     <script>
     ( function () {
-        var knop = document.getElementById( 'sfp-ig-proefmail' ), uit = document.getElementById( 'sfp-ig-proefmail-uit' );
-        if ( ! knop || ! uit ) { return; }
-        knop.addEventListener( 'click', function () {
+        if ( window.sfpIgDlVak ) { return; }
+        window.sfpIgDlVak = true;
+        document.addEventListener( 'click', function ( e ) {
+            var knop = e.target && e.target.closest ? e.target.closest( '#sfp-ig-proefmail' ) : null;
+            var uit = document.getElementById( 'sfp-ig-proefmail-uit' );
+            if ( ! knop || ! uit ) { return; }
             knop.disabled = true;
             uit.textContent = 'Bezig...';
             window.fetch( knop.getAttribute( 'data-route' ), {
@@ -378,9 +403,71 @@ function sfp_page_config_infographic_download_velden( $post ) {
                 knop.disabled = false;
             } );
         } );
+        function ververs() {
+            var vak = document.getElementById( 'sfp-ig-dl-vak' );
+            if ( ! vak ) { return; }
+            var url = vak.getAttribute( 'data-route' );
+            url += ( url.indexOf( '?' ) > -1 ? '&' : '?' ) + 'infographic=' + parseInt( vak.getAttribute( 'data-id' ), 10 );
+            window.fetch( url, {
+                credentials: 'same-origin',
+                headers: { 'X-WP-Nonce': vak.getAttribute( 'data-nonce' ) }
+            } ).then( function ( r ) { return r.ok ? r.json() : null; } ).then( function ( d ) {
+                if ( d && 'string' === typeof d.html ) { vak.innerHTML = d.html; }
+            } ).catch( function () {} );
+        }
+        function volg() {
+            if ( ! window.wp || ! wp.data || ! wp.data.select || ! wp.data.select( 'core/edit-post' ) ) { return; }
+            var bezig = false;
+            wp.data.subscribe( function () {
+                var nu = !! wp.data.select( 'core/edit-post' ).isSavingMetaBoxes();
+                if ( bezig && ! nu ) { ververs(); }
+                bezig = nu;
+            } );
+        }
+        if ( 'loading' === document.readyState ) {
+            document.addEventListener( 'DOMContentLoaded', volg );
+        } else {
+            volg();
+        }
     }() );
     </script>
     <?php
+}
+
+/**
+ * De verse inhoud van het deel Downloadbestanden, voor de blokeditor (3.91.4).
+ *
+ * @param  WP_REST_Request $verzoek Verzoek.
+ * @return WP_REST_Response
+ */
+function sfp_page_config_infographic_download_vak_rest( WP_REST_Request $verzoek ) {
+    $post = get_post( (int) $verzoek->get_param( 'infographic' ) );
+    if ( ! $post || 'infographic' !== $post->post_type ) {
+        return new WP_REST_Response( array( 'html' => '' ), 404 );
+    }
+    ob_start();
+    sfp_page_config_infographic_download_velden_binnen( $post );
+    return new WP_REST_Response( array( 'html' => (string) ob_get_clean() ), 200 );
+}
+
+/**
+ * De bestandsnaam voor de downloadkop: een gewone naam voor oude browsers en
+ * de echte naam in UTF-8 volgens RFC 6266, zodat een teken als het bolletje
+ * niet als losse tekens aankomt (3.91.4).
+ *
+ * @param  string $naam Opgeslagen naam.
+ * @return string       Waarde voor Content-Disposition.
+ */
+function sfp_page_config_infographic_download_kop( $naam ) {
+    $naam    = str_replace( array( '"', '\\', "\r", "\n" ), '', (string) $naam );
+    $gewoon  = str_replace( array( "\u{2022}", "\u{2013}", "\u{2014}" ), '-', $naam );
+    $gewoon  = remove_accents( $gewoon );
+    $gewoon  = preg_replace( '/[^\x20-\x7E]/', '', $gewoon );
+    $gewoon  = preg_replace( '/-{2,}/', '-', (string) $gewoon );
+    if ( '' === trim( (string) $gewoon, " .-" ) ) {
+        $gewoon = 'download.pdf';
+    }
+    return 'attachment; filename="' . $gewoon . '"; filename*=UTF-8\'\'' . rawurlencode( $naam );
 }
 
 add_action( 'save_post_infographic', 'sfp_page_config_infographic_download_bewaar', 20 );
@@ -756,6 +843,25 @@ function sfp_page_config_infographic_download_route() {
             ),
         )
     );
+    // De verse inhoud van het deel Downloadbestanden na opslaan (3.91.4).
+    register_rest_route(
+        'sfp/v1',
+        '/infographic/vak',
+        array(
+            'methods'             => 'GET',
+            'callback'            => 'sfp_page_config_infographic_download_vak_rest',
+            'permission_callback' => function ( WP_REST_Request $verzoek ) {
+                $id = (int) $verzoek->get_param( 'infographic' );
+                return $id > 0 && current_user_can( 'edit_post', $id );
+            },
+            'args'                => array(
+                'infographic' => array(
+                    'type'     => 'integer',
+                    'required' => true,
+                ),
+            ),
+        )
+    );
     // De proefmail uit de testmodus (3.90.0): alleen ingelogd, alleen wie de infographic mag bewerken.
     register_rest_route(
         'sfp/v1',
@@ -899,7 +1005,7 @@ function sfp_page_config_infographic_download_lever() {
     }
     header( 'Content-Type: application/pdf' );
     header( 'Content-Length: ' . (int) filesize( $pad ) );
-    header( 'Content-Disposition: attachment; filename="' . str_replace( array( '"', "\r", "\n" ), '', $bestanden[ $soort ]['naam'] ) . '"' );
+    header( 'Content-Disposition: ' . sfp_page_config_infographic_download_kop( $bestanden[ $soort ]['naam'] ) );
     header( 'X-Content-Type-Options: nosniff' );
     readfile( $pad ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile -- het bestand uit de eigen kluis, na de sleutelcontrole.
     exit;

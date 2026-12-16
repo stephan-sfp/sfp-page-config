@@ -328,3 +328,8 @@ function sfp_page_config_blokken_css_vangnet() {
 function sfp_page_config_infographic_js_teller() {
 	return 0;
 }
+if ( ! function_exists( 'remove_accents' ) ) {
+	function remove_accents( $s ) {
+		return strtr( (string) $s, array( "\u{e9}" => 'e', "\u{eb}" => 'e', "\u{e1}" => 'a', "\u{e3}" => 'a', "\u{e7}" => 'c' ) );
+	}
+}
