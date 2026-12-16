@@ -651,11 +651,11 @@ function sfp_page_config_infographic_download_geldig( $sleutel, $post_id ) {
  * @return string
  */
 function sfp_page_config_infographic_download_link( $post, $soort, $sleutel ) {
+    // Sinds 3.92.1 één parameter (soort-sleutel): een &-teken in een link wordt
+    // door formulieren en mailprogramma's soms als &amp; bewaard en breekt dan.
     return add_query_arg(
-        array(
-            'b' => $soort,
-            't' => $sleutel,
-        ),
+        'd',
+        $soort . '-' . $sleutel,
         home_url( user_trailingslashit( sfp_page_config_infographic_slug() . '/' . $post->post_name . '/download' ) )
     );
 }
@@ -1046,6 +1046,11 @@ function sfp_page_config_infographic_download_lever() {
     // phpcs:disable WordPress.Security.NonceVerification.Recommended -- een link uit een mail: de sleutel is de toegang.
     $soort   = isset( $_GET['b'] ) ? sanitize_key( wp_unslash( $_GET['b'] ) ) : '';
     $sleutel = isset( $_GET['t'] ) ? sanitize_key( wp_unslash( $_GET['t'] ) ) : '';
+    // Sinds 3.92.1: d=<soort>-<sleutel>. De vorm met b en t blijft werken voor links van eerder.
+    if ( isset( $_GET['d'] ) && preg_match( '/^([a-z]+)-([a-z0-9]{40})$/', sanitize_key( wp_unslash( $_GET['d'] ) ), $delen ) ) {
+        $soort   = $delen[1];
+        $sleutel = $delen[2];
+    }
     // phpcs:enable
     $bestanden = sfp_page_config_infographic_download_aan() ? sfp_page_config_infographic_download_bestanden( $post->ID ) : array();
     if ( ! isset( $bestanden[ $soort ] ) || ! sfp_page_config_infographic_download_geldig( $sleutel, $post->ID ) ) {

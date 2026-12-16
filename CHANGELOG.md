@@ -4,6 +4,12 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.92.1] - 2026-12-16
+
+### Gerepareerd
+- Infographic, downloads: een downloadlink blijft de beloofde 24 uur geldig, ook na het legen van caches of een update. De sleutel stond als transient; met Memcached (SiteGround, op alle acht sites aan) stond die alleen in de objectcache en verdween hij bij elke keer dat die cache werd geleegd. De sleutel staat nu als optie in de database, niet automatisch geladen. Verlopen sleutels ruimt de site zelf op. Links van voor deze versie blijven werken zolang hun oude opslag er nog is.
+- Infographic, downloads: de link heeft nog één parameter (d=soort-sleutel) in plaats van twee. Een &-teken werd door formulieren en mailprogramma's soms als &amp; bewaard, waardoor de link niet meer werkte. Links in de oude vorm blijven werken.
+
 ## [3.92.0] - 2026-12-16
 
 Vijf punten uit de check van de incompany- en Over-pagina's (15-12-2026) en een overdracht uit de printkaarten.
@@ -26,11 +32,6 @@ Vijf punten uit de check van de incompany- en Over-pagina's (15-12-2026) en een 
 
 ### Gewijzigd
 - Trainingspagina, keuzelijst Datum: de standaardtekst van de wachtlijstkeuze is nu "Ik kan dan niet. Zet mij op de wachtlijst." (was "Geen van beide: wachtlijst"), in het Engels "I can't make it then. Put me on the waiting list." en in het Portugees "Não posso nessas datas. Quero entrar na lista de espera." (besluit Stephan 15-12-2026). De ingezonden waarde blijft `wachtlijst`, dus formulieren, mails en het CRM zien geen verschil.
-
-## [3.91.5] - 2026-12-16
-
-### Gerepareerd
-- Infographic, downloads: een downloadlink blijft de beloofde 24 uur geldig, ook na het legen van caches of een update. De sleutel stond als transient; met Memcached (SiteGround, op alle acht sites aan) stond die alleen in de objectcache en verdween hij bij elke keer dat die cache werd geleegd. De sleutel staat nu als optie in de database, niet automatisch geladen. Verlopen sleutels ruimt de site zelf op. Links van voor deze versie blijven werken zolang hun oude opslag er nog is.
 
 ## [3.91.4] - 2026-12-16
 

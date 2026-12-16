@@ -260,7 +260,7 @@ ig_check( 1 === count( $GLOBALS['ig_test']['mails'] ), 'één aanvraag is één 
 $mail = $GLOBALS['ig_test']['mails'][0];
 ig_check( 'Lezer@Example.org' === $mail['aan'] && 'Je download: De LSD-techniek toepassen in gesprekken' === $mail['onderwerp'], 'mail naar het opgegeven adres, met de titel in het onderwerp' );
 ig_check( array( 'Content-Type: text/plain; charset=UTF-8' ) === $mail['koppen'], 'platte tekst' );
-preg_match_all( '#https://degespreksacademie\.nl/infographics/lsd-techniek/download/\?b=(klikbaar|print)&t=([a-z0-9]{40})#', $mail['tekst'], $links );
+preg_match_all( '#https://degespreksacademie\.nl/infographics/lsd-techniek/download/\?d=(klikbaar|print)-([a-z0-9]{40})#', $mail['tekst'], $links );
 ig_check( array( 'klikbaar' ) === $links[1], 'de mail bevat alleen links naar de beschikbare bestanden, op het eigen domein' );
 ig_check( false !== strpos( $mail['tekst'], 'De links werken 24 uur.' ) && false !== strpos( $mail['tekst'], 'https://degespreksacademie.nl/infographics/lsd-techniek/' ), 'de mail noemt de geldigheid en de pagina om opnieuw aan te vragen' );
 ig_check( false !== strpos( $mail['tekst'], 'Je bent nergens voor ingeschreven.' ), 'de mail zegt dat er geen inschrijving is' );
@@ -276,7 +276,7 @@ ig_check( false === strpos( $bewaard, $sleutel ), 'de sleutel zelf staat nergens
 // Twee bestanden: één aanvraag, één mail, twee links met dezelfde sleutel.
 ig_test_kluis_bestand( 10, 'print', 'lsd-techniek-a4.pdf' );
 sfp_page_config_infographic_download_aanvraag( 10, 'lezer@example.org' );
-preg_match_all( '#/download/\?b=(klikbaar|print)&t=([a-z0-9]{40})#', $GLOBALS['ig_test']['mails'][1]['tekst'], $links2 );
+preg_match_all( '#/download/\?d=(klikbaar|print)-([a-z0-9]{40})#', $GLOBALS['ig_test']['mails'][1]['tekst'], $links2 );
 ig_check( 2 === count( $GLOBALS['ig_test']['mails'] ) && array( 'klikbaar', 'print' ) === $links2[1] && $links2[2][0] === $links2[2][1], 'één aanvraag volstaat voor beide pdf\'s' );
 ig_check( false !== strpos( $GLOBALS['ig_test']['mails'][1]['tekst'], "Klikbare pdf:\n" ) && false !== strpos( $GLOBALS['ig_test']['mails'][1]['tekst'], "Printversie (A4):\n" ), 'de mail benoemt elk bestand' );
 unset( $GLOBALS['ig_test']['meta'][10]['_sfp_ig_dl']['print'] );
@@ -385,7 +385,7 @@ $r = sfp_page_config_infographic_download_proefmail( 10, 'beheer@degespreksacade
 ig_check( true === $r['ok'] && 'ok' === $r['code'] && $n + 1 === count( $GLOBALS['ig_test']['mails'] ), 'testmodus: de proefmail van een beheerder is één mail' );
 $pm = $GLOBALS['ig_test']['mails'][ $n ];
 ig_check( 'beheer@degespreksacademie.nl' === $pm['aan'] && 'Proef: Je download: De LSD-techniek toepassen in gesprekken' === $pm['onderwerp'], 'proefmail: naar het adres van het account, herkenbaar als proef' );
-preg_match_all( '#https://degespreksacademie\.nl/infographics/lsd-techniek/download/\?b=(klikbaar|print)&t=([a-z0-9]{40})#', $pm['tekst'], $pl );
+preg_match_all( '#https://degespreksacademie\.nl/infographics/lsd-techniek/download/\?d=(klikbaar|print)-([a-z0-9]{40})#', $pm['tekst'], $pl );
 ig_check( array( 'klikbaar', 'print' ) === $pl[1] && $pl[2][0] === $pl[2][1], 'proefmail: twee links, een per bestand, met dezelfde sleutel' );
 ig_check( sfp_page_config_infographic_download_geldig( $pl[2][0], 10 ) && false !== strpos( $pm['tekst'], 'De links werken 24 uur.' ), 'proefmail: de sleutel geldt en de mail noemt 24 uur' );
 ig_check( 0 === strpos( $pm['tekst'], 'Dit is een proefmail uit de testmodus.' ) && false !== strpos( $pm['tekst'], 'Je bent nergens voor ingeschreven.' ), 'proefmail: zegt dat het een proef is en dat er geen inschrijving is' );
@@ -543,6 +543,7 @@ foreach ( array( 'includes/infographic.php', 'includes/infographic-download.php'
 // Standaard uit: een site krijgt niets tot iemand het onderdeel aanzet.
 $inst = file_get_contents( $root . '/includes/instellingen.php' );
 ig_check( (bool) preg_match( "/case 'infographics':\s*\/\/[^\n]*\n\s*return false;/", $inst ), 'het onderdeel staat standaard uit' );
+
 
 echo "infographic: $ok goed, $fout fout\n";
 exit( $fout ? 1 : 0 );
