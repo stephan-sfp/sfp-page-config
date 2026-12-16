@@ -160,6 +160,13 @@ $pk_js389  = (string) file_get_contents( SFP_PAGE_CONFIG_DIR . 'assets/tool/prin
 ok( false !== strpos( $pk_css389, '.sfp-artikel--pk-zij .sfp-art-titel{overflow-wrap:break-word}' ), 'titel van de kaartmaker loopt nooit de kolom uit' );
 ok( false !== strpos( $pk_js389, 'function titelPast(' ) && false !== strpos( $pk_js389, "'.sfp-artikel--pk-zij .sfp-art-titel'" ), 'het script verkleint de titel alleen op de pagina van de kaartmaker' );
 ok( false !== strpos( $pk_css389, '@media (min-width:981px){:root .sfp-artikel--pk-zij .sfp-art-inhoud .sfp-stappen>.sfp-stap{margin-top:0}}' ), 'printstappen naast elkaar: gelijke bovenkant, alleen bij de kaartmaker' );
+// Auteurskaart van een tool (3.91.2): geen rol onder de naam, zoals bij artikelen; de feitenregel valt
+// met zijn eerste bolletje links buiten de kaart, dus de regel moet sterker zijn dan :root .sfp-art-auteur p.
+$tv  = (string) file_get_contents( SFP_PAGE_CONFIG_DIR . 'includes/tool-vorm.php' );
+$tcs = (string) file_get_contents( SFP_PAGE_CONFIG_DIR . 'assets/tool/tool.css' );
+ok( false === strpos( $tv, "'sfp_rol'" ) && false === strpos( $tv, 'esc_html( $' . 'rol )' ), 'auteurskaart tool: geen rol onder de naam' );
+ok( false !== strpos( $tcs, ':root .sfp-tool-maker .sfp-tool-maker__feiten{' ) && false !== strpos( $tcs, '-22px' ), 'auteurskaart tool: feitenregel wint van de alinearegel van de auteurskaart' );
+ok( false === strpos( $tcs, 'sfp-tool-maker h3 small' ), 'auteurskaart tool: geen opmaak meer voor de rol' );
 // De indeling (3.88.0): één beslissing in het script, geen breedteregel in de opmaak die meebeslist.
 $pk_js  = (string) file_get_contents( SFP_PAGE_CONFIG_DIR . 'assets/tool/printkaarten.js' );
 $pk_css = (string) file_get_contents( SFP_PAGE_CONFIG_DIR . 'assets/tool/tool-printkaarten.css' );

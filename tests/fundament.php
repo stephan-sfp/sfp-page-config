@@ -309,6 +309,13 @@ same( 0, preg_match( '/\.sfp-art-titel\{[^}]*font-weight:\s*[1-9]00/', $css ), '
 same( true, in_array( 'sfp-kleurrollen', sfp_page_config_rocket_rucss_ids(), true ), 'RUCSS laat de kleurrollen staan' );
 same( true, in_array( 'sfp-kopfont', sfp_page_config_rocket_rucss_ids(), true ), 'RUCSS laat de fontvariabelen staan' );
 same( true, in_array( 'sfp-infographic', sfp_page_config_rocket_rucss_ids(), true ), 'RUCSS laat de opmaak van infographics staan (archief met twee of meer kaarten)' );
+// Elk eigen stijlblok met een id staat op de lijst (3.91.2).
+$rucss_bron = '';
+foreach ( glob( dirname( __DIR__ ) . '/includes/*.php' ) as $rucss_bestand ) {
+	$rucss_bron .= file_get_contents( $rucss_bestand );
+}
+preg_match_all( '/<style id="(sfp-[a-z0-9-]+)"/', $rucss_bron, $rucss_ids );
+same( array(), array_values( array_diff( array_unique( $rucss_ids[1] ), sfp_page_config_rocket_rucss_ids() ) ), 'RUCSS: elk eigen stijlblok staat op de lijst' );
 
 /* ---------- Berichttypes: standaard per taal ---------- */
 
