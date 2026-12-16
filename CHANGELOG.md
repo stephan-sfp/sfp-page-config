@@ -6,6 +6,9 @@ Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies 
 
 ## [3.91.1] - 2026-12-16
 
+### Toegevoegd
+- Infographics in het footermenu: direct na Blog staat een link naar het eigen infographicarchief, in de taal van de site (nl en en Infographics, pt Infográficos; aan te passen op het scherm Teksten). Het menu in WordPress blijft ongewijzigd; de plugin voegt de link toe bij het tonen. De link komt er alleen als het onderdeel Infographics aan staat, er minstens één openbare infographic in de taal van de site is, het footermenu een item Blog heeft en het archief er nog niet in staat. Zo ontstaat geen dode of dubbele link. Op het archief en een infographic is Infographics het actieve item in plaats van Blog.
+
 ### Gerepareerd
 - Infographics, archief: bij twee of meer kaarten stonden de kaarten op een computer onder elkaar in plaats van twee naast elkaar. WP Rocket (Remove Unused CSS) leegde het stijlblok van de infographics en hield alleen de regels over die het archief had toen er één kaart was. Het stijlblok staat nu op de lijst die WP Rocket ongemoeid laat, net als de andere stijlblokken van de plugin.
 

@@ -588,6 +588,7 @@ $sfp_includes = array(
     'includes/infographic.php',
     'includes/infographic-weergave.php',
     'includes/infographic-download.php',
+    'includes/infographic-menu.php',
     'includes/updater.php',
 );
 
