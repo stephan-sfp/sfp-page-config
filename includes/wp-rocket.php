@@ -156,6 +156,11 @@ function sfp_page_config_rocket_rucss_ids() {
         'sfp-auteursbio-inline-css',
         // 3.75.1: de opmaak van de belregel onder een formulier (24 px ruimte).
         'sfp-formulierregel',
+        // 3.91.1: de opmaak van archief, infographicpagina en venster. De
+        // indeling hangt af van het aantal kaarten (sfp-ig--een, --meer); met
+        // used CSS van een archief met één kaart vielen de regels voor twee of
+        // meer kaarten weg en stonden ze onder elkaar.
+        'sfp-infographic',
     );
     foreach ( sfp_page_config_css_inline_handles() as $handle ) {
         $ids[] = $handle . '-inline-css';

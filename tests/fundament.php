@@ -308,6 +308,7 @@ same( 0, preg_match( '/\.sfp-art-titel\{[^}]*font-weight:\s*[1-9]00/', $css ), '
 
 same( true, in_array( 'sfp-kleurrollen', sfp_page_config_rocket_rucss_ids(), true ), 'RUCSS laat de kleurrollen staan' );
 same( true, in_array( 'sfp-kopfont', sfp_page_config_rocket_rucss_ids(), true ), 'RUCSS laat de fontvariabelen staan' );
+same( true, in_array( 'sfp-infographic', sfp_page_config_rocket_rucss_ids(), true ), 'RUCSS laat de opmaak van infographics staan (archief met twee of meer kaarten)' );
 
 /* ---------- Berichttypes: standaard per taal ---------- */
 

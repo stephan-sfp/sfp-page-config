@@ -1538,6 +1538,13 @@ function sfp_page_config_teksten_register() {
             'en'    => 'See an example',
             'pt'    => 'Veja um exemplo',
         ),
+        'ig_menu' => array(
+            'groep' => 'Infographics',
+            'label' => 'Link in het footermenu, direct na Blog',
+            'nl'    => 'Infographics',
+            'en'    => 'Infographics',
+            'pt'    => 'Infográficos',
+        ),
         'ig_alle' => array(
             'groep' => 'Infographics',
             'label' => 'Teruglink naar het archief',
