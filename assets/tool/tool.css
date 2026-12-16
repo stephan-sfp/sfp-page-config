@@ -214,9 +214,8 @@ ol.sfp-tool__lijst>li::before{content:counter(sfp-lijst);position:absolute;left:
 .sfp-tool__totaal{margin:0 0 14px;font-family:var(--sfp-b-kop);font-weight:900;text-transform:uppercase;color:var(--sfp-b-primair)}
 :root .sfp-tool__kop--resultaat{margin:0 0 16px;font-size:22px}
 /* Makerskaart: de feitenregel met bolletjes (zoals de makersregel van een begrip) */
-:root .sfp-tool-maker__feiten{display:flex;flex-wrap:wrap;gap:6px 0;align-items:center;font-size:14px;line-height:1.4;color:var(--sfp-b-body);margin:0 0 10px -22px;clip-path:polygon(22px -12px,calc(100% + 12px) -12px,calc(100% + 12px) calc(100% + 12px),22px calc(100% + 12px))}
+:root .sfp-tool-maker .sfp-tool-maker__feiten{display:flex;flex-wrap:wrap;gap:6px 0;align-items:center;font-size:14px;line-height:1.4;color:var(--sfp-b-body);margin:0 0 10px -22px;clip-path:polygon(22px -12px,calc(100% + 12px) -12px,calc(100% + 12px) calc(100% + 12px),22px calc(100% + 12px))}
 .sfp-tool-maker__feiten>*{display:inline-flex;align-items:center}
 .sfp-tool-maker__feiten>*::before{content:"\2022";flex:0 0 22px;width:22px;text-align:center;font-weight:400;color:var(--sfp-b-body)}
 :root .sfp-tool-maker__feiten a{color:var(--sfp-b-primair);font-weight:400;text-decoration:none}
 :root .sfp-tool-maker__feiten a:is(:hover,:focus){text-decoration:underline}
-:root .sfp-tool-maker h3 small{display:block;font-size:14px;font-weight:400;opacity:.8}

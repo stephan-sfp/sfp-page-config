@@ -4,6 +4,13 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.91.3] - 2026-12-16
+
+### Gerepareerd
+- Auteurskaart van een tool: de regel met Bijgewerkt en Gefactcheckt springt niet meer in.
+- Auteurskaart van een tool: geen rol meer onder de naam, gelijk aan de auteurskaart van een artikel.
+- WP Rocket (Remove Unused CSS) laat nu alle eigen stijlblokken ongemoeid: ook die van de banner, de usp-strook en de uitslag-pdf van de zelftest. Zo vallen regels niet weg die alleen op een ander moment of bij een andere uitslag nodig zijn. Een test bewaakt dat elk nieuw stijlblok op de lijst komt.
+
 ## [3.91.2] - 2026-12-16
 
 ### Gewijzigd
