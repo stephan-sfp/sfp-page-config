@@ -27,6 +27,11 @@ Vijf punten uit de check van de incompany- en Over-pagina's (15-12-2026) en een 
 ### Gewijzigd
 - Trainingspagina, keuzelijst Datum: de standaardtekst van de wachtlijstkeuze is nu "Ik kan dan niet. Zet mij op de wachtlijst." (was "Geen van beide: wachtlijst"), in het Engels "I can't make it then. Put me on the waiting list." en in het Portugees "Não posso nessas datas. Quero entrar na lista de espera." (besluit Stephan 15-12-2026). De ingezonden waarde blijft `wachtlijst`, dus formulieren, mails en het CRM zien geen verschil.
 
+## [3.91.5] - 2026-12-16
+
+### Gerepareerd
+- Infographic, downloads: een downloadlink blijft de beloofde 24 uur geldig, ook na het legen van caches of een update. De sleutel stond als transient; met Memcached (SiteGround, op alle acht sites aan) stond die alleen in de objectcache en verdween hij bij elke keer dat die cache werd geleegd. De sleutel staat nu als optie in de database, niet automatisch geladen. Verlopen sleutels ruimt de site zelf op. Links van voor deze versie blijven werken zolang hun oude opslag er nog is.
+
 ## [3.91.4] - 2026-12-16
 
 ### Gerepareerd
