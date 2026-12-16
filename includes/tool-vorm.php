@@ -90,7 +90,6 @@ function sfp_page_config_tool_makerskaart( $post ) {
         return '';
     }
     $voornaam = trim( (string) get_the_author_meta( 'first_name', $auteur ) );
-    $rol      = trim( (string) get_user_meta( $auteur, 'sfp_rol', true ) );
     $bio      = trim( (string) get_the_author_meta( 'description', $auteur ) );
     $zin      = '';
     foreach ( preg_split( '/\r\n|\r|\n|<br\s*\/?>/i', $bio ) as $regel ) {
@@ -117,7 +116,7 @@ function sfp_page_config_tool_makerskaart( $post ) {
     }
     return '<section class="sfp-art-auteur sfp-tool-maker" aria-labelledby="sfp-tool-maker-kop">'
         . get_avatar( $auteur, 72, '', $naam, array( 'loading' => 'lazy' ) )
-        . '<div class="sfp-art-auteur__kop"><span class="sfp-blok-label">' . esc_html( $t( 'tool_made_by' ) ) . '</span><h3 id="sfp-tool-maker-kop">' . esc_html( $naam ) . ( '' !== $rol ? ' <small>' . esc_html( $rol ) . '</small>' : '' ) . '</h3></div>'
+        . '<div class="sfp-art-auteur__kop"><span class="sfp-blok-label">' . esc_html( $t( 'tool_made_by' ) ) . '</span><h3 id="sfp-tool-maker-kop">' . esc_html( $naam ) . '</h3></div>'
         . '<div class="sfp-art-auteur__tekst">' . ( '' !== $zin ? '<p>' . esc_html( $zin ) . '</p>' : '' )
         . '<p class="sfp-art-maker sfp-tool-maker__feiten">' . implode( '', $feiten ) . '</p>'
         . '<a class="sfp-pijl" href="' . esc_url( sfp_page_config_artikel_auteur_url( $auteur ) ) . '">' . esc_html( sprintf( $t( 'meer_over' ), '' !== $voornaam ? $voornaam : $naam ) ) . '</a>'

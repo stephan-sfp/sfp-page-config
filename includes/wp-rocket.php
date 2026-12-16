@@ -161,6 +161,13 @@ function sfp_page_config_rocket_rucss_ids() {
         // used CSS van een archief met één kaart vielen de regels voor twee of
         // meer kaarten weg en stonden ze onder elkaar.
         'sfp-infographic',
+        // 3.91.3: de overige eigen stijlblokken. De banner hangt af van het
+        // tijdstip en de uitslag-pdf van de antwoorden; used CSS van één
+        // moment of één uitslag zou hun regels weglaten.
+        'sfp-banner-css',
+        'sfp-uspstrook',
+        'sfp-zt-fonts',
+        'sfp-zt-pdf',
     );
     foreach ( sfp_page_config_css_inline_handles() as $handle ) {
         $ids[] = $handle . '-inline-css';
