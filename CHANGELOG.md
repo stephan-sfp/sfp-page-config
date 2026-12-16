@@ -4,6 +4,12 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.91.4] - 2026-12-16
+
+### Gerepareerd
+- Infographic, beheer: na opslaan in de blokeditor ververst het deel Downloadbestanden zelf. Eerst bleef de oude stand staan ("Sla eerst een downloadbestand op") tot je de pagina herlaadde, en hield het bestandsveld het gekozen bestand vast.
+- Infographic, downloads: de naam van het gedownloade bestand komt in elke browser goed aan. Een teken als het bolletje werd in sommige browsers als losse tekens getoond.
+
 ## [3.91.3] - 2026-12-16
 
 ### Gerepareerd
