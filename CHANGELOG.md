@@ -4,6 +4,11 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.91.5] - 2026-12-16
+
+### Gewijzigd
+- Trainingspagina, keuzelijst Datum: de standaardtekst van de wachtlijstkeuze is nu "Ik kan dan niet. Zet mij op de wachtlijst." (was "Geen van beide: wachtlijst"), in het Engels "I can't make it then. Put me on the waiting list." en in het Portugees "Não posso nessas datas. Quero entrar na lista de espera." (besluit Stephan 15-12-2026). De ingezonden waarde blijft `wachtlijst`, dus formulieren, mails en het CRM zien geen verschil.
+
 ## [3.91.4] - 2026-12-16
 
 ### Gerepareerd

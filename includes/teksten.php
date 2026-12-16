@@ -596,9 +596,9 @@ function sfp_page_config_teksten_register() {
         'groep_wachtlijst_optie' => array(
             'groep' => 'Trainingspagina',
             'label' => 'Keuzelijst: geen groep, wel de wachtlijst',
-            'nl'    => 'Geen van beide: wachtlijst',
-            'en'    => 'Neither: waiting list',
-            'pt'    => 'Nenhuma: lista de espera',
+            'nl'    => 'Ik kan dan niet. Zet mij op de wachtlijst.',
+            'en'    => 'I can\'t make it then. Put me on the waiting list.',
+            'pt'    => 'Não posso nessas datas. Quero entrar na lista de espera.',
         ),
         'artikel_lees'       => array(
             'groep' => 'Home',
