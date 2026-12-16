@@ -30,7 +30,7 @@
     var PLACEHOLDER = CFG.kiesGroep || 'Kies een groep';
     var GEEN_DATA = CFG.geenData || 'Neem contact op voor de eerstvolgende startdata.';
     var GROEP = CFG.groep || 'Groep %d';
-    // Sinds 3.30.0: "Geen van beide: wachtlijst" als laatste keuze, alleen
+    // Sinds 3.30.0: de wachtlijstkeuze als laatste keuze, alleen
     // op een pagina met Groepskaarten (een link met data-sfp-groep).
     var WACHTLIJST = CFG.wachtlijst || '';
     var gekozen = null; // Groep die een link of ?groep= vroeg, tot het menu er is.
