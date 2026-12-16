@@ -4,6 +4,11 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.91.2] - 2026-12-16
+
+### Gewijzigd
+- Een gewone alinea direct onder een kop in een sectie loopt over de volle breedte van de sectie (besluit Stephan 16-12-2026). De grens van 62 tekens uit 3.86.2 is weg; de marge onder de kop en de lettergrootte van 16 px blijven. De regel staat, met de regel voor een kop na een label, in het deel dat op elke pagina met de witte held meekomt. Kernzin, lead, intro en de leeskolom van artikelen veranderen niet.
+
 ## [3.91.1] - 2026-12-16
 
 ### Toegevoegd

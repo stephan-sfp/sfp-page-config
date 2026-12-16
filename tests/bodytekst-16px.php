@@ -52,7 +52,9 @@ bt_check( (bool) preg_match( '~:root \.sfp-lijst--rij li\{[^}]*padding:14px 14px
 bt_check( '16px' === bt_maat( bt_css( 'blokken/nlvorm-over.css' ), ':root .sfp-tabs--kaart .sfp-tabpaneel p' ), 'tabs als kaart is 16 px' );
 bt_check( false !== strpos( (string) file_get_contents( dirname( __DIR__ ) . '/includes/formulierregel.php' ), 'margin:24px 0 0;font-size:16px;' ), 'regel onder formulieren is 16 px' );
 $held = bt_css( 'blokken/nlvorm-held.css' );
-bt_check( false !== strpos( $held, 'max-width:62ch;font-size:16px}' ), 'alinea onder de sectiekop houdt 62ch, in het deel van de witte held (3.86.2)' );
+bt_check( false !== strpos( $held, '.sfp-sectie__binnen>h2+p:not([class*="is-style-"]){margin-top:18px;font-size:16px}' ), 'alinea onder de sectiekop: marge en 16 px, zonder maximumbreedte, in het deel van de witte held (3.91.2)' );
+bt_check( false !== strpos( $held, '.sfp-sectie__binnen>.is-style-sfp-label+h2{margin-top:18px}' ), 'labelregel staat in het deel van de witte held (3.86.2)' );
+bt_check( false === strpos( $held, '62ch' ), 'geen 62ch meer in nlvorm-held (3.91.2)' );
 bt_check( false === strpos( $inhoud, '.sfp-sectie__binnen>h2+p:not(' ), 'alinearegel staat niet meer in nlvorm-inhoud (3.86.2)' );
 bt_check( false === strpos( bt_css( 'blokken/merkwaarden.css' ), 'zin{margin:0;font-weight:700;font-size:18px;line-height:1.4;color:var(--sfp-b-primair);text-wrap:balance' ) && 3 === preg_match_all( '~sfp-mw__(kernzin|vraag|slotzin)\{[^}]*text-wrap:pretty~', bt_css( 'blokken/merkwaarden.css' ) ), 'kernzin, kaartvraag en slotzin van de merkwaarden breken gewoon af (3.86.2)' );
 bt_check( (bool) preg_match( '~\.sfp-calc-intro\{[^}]*text-wrap:pretty~', bt_css( 'calculator/calculator.css' ) ), 'intro van de calculator breekt gewoon af (3.86.2)' );

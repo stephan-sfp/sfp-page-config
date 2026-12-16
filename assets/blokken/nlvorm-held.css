@@ -124,7 +124,9 @@ html:has(.sfp-held--wit,.sfp-held--foto,.sfp-held--gesplitst){scroll-behavior:au
 /* ---------- Sectiekop en de alinea eronder (3.86.2) ----------
    Stond in nlvorm-inhoud.css en kwam daardoor alleen mee op een pagina met situaties, reviews,
    uitkomsten, een programma of een lijst op een rij. Geldt op elke pagina met de witte held
-   (besluit Stephan 13-12-2026). Een gecentreerde alinea blijft in het midden. */
+   (besluit Stephan 13-12-2026). Een gecentreerde alinea blijft in het midden.
+   Sinds 3.91.2 (besluit Stephan 16-12-2026): geen maximum van 62 tekens meer, de alinea loopt over
+   de volle breedte van de sectie. Marge en lettergrootte blijven. */
 :root:has(.sfp-held--wit) .sfp-sectie__binnen>.is-style-sfp-label+h2{margin-top:18px}
-:root:has(.sfp-held--wit) .sfp-sectie__binnen>h2+p:not([class*="is-style-"]){margin-top:18px;max-width:62ch;font-size:16px}
+:root:has(.sfp-held--wit) .sfp-sectie__binnen>h2+p:not([class*="is-style-"]){margin-top:18px;font-size:16px}
 :root:has(.sfp-held--wit) .sfp-sectie__binnen>h2+p.has-text-align-center:not([class*="is-style-"]){margin-left:auto;margin-right:auto}
