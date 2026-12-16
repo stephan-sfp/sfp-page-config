@@ -312,6 +312,9 @@ function sfp_page_config_blokken() {
                 ),
                 // Anker (3.73.0): een link of de knop onderaan naar #anker opent deze tab.
                 'anker'   => $tekst,
+                // Kop en kernzin van de boekingskaart als deze tab open staat (3.92.0).
+                'kop'     => $tekst,
+                'kernzin' => $tekst,
             ),
             'render'      => 'sfp_page_config_render_tab',
         ),
@@ -1144,7 +1147,10 @@ function sfp_page_config_blokken_js() {
     }
     $js = '(function(){'
         . 'document.querySelectorAll(".sfp-tabs").forEach(function(w){var t=[].slice.call(w.querySelectorAll("[role=tab]"));if(!t.length)return;'
-        . 'function k(x,f){t.forEach(function(y){var o=y===x;y.setAttribute("aria-selected",o?"true":"false");y.tabIndex=o?0:-1;var p=document.getElementById(y.getAttribute("aria-controls"));if(p)p.hidden=!o;});if(f)x.focus();}'
+        . 'function k(x,f){t.forEach(function(y){var o=y===x;y.setAttribute("aria-selected",o?"true":"false");y.tabIndex=o?0:-1;var p=document.getElementById(y.getAttribute("aria-controls"));if(p)p.hidden=!o;});'
+        // Sinds 3.92.0: kop en kernzin van de boekingskaart volgen de open tab.
+        . 'var bk=w.closest(".sfp-kolommen--boeking"),h=bk&&bk.querySelector("h2[data-sfp-tabkop]"),z=bk&&bk.querySelector("p[data-sfp-tabkernzin]");if(h){var a=x.getAttribute("data-sfp-kop");h.textContent=a!==null?a:h.getAttribute("data-sfp-tabkop");}if(z){var c=x.getAttribute("data-sfp-kernzin");z.textContent=c!==null?c:z.getAttribute("data-sfp-tabkernzin");z.hidden=!z.textContent;}'
+        . 'if(f)x.focus();}'
         . 't.forEach(function(x,i){x.addEventListener("click",function(){k(x);});x.addEventListener("keydown",function(e){var n=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(n)k(t[(i+n+t.length)%t.length],1);});});});'
         // Sinds 3.73.0: een anker in een tab (of de tab zelf) opent die tab en
         // brengt de tabbalk in beeld, onder een vaste kopbalk.
@@ -1311,6 +1317,9 @@ function sfp_page_config_render_kolommen( $attrs, $content, $blok = null ) {
             return sfp_page_config_blokken_css_vangnet( 'sfp/kolommen' ) . $nlvorm . sfp_page_config_blokken_css_vangnet_bestand( 'verhaal' )
                 . '<div ' . sfp_page_config_blok_omhulling( array( 'sfp-kolommen', 'sfp-kolommen--tekst-beeld', 'sfp-verhaal' ) ) . '>' . $verhaal . '</div>';
         }
+    }
+    if ( 'boeking' === $indeling ) {
+        $content = sfp_page_config_boeking_kop_volgt_tab( (string) $content );
     }
     return sfp_page_config_blokken_css_vangnet( 'sfp/kolommen' ) . $nlvorm
         . '<div ' . sfp_page_config_blok_omhulling( array_filter( array( 'sfp-kolommen', 'sfp-kolommen--' . $indeling, $uitlijning, 'boeking' === $indeling ? 'sfp-boekkaart' : '', 'reviews' === $indeling ? 'sfp-reviews-rij' : '', $carrousel ? 'sfp-reviews-rij--carrousel' : '' ) ) ) . '>' . $content . '</div>';
@@ -1632,6 +1641,7 @@ function sfp_page_config_render_tabs( $attrs, $content, $block = null ) {
             ++$i;
         }
     }
+    sfp_page_config_boeking_tabkop( array( 'kop' => '', 'kernzin' => '' ) );
     foreach ( $block->inner_blocks as $tab ) {
         if ( 'sfp/tab' !== $tab->name ) {
             continue;
@@ -1642,7 +1652,13 @@ function sfp_page_config_render_tabs( $attrs, $content, $block = null ) {
         $id       = '' !== $anker ? $anker : wp_unique_id( 'sfp-tab-' );
         $titel   = wp_kses( sfp_page_config_blok_attr( $tab->attributes, 'titel' ), sfp_page_config_blok_titel_kses() );
         $eerste   = $open === $nr;
-        $knoppen .= '<button type="button" role="tab" id="' . esc_attr( $id ) . '-k" aria-controls="' . esc_attr( $id ) . '" aria-selected="' . ( $eerste ? 'true' : 'false' ) . '"' . ( $eerste ? '' : ' tabindex="-1"' ) . ( ! empty( $dagen[ $nr ] ) ? ' data-sfp-dagen="' . esc_attr( (string) $dagen[ $nr ] ) . '"' : '' ) . '>' . $titel . '</button>';
+        // Sinds 3.92.0: kop en kernzin voor de boekingskaart (zie sfp_page_config_boeking_tabkop).
+        $tabkop   = sfp_page_config_tab_boekingtekst( $tab->attributes, $anker );
+        if ( $eerste ) {
+            sfp_page_config_boeking_tabkop( $tabkop );
+        }
+        $knoppen .= '<button type="button" role="tab" id="' . esc_attr( $id ) . '-k" aria-controls="' . esc_attr( $id ) . '" aria-selected="' . ( $eerste ? 'true' : 'false' ) . '"' . ( $eerste ? '' : ' tabindex="-1"' ) . ( ! empty( $dagen[ $nr ] ) ? ' data-sfp-dagen="' . esc_attr( (string) $dagen[ $nr ] ) . '"' : '' )
+            . ( '' !== $tabkop['kop'] ? ' data-sfp-kop="' . esc_attr( $tabkop['kop'] ) . '"' : '' ) . ( '' !== $tabkop['kernzin'] ? ' data-sfp-kernzin="' . esc_attr( $tabkop['kernzin'] ) . '"' : '' ) . '>' . $titel . '</button>';
         $binnen   = $tab->render();
         // Als kaart (3.34.0, O1): tekst links, icoon rechts in de secundaire kleur.
         if ( $kaart ) {
@@ -1753,6 +1769,78 @@ function sfp_page_config_icoon_data( $naam ) {
  * @param  string $content Binnenblokken.
  * @return string
  */
+/**
+ * Kop en kernzin van een tab voor de boekingskaart (3.92.0, besluit Stephan
+ * 15-12-2026). Eigen velden van de tab gaan voor; leeg bij het anker offerte
+ * of adviesgesprek: de tekst uit SFP Beheer, Teksten. Anders leeg: dan blijft
+ * de kop van de pagina staan.
+ *
+ * @param  array  $attrs Attributen van de tab.
+ * @param  string $anker Anker van de tab (al gesaneerd).
+ * @return array{kop:string,kernzin:string}
+ */
+function sfp_page_config_tab_boekingtekst( $attrs, $anker ) {
+    $vast = array(
+        'offerte'       => array( 'boeking_offerte_kop', 'boeking_offerte_kernzin' ),
+        'adviesgesprek' => array( 'boeking_gesprek_kop', 'boeking_gesprek_kernzin' ),
+    );
+    $uit = array();
+    foreach ( array( 'kop' => 0, 'kernzin' => 1 ) as $veld => $i ) {
+        $eigen = trim( wp_strip_all_tags( sfp_page_config_blok_attr( $attrs, $veld ) ) );
+        if ( '' === $eigen && isset( $vast[ $anker ] ) && function_exists( 'sfp_page_config_tekst' ) ) {
+            $eigen = trim( wp_strip_all_tags( sfp_page_config_tekst( $vast[ $anker ][ $i ] ) ) );
+        }
+        $uit[ $veld ] = $eigen;
+    }
+    return $uit;
+}
+
+/**
+ * Onthoudt kop en kernzin van de open tab van de laatst getoonde Tabs, zodat
+ * de omringende Kolommen (indeling Boeking) ze in de linkerkolom zet. Binnenblokken
+ * worden eerst getoond, dus de Tabs komen voor de Kolommen.
+ *
+ * @param  array|null $zet Nieuwe waarde, of null om te lezen.
+ * @return array{kop:string,kernzin:string}
+ */
+function sfp_page_config_boeking_tabkop( $zet = null ) {
+    static $waarde = array( 'kop' => '', 'kernzin' => '' );
+    if ( is_array( $zet ) ) {
+        $waarde = $zet;
+    }
+    return $waarde;
+}
+
+/**
+ * Boekingskaart met tabs: de eerste h2 en de kernzin eronder tonen de tekst
+ * van de open tab; het script wisselt mee met de tab. Zonder tab met een
+ * eigen kop of kernzin verandert er niets. Ontbreekt de kernzin, dan komt
+ * hij direct onder de kop.
+ *
+ * @param  string $content Getoonde inhoud van de Kolommen.
+ * @return string
+ */
+function sfp_page_config_boeking_kop_volgt_tab( $content ) {
+    if ( false === strpos( $content, 'data-sfp-kop=' ) && false === strpos( $content, 'data-sfp-kernzin=' ) ) {
+        return $content;
+    }
+    $open = sfp_page_config_boeking_tabkop();
+    sfp_page_config_boeking_tabkop( array( 'kop' => '', 'kernzin' => '' ) );
+    if ( ! preg_match( '/<h2\b([^>]*)>(.*?)<\/h2>(\s*)(<p\b[^>]*class="[^"]*is-style-sfp-kernzin[^"]*"[^>]*>(.*?)<\/p>)?/s', $content, $m, PREG_OFFSET_CAPTURE ) ) {
+        return $content;
+    }
+    $kop_attr  = $m[1][0];
+    $kop_oud   = trim( wp_strip_all_tags( $m[2][0] ) );
+    $heeft_kz  = isset( $m[4] ) && '' !== $m[4][0] && -1 !== $m[4][1];
+    $kz_oud    = $heeft_kz ? trim( wp_strip_all_tags( $m[5][0] ) ) : '';
+    $kop       = '' !== $open['kop'] ? $open['kop'] : $kop_oud;
+    $kernzin   = '' !== $open['kernzin'] ? $open['kernzin'] : $kz_oud;
+    $nieuw     = '<h2' . $kop_attr . ' data-sfp-tabkop="' . esc_attr( $kop_oud ) . '">' . ( '' !== $open['kop'] ? esc_html( $kop ) : $m[2][0] ) . '</h2>' . $m[3][0]
+        . '<p class="is-style-sfp-kernzin wp-block-paragraph" data-sfp-tabkernzin="' . esc_attr( $kz_oud ) . '"' . ( '' === $kernzin ? ' hidden' : '' ) . '>'
+        . ( '' !== $open['kernzin'] ? esc_html( $kernzin ) : ( $heeft_kz ? $m[5][0] : '' ) ) . '</p>';
+    return substr( $content, 0, $m[0][1] ) . $nieuw . substr( $content, $m[0][1] + strlen( $m[0][0] ) );
+}
+
 function sfp_page_config_render_tab( $attrs, $content ) {
     return $content;
 }

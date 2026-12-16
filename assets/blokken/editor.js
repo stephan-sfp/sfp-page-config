@@ -711,9 +711,16 @@
 			props.attributes.anker && gebruikteAnkersBehalve( props.clientId )[ props.attributes.anker ] ? el( 'span', { key: 'dubbel', className: 'sfp-blokmelding' }, 'Dit anker staat al op een ander blok van deze pagina. Kies een ander.' ) : null,
 			linkNaarBlok( props, function () { var t = wp.data.select( 'core/block-editor' ).getBlockAttributes( props.clientId ); return ( t && t.titel ) || 'tab'; } ),
 		] );
+		// Sinds 3.92.0: kop en kernzin van de boekingskaart als deze tab open staat.
+		var boekingPaneel = portfolioVorm || kaartVorm ? null : paneel( 'Kop en kernzin in de boekingskaart', [
+			tekstveld( 'Kop', props.attributes.kop, function ( v ) { props.setAttributes( { kop: v } ); } ),
+			tekstveld( 'Kernzin', props.attributes.kernzin, function ( v ) { props.setAttributes( { kernzin: v } ); } ),
+			uitleg( 'Alleen in een Kolommen met indeling Boeking: als deze tab open staat, toont de linkerkolom deze kop en kernzin. Leeg bij anker offerte of adviesgesprek: de tekst uit SFP Beheer, Teksten. Leeg bij een ander anker: de kop en kernzin van de pagina blijven staan.' ),
+		] );
 		return el( Fragment, null,
 			logoPaneel,
 			ankerPaneel,
+			boekingPaneel,
 			kaartVorm && MediaUploadT ? paneel( 'Icoon', [
 				icoon && icoon.source_url ? el( 'img', { key: 'v', src: icoon.source_url, alt: '', style: { display: 'block', width: '72px', height: '72px', objectFit: 'contain', marginBottom: '12px' } } ) : null,
 				props.attributes.icoonId ? null : el( 'div', { key: 'set', className: 'sfp-iconenkeuze', role: 'radiogroup', 'aria-label': 'Icoon uit de vaste set', style: { display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '6px', marginBottom: '12px' } },

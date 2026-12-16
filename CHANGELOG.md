@@ -4,6 +4,24 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.92.0] - 2026-12-16
+
+Vijf punten uit de check van de incompany- en Over-pagina's (15-12-2026) en een overdracht uit de printkaarten.
+
+### Toegevoegd
+- Boekingskaart met tabs (Kolommen, indeling Boeking): kop en kernzin links wisselen mee met de gekozen tab (besluit Stephan 15-12-2026). Tab offerte: "Een offerte op maat?" met "Vertel wat jullie team nodig heeft en je ontvangt een offerte op maat." Tab adviesgesprek: "Eerst even sparren?" met "Plan een gratis adviesgesprek van 30 minuten met Stephan." De teksten staan in SFP Beheer, Teksten (groep Incompany) en zijn per tab in het blok te overschrijven (Kop en Kernzin). Ontbreekt de kernzin op de pagina, dan komt hij onder de kop. Een link naar #adviesgesprek zet ook de kop om. Tabs met een ander anker en zonder eigen tekst houden de kop van de pagina.
+
+### Gewijzigd
+- Keuzehulp vorm, op een computer: de vragen beginnen op de hoogte van de kaart in plaats van op de hoogte van het label erboven (besluit Stephan 16-12-2026).
+- Keuzehulp vorm: "Hoeveel collega’s?" met een gekrulde apostrof, zoals op de kaart.
+- Keuzehulp vorm: de tweede actie van de incompanykaart heet standaard "Maak je begroting" (was "Bereken je begroting", besluit Stephan 15-12-2026).
+- Lijst met uitkomsten: de alinea onder elke kop loopt over de volle breedte van het blok, zodat zinnen niet meer onnodig op twee regels komen (besluit Stephan 13-12-2026).
+
+### Gerepareerd
+- Programma per dag: naast elkaar zijn de dagkoppen even hoog, zodat het label Ochtend in elke kaart op dezelfde hoogte staat, ook bij een dagkop van twee of drie regels. Label en titel blijven bovenaan.
+- Over-pagina, netwerkblok: weer 36 px tussen de alinea en de kaarten. Op DPS, DGA, CVD en DST stond een stijlblok van de plugin ertussen, waardoor de afstand 0 px was.
+- Auteurskaart van een tool: de regel Gebaseerd op staat alleen nog bij een zelftest; bij andere tools wees de link naar een plek die niet bestaat.
+
 ## [3.91.5] - 2026-12-16
 
 ### Gewijzigd

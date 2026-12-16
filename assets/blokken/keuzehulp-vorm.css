@@ -46,6 +46,8 @@
 }
 @media (min-width:981px){
   :root .sfp-kv{grid-template-columns:minmax(0,330px) minmax(0,1fr);column-gap:64px;align-items:start}
+  /* 3.92.0 (besluit Stephan 16-12, voorstel A): de vragen beginnen op de hoogte van de kaart, niet van het label erboven (22 px label, 16 px ruimte, -4 px marge). */
+  :root .sfp-kv:has(.sfp-kv__uitkomst) .sfp-kv__vragen{margin-top:34px}
 }
 @media (min-width:701px) and (max-width:980px){:root .sfp-kv__vragen{grid-template-columns:repeat(2,max-content);gap:24px 48px}}
 @media (max-width:700px){
