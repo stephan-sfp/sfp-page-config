@@ -56,7 +56,7 @@
 :root .sfp-uitkomsten>.sfp-stap::before{content:counter(sfp-uitkomst,decimal-leading-zero);position:absolute;top:0;left:0;grid-row:1;grid-column:1;width:auto;height:auto;background:none;border:0;border-radius:0;font-family:var(--sfp-b-kop);font-weight:900;font-size:22px;color:var(--sfp-b-secundair);line-height:1.3;display:block;text-align:left}
 :root .sfp-uitkomsten>.sfp-stap>*{grid-column:2;margin:0}
 :root .sfp-uitkomsten>.sfp-stap :is(h3,h4){padding:0;font-size:clamp(18px,1vw + 12px,22px);line-height:1.3}
-:root .sfp-uitkomsten>.sfp-stap p{max-width:68ch;font-size:16px}
+:root .sfp-uitkomsten>.sfp-stap p{max-width:none;font-size:16px}
 :root .sfp-uitkomsten>.sfp-stap>.sfp-review-kaart{margin:12px 0 0;padding:18px 22px;max-width:60ch;text-align:left;border:0;border-left:3px solid var(--sfp-b-secundair);background:var(--sfp-b-tint3);border-radius:0 var(--sfp-b-r-kaart) var(--sfp-b-r-kaart) 0;display:grid;gap:8px}
 :root .sfp-uitkomsten>.sfp-stap>.sfp-review-kaart .sfp-review-kaart__sterren{justify-content:flex-start;margin:0}
 :root .sfp-uitkomsten>.sfp-stap>.sfp-review-kaart .sfp-review-kaart__ster{width:16px;height:16px}
@@ -84,6 +84,8 @@
 :root .sfp-uitklap--programma .sfp-uitklap__regel{display:flex;flex-direction:column;box-shadow:none;margin:0}
 :root .sfp-uitklap--programma :is(summary,.sfp-uitklap__kop){padding:22px;font-size:20px;font-family:var(--sfp-b-tekst);font-weight:700;text-transform:none;letter-spacing:0}:root .sfp-uitklap--programma .sfp-uitklap__titel b{font-weight:inherit}
 :root .sfp-uitklap--programma .sfp-uitklap__titel{display:grid;gap:6px}
+/* 3.92.0: dagkoppen naast elkaar zijn even hoog (script); label en titel blijven bovenaan, het plusje in het midden */
+:root .sfp-uitklap--programma :is(summary,.sfp-uitklap__kop){align-items:flex-start;box-sizing:border-box}:root .sfp-uitklap--programma :is(summary,.sfp-uitklap__kop)::after{align-self:center}
 :root .sfp-uitklap--programma .sfp-uitklap__titel .is-style-sfp-label,:root .sfp-uitklap--programma .sfp-uitklap__label{margin:0}
 :root .sfp-uitklap--programma .sfp-uitklap__inhoud{padding:0 22px 28px;display:grid;gap:18px}
 :root .sfp-uitklap--programma .sfp-uitklap__inhoud>p{padding:0;margin:0;font-size:16px;max-width:66ch}

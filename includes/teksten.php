@@ -1278,6 +1278,36 @@ function sfp_page_config_teksten_register() {
             'en'    => '%s (logo)',
             'pt'    => '%s (logo)',
         ),
+        // Sinds 3.92.0: kop en kernzin van de boekingskaart volgen de gekozen tab
+        // (besluit Stephan 15-12-2026). Per tab in het blok te overschrijven.
+        'boeking_offerte_kop' => array(
+            'groep' => 'Incompany',
+            'label' => 'Boekingskaart, tab offerte (anker offerte): kop',
+            'nl'    => 'Een offerte op maat?',
+            'en'    => 'A tailored proposal?',
+            'pt'    => 'Uma proposta sob medida?',
+        ),
+        'boeking_offerte_kernzin' => array(
+            'groep' => 'Incompany',
+            'label' => 'Boekingskaart, tab offerte (anker offerte): kernzin',
+            'nl'    => 'Vertel wat jullie team nodig heeft en je ontvangt een offerte op maat.',
+            'en'    => 'Tell us what your team needs and you will receive a tailored proposal.',
+            'pt'    => 'Conte o que sua equipe precisa e receba uma proposta sob medida.',
+        ),
+        'boeking_gesprek_kop' => array(
+            'groep' => 'Incompany',
+            'label' => 'Boekingskaart, tab gesprek (anker adviesgesprek): kop',
+            'nl'    => 'Eerst even sparren?',
+            'en'    => 'Talk it through first?',
+            'pt'    => 'Quer conversar primeiro?',
+        ),
+        'boeking_gesprek_kernzin' => array(
+            'groep' => 'Incompany',
+            'label' => 'Boekingskaart, tab gesprek (anker adviesgesprek): kernzin',
+            'nl'    => 'Plan een gratis adviesgesprek van 30 minuten met Stephan.',
+            'en'    => 'Book a free 30-minute consultation with Stephan.',
+            'pt'    => 'Agende uma conversa gratuita de 30 minutos com Stephan.',
+        ),
         'incompany_service_type' => array(
             'groep' => 'Incompany',
             'label' => 'Soort dienst in de gegevens voor Google',
@@ -1295,7 +1325,7 @@ function sfp_page_config_teksten_register() {
         'kv_vraag1' => array(
             'groep' => 'Keuzehulp vorm',
             'label' => 'Vraag 1',
-            'nl'    => 'Hoeveel collega\'s?',
+            'nl'    => 'Hoeveel collega’s?',
             'en'    => 'How many colleagues?',
             'pt'    => 'Quantos colegas?',
         ),
@@ -1407,7 +1437,7 @@ function sfp_page_config_teksten_register() {
         'kv_incompany_actie2' => array(
             'groep' => 'Keuzehulp vorm',
             'label' => 'Incompany: tweede actie',
-            'nl'    => 'Bereken je begroting',
+            'nl'    => 'Maak je begroting',
             'en'    => 'Calculate your budget',
             'pt'    => 'Calcule seu orçamento',
         ),

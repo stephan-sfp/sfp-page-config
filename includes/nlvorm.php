@@ -871,9 +871,16 @@ function sfp_page_config_nlvorm_programma_script() {
     if ( ! sfp_page_config_nlvorm_programma_nodig() ) {
         return;
     }
-    $js = '(function(){document.querySelectorAll(".sfp-uitklap--programma:not(.sfp-uitklap--gestapeld)").forEach(function(w){'
+    $js = '(function(){var W=document.querySelectorAll(".sfp-uitklap--programma:not(.sfp-uitklap--gestapeld)");W.forEach(function(w){'
         . 'var d=w.querySelectorAll("details.sfp-uitklap__regel");d.forEach(function(x){x.addEventListener("toggle",function(){'
-        . 'd.forEach(function(o){if(o!==x&&o.open!==x.open)o.open=x.open;});});});});})();';
+        . 'd.forEach(function(o){if(o!==x&&o.open!==x.open)o.open=x.open;});});});});'
+        // Sinds 3.92.0: dagkoppen naast elkaar even hoog, zodat het eerste label
+        // (Ochtend) in elke kaart op dezelfde hoogte staat, ook bij een kop van
+        // twee of drie regels. Onder elkaar (telefoon) geen vaste hoogte.
+        . 'function g(){W.forEach(function(w){var s=[].slice.call(w.querySelectorAll(":scope>details>summary"));s.forEach(function(x){x.style.minHeight="";});'
+        . 'var r={};s.forEach(function(x){var t=Math.round(x.getBoundingClientRect().top+window.pageYOffset);(r[t]=r[t]||[]).push(x);});'
+        . 'Object.keys(r).forEach(function(t){var l=r[t];if(l.length<2)return;var m=0;l.forEach(function(x){m=Math.max(m,x.getBoundingClientRect().height);});l.forEach(function(x){x.style.minHeight=m+"px";});});});}'
+        . 'var q;function h(){cancelAnimationFrame(q);q=requestAnimationFrame(g);}g();window.addEventListener("resize",h);window.addEventListener("load",h);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(h);})();';
     echo '<script id="sfp-programma" nowprocket>' . $js . "</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- vaste JS uit dit bestand.
 }
 

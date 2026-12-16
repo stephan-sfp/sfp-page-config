@@ -108,9 +108,9 @@ function sfp_page_config_tool_makerskaart( $post ) {
     $check_url  = function_exists( 'sfp_page_config_factcheck_link' ) ? sfp_page_config_factcheck_link() : sfp_page_config_link_instelling( 'artikel_redactie' );
     $check    = sfp_page_config_artikel_icoon( 'vink' ) . esc_html( $t( 'gecheckt' ) );
     $feiten[] = '<span>' . ( '' !== $check_url ? '<a class="sfp-art-kop__check" href="' . esc_url( $check_url ) . '">' . $check . '</a>' : '<span class="sfp-art-kop__check">' . $check . '</span>' ) . '</span>';
-    // De kaartmaker (printkaarten) geeft geen uitslag en heeft geen uitlegblok
-    // 'Zo berekenen we je uitslag': daar hoort deze verwijzing niet.
-    if ( $b && ! ( function_exists( 'sfp_page_config_printkaarten_is' ) && sfp_page_config_printkaarten_is( $b ) ) ) {
+    // Het uitlegblok 'Zo berekenen we je uitslag' (#...-hoe) bestaat alleen bij een zelftest
+    // (soort test, zie tool-weergave.php). Bij andere tools, ook de kaartmaker, wees de link nergens heen.
+    if ( $b && 'test' === ( $b['soort'] ?? '' ) ) {
         $basis    = '' !== $b['bron']['model'] ? $b['bron']['model'] : $t( 'tool_hoe_rekent' );
         $feiten[] = '<span><a href="#sfp-tool-' . (int) $post->ID . '-hoe">' . esc_html( $t( 'tool_based_on' ) ) . ': ' . esc_html( $basis ) . '</a></span>';
     }
