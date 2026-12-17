@@ -25,7 +25,7 @@
 :root .sfp-tabs--kaart{max-width:none;margin:0;background:var(--sfp-b-wit);border:1px solid var(--sfp-b-lijn);border-radius:var(--sfp-b-r-kaart);overflow:hidden}
 :root .sfp-sectie__binnen>:is(h2,p)+.sfp-tabs--kaart{margin-top:36px}
 :root .sfp-tabs--kaart .sfp-tablijst{justify-content:stretch;gap:0;border-bottom:1px solid var(--sfp-b-lijn)}
-:root .sfp-tabs--kaart .sfp-tablijst [role=tab]{flex:1 1 0;border-bottom:3px solid transparent;padding:18px 16px;font-size:15px;letter-spacing:.04em;opacity:1;color:color-mix(in srgb,var(--sfp-b-primair) 60%,transparent)}
+:root .sfp-tabs--kaart .sfp-tablijst [role=tab]{flex:1 1 auto;border-bottom:3px solid transparent;padding:18px 16px;font-size:15px;letter-spacing:.04em;opacity:1;color:color-mix(in srgb,var(--sfp-b-primair) 60%,transparent)}
 :root .sfp-tabs--kaart .sfp-tablijst [role=tab][aria-selected=true]{color:var(--sfp-b-primair);border-bottom-color:var(--sfp-b-secundair)}
 :root .sfp-tabs--kaart .sfp-tablijst [role=tab]:hover{color:var(--sfp-b-primair)}
 :root .sfp-tabs--kaart .sfp-tablijst [role=tab]:focus-visible{outline-offset:-4px}

@@ -1119,7 +1119,25 @@
 		var a = props.attributes;
 		var blockProps = useBlockProps( { className: 'sfp-vervolg__vlak' } );
 		var inner = useInnerBlocksProps( {}, { template: [ [ 'core/heading', { level: 3 } ], [ 'core/paragraph' ], [ 'core/paragraph', { className: 'is-style-sfp-pijl' } ] ] } );
+		// 3.93.0: een knoptekst staat op één regel. Langer dan 25 tekens past
+		// op een smalle telefoon niet meer, ook niet met een kleinere letter.
+		var lang = wp.data.useSelect( function ( select ) {
+			var uit = [];
+			( function zoek( blokken ) {
+				( blokken || [] ).forEach( function ( b ) {
+					if ( 'core/button' === b.name ) {
+						var t = String( b.attributes.text || '' ).replace( /<[^>]*>/g, '' ).replace( /&nbsp;/g, ' ' ).trim();
+						if ( t.length > 25 ) {
+							uit.push( t );
+						}
+					}
+					zoek( b.innerBlocks );
+				} );
+			}( select( 'core/block-editor' ).getBlocks( props.clientId ) ) );
+			return uit.join( '|' );
+		}, [ props.clientId ] );
 		return el( 'div', blockProps,
+			lang ? el( c.Notice, { status: 'warning', isDismissible: false, className: 'sfp-editor-melding' }, 'Knoptekst te lang (' + lang.split( '|' )[ 0 ].length + ' tekens). Houd hem op hoogstens 25 tekens, bijvoorbeeld: Bekijk de training. Langer past op een telefoon niet op één regel.' ) : null,
 			el( RichText, { tagName: 'span', className: 'sfp-blok-label', value: a.label, placeholder: 'Label, bijvoorbeeld: Coaching', allowedFormats: [], onChange: function ( v ) { props.setAttributes( { label: v } ); } } ),
 			el( 'div', inner )
 		);

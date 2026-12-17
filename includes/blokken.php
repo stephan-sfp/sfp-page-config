@@ -1163,6 +1163,12 @@ function sfp_page_config_blokken_js() {
         . 'window.addEventListener("hashchange",function(){o(location.hash.slice(1),1)});'
         . 'document.addEventListener("click",function(e){if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;var a=e.target.closest&&e.target.closest("a[href^=\\"#\\"]");if(!a)return;var h=a.getAttribute("href").slice(1),d=h&&g(h);if(!d)return;'
         . 'if(p(d)){e.preventDefault();e.stopPropagation();o(h,1);if(history.replaceState)history.replaceState(null,"","#"+h);}else if(d.tagName==="DETAILS"){setTimeout(function(){o(h,0)},0)}},true);'
+        // Sinds 3.93.0: knoppen en tabs op één regel (besluit Stephan 16-12-2026).
+        // Passen de tabs niet naast elkaar, dan komen ze onder elkaar (sfp-tabs--onder).
+        // Past een knoptekst in het vervolgblok niet, dan wordt de letter kleiner, tot 12 px.
+        . 'function r1(){document.querySelectorAll(".sfp-tabs:not(.sfp-tabs--portfolio)").forEach(function(w){var l=w.querySelector(".sfp-tablijst");if(!l)return;w.classList.remove("sfp-tabs--onder");var v=l.scrollWidth>l.clientWidth+1;[].forEach.call(l.querySelectorAll("[role=tab]"),function(x){if(x.scrollWidth>x.clientWidth+1)v=true});if(v)w.classList.add("sfp-tabs--onder")});'
+        . 'document.querySelectorAll(".sfp-vervolg .wp-block-button__link").forEach(function(a){a.style.removeProperty("font-size");var c=a.clientWidth,s=a.scrollWidth;if(s>c+1){var q=getComputedStyle(a),d=parseFloat(q.paddingLeft)+parseFloat(q.paddingRight),f=parseFloat(q.fontSize);for(var n=Math.max(12,Math.min(f-.5,Math.floor(f*(c-d)/(s-d)*2)/2));n>=12;n-=.5){a.style.setProperty("font-size",n+"px","important");if(a.scrollWidth<=a.clientWidth+1)break}}})}'
+        . 'var r2=0;function r3(){cancelAnimationFrame(r2);r2=requestAnimationFrame(r1)}r1();window.addEventListener("resize",r3);window.addEventListener("load",r3);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(r3);'
         . '})();';
     echo '<script id="sfp-blokken-js" nowprocket>' . $js . "</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- vaste JS uit dit bestand.
 }

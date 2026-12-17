@@ -527,6 +527,10 @@ function sfp_page_config_render_lees_ook( $attrs, $content ) {
  * @return string
  */
 function sfp_page_config_render_vervolg( $attrs, $content, $block = null ) {
+    // 3.93.0: het script van de bouwstenen houdt de knoptekst op één regel.
+    if ( function_exists( 'sfp_page_config_blokken_js_nodig' ) ) {
+        sfp_page_config_blokken_js_nodig( true );
+    }
     $aantal = $block instanceof WP_Block ? count( $block->inner_blocks ) : substr_count( (string) $content, 'sfp-vervolg__vlak' );
     return sfp_page_config_blokken_css_vangnet( 'sfp/vervolg' )
         . '<section ' . sfp_page_config_blok_omhulling( array( 'sfp-vervolg', $aantal > 1 ? 'sfp-vervolg--twee' : '' ) ) . ' aria-label="' . esc_attr( sfp_page_config_artikel_tekst( 'vervolg' ) ) . '">' . $content . '</section>';

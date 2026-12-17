@@ -4,6 +4,18 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.93.0] - 2026-12-17
+
+Knoppen en tabs staan op elke breedte op één regel (besluit Stephan 16-12-2026, keuze 17-12-2026).
+
+### Gewijzigd
+- Vervolg onder artikelen: de knoptekst breekt nooit meer af. De knop heeft een smallere marge (16 px) en minder letterafstand; zo passen ook lange teksten als "Bekijk de presentatietraining" op een tablet en een computer. Past de tekst dan nog niet, zoals op een smalle telefoon, dan wordt de letter kleiner, tot minimaal 12 px.
+- Tabs: een tab staat altijd op één regel. Passen de tabs niet naast elkaar, zoals drie tabs op een telefoon, dan staan ze onder elkaar; de open tab heeft een streep links. Tabs met logo's (portfolio) blijven zoals ze waren.
+- Tabs op de Over-pagina (vorm kaart): een tab is zo breed als zijn tekst, in plaats van alle tabs even breed. Op een tablet passen ze daardoor naast elkaar.
+
+### Toegevoegd
+- Editor, vervolg: een melding als een knoptekst langer is dan 25 tekens. Langer past op een smalle telefoon niet op één regel, ook niet met een kleinere letter.
+
 ## [3.92.1] - 2026-12-16
 
 ### Gerepareerd
