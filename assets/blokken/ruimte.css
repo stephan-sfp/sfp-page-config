@@ -1,0 +1,7 @@
+/* Ruimte in een sectie (3.95.0, besluit Stephan 17-12-2026). Laadt altijd direct voor basis.css, op de plek waar deze regels eerder bovenin basis.css stonden. */
+/* elk kindblok van een sectie 24 px onder het vorige; specificiteit 0, dus tekstblokken en blokken met een eigen afstand houden die; afstandblokken uitgezonderd */
+:where(.sfp-sectie__binnen>:not(.wp-block-spacer)+:not(.wp-block-spacer)){margin-block-start:24px}
+/* alinea's zonder marge, behalve de bovenmarge van een pijllink in een groep met eigen blokafstand: die komt van de groep */
+:root :is(.sfp-sectie,.sfp-held) p:not(:where([class*="wp-container-core-group-is-layout-"]:is(.is-layout-flow,.is-layout-constrained)>.is-style-sfp-pijl)){margin:0}
+:root :is(.sfp-sectie,.sfp-held) :where([class*="wp-container-core-group-is-layout-"]:is(.is-layout-flow,.is-layout-constrained))>p.is-style-sfp-pijl{margin-inline:0;margin-block-end:0}
+:root :is(.sfp-sectie,.sfp-held) p+p:not(:where([class*="wp-container-core-group-is-layout-"]:is(.is-layout-flow,.is-layout-constrained)>.is-style-sfp-pijl)){margin-top:12px}
