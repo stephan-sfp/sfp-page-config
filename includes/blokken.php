@@ -929,8 +929,9 @@ function sfp_page_config_blokken_bestanden_voor( array $namen ) {
     $bestanden = array_keys( $bestanden );
     if ( $basis ) {
         // Sinds 3.73.0: de wie-regel in een eigen bestand, altijd met basis.
-        $bestanden = array_values( array_diff( $bestanden, array( 'wie' ) ) );
-        array_unshift( $bestanden, 'basis', 'wie' );
+        // Sinds 3.95.0: de ruimte in een sectie in een eigen bestand, direct voor basis.
+        $bestanden = array_values( array_diff( $bestanden, array( 'ruimte', 'wie' ) ) );
+        array_unshift( $bestanden, 'ruimte', 'basis', 'wie' );
     }
     return $bestanden;
 }
@@ -1076,7 +1077,7 @@ function sfp_page_config_blokken_editor_css() {
  * @return string[]
  */
 function sfp_page_config_blokken_editor_bestanden() {
-    return array( 'basis', 'wie', 'held', 'kolommen', 'kaart', 'stappen', 'uitklap', 'tabs', 'lijst', 'faq', 'tabel', 'deelkaart', 'samenvatting', 'kader', 'citaat', 'inzicht', 'lees-ook', 'vervolg', 'logostrook', 'keuzehulp', 'review-kaart', 'definitie', 'zelftest-cta', 'kopieer', 'bronnen', 'praktijkblok', 'auteursbio', 'merkwaarden', 'nlvorm-held', 'held-gesplitst', 'nlvorm-inhoud', 'nlvorm-groepen', 'nlvorm-inschrijven', 'nlvorm-coach', 'nlvorm-home', 'nlvorm-slot', 'nlvorm-boeking', 'nlvorm-over', 'nlvorm-archief', 'verhaal', 'formulier', 'incompany', 'keuzehulp-vorm', 'infographic-kaart', 'editor' );
+    return array( 'ruimte', 'basis', 'wie', 'held', 'kolommen', 'kaart', 'stappen', 'uitklap', 'tabs', 'lijst', 'faq', 'tabel', 'deelkaart', 'samenvatting', 'kader', 'citaat', 'inzicht', 'lees-ook', 'vervolg', 'logostrook', 'keuzehulp', 'review-kaart', 'definitie', 'zelftest-cta', 'kopieer', 'bronnen', 'praktijkblok', 'auteursbio', 'merkwaarden', 'nlvorm-held', 'held-gesplitst', 'nlvorm-inhoud', 'nlvorm-groepen', 'nlvorm-inschrijven', 'nlvorm-coach', 'nlvorm-home', 'nlvorm-slot', 'nlvorm-boeking', 'nlvorm-over', 'nlvorm-archief', 'verhaal', 'formulier', 'incompany', 'keuzehulp-vorm', 'infographic-kaart', 'editor' );
 }
 
 /**

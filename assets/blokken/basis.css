@@ -11,8 +11,6 @@
 .sfp-sectie__binnen{width:100%;max-width:1180px;margin:0 auto;padding:0 24px;box-sizing:border-box}
 /* Astra zet in de page-builder-indeling max-width:none op kinderen van blokken in de inhoud; deze regel wint daarvan */
 :root body .entry-content .sfp-sectie>.sfp-sectie__binnen{max-width:1180px}
-:root :is(.sfp-sectie,.sfp-held) p{margin:0}
-:root :is(.sfp-sectie,.sfp-held) p+p{margin-top:12px}
 .sfp-sectie a{text-underline-offset:3px}
 :is(.sfp-sectie,.sfp-held) :focus-visible{outline:2px solid var(--sfp-b-primair);outline-offset:2px}
 :is(.sfp-sectie,.sfp-held) :focus:not(:focus-visible){outline:none}

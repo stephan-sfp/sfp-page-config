@@ -59,7 +59,7 @@ ta_check( false !== strpos( $basis, ':root .is-style-sfp-wie{display:grid;grid-t
 ta_check( false !== strpos( $basis, '.is-style-sfp-wie>:is(img,picture){grid-row:1/span 2}' ), 'wie: portret ook in picture' );
 ta_check( false !== strpos( $basis, '.is-style-sfp-wie br{display:none}' ), 'wie: rol onder de naam' );
 ta_check( false === strpos( $basis0, 'is-style-sfp-wie' ), 'wie: niet meer in basis.css' );
-ta_check( false !== strpos( $php, "array_unshift( \$bestanden, 'basis', 'wie' );" ), 'wie: laadt altijd met basis' );
+ta_check( false !== strpos( $php, "array_unshift( \$bestanden, 'ruimte', 'basis', 'wie' );" ), 'wie: laadt altijd met basis' );
 ta_check( false !== strpos( $basis, '.sfp-kolommen--boeking .is-style-sfp-wie span{font-size:inherit}' ), 'wie: boekingskolom houdt 13 px' );
 
 echo "tabs-anker: $ok goed, $fout fout\n";

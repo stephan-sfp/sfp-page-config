@@ -4,6 +4,17 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.95.0] - 2026-12-17
+
+Ruimte tussen de blokken in een sectie (besluit Stephan 17-12-2026, keuze: gericht).
+
+### Gerepareerd
+- Sectie: een blok zonder eigen afstand, zoals een groep of een zoekveld, staat 24 px onder het blok ervoor. Op de 404 van SFP, DPS, DGA, CVD en DST plakte de groep met zoekveld en links tegen de kernzin (0 px).
+- Pijllink in een groep met een eigen blokafstand: de afstand van de groep geldt weer. De algemene regel voor alinea's in een sectie zette die op 0 px (eerste link) en 12 px (de rest).
+
+### Gewijzigd
+- Label, kop, kernzin en alinea's houden hun ritme (0, 16 en 12 px), net als blokken met een eigen afstand. Afstandblokken krijgen geen extra ruimte. Gemeten op 147 pagina's van de acht sites: alleen de vijf 404's veranderen.
+
 ## [3.94.0] - 2026-12-17
 
 Alle knoppen van de plugin staan op één regel (besluit Stephan 16-12-2026, keuze 17-12-2026: optie A voor alle knoppen).
