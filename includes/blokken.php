@@ -1142,11 +1142,15 @@ add_action( 'wp_footer', 'sfp_page_config_blokken_js', 20 );
  * leesbaar.
  */
 function sfp_page_config_blokken_js() {
-    if ( ! sfp_page_config_blokken_js_nodig() ) {
+    // Sinds 3.94.0 draait het deel "één regel" op elke pagina met bouwstenen
+    // van de plugin; tabs en ankers alleen waar een blok erom vraagt.
+    $vol = sfp_page_config_blokken_js_nodig();
+    if ( ! $vol && ! array_filter( (array) sfp_page_config_blokken_geplaatst() ) ) {
         return;
     }
-    $js = '(function(){'
-        . 'document.querySelectorAll(".sfp-tabs").forEach(function(w){var t=[].slice.call(w.querySelectorAll("[role=tab]"));if(!t.length)return;'
+    $js = '(function(){';
+    if ( $vol ) {
+        $js .= 'document.querySelectorAll(".sfp-tabs").forEach(function(w){var t=[].slice.call(w.querySelectorAll("[role=tab]"));if(!t.length)return;'
         . 'function k(x,f){t.forEach(function(y){var o=y===x;y.setAttribute("aria-selected",o?"true":"false");y.tabIndex=o?0:-1;var p=document.getElementById(y.getAttribute("aria-controls"));if(p)p.hidden=!o;});'
         // Sinds 3.92.0: kop en kernzin van de boekingskaart volgen de open tab.
         . 'var bk=w.closest(".sfp-kolommen--boeking"),h=bk&&bk.querySelector("h2[data-sfp-tabkop]"),z=bk&&bk.querySelector("p[data-sfp-tabkernzin]");if(h){var a=x.getAttribute("data-sfp-kop");h.textContent=a!==null?a:h.getAttribute("data-sfp-tabkop");}if(z){var c=x.getAttribute("data-sfp-kernzin");z.textContent=c!==null?c:z.getAttribute("data-sfp-tabkernzin");z.hidden=!z.textContent;}'
@@ -1162,13 +1166,26 @@ function sfp_page_config_blokken_js() {
         . 'var h0=location.hash.slice(1);if(o(h0,1)){window.addEventListener("load",function(){if(location.hash.slice(1)===h0)o(h0,1)})}'
         . 'window.addEventListener("hashchange",function(){o(location.hash.slice(1),1)});'
         . 'document.addEventListener("click",function(e){if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;var a=e.target.closest&&e.target.closest("a[href^=\\"#\\"]");if(!a)return;var h=a.getAttribute("href").slice(1),d=h&&g(h);if(!d)return;'
-        . 'if(p(d)){e.preventDefault();e.stopPropagation();o(h,1);if(history.replaceState)history.replaceState(null,"","#"+h);}else if(d.tagName==="DETAILS"){setTimeout(function(){o(h,0)},0)}},true);'
-        // Sinds 3.93.0: knoppen en tabs op één regel (besluit Stephan 16-12-2026).
-        // Passen de tabs niet naast elkaar, dan komen ze onder elkaar (sfp-tabs--onder).
-        // Past een knoptekst in het vervolgblok niet, dan wordt de letter kleiner, tot 12 px.
-        . 'function r1(){document.querySelectorAll(".sfp-tabs:not(.sfp-tabs--portfolio)").forEach(function(w){var l=w.querySelector(".sfp-tablijst");if(!l)return;w.classList.remove("sfp-tabs--onder");var v=l.scrollWidth>l.clientWidth+1;[].forEach.call(l.querySelectorAll("[role=tab]"),function(x){if(x.scrollWidth>x.clientWidth+1)v=true});if(v)w.classList.add("sfp-tabs--onder")});'
-        . 'document.querySelectorAll(".sfp-vervolg .wp-block-button__link").forEach(function(a){a.style.removeProperty("font-size");var c=a.clientWidth,s=a.scrollWidth;if(s>c+1){var q=getComputedStyle(a),d=parseFloat(q.paddingLeft)+parseFloat(q.paddingRight),f=parseFloat(q.fontSize);for(var n=Math.max(12,Math.min(f-.5,Math.floor(f*(c-d)/(s-d)*2)/2));n>=12;n-=.5){a.style.setProperty("font-size",n+"px","important");if(a.scrollWidth<=a.clientWidth+1)break}}})}'
+        . 'if(p(d)){e.preventDefault();e.stopPropagation();o(h,1);if(history.replaceState)history.replaceState(null,"","#"+h);}else if(d.tagName==="DETAILS"){setTimeout(function(){o(h,0)},0)}},true);';
+    }
+    // Knoppen en tabs op één regel (3.93.0 vervolg en tabs, 3.94.0 alle knoppen;
+    // besluit Stephan 16-12-2026, keuze 17-12-2026). Passen de tabs niet naast
+    // elkaar, dan komen ze onder elkaar (sfp-tabs--onder). Een knop van de
+    // plugin breekt niet af: past hij niet, dan eerst een smallere marge en
+    // minder letterafstand, daarna een kleinere letter, tot 12 px. Uitgezonderd
+    // (norm branding.md): antwoordknoppen in kennistoetsen en tooltegels.
+    $js .= 'var st=document.createElement("style");st.id="sfp-een-regel";st.textContent=".sfp-1r{white-space:nowrap!important;max-width:100%;box-sizing:border-box}.sfp-1r-krap{padding-left:16px!important;padding-right:16px!important;letter-spacing:.02em!important}.sfp-1r-meet,.sfp-1r-meet *{transition:none!important}.wp-block-button:has(>.sfp-1r),.wp-block-buttons:has(.sfp-1r),.srfm-form-container:has(.sfp-1r),.srfm-form:has(.sfp-1r),.srfm-submit-container:has(.sfp-1r),.srfm-submit-container .wp-block-button:has(.sfp-1r){min-width:0;max-width:100%}";document.head.appendChild(st);'
+        . 'var K=":is(.sfp-sectie,.sfp-held,.sfp-vervolg,.sfp-kolommen,.sfp-kv__kaart,.sfp-zt-cta) :is(.wp-block-button__link,#srfm-submit-btn),.sfp-calc-knop,.sfp-ig-knop,.sfp-zt-knop",U=".sfp-tool,.sfp-tool-maker,.sfp-tc-tool,.sfp-zt-opties,.sfp-zt-keuzes,.sfp-zt-optie";'
+        . 'function r1(){document.querySelectorAll(".sfp-tabs:not(.sfp-tabs--portfolio)").forEach(function(w){var l=w.querySelector(".sfp-tablijst");if(!l||!l.offsetWidth)return;w.classList.remove("sfp-tabs--onder");var v=l.scrollWidth>l.clientWidth+1;[].forEach.call(l.querySelectorAll("[role=tab]"),function(x){if(x.scrollWidth>x.clientWidth+1)v=true});if(v)w.classList.add("sfp-tabs--onder")});'
+        . 'var m=[];document.querySelectorAll(K).forEach(function(a){if(a.closest(U))return;a.classList.add("sfp-1r","sfp-1r-meet");a.classList.remove("sfp-1r-krap");a.style.removeProperty("font-size");if(a.offsetWidth)m.push(a)});'
+        . 'function pa(a){return a.scrollWidth<=a.clientWidth+1}'
+        . 'm.forEach(function(a){if(pa(a))return;a.classList.add("sfp-1r-krap");if(pa(a))return;var c=a.clientWidth,s=a.scrollWidth,q=getComputedStyle(a),d=parseFloat(q.paddingLeft)+parseFloat(q.paddingRight),f=parseFloat(q.fontSize);for(var n=Math.max(12,Math.min(f-.5,Math.floor(f*(c-d)/(s-d)*2)/2));n>=12;n-=.5){a.style.setProperty("font-size",n+"px","important");if(pa(a))break}});'
+        . 'm.forEach(function(a){a.offsetWidth;a.classList.remove("sfp-1r-meet")})}'
         . 'var r2=0;function r3(){cancelAnimationFrame(r2);r2=requestAnimationFrame(r1)}r1();window.addEventListener("resize",r3);window.addEventListener("load",r3);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(r3);'
+        // Een knop in een tab of uitklapper die pas later zichtbaar wordt.
+        . 'document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[role=tab]"))r3()});document.addEventListener("toggle",r3,true);'
+        // Formulieren die later op de pagina komen (SureForms laadt soms pas na het laden).
+        . 'if(window.MutationObserver)new MutationObserver(function(l){for(var i=0;i<l.length;i++)for(var j=0;j<l[i].addedNodes.length;j++){var x=l[i].addedNodes[j];if(x.nodeType===1&&(x.matches(K)||x.querySelector(K))){r3();return}}}).observe(document.body,{childList:true,subtree:true});'
         . '})();';
     echo '<script id="sfp-blokken-js" nowprocket>' . $js . "</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- vaste JS uit dit bestand.
 }

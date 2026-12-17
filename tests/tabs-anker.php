@@ -32,8 +32,9 @@ ta_check( false !== strpos( $php, "sanitize_title( sfp_page_config_blok_attr( \$
 
 // Script: openen, in beeld brengen, alle wegen.
 $a  = strpos( $php, "\$js = '(function(){'" );
-$b  = strpos( $php, "})();';", $a ) + 8;
+$b  = strpos( $php, "echo '<script id=\"sfp-blokken-js\"", $a );
 $js_site = '';
+$vol     = true; // Sinds 3.94.0 staat het tabdeel achter $vol.
 eval( substr( $php, $a, $b - $a ) ); // phpcs:ignore -- vaste code uit dit project.
 $js_site = $js;
 ta_check( false !== strpos( $js_site, 'closest("[role=tabpanel]")' ), 'script: anker binnen een tab' );

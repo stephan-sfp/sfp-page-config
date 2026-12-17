@@ -4,6 +4,15 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.94.0] - 2026-12-17
+
+Alle knoppen van de plugin staan op één regel (besluit Stephan 16-12-2026, keuze 17-12-2026: optie A voor alle knoppen).
+
+### Gewijzigd
+- Knoppen in held, secties, kolommen, kaarten, vervolg, de calculator, infographics en de zelftest breken niet meer af, ook de verzendknop van SureForms binnen deze blokken. Past een knop niet, dan krijgt hij eerst een smallere marge en minder letterafstand, en daarna een kleinere letter, tot minimaal 12 px. Knoppen die wel passen zien er hetzelfde uit als eerst.
+- Uitgezonderd, volgens de norm in branding.md: antwoordknoppen in kennistoetsen en de tooltegels.
+- Het script voor één regel draait op elke pagina met blokken van de plugin, ook zonder tabs of vervolg. Knoppen in een tab of uitklapper worden opnieuw gemeten zodra die opengaat.
+
 ## [3.93.0] - 2026-12-17
 
 Knoppen en tabs staan op elke breedte op één regel (besluit Stephan 16-12-2026, keuze 17-12-2026).
