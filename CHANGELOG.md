@@ -4,6 +4,21 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.96.0] - 2026-12-19
+
+Held: het langste woord van de titel past altijd op één regel, en alinea's staan onder elkaar (besluit Stephan 19-12-2026). Plus drie kleine punten uit het register.
+
+### Gerepareerd
+- Held, alle vormen: een lang woord in de H1 breekt niet meer af en steekt niet meer buiten de kolom. Gemeten op 58 pagina's met een held: "professionals" brak af op SwS home en /presentation-coaching/ (360 px en vanaf circa 1460 px), "presentation" op SwS /last-minute-presentation/ (981 tot 1024 px), "emergência" op FL /kit-de-emergencia/ (981 px); op DPS /incompany/cursus-online-presenteren/ (vanaf 1250 px) en DGA /incompany/ (360 px) stak de H1 uit.
+- Held: meer dan één alinea staat onder elkaar, met 12 px ertussen. Elke alinea kreeg dezelfde plek in het raster en viel over de vorige heen (held recht, breed, foto en gesplitst).
+- Stappen: onder 981 px geen lijn meer boven de eerste stap; die stond als losse streep onder de intro (besluit Stephan 17-11-2026). De lijnen boven stap 2 en verder blijven; vanaf 981 px en in de uitkomstenlijst verandert niets.
+- Kaarten "Andere tools", "Meer in ..." en verwante begrippen: titel en tekst blijven binnen de kaart. Gemeten op tools en begrippen van SFP, DPS, DGA en CVD: tot 177 px buiten de kaart, op SFP op elke breedte.
+
+### Gewijzigd
+- Held recht en breed: vanaf 1251 px wordt de tekstkolom niet meer smaller naarmate het venster breder wordt (was 516 px bij 1251 en 464 bij 2560; nu overal 516 px).
+- De H1 krimpt in elke held en op elke breedte tot het langste woord past, in stappen van een halve pixel (was: alleen held wit, tot 700 px). De ondergrens gaat van 20 naar 16 px: een woord van twintig letters paste op 360 px anders nog niet.
+- Verwante kaarten: het aantal kolommen volgt de breedte van het blok (was altijd drie, ook in een smal blok); een te lang woord in de titel breekt af met een afbreekstreepje.
+
 ## [3.95.0] - 2026-12-17
 
 Ruimte tussen de blokken in een sectie (besluit Stephan 17-12-2026, keuze: gericht).

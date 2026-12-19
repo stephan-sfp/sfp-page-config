@@ -817,6 +817,9 @@ add_action( 'wp_footer', 'sfp_page_config_nlvorm_kap_script', 21 );
  * bovenrand van de foto. Gemeten met het kopfont zelf (canvas measureText),
  * dus per site goed, ook als het kopfont wisselt. Zonder script staat de H1
  * gewoon iets lager.
+ *
+ * Hetzelfde script laat de H1 van elke held krimpen tot het langste woord
+ * past (3.96.0); sfp_page_config_render_held() markeert daarvoor elke held.
  */
 function sfp_page_config_nlvorm_kap_script() {
     if ( ! sfp_page_config_nlvorm_kap_nodig() ) {
@@ -830,13 +833,18 @@ function sfp_page_config_nlvorm_kap_script() {
         // padding, de halve regelafstand (ten opzichte van de hoogte van het
         // font, niet van de lettergrootte) en de ruimte boven de hoofdletter.
         . 'var p=parseFloat(s.paddingTop)||0;h.style.setProperty("--sfp-kapcorrectie",(p+(l-(a+d))/2+(a-b)).toFixed(2)+"px");});}'
-        // Telefoon (3.31.0, C7): de H1 krimpt in stappen van 0,5 px tot het
-        // langste woord in zijn vak past, minimaal 20 px; vóór de kapcorrectie.
+        // De H1 krimpt in stappen van 0,5 px tot het langste woord in zijn
+        // vak past, minimaal 16 px (was 20 tot 3.96.0: een woord van twintig
+        // letters paste op 360 px dan nog niet); vóór de kapcorrectie. Sinds 3.31.0 op de
+        // telefoon in de held wit; sinds 3.96.0 (besluit Stephan 19-12-2026)
+        // in elke held en op elke breedte. Een woord breekt daarbij niet
+        // meer af: het script zet de afbreekregel van de site uit, zodat het
+        // woord zonder script wel leesbaar blijft.
         // Sinds 3.31.4 met voorrang (important): de maat uit Extra CSS (h1-xl)
         // heeft zelf voorrang, en won tot nu van de verkleining.
-        . 'function p(){document.querySelectorAll(".sfp-held--wit h1").forEach(function(h){h.style.removeProperty("font-size");if(innerWidth>700)return;'
-        . 'var f=parseFloat(getComputedStyle(h).fontSize);function b(){var r=h.getBoundingClientRect(),g=document.createRange();g.selectNodeContents(h);var q=g.getClientRects();for(var i=0;i<q.length;i++){if(q[i].right>r.right+0.5)return true;}return false;}'
-        . 'while(b()&&f>20){f-=0.5;h.style.setProperty("font-size",f+"px","important");}});}'
+        . 'function p(){document.querySelectorAll(".sfp-held h1").forEach(function(h){h.style.removeProperty("font-size");h.style.setProperty("overflow-wrap","normal","important");'
+        . 'var s=getComputedStyle(h),f=parseFloat(s.fontSize);function b(){var m=h.getBoundingClientRect().right-(parseFloat(getComputedStyle(h).paddingRight)||0),g=document.createRange();g.selectNodeContents(h);var q=g.getClientRects();for(var i=0;i<q.length;i++){if(q[i].right>m+0.5)return true;}return false;}'
+        . 'while(b()&&f>16){f-=0.5;h.style.setProperty("font-size",f+"px","important");}});}'
         . 'function a(){p();k();}'
         . 'if(document.fonts&&document.fonts.ready){document.fonts.ready.then(a);}else{a();}'
         . 'var t;window.addEventListener("resize",function(){clearTimeout(t);t=setTimeout(a,150);});})();';

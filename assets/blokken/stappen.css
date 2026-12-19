@@ -9,3 +9,6 @@
 
 /* 3.59.0: geen streep onder de laatste uitkomst (de vorm zelf staat in nlvorm-inhoud.css) */
 :root .sfp-uitkomsten>.sfp-stap:last-child{border-bottom:0}
+
+/* 3.96.0 (besluit Stephan 17-11-2026): onder 981 px staan de stappen onder elkaar; de lijn boven stap 1 stond dan als losse streep onder de intro. Stap 2 en verder houden hun lijn; de uitkomstenlijst heeft eigen lijnen. */
+@media (max-width:980px){:root .sfp-stappen:not(.sfp-uitkomsten)>.sfp-stap:first-child{border-top:0;padding-top:0}}

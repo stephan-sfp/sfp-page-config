@@ -13,7 +13,7 @@
 :root .sfp-held.sfp-held--foto>.sfp-held__achter.sfp-held__achter{position:absolute;inset:0;margin:0;z-index:0;width:auto;max-width:none}
 :root .sfp-held--foto>.sfp-held__achter img{width:100%;height:100%;object-fit:cover;object-position:var(--sfp-held-focus,68% 40%);display:block;border-radius:0}
 :root .sfp-held--foto::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,color-mix(in srgb,var(--sfp-b-primair) 94%,transparent) 0,color-mix(in srgb,var(--sfp-b-primair) 82%,transparent) 36%,color-mix(in srgb,var(--sfp-b-primair) 20%,transparent) 62%,transparent 78%)}
-:root .sfp-held--foto>.sfp-held__binnen{position:relative;z-index:2;grid-template-columns:minmax(0,580px);grid-template-areas:"kop""intro""knoppen""bewijs";padding:64px 24px}
+:root .sfp-held--foto>.sfp-held__binnen{position:relative;z-index:2;grid-template-columns:minmax(0,580px);grid-template-areas:"kop""intro""intro2""intro3""intro4""intro5""intro6""knoppen""bewijs";padding:64px 24px}
 /* Sinds 3.54.0: de H1 vult de tekstkolom (580 px); de 46vw-grens uit held.css (held met foto in de kolom) geldt hier niet. Regels in evenwicht. */
 :root .sfp-held.sfp-held--foto .sfp-held__binnen>h1{max-width:none;text-wrap:balance}
 :root .sfp-held--foto .sfp-held__binnen>p:not(.sfp-held__bewijs){display:block;grid-area:intro;max-width:30em;margin:14px 0 0;opacity:1;color:var(--sfp-b-wit)}
@@ -37,7 +37,7 @@
   :root .sfp-held--foto{min-height:85svh;align-items:flex-end}
   :root .sfp-held--foto>.sfp-held__achter img{object-position:var(--sfp-held-focus-m,60% 20%)}
   :root .sfp-held--foto::after{background:linear-gradient(0deg,color-mix(in srgb,var(--sfp-b-primair) 96%,transparent) 0,color-mix(in srgb,var(--sfp-b-primair) 86%,transparent) 42%,color-mix(in srgb,var(--sfp-b-primair) 30%,transparent) 66%,transparent 82%)}
-  :root .sfp-held--foto>.sfp-held__binnen{padding:0 16px 32px;grid-template-columns:minmax(0,1fr);grid-template-areas:"kop""intro""bewijs""knoppen"}
+  :root .sfp-held--foto>.sfp-held__binnen{padding:0 16px 32px;grid-template-columns:minmax(0,1fr);grid-template-areas:"kop""intro""intro2""intro3""intro4""intro5""intro6""bewijs""knoppen"}
   :root .sfp-held--foto .sfp-held__binnen>p:not(.sfp-held__bewijs){font-size:17px}
   /* H7: bewijsregel 22 px onder de kernzin, knoppen 26 px eronder, 22 px tussen knop en tekstlink */
   :root .sfp-held--foto .sfp-held__binnen>p.sfp-held__bewijs{margin-top:22px;row-gap:14px}
