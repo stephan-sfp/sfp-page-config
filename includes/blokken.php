@@ -1261,6 +1261,11 @@ function sfp_page_config_render_sectie( $attrs, $content ) {
  */
 function sfp_page_config_render_held( $attrs, $content, $blok = null ) {
     $variant = sfp_page_config_blok_kies( sfp_page_config_blok_attr( $attrs, 'variant', 'recht' ), array( 'recht', 'breed', 'wit', 'foto', 'gesplitst' ) );
+    // Elke held (3.96.0): het script dat de H1 laat krimpen tot het langste
+    // woord past (includes/nlvorm.php).
+    if ( function_exists( 'sfp_page_config_nlvorm_kap_nodig' ) ) {
+        sfp_page_config_nlvorm_kap_nodig( true );
+    }
     // Held foto (3.34.0, home): tekst op de foto, aparte foto voor de telefoon.
     if ( 'foto' === $variant && function_exists( 'sfp_page_config_nlvorm_held_foto' ) ) {
         return sfp_page_config_blokken_css_vangnet( 'sfp/held' ) . sfp_page_config_blokken_css_vangnet_bestand( 'nlvorm-held' ) . sfp_page_config_blokken_css_vangnet_bestand( 'nlvorm-home' )

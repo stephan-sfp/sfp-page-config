@@ -8,7 +8,7 @@ Per blok: instellingen in het zijpaneel, wanneer, hoe, wat je niet doet.
 
 **Sectie** (`sfp/sectie`). Band over de volle breedte. Instelling: Achtergrond Wit of Tint; Link naar dit blok (anker kopiëren). Wanneer: elk deel van een pagina is één sectie; wit en tint afwisselen. Niet: secties in secties; geen anker typen, de plugin maakt hem uit de kop.
 
-**Held** (`sfp/held`). Bovenkant van een pagina: titel, intro, beeld en knoppen typ je in het blok. Instelling: Beeld "Tekst naast beeld" of "Beeld over de volle breedte". Op telefoon valt de intro weg. Een blok Tool in de tweede kolom maakt een tool-held (SwS /last-minute-presentation/). Niet: een H1 toevoegen; de titel in de held is de H1.
+**Held** (`sfp/held`). Bovenkant van een pagina: titel, intro, beeld en knoppen typ je in het blok. Instelling: Beeld "Tekst naast beeld" of "Beeld over de volle breedte". Op telefoon valt de intro weg. Meer dan één alinea staat onder elkaar. Past het langste woord van de titel niet op een regel, dan wordt de titel vanzelf kleiner (tot minimaal 16 px); een woord breekt niet af. Een blok Tool in de tweede kolom maakt een tool-held (SwS /last-minute-presentation/). Niet: een H1 toevoegen; de titel in de held is de H1.
 
 **Kolommen** (`sfp/kolommen`) met **Kolom**. Indeling: Twee gelijk, Drie gelijk, Tekst en beeld, Tekst en boek, Tekst en boekkaart (de boeking, zie 09), Breed en smal. Verticale uitlijning: Zoals de indeling, Boven, Midden, Onder, Even hoog. Op telefoon onder elkaar. Kolom heeft de stijl **Wachtlijst** (veld en knop op één regel) voor een SureForms-wachtlijstformulier. Niet: core/columns gebruiken.
 
