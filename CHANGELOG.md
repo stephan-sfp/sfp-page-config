@@ -4,6 +4,12 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.96.1-beta.2] - 2026-12-27
+
+### Gerepareerd
+
+- Herstel voor SwS de code van 3.96.0 vanwege de overlap tussen de transparante Astra-header en de paginatitel in de eerste proefversie.
+
 ## [3.96.0] - 2026-12-19
 
 Held: het langste woord van de titel past altijd op één regel, en alinea's staan onder elkaar (besluit Stephan 19-12-2026). Plus drie kleine punten uit het register.
