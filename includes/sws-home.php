@@ -20,7 +20,7 @@ function sfp_page_config_sws_assets() {
         return;
     }
     $pad = SFP_PAGE_CONFIG_URL . 'assets/blokken/sws-';
-    wp_enqueue_style( 'sfp-sws', $pad . $pagina . '.css', array(), SFP_PAGE_CONFIG_VERSION );
+    wp_enqueue_style( 'sfp-sws', SFP_PAGE_CONFIG_URL . 'assets/sws-' . $pagina . '.css', array(), SFP_PAGE_CONFIG_VERSION );
     wp_enqueue_script( 'sfp-sws', $pad . $pagina . '.js', array(), SFP_PAGE_CONFIG_VERSION, true );
     if ( 'home' === $pagina ) {
         wp_localize_script(
