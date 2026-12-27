@@ -4,6 +4,13 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.96.1-beta.7] - 2026-12-27
+
+### Gerepareerd
+
+- Op de SwS-homepage staan de bel- en maillink samen onder beide contacttabbladen. De witte kaart en de kolom met de foto lijnen boven en onder uit op desktop.
+- Bij een volgende stap en bij teruggaan in de boekingskalender blijft de stapkop met toetsenbordfocus zichtbaar onder het vaste menu. De kalender kan nog steeds laden zonder dat de pagina verspringt.
+
 ## [3.96.1-beta.6] - 2026-12-27
 
 ### Gerepareerd
