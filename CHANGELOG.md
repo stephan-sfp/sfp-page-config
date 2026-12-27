@@ -4,6 +4,14 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.96.1-beta.5] - 2026-12-27
+
+### Gerepareerd
+
+- De SwS-homepage toont meer logo’s op brede schermen en kleinere pijlen zonder knoprand. De kop boven de drie situaties gebruikt de volle breedte en de toelichtingen blijven zichtbaar.
+- De uitgelichte review is compacter. De drie principes hebben groene lijnen en onder de biografie staat weer ruimte voor de overgang naar het boek.
+- De footer van de SwS-homepage groepeert de links en contacticonen overzichtelijk op mobiel en desktop.
+
 ## [3.96.1-beta.4] - 2026-12-27
 
 ### Gerepareerd
