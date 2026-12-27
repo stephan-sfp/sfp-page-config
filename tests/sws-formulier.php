@@ -5,10 +5,10 @@ if ( 'cli' !== PHP_SAPI || defined( 'ABSPATH' ) ) {
 }
 define( 'ABSPATH', __DIR__ . '/' );
 function add_filter( $hook, $callback, $priority, $args ) {
-    if ( 'render_block_srfm/form' !== $hook || 2 !== $args || $priority < 20 ) {
+    if ( ! in_array( $hook, array( 'render_block_srfm/form', 'render_block_sfp/sectie' ), true ) || 2 !== $args || $priority < 20 ) {
         throw new RuntimeException( 'Onverwachte blokhook.' );
     }
-    $GLOBALS['sfp_test_filter'] = $callback;
+    $GLOBALS['sfp_test_filters'][ $hook ] = $callback;
 }
 function wp_is_json_request() {
     return $GLOBALS['sfp_test_json'];
@@ -31,6 +31,7 @@ function sfp_test_eis( $ok, $bericht ) {
     }
 }
 require dirname( __DIR__ ) . '/includes/sws-formulier.php';
+$sfp_test_filter = $sfp_test_filters['render_block_srfm/form'];
 $sfp_test_json   = false;
 $sfp_test_pagina = 'home';
 $blok            = array( 'attrs' => array( 'id' => 441 ) );
@@ -67,4 +68,59 @@ sfp_test_eis( $bron === $sfp_test_filter( $bron, $blok ), 'Andere pagina' );
 $sfp_test_pagina = 'home';
 $sfp_test_json   = true;
 sfp_test_eis( $bron === $sfp_test_filter( $bron, $blok ), 'REST' );
-echo "OK: vijf gekoppelde veldnamen, knop, telefoon, afbakening en behoud van SureForms\n";
+
+/**
+ * Controleer de echte volgorde van de geneste blokken, inclusief de tweede render.
+ *
+ * @param callable $filter    Uitvoerfilter van de sectie.
+ * @param string   $formulier SureForms na toepassing van het formulierfilter.
+ */
+function sfp_test_sws_contactregel( $filter, $formulier ) {
+    $blok     = array( 'attrs' => array( 'anker' => 'discovery-call' ) );
+    $begin    = '<section class="sfp-sectie" id="discovery-call"><div class="sfp-sectie__binnen">'
+        . '<div class="sfp-kolommen sfp-kolommen--boeking"><div class="sfp-kolom">Foto</div><div class="sfp-kolom">'
+        . '<div class="sfp-tabs wp-block-sfp-tabs"><div class="sfp-tablijst" role="tablist">Keuze</div>'
+        . '<div class="sfp-tabpaneel" role="tabpanel" id="sfp-tab-4">[latepoint_book_form selected_service="1"]</div>'
+        . '<div class="sfp-tabpaneel" role="tabpanel" id="sfp-tab-5" hidden>';
+    $einde    = "\n</div></div>\n</div>\n</div>\n";
+    $los      = '<p class="is-style-sfp-mailregel wp-block-paragraph">Prefer email? Write to <a href="mailto:test@example.org">test@example.org</a>.</p>';
+    $slot     = "\n</div></section>";
+    $inhoud   = str_replace( 'mailto:test@example.org', 'mailto:test&#064;example.org', $formulier );
+    $regel    = substr( $inhoud, strpos( $inhoud, '<p class="sfp-form-fallback">' ) );
+    $bron     = $begin . $inhoud . $einde . $los . $slot;
+    $verwacht = $begin . str_replace( $regel, '', $inhoud ) . "\n</div>" . $regel . "</div>\n</div>\n</div>\n" . $slot;
+    $uit      = $filter( $bron, $blok );
+    sfp_test_eis( $verwacht === $uit, 'De gedeelde regel hoort direct na het tweede paneel.' );
+    sfp_test_eis( $uit === $filter( $uit, $blok ), 'Al verplaatste regel of gecachte HTML.' );
+    sfp_test_eis( $uit === $filter( $bron, $blok ), 'Tweede render van de sectie.' );
+    sfp_test_eis( $uit === $filter( str_replace( $los, '', $bron ), $blok ), 'Geen losse mailregel.' );
+    sfp_test_eis( $bron === $filter( $bron, array() ), 'Ander sectieanker.' );
+
+    $agenda = str_replace( '[latepoint_book_form selected_service="1"]', '<div class="latepoint-w"></div>', $bron );
+    sfp_test_eis( str_contains( $filter( $agenda, $blok ), '</div>' . $regel . '</div>' ), 'Al gerenderde agenda.' );
+    $ander = str_replace( 'mailto:test@example.org', 'mailto:ander@example.org', $bron );
+    sfp_test_eis( str_contains( $filter( $ander, $blok ), 'mailto:ander@example.org' ), 'Ander mailadres behouden.' );
+
+    $gevallen = array(
+        str_replace( $regel, '', $bron ),
+        str_replace( $regel, $regel . $regel, $bron ),
+        str_replace( 'tel:+31', 'tel:0', $bron ),
+        str_replace( 'id="srfm-form-441"', 'id="srfm-form-442"', $bron ),
+        str_replace( 'latepoint', 'anders', $bron ),
+        str_replace( 'id="discovery-call"', 'id="anders"', $bron ),
+        str_replace( $einde, '</div></div>', $bron ),
+    );
+    foreach ( $gevallen as $afwijkend ) {
+        sfp_test_eis( $afwijkend === $filter( $afwijkend, $blok ), 'Onvolledige kaart of afwijkende uitvoer.' );
+    }
+
+    $GLOBALS['sfp_test_json'] = true;
+    sfp_test_eis( $bron === $filter( $bron, $blok ), 'Sectie bij REST.' );
+    $GLOBALS['sfp_test_json']   = false;
+    $GLOBALS['sfp_test_pagina'] = 'compare';
+    sfp_test_eis( $bron === $filter( $bron, $blok ), 'Sectie op andere pagina.' );
+}
+
+$sfp_test_json = false;
+sfp_test_sws_contactregel( $sfp_test_filters['render_block_sfp/sectie'], $na );
+echo "OK: SureForms-velden en knop, gedeelde contactregel na beide panelen, afbakening en herhaling\n";

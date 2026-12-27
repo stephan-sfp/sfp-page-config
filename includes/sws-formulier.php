@@ -81,3 +81,48 @@ function sfp_page_config_sws_formulier( $html, $blok ) {
     ) ?? $html;
 }
 add_filter( 'render_block_srfm/form', 'sfp_page_config_sws_formulier', 30, 2 );
+
+/**
+ * Verplaats de bestaande contactregel naar de onderkant van de boekingskaart.
+ *
+ * Tabs rendert zijn kinderen opnieuw. Gebruik daarom alleen de uiteindelijke
+ * sectie, zonder tussentijdse opslag of hergeneratie van de afgeschermde mail.
+ *
+ * @param string $html Gerenderde sectie met beide panelen en de losse mailregel.
+ * @param array  $blok Geparseerd sectieblok.
+ * @return string
+ */
+function sfp_page_config_sws_contactregel( $html, $blok ) {
+    if ( 'discovery-call' !== ( $blok['attrs']['anker'] ?? '' ) || wp_is_json_request() || 'home' !== sfp_page_config_sws_pagina() ) {
+        return $html;
+    }
+
+    $paneel  = '<div class="sfp-tabpaneel" role="tabpanel"';
+    $panelen = explode( $paneel, $html );
+    if ( 3 !== count( $panelen ) || ! str_contains( $panelen[0], 'id="discovery-call"' )
+        || ! preg_match( '~<div [^>]*class="sfp-tabs(?: [^"]*)?"~', $panelen[0] )
+        || ! str_contains( $panelen[1], 'latepoint' ) || ! str_contains( $panelen[2], 'id="srfm-form-441"' )
+        || 1 !== substr_count( $html, '<p class="sfp-form-fallback">' ) ) {
+        return $html;
+    }
+
+    // Verwacht na de contactregel de sluitingen van paneel, tabs, kolom en kolommen.
+    // Laat bij een afwijkende opbouw de originele sectie volledig intact.
+    $patroon = '~(?<regel><p class="sfp-form-fallback">[^<]*<a href="tel:\+[1-9][0-9]{6,14}">[^<]+</a>'
+        . '[^<]*<a href="mailto:(?<mail>[^"]+)">[^<]+</a>[^<]*</p>)'
+        . '(?<paneel>\s*</div>)(?<kolommen>(?:\s*</div>){3}\s*)'
+        . '(?<los><p class="(?:wp-block-paragraph )?is-style-sfp-mailregel(?: wp-block-paragraph)?">[^<]*'
+        . '<a href="mailto:(?<adres>[^"]+)">[^<]+</a>[^<]*</p>)?(?=\s*</div>\s*</section>)~';
+    if ( ! preg_match( $patroon, $panelen[2], $delen ) ) {
+        return $html;
+    }
+
+    $los = $delen['los'] ?? '';
+    if ( '' !== $los && html_entity_decode( $delen['mail'], ENT_QUOTES | ENT_HTML5, 'UTF-8' ) === html_entity_decode( $delen['adres'], ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) {
+        $los = '';
+    }
+    $nieuw      = $delen['paneel'] . $delen['regel'] . $delen['kolommen'] . $los;
+    $panelen[2] = str_replace( $delen[0], $nieuw, $panelen[2] );
+    return implode( $paneel, $panelen );
+}
+add_filter( 'render_block_sfp/sectie', 'sfp_page_config_sws_contactregel', 30, 2 );

@@ -50,3 +50,90 @@ for ( const opts of [ { markup: true }, { more: '' }, { text: '' }, { coach: fal
     assert.equal( page( opts ).details.toggle, undefined );
 }
 console.log( 'OK: coachfoto 362, wisseltekst en toegankelijke naam' );
+
+// LatePoint laadt na de pagina en wisselt de inhoud vóór het einde van de overgang.
+function calendar() {
+    const frames = new Map();
+    const header = {
+        bottom: 77, visibility: 'visible', position: 'fixed',
+        getBoundingClientRect() { return { top: 0, bottom: this.bottom, height: this.bottom }; },
+        addEventListener( name, cb ) { this[name] = cb; },
+    };
+    const title = {
+        setAttribute( name, value ) { this[name] = value; },
+        focus( options ) {
+            assert.equal( options.preventScroll, true );
+            document.activeElement = this;
+            panel.focusin();
+        },
+        getClientRects() { return [ this.getBoundingClientRect() ]; },
+        getBoundingClientRect() { return { top: 1200 - window.scrollY }; },
+    };
+    const form = {
+        classList: [],
+        querySelector: q => q === '.latepoint-heading-w .os-heading-text' ? title : null,
+    };
+    const panel = {
+        hidden: false,
+        contains: node => node === title,
+        addEventListener( name, cb ) { this[name] = cb; },
+        querySelector: q => q === '.latepoint-booking-form-element' ? form : null,
+    };
+    const document = {
+        readyState: 'complete',
+        activeElement: null,
+        querySelector: q => q.startsWith( '#post-377 #discovery-call .sfp-tabpaneel' ) ? panel : null,
+        querySelectorAll: () => [ header, { visibility: 'hidden', position: 'fixed', addEventListener() {} } ],
+    };
+    let mutation, resize;
+    const window = {
+        innerHeight: 844, scrollY: 210,
+        getComputedStyle: el => el,
+        requestAnimationFrame( callback ) { frames.set( callback, callback ); return callback; },
+        cancelAnimationFrame( id ) { frames.delete( id ); },
+        scrollBy( { top } ) { this.scrollY += top; },
+        scrollTo( { top, behavior } ) { assert.equal( behavior, 'instant' ); this.scrollY = top; },
+        ResizeObserver: class {
+            constructor( cb ) { resize = cb; }
+            observe() {}
+        },
+    };
+    class MutationObserver {
+        constructor( cb ) { mutation = cb; }
+        observe( target, opts ) {
+            assert.equal( target, panel );
+            assert.ok( opts.subtree && opts.childList && opts.attributeFilter.includes( 'class' ) );
+        }
+    }
+    function step( code, status ) {
+        form.classList = [ 'latepoint-booking-form-element', 'current-step-' + code, status ];
+        form.classList.contains = form.classList.includes;
+        mutation();
+        for ( const cb of frames.values() ) { frames.delete( cb ); cb(); }
+    }
+    vm.runInNewContext( script, { document, window, MutationObserver } );
+    step( 'booking__datepicker', 'step-content-loaded' );
+    step( 'customer', 'step-content-loading' );
+    assert.equal( window.scrollY, 210 );
+    assert.equal( document.activeElement, null );
+    step( 'customer', 'step-content-loaded' );
+    assert.equal( title.tabindex, '-1' );
+    assert.equal( document.activeElement, title );
+    assert.equal( title.getBoundingClientRect().top, 93 );
+    header.bottom = 102;
+    resize();
+    assert.equal( title.getBoundingClientRect().top, 118 );
+    window.scrollY = 1084;
+    header.bottom = 83;
+    step( 'booking__datepicker', 'step-content-loaded' );
+    assert.equal( title.getBoundingClientRect().top, 99 );
+    document.activeElement = null;
+    window.scrollY = 501;
+    step( 'booking__datepicker', 'step-content-loaded' );
+    panel.hidden = true;
+    step( 'customer', 'step-content-loaded' );
+    assert.equal( window.scrollY, 501 );
+    assert.equal( document.activeElement, null );
+}
+calendar();
+console.log( 'OK: uitgesteld laden, stap en terug, kopfocus bij andere balkhoogte en verborgen paneel' );
