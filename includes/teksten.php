@@ -276,6 +276,13 @@ function sfp_page_config_teksten_register() {
             'pt'    => 'Aluno, Aluna, Participante, Anônimo',
         ),
 
+        'reviews_volledig' => array(
+            'groep' => 'Reviews',
+            'label' => 'Volledige review openen',
+            'nl'    => 'Lees de hele review',
+            'en'    => 'Read full review',
+            'pt'    => 'Ler avaliação completa',
+        ),
         'reviews_minder'              => array(
             'groep' => 'Reviews',
             'label' => 'Lange review sluiten',

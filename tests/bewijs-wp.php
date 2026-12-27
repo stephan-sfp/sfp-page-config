@@ -105,7 +105,7 @@ $same( array( $b, $a ), sfp_page_config_logostrook_ids( array( $b, (string) $a, 
 
 $html = sfp_page_config_render_logostrook( array( 'logos' => array( $b, $a ) ) );
 $bevat( $html, 'class="sfp-logostrook__label">' . esc_html( sfp_page_config_tekst( 'logostrook_label' ) ) . '<', 'Leeg label: standaardtekst' );
-$bevat( $html, '<ul class="sfp-logostrook__logos" role="list">', 'Logo\'s als lijst' );
+$bevat( $html, '<ul class="sfp-logostrook__logos" role="list"', 'Logo\'s als lijst' );
 $same( 2, substr_count( $html, '<img ' ), 'Twee logo\'s' );
 $waar( strpos( $html, 'proef-klant-b logo' ) < strpos( $html, 'proef-klant-a logo' ), 'Logo\'s in de gekozen volgorde' );
 $bevat( $html, 'alt="proef-klant-a logo"', 'Alt-tekst uit de mediabibliotheek' );
@@ -227,6 +227,11 @@ if ( sfp_page_config_reviews_actief() ) {
     $bevat( $html, '>' . esc_html( sfp_page_config_tekst( 'reviews_lees_verder' ) ) . '</button>', 'Review: knoptekst uit de teksten' );
     $bevat( $html, ' hidden>', 'Review: knop verborgen tot het script meet' );
     $same( true, sfp_page_config_review_kaart_js_nodig(), 'Review: script nodig' );
+    $citaat = sfp_page_config_render_review_kaart( array( 'review' => $petra['id'], 'fragment' => 'Tweede regel.' ) );
+    $bevat( $citaat, 'class="sfp-citaat" hidden>Tweede regel.', 'Letterlijk citaat' );
+    $same( 1, substr_count( $citaat, 'Eerste regel.' ), 'Volledige tekst eenmaal' );
+    $fout = sfp_page_config_render_review_kaart( array( 'review' => $petra['id'], 'fragment' => 'Verzonnen' ) );
+    $same( false, str_contains( $fout, 'sfp-citaat' ), 'Onjuist citaat geweigerd' );
     $tweede = sfp_page_config_render_review_kaart( array( 'review' => $petra['id'] ) );
     preg_match( '/id="(sfp-review-kaart-tekst-\d+)"/', $html, $id1 );
     preg_match( '/id="(sfp-review-kaart-tekst-\d+)"/', $tweede, $id2 );
@@ -292,6 +297,11 @@ $kaart = $rend->render(
     array( 'layout' => 'grid' )
 );
 $mist( $kaart, 'sfp-review__vermelding', 'Reviewblok zonder vermelding: geen lege regel' );
+// Test de tekst onafhankelijk van de ingestelde weergavedrempel (standaard 25).
+$drempel_test = static function ( $opties ) {
+    return array_merge( (array) $opties, array( 'aantal_vanaf' => 1 ) );
+};
+add_filter( 'pre_option_sfp_reviews_options', $drempel_test );
 $same(
     sfp_page_config_tekst_f( 'reviews_basis_een', '1' ),
     $rend->samenvatting_teksten(
@@ -322,6 +332,7 @@ $bevat(
     esc_html( sfp_page_config_tekst_f( 'reviews_basis_een', '1' ) ),
     'Eén review als tekst uit Google: enkelvoud'
 );
+remove_filter( 'pre_option_sfp_reviews_options', $drempel_test );
 $rcss = (string) file_get_contents( SFP_PAGE_CONFIG_DIR . 'assets/reviews/reviews.css' );
 $same( 2, substr_count( $rcss, 'color-mix(in srgb, var(--sfp-rol-primair, currentColor) 20%, transparent)' ), 'Reviewblok: rand en lege ster primair 20% (wens 6)' );
 $mist( $rcss, '--sfp-review-border:        var(--sfp-rol-tint-2', 'Reviewblok: rand niet meer op de tint' );

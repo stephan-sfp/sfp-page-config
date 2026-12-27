@@ -1,0 +1,52 @@
+<?php
+/**
+ * SwS: alleen de vaste homepage en de bijbehorende coachingpagina.
+ */
+defined( 'ABSPATH' ) || exit;
+
+function sfp_page_config_sws_pagina() {
+    if ( is_admin() || ! is_page() || ! in_array( wp_parse_url( home_url(), PHP_URL_HOST ), array( 'speakwithsteve.com', 'www.speakwithsteve.com' ), true ) ) {
+        return '';
+    }
+    if ( is_front_page() && is_page( 377 ) ) {
+        return 'home';
+    }
+    return is_page( 'presentation-coaching' ) ? 'compare' : '';
+}
+
+function sfp_page_config_sws_assets() {
+    $pagina = sfp_page_config_sws_pagina();
+    if ( ! $pagina ) {
+        return;
+    }
+    $pad = SFP_PAGE_CONFIG_URL . 'assets/blokken/sws-';
+    wp_enqueue_style( 'sfp-sws', $pad . $pagina . '.css', array(), SFP_PAGE_CONFIG_VERSION );
+    wp_enqueue_script( 'sfp-sws', $pad . $pagina . '.js', array(), SFP_PAGE_CONFIG_VERSION, true );
+    if ( 'home' === $pagina ) {
+        wp_localize_script(
+            'sfp-sws',
+            'sfpSws',
+            array(
+                'previous' => sfp_page_config_tekst( 'archief_vorige' ),
+                'next'     => sfp_page_config_tekst( 'archief_volgende' ),
+            )
+        );
+    }
+}
+add_action( 'wp_enqueue_scripts', 'sfp_page_config_sws_assets', 30 );
+
+// De zichtbare link en de kliklaag van de eerste kaart gebruiken hetzelfde doel.
+function sfp_page_config_sws_kaart( $html ) {
+    if ( ! str_contains( $html, '/presentation-coaching/#packages' ) || 'home' !== sfp_page_config_sws_pagina() ) {
+        return $html;
+    }
+    $tags = new WP_HTML_Tag_Processor( $html );
+    while ( $tags->next_tag( 'a' ) ) {
+        $url = $tags->get_attribute( 'href' );
+        if ( in_array( $url, array( '/presentation-coaching/#packages', home_url( '/presentation-coaching/#packages' ) ), true ) ) {
+            $tags->set_attribute( 'href', str_replace( '#packages', '#compare', $url ) );
+        }
+    }
+    return $tags->get_updated_html();
+}
+add_filter( 'render_block_sfp/kaart', 'sfp_page_config_sws_kaart' );

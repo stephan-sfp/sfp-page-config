@@ -72,6 +72,7 @@ function sfp_page_config_bewijs_blokken( $blokken ) {
         'zonder_basis' => true,
         'inserter'     => $reviews,
         'attributes'   => array(
+            'fragment'  => array( 'type' => 'string', 'default' => '' ),
             'review'    => array(
                 'type'    => 'string',
                 'default' => ''
@@ -364,7 +365,8 @@ function sfp_page_config_render_logostrook( $attrs ) {
     // de CSS toont de eerste vijf (drie), het script laat om de ruim twee
     // seconden op een plek een logo uit de rest van de lijst invloeien. Zonder
     // script of bij prefers-reduced-motion blijven de eerste staan.
-    $wissel = count( $ids ) > 3;
+    $handmatig = function_exists( 'sfp_page_config_sws_pagina' ) && 'home' === sfp_page_config_sws_pagina();
+    $wissel    = ! $handmatig && count( $ids ) > 3;
     if ( $wissel ) {
         sfp_page_config_logostrook_js_nodig( true );
     }
@@ -589,6 +591,12 @@ function sfp_page_config_render_review_kaart( $attrs ) {
     }
     $vermelding = isset( $review['vermelding'] ) ? trim( (string) $review['vermelding'] ) : '';
 
+    $fragment = isset( $attrs['fragment'] ) && is_string( $attrs['fragment'] ) ? trim( $attrs['fragment'] ) : '';
+    $bron     = trim( wp_strip_all_tags( $review['text'] ?? '' ) );
+    if ( '' === $bron || $fragment === $bron || ! str_contains( $bron, $fragment ) || 'google' === ( $attrs['review'] ?? '' ) ) {
+        $fragment = '';
+    }
+
     // Lees verder (3.45.0, wens Stephan 9-11-2026): de tekst staat op drie
     // regels, de hele tekst blijft in de HTML. De knop staat verborgen in de
     // pagina; review-kaart.js toont hem alleen als de tekst echt langer is.
@@ -599,8 +607,18 @@ function sfp_page_config_render_review_kaart( $attrs ) {
         $tekst_id = 'sfp-review-kaart-tekst-' . $volgnummer;
         $meer     = '<button type="button" class="sfp-review-kaart__meer" aria-expanded="false" aria-controls="' . esc_attr( $tekst_id ) . '"'
             . ' data-minder="' . esc_attr( sfp_page_config_tekst( 'reviews_minder' ) ) . '" hidden>'
-            . esc_html( sfp_page_config_tekst( 'reviews_lees_verder' ) ) . '</button>';
+            . esc_html( sfp_page_config_tekst( $fragment ? 'reviews_volledig' : 'reviews_lees_verder' ) ) . '</button>';
         sfp_page_config_review_kaart_js_nodig( true );
+    }
+
+    if ( $fragment && $tekst ) {
+        $afzender = implode( ' · ', array_filter( array( $naam, $vermelding ) ) );
+        return sfp_page_config_blokken_css_vangnet( 'sfp/review' )
+            . '<div ' . sfp_page_config_blok_omhulling( array( 'sfp-review-kaart', 'sfp-review-fragment' ) ) . '>'
+            . sfp_page_config_review_kaart_sterren( $review['rating'] ?? 5 )
+            . '<p class="sfp-citaat" hidden>' . esc_html( $fragment ) . '</p>'
+            . '<div class="sfp-review-kaart__tekst" id="' . esc_attr( $tekst_id ) . '">' . $tekst . '</div>'
+            . '<p class="sfp-review-kaart__naam">' . esc_html( $afzender ) . '</p>' . $meer . '</div>';
     }
 
     return sfp_page_config_blokken_css_vangnet( 'sfp/review' )

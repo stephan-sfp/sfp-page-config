@@ -1602,7 +1602,7 @@
 			return { value: r.id, label: r.author + ( r.begin ? ': ' + r.begin : '' ) };
 		} ) );
 		var gekozen = ( 'google' === a.review && metGoogle ) || ( bewijs.reviews || [] ).some( function ( r ) { return r.id === a.review; } );
-		var zet = function ( v ) { props.setAttributes( { review: v } ); };
+		var zet = function ( v ) { props.setAttributes( { review: v, fragment: '' } ); };
 		var beheer = bewijs.beheer ? el( c.ExternalLink, { key: 'beheer', href: bewijs.beheer }, 'Reviews beheren in SFP Beheer' ) : null;
 		var blockProps = useBlockProps();
 		var inhoud;
@@ -1629,6 +1629,12 @@
 
 		return el( Fragment, null,
 			paneel( 'Review', [
+                a.review && a.review !== 'google' ? el( c.TextareaControl, {
+                    label: 'Letterlijk citaat (optioneel)',
+                    help: 'Alleen een letterlijk fragment uit deze beoordeling verschijnt als citaat.',
+                    value: a.fragment || '',
+                    onChange: function ( fragment ) { props.setAttributes( { fragment: fragment } ); },
+                } ) : null,
 				keuze( 'Review', gekozen ? a.review : '', opties, zet ),
 				beheer,
 			] ),

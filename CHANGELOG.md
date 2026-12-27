@@ -4,6 +4,21 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.96.1-beta.1] - 2026-12-27
+
+### Gerepareerd
+
+- Lijn op SwS de rapportafbeelding en de boekomslag rechts uit op desktop en over de tekstbreedte op mobiel, met de actie onder het beeld.
+
+### Gewijzigd
+
+- SwS 377 krijgt een vrije herofoto, handmatig bediende logo’s, zichtbare principes, een stappenraster en aangepaste ruimte bij coach, boek en footer.
+- Lijn dienstenkaarten per rij uit en open de vergelijking op de coachingpagina direct. Houd brede tabellen binnen het scherm.
+
+### Toegevoegd
+
+- Optioneel letterlijk citaat voor een gekozen eigen review. De volledige beoordeling blijft beschikbaar.
+
 ## [3.96.0] - 2026-12-19
 
 Held: het langste woord van de titel past altijd op één regel, en alinea's staan onder elkaar (besluit Stephan 19-12-2026). Plus drie kleine punten uit het register.

@@ -1,0 +1,86 @@
+/* Alleen rijen van drie gelijk opgebouwde dienstkaarten. */
+@media (min-width:981px) {
+    @supports (grid-template-rows:subgrid) {
+        #services .sfp-diensten-rij > .sfp-kaart { display:grid; grid-template-rows:subgrid; grid-row:span 4; row-gap:12px; }
+        #services .sfp-diensten-rij > .sfp-kaart > p.is-style-sfp-pijl { margin-top:0; align-self:start; }
+    }
+    :root .sfp-stappen:has(>.sfp-stap:nth-child(4):last-child) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+:root .sfp-faq__antwoord > p, :root .sfp-uitklap__inhoud > p { max-width:70ch; }
+:root .sfp-sectie:has(.sfp-kolommen--tekst-beeld img):has(+ .sfp-sectie .is-style-sfp-omslag) { padding-bottom:0; }
+@media (max-width:980px) {
+    :root .sfp-kolommen--tekst-boek > .is-style-sfp-omslag { order:1; }
+    :root .sfp-kolommen--tekst-boek > .wp-block-image:not(.is-style-sfp-omslag) { width:100%; max-width:100%; }
+}
+/* Astra-menu, alleen het aangrenzende paar About en Contact. */
+@media (max-width:921px) {
+    footer#colophon #astra-footer-menu:has(>.sfp-sws-linkpaar) { display:flex; flex-flow:row wrap; justify-content:center; column-gap:20px; }
+    footer#colophon #astra-footer-menu:has(>.sfp-sws-linkpaar)>li:not(.sfp-sws-linkpaar,.sws-footer-breuk) { flex:0 0 100%; text-align:center; }
+    footer#colophon #astra-footer-menu>li.sfp-sws-linkpaar { width:auto; flex:0 0 auto; margin:0; padding:0; }
+    footer#colophon #astra-footer-menu>li.sfp-sws-linkpaar>a { padding-inline:0!important; margin:0; }
+}
+#post-377 .sfp-principes { display:grid; gap:24px; grid-template-columns:repeat(3,minmax(0,1fr)); }
+#post-377 .sfp-principes strong { display:block; font-size:var(--sfp-b-h3); color:var(--sfp-b-primair); }
+#post-377 .sfp-principes p { margin-block:12px; }
+#post-377 .sws-bewijs { padding-block:24px; }
+#post-377 .sfp-logo-bediening { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center; }
+#post-377 .sfp-logo-bediening button { background:transparent; color:var(--sfp-b-primair); padding:0; font-size:30px; min-height:44px; }
+#post-377 .sfp-logo-bediening button[aria-disabled=true] { opacity:.45; }
+#post-377 .sfp-logo-bediening :focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+#post-377 .sws-bewijs .sfp-logostrook__logos { display:flex; gap:0; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; width:100%; max-width:none; margin:12px 0; }
+#post-377 .sws-bewijs .sfp-logostrook__logos::-webkit-scrollbar { display:none; }
+#post-377 .sws-bewijs .sfp-logostrook__logos>li { display:grid; flex:0 0 20%; padding-inline:10px; box-sizing:border-box; scroll-snap-align:start; }
+#post-377 .sfp-held--breed { min-height:0; background:radial-gradient(ellipse at top right,var(--sfp-b-primair),color-mix(in srgb,var(--sfp-b-primair),black 34%)); }
+#post-377 .sfp-held--breed .sfp-held__binnen { padding-block:52px 64px; grid-template-columns:52% 48%; grid-template-areas:"kop foto" "intro foto" "intro2 foto" "intro3 foto" "intro4 foto" "intro5 foto" "intro6 foto" "knoppen foto"; }
+#post-377 .sfp-held__binnen > .wp-block-image { position:static; width:auto; height:auto; margin:0 0 0 24px; mask-image:none; align-self:stretch; }
+#post-377 .sfp-held__binnen > .wp-block-image img { border-radius:6px; height:100%; object-fit:cover; }
+#post-377 .sfp-held__binnen > p { display:block; }
+#post-377 .sfp-held__binnen > .wp-block-buttons { padding:24px 0 0; }
+@media (max-width:980px) {
+    #post-377 .sws-bewijs .sfp-logostrook__logos>li { flex-basis:33.333333%; }
+    #post-377 .sfp-principes { grid-template-columns:1fr; }
+    #post-377 .sfp-held__binnen > p { font-size:16px; line-height:1.4; margin-top:8px; }
+    #post-377 .sfp-held__binnen > h1 { font-size:clamp(22px,4vw,36px); padding:0; }
+}
+@media (max-width:699px) and (min-height:481px), (max-width:499px) {
+    #post-377 .sfp-held--breed .sfp-held__binnen { grid-template-columns:1fr; grid-template-areas:"kop" "intro" "intro2" "intro3" "intro4" "intro5" "intro6" "foto" "knoppen"; padding:14px 16px; }
+    #post-377 .sfp-held__binnen > .wp-block-image { margin:12px 0 0; height:clamp(112px,28svh,310px); }
+    #post-377 .sfp-held__binnen > .wp-block-buttons { padding-top:12px; gap:8px; }
+    #post-377 .sws-bewijs .sfp-logostrook__logos>li { flex-basis:50%; }
+}
+@media (max-height:480px) and (min-width:500px) {
+    #post-377 .sfp-held--breed .sfp-held__binnen { padding-block:10px; }
+    #post-377 .sfp-held__binnen > .wp-block-buttons { grid-column:1/-1; padding-top:10px; }
+}
+
+/* Beide illustraties volgen dezelfde buitenrand van de sectie. */
+#post-377 .sfp-kolommen--tekst-boek > figure:is(.sfp-zt-beeld,.is-style-sfp-omslag) {
+    justify-self:end;
+    margin:0;
+    width:min(100%,300px);
+    max-width:100%;
+}
+#post-377 .sfp-kolommen--tekst-boek > figure:is(.sfp-zt-beeld,.is-style-sfp-omslag) img {
+    display:block;
+    box-sizing:border-box;
+    margin:0;
+    width:100%;
+    height:auto;
+}
+@media (max-width:980px) {
+    #post-377 .sfp-kolommen--tekst-boek:has(> figure:is(.sfp-zt-beeld,.is-style-sfp-omslag)) {
+        grid-template-columns:minmax(0,1fr);
+        gap:18px;
+    }
+    #post-377 .sfp-kolommen--tekst-boek:has(> figure:is(.sfp-zt-beeld,.is-style-sfp-omslag)) > .sfp-kolom { display:contents; }
+    #post-377 .sfp-kolommen--tekst-boek > figure:is(.sfp-zt-beeld,.is-style-sfp-omslag) {
+        width:100%;
+        order:1;
+    }
+    #post-377 .sfp-kolommen--tekst-boek > .sfp-kolom > :is(.wp-block-buttons,.is-style-sfp-pijl) { order:2; }
+    #post-377 .sfp-kolommen--tekst-boek:has(> .sfp-zt-beeld) :is(.wp-block-buttons,.wp-block-button,.wp-block-button__link) {
+        width:100%;
+        box-sizing:border-box;
+        margin-inline:0;
+    }
+}

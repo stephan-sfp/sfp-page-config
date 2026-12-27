@@ -1,0 +1,5 @@
+#packages details#compare { scroll-margin-top: calc(110px + var(--wp-admin--admin-bar--height, 0px)); }
+#compare figure.wp-block-table { overflow-x:auto; max-width:100%; }
+#compare table.has-fixed-layout { min-width:740px; table-layout:auto; }
+#compare table :is(th,td) { word-break:normal; overflow-wrap:normal; hyphens:none; }
+#compare :is(summary,figure):focus { outline:2px solid currentColor; outline-offset:-2px; }
