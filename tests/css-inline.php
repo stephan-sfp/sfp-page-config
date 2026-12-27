@@ -85,6 +85,8 @@ $bestanden = array(
     'sfp-longread-nav'      => 'longread-nav.css',
     'sfp-zelftest'          => 'zelftest/zelftest.css',
     'sfp-calculator'        => 'calculator/calculator.css',
+    'sfp-sws-home'          => 'sws-home.css',
+    'sfp-sws-compare'       => 'sws-compare.css',
 );
 
 // Every handle that goes inline is known to the exclusion list, and the other way round.

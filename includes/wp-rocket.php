@@ -96,6 +96,8 @@ function sfp_page_config_css_inline_handles() {
         'sfp-zelftest',
         // Sinds 3.36.0: de incompanycalculator.
         'sfp-calculator',
+        'sfp-sws-home',
+        'sfp-sws-compare',
     );
 }
 
