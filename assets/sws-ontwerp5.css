@@ -1,0 +1,325 @@
+/* SwS 377, ontwerp 5. De vier rijen delen hun hoogte per kaartgroep. */
+#post-377 #services .sfp-kolommen--drie {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px 22px;
+    align-items: stretch;
+}
+#post-377 #services .sfp-kolommen--drie > .sfp-kaart {
+    padding: 20px;
+    gap: 14px;
+    border-radius: 6px;
+}
+#post-377 #services .sfp-kaart > h3 {
+    max-width: none;
+    text-wrap: balance;
+    hyphens: none;
+}
+#post-377 #services .sfp-kaart > h3 + p + p {
+    border-top: 1px solid var(--ast-global-color-6);
+    padding-top: 15px;
+    line-height: 1.5;
+    font-size: 15px;
+}
+@media (min-width: 950px) {
+    #post-377 #services .sfp-kolommen--drie {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    @supports (grid-template-rows: subgrid) {
+        #post-377 #services .sfp-kolommen--drie > .sfp-kaart {
+            display: grid;
+            grid-row: span 4;
+            grid-template-rows: subgrid;
+            row-gap: 18px;
+        }
+        #post-377 #services .sfp-kaart > p.is-style-sfp-pijl {
+            margin-top: 0;
+            align-self: start;
+        }
+    }
+}
+
+/* Vier stappen. Het nummer staat naast de kop, de tekst beslaat de hele rij. */
+#post-377 .sfp-stappen:has(> .sfp-stap:nth-child(4):last-child) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+}
+@media (min-width: 801px) {
+    #post-377 .sfp-stappen:has(> .sfp-stap:nth-child(4):last-child) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+#post-377 .sfp-stappen > .sfp-stap {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    gap: 14px;
+    border-top: 3px solid var(--sfp-b-secundair);
+    padding-top: 12px;
+}
+#post-377 .sfp-stappen > .sfp-stap::before {
+    content: counter(sfp-stap, decimal-leading-zero);
+    font: 900 28px/1 var(--sfp-b-kop);
+    color: var(--sfp-b-secundair);
+}
+#post-377 .sfp-stap > h3 {
+    grid-column: 2;
+    padding-block: 0;
+    margin: 0;
+}
+#post-377 .sfp-stap > p {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+/* Vragen met een enkele scheidingslijn. */
+#post-377 .sfp-faq > .sfp-faq__vraag {
+    margin: 0;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--sfp-b-lijn-sterk);
+    border-radius: 0;
+    box-shadow: none;
+}
+#post-377 .sfp-faq__vraag > summary {
+    padding: 17px 0;
+    gap: 14px;
+}
+#post-377 .sfp-faq__antwoord {
+    padding: 0 0 14px;
+}
+#post-377 .sfp-faq__antwoord > p {
+    max-width: 75ch;
+}
+
+/* De bestaande optische verhoudingen en aantallen per scherm blijven behouden. */
+#post-377 .sws-bewijs .sfp-logostrook__logos img {
+    --sws-logo-factor: 1.1;
+    width: calc(var(--sfp-logo-b) * var(--sws-logo-factor));
+    height: calc(var(--sfp-logo-h) * var(--sws-logo-factor));
+    max-height: calc(56px * var(--sws-logo-factor));
+    max-width: 100%;
+    object-fit: contain;
+}
+@media (max-width: 600px) {
+    #post-377 .sws-bewijs .sfp-logostrook__logos img {
+        --sws-logo-factor: .825;
+    }
+}
+
+/* SwS 377. Houd hoofd en handen binnen de coachfoto, ook bij een langere biografie. */
+@media (min-width:981px) {
+    #post-377 .sfp-kolommen--tekst-beeld > figure .wp-image-362 {
+        height:auto;
+        max-height:100%;
+        aspect-ratio:50/61;
+        object-position:33% 30%;
+    }
+}
+/* Brede telefoons en smalle tablets. De foto blijft tussen de alinea's. */
+@media (480px < width < 760px) {
+    #post-377 .sfp-kolommen--tekst-beeld .sfp-kolom > figure:has(.wp-image-362) {
+        width:min(100%,450px);
+        justify-self:center;
+    }
+}
+/* De bestaande blokcode plaatst de foto tot 980 px in de tekstkolom. */
+@media (760px <= width < 981px) {
+    #post-377 .sfp-kolommen--tekst-beeld .sfp-kolom:has(> figure .wp-image-362) {
+        grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);
+        column-gap:4vw;
+        align-items:start;
+    }
+    #post-377 .sfp-kolommen--tekst-beeld .sfp-kolom > figure:has(.wp-image-362) {
+        position:relative;
+        grid-column:2;
+        grid-row:1 / span 4;
+        align-self:stretch;
+        margin:0;
+        width:100%;
+        height:auto;
+        aspect-ratio:auto;
+    }
+    #post-377 .sfp-kolommen--tekst-beeld .sfp-kolom > figure .wp-image-362 {
+        position:absolute;
+        inset:0;
+        width:100%;
+        height:auto;
+        max-height:100%;
+        aspect-ratio:50/61;
+        object-fit:cover;
+        object-position:33% 30%;
+    }
+}
+
+/* SwS 377. De panelen en het gedrag van de twee tabs blijven van het blok. */
+#post-377 #discovery-call .sfp-kolommen--boeking {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);
+    gap:clamp(24px,3vw,36px);
+    align-items:start;
+    background:none;
+    border:0;
+    box-shadow:none;
+    overflow:visible;
+}
+#post-377 #discovery-call .sfp-kolommen--boeking > .sfp-kolom {
+    align-self:start;
+    min-width:0;
+    padding:0;
+    border:0;
+}
+#post-377 #discovery-call .sfp-kolommen--boeking > .sfp-kolom:first-child {
+    position:static;
+    background:none;
+    gap:16px;
+}
+#post-377 #discovery-call .sfp-kolommen--boeking > .sfp-kolom:first-child > p:not([class*=is-style-]) {
+    display:block;
+}
+#post-377 #discovery-call .sfp-tabs {
+    background:var(--sfp-b-wit);
+    border-radius:12px;
+    box-shadow:0 8px 36px color-mix(in srgb,var(--sfp-b-primair) 7%,transparent);
+}
+#post-377 #discovery-call .sfp-tablijst {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:5px;
+    border:0;
+    padding:clamp(14px,3vw,38px) clamp(14px,3vw,38px) 0;
+    margin:0;
+}
+#post-377 #discovery-call .sfp-tablijst [role=tab] {
+    min-width:0;
+    min-height:44px;
+    justify-content:center;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    text-align:center;
+    text-transform:none;
+    letter-spacing:normal;
+    font:700 14px/1.3 var(--sfp-b-tekst);
+    padding:10px 6px;
+    margin:0;
+    opacity:1;
+    color:var(--sfp-b-primair);
+    background:var(--sfp-b-tint3);
+    border:0;
+    border-radius:5px!important;
+}
+#post-377 #discovery-call .sfp-tablijst [aria-selected=true] {
+    color:var(--sfp-b-wit);
+    background:var(--sfp-b-primair);
+}
+#post-377 #discovery-call .sfp-tablijst [role=tab]:focus-visible {
+    outline:2px solid var(--sfp-b-primair);
+    outline-offset:2px;
+}
+#post-377 #discovery-call .sfp-founder {
+    display:block;
+    position:relative;
+    overflow:hidden;
+    border-radius:var(--sfp-b-r-kaart);
+    margin:0;
+    width:100%;
+    min-height:330px;
+}
+#post-377 #discovery-call .sfp-founder__foto {
+    object-position:20% center!important;
+}
+#post-377 #discovery-call .sfp-founder__tekst {
+    padding:60px 24px 20px;
+    gap:6px;
+    background:linear-gradient(transparent,var(--sfp-b-primair) 62%);
+}
+@media (max-width:920px) {
+    #post-377 #discovery-call .sfp-kolommen--boeking {
+        grid-template-columns:minmax(0,1fr);
+    }
+    #post-377 #discovery-call .sfp-kolommen--boeking > .sfp-kolom:first-child > :is(ul,.sfp-founder) {
+        display:none;
+    }
+}
+
+/* SwS 377, ontwerp 5. Astra meet de balkhoogte zelf via sws-home.js. */
+body.home.page-id-377:has(#masthead) #post-377 .sfp-held--breed {
+    background: linear-gradient(110deg, var(--sfp-b-primair) 65%, color-mix(in srgb, var(--sfp-b-primair), black 13%) 65%);
+}
+
+body.home.page-id-377:has(#masthead) #post-377 .sfp-held--breed::before {
+    content: none;
+}
+
+/* Dezelfde binnenranden als .sfp-held__binnen, ook in de vaste kop. */
+body.home.page-id-377:has(#post-377 .sfp-held--breed) :is(#masthead, #ast-fixed-header) .site-primary-header-wrap {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1180px;
+    margin-inline: auto;
+    transition: none;
+    padding-inline: 24px;
+}
+
+@media (max-width: 600px) {
+    body.home.page-id-377:has(#post-377 .sfp-held--breed) :is(#masthead, #ast-fixed-header) .site-primary-header-wrap {
+        padding-inline: 16px;
+    }
+}
+
+/* De vaste kop en het uitklapmenu hebben een witte achtergrond. */
+body.home.page-id-377.ast-theme-transparent-header:has(#post-377 .sfp-held--breed) #masthead .ast-header-button-1 .ast-custom-button-link[href$="#discovery-call"] .ast-custom-button {
+    background: transparent !important;
+    color: var(--ast-global-color-5) !important;
+    border:2px solid var(--sfp-b-wit) !important;
+    box-shadow:none;
+}
+
+body.home.page-id-377.ast-theme-transparent-header:has(#post-377 .sfp-held--breed) #masthead .ast-header-button-1 .ast-custom-button-link[href$="#discovery-call"]:is(:hover, :focus-visible) .ast-custom-button {
+    background: var(--ast-global-color-5) !important;
+    color: var(--sfp-b-primair) !important;
+    box-shadow: none;
+}
+
+/* Alleen de twee illustraties op SwS 377. De knop volgt op telefoons het rapport. */
+@media (480px < width < 660px) {
+    #post-377 .sfp-kolommen--tekst-boek > figure:is(.sfp-zt-beeld,.is-style-sfp-omslag) {
+        justify-self:center;
+        width:min(100%,max(220px,calc(1080px - 130vw)));
+    }
+}
+@media (min-width:660px) {
+    #post-377 .sfp-kolommen--tekst-boek:has(> figure:is(.sfp-zt-beeld,.is-style-sfp-omslag)) {
+        grid-template-columns:minmax(0,1fr) clamp(220px,32vw,300px);
+        gap:clamp(24px,5vw,72px);
+        align-items:center;
+    }
+    #post-377 .sfp-kolommen--tekst-boek:has(> figure:is(.sfp-zt-beeld,.is-style-sfp-omslag)) > .sfp-kolom {
+        display:grid;
+        justify-items:start;
+    }
+    #post-377 .sfp-kolommen--tekst-boek > figure:is(.sfp-zt-beeld,.is-style-sfp-omslag) {
+        width:100%;
+        order:0;
+        justify-self:end;
+    }
+    #post-377 .sfp-kolommen--tekst-boek:has(> .sfp-zt-beeld) :is(.wp-block-buttons,.wp-block-button,.wp-block-button__link) {
+        width:fit-content;
+        justify-content:flex-start;
+        max-width:100%;
+    }
+}
+
+/* Astra-kop met de twee extra sectielinks op de SwS-voorpagina. */
+#post-377 :is(#about,#faq) {
+    scroll-margin-top:135px;
+}
+@media (min-width:922px) and (max-width:1099px) {
+    body:has(#post-377) :is(#masthead,#ast-fixed-header) .site-primary-header-wrap:has(.sws-sectielink) .custom-logo-link img {
+        max-width:178px;
+        height:auto;
+    }
+    body:has(#post-377) :is(#masthead,#ast-fixed-header) .site-primary-header-wrap:has(.sws-sectielink) .menu-link {
+        padding-inline:7px;
+    }
+}

@@ -4,6 +4,18 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.96.1-beta.6] - 2026-12-27
+
+### Gerepareerd
+
+- Op de SwS-homepage blijven gezicht en handen in beeld als de biografie opengaat. De leesknop geeft ook aan schermlezers door dat de tekst weer dicht kan.
+- De kaarten en stappen lijnen uit. Op tablets blijven de boekomslag en het rapport op maat. Op telefoons behouden ze de volle breedte.
+- Het contactgedeelte toont de twee inleidende alinea’s op mobiel. Formulier 441 krijgt blijvende veldnamen, een kortere verzendknop en een internationaal leesbaar telefoonnummer.
+
+### Gewijzigd
+
+- Op alleen de SwS-voorpagina sluiten logo en hoofdmenu aan op het openingsblok en komen er links naar de biografie en de vragen. De gedeelde menu’s en formulierinstellingen blijven intact.
+
 ## [3.96.1-beta.5] - 2026-12-27
 
 ### Gerepareerd
