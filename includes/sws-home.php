@@ -29,8 +29,12 @@ function sfp_page_config_sws_assets() {
             array(
                 'previous' => sfp_page_config_tekst( 'archief_vorige' ),
                 'next'     => sfp_page_config_tekst( 'archief_volgende' ),
+                'readLess' => sfp_page_config_tekst( 'verhaal_minder' ),
             )
         );
+        sfp_page_config_css_inline( 'sfp-sws-ontwerp5', 'sws-ontwerp5.css' );
+        sfp_page_config_css_inline( 'sfp-sws-formulier', 'sws-formulier.css' );
+        wp_enqueue_script( 'sfp-sws-ontwerp5', $pad . 'ontwerp5.js', array( 'sfp-sws' ), SFP_PAGE_CONFIG_VERSION, true );
     }
 }
 add_action( 'wp_enqueue_scripts', 'sfp_page_config_sws_assets', 30 );
