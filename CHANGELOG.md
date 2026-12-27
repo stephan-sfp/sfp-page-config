@@ -4,6 +4,12 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.96.1-beta.8] - 2026-12-27
+
+### Gewijzigd
+
+- Koppen op de SwS-homepage benutten de breedte van hun kolom en lopen vanzelf door naar een volgende regel. De alinea’s bij de zelftest en het boek behouden hun leesbreedte.
+
 ## [3.96.1-beta.7] - 2026-12-27
 
 ### Gerepareerd

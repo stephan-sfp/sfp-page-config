@@ -1,4 +1,11 @@
-/* SwS 377, ontwerp 5. De vier rijen delen hun hoogte per kaartgroep. */
+/* SwS 377. Laat de Gutenberg-koppen de beschikbare kolom gebruiken. */
+#post-377 :is(.sfp-held, .sfp-sectie) .wp-block-heading {
+    max-width: none;
+    text-wrap: wrap;
+    hyphens: manual;
+}
+
+/* De vier rijen delen hun hoogte per kaartgroep. */
 #post-377 #services .sfp-kolommen--drie {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -12,7 +19,7 @@
 }
 #post-377 #services .sfp-kaart > h3 {
     max-width: none;
-    text-wrap: balance;
+    text-wrap: wrap;
     hyphens: none;
 }
 #post-377 #services .sfp-kaart > h3 + p + p {
@@ -297,6 +304,14 @@ body.home.page-id-377.ast-theme-transparent-header:has(#post-377 .sfp-held--bree
     #post-377 .sfp-kolommen--tekst-boek:has(> figure:is(.sfp-zt-beeld,.is-style-sfp-omslag)) > .sfp-kolom {
         display:grid;
         justify-items:start;
+        max-width:none;
+    }
+    /* Behoud de bestaande leesbreedte onder de kop van zelftest en boek. */
+    #post-377 .sfp-kolommen--tekst-boek > .sfp-kolom > p {
+        max-width:620px;
+    }
+    #post-377 .sfp-kolommen--tekst-boek > .sfp-kolom > .wp-block-heading {
+        justify-self:stretch;
     }
     #post-377 .sfp-kolommen--tekst-boek > figure:is(.sfp-zt-beeld,.is-style-sfp-omslag) {
         width:100%;

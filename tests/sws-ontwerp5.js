@@ -6,6 +6,27 @@ const vm = require( 'node:vm' );
 const assert = require( 'node:assert/strict' );
 const script = fs.readFileSync( path.join( __dirname, '../assets/blokken/sws-ontwerp5.js' ), 'utf8' );
 
+// Ook de specifiekere kaartregel moet de kop natuurlijk laten doorlopen.
+{
+    const css = fs.readFileSync( path.join( __dirname, '../assets/sws-ontwerp5.css' ), 'utf8' );
+    const rule = selector => {
+        const start = css.indexOf( selector + ' {' );
+        assert.notEqual( start, -1, selector );
+        return css.slice( start, css.indexOf( '}', start ) );
+    };
+    for ( const selector of [
+        '#post-377 :is(.sfp-held, .sfp-sectie) .wp-block-heading',
+        '#post-377 #services .sfp-kaart > h3',
+    ] ) {
+        assert.match( rule( selector ), /text-wrap:\s*wrap;/ );
+        assert.match( rule( selector ), /max-width:\s*none;/ );
+    }
+    const column = '#post-377 .sfp-kolommen--tekst-boek';
+    assert.match( rule( column + ':has(> figure:is(.sfp-zt-beeld,.is-style-sfp-omslag)) > .sfp-kolom' ), /max-width:\s*none;/ );
+    assert.match( rule( column + ' > .sfp-kolom > .wp-block-heading' ), /justify-self:\s*stretch;/ );
+    assert.match( rule( column + ' > .sfp-kolom > p' ), /max-width:\s*620px;/ );
+}
+
 function page( { open = false, text = 'Read more', more = 'Read less', markup = false, coach = true, loading = false } = {} ) {
     const summary = {
         textContent: text,
