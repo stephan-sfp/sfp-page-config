@@ -4,6 +4,12 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.96.1-beta.4] - 2026-12-27
+
+### Gerepareerd
+
+- De WhatsApp-knop verdwijnt zodra de boekingsmodule van LatePoint in beeld komt. De knop blijft weg tijdens het kiezen van een datum en tijd en bij het invullen van de gegevens. De bestaande werking bij SureForms blijft behouden.
+
 ## [3.96.1-beta.3] - 2026-12-27
 
 ### Gerepareerd

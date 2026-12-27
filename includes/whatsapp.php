@@ -10,7 +10,7 @@
  *
  * Features:
  *  - Appears after 200px scroll (slide-up animation)
- *  - Auto-hides when a SureForms form is in the viewport
+ *  - Auto-hides while SureForms or LatePoint is in the viewport
  *  - Respects longread pages (hidden there via longread-nav.php CSS)
  *
  * @package SFP_Page_Config
@@ -93,7 +93,8 @@ document.addEventListener('DOMContentLoaded', function () {
     var waButton = document.getElementById('waButton');
     if (!waButton) return;
 
-    var sureForms = document.querySelectorAll('.srfm-form-container');
+    // LatePoint changes the class of its wrapper on load and replaces the steps inside it.
+    var forms = document.querySelectorAll('.srfm-form-container, .sfp-lp-laat, .latepoint-book-form-wrapper');
 
     /* Scroll: show after 200px */
     window.addEventListener('scroll', function () {
@@ -104,8 +105,8 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }, { passive: true });
 
-    /* Hide when a SureForms form is in the viewport */
-    if (sureForms.length > 0) {
+    /* Observe from the first visible edge, including when a tab is reopened. */
+    if (forms.length > 0) {
         var visibleForms = new Set();
         var observer = new IntersectionObserver(function (entries) {
             entries.forEach(function (entry) {
@@ -120,9 +121,9 @@ document.addEventListener('DOMContentLoaded', function () {
             } else {
                 waButton.classList.remove('is-hidden-by-form');
             }
-        }, { threshold: 0.05 });
+        }, { threshold: 0 });
 
-        sureForms.forEach(function (form) { observer.observe(form); });
+        forms.forEach(function (form) { observer.observe(form); });
     }
 });
 </script>
