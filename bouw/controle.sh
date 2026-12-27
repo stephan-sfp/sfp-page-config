@@ -14,4 +14,5 @@ for t in tests/*.php; do
   case "$t" in *-wp.php) continue ;; esac
   if ! uit=$(php "$t" 2>&1); then echo "Test faalt: $t"; echo "$uit" | tail -20; fout=1; else echo "OK  $t: $(echo "$uit" | tail -1)"; fi
 done
+node tests/sws-header.js || fout=1
 exit $fout

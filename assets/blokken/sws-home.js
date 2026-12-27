@@ -1,6 +1,25 @@
 ( function () {
     'use strict';
+    // Meet alleen de normale Astra-balk, niet het uitklapmenu of de vaste kop.
+    function reserveHeader() {
+        const hero = document.querySelector( '#post-377 .sfp-held--breed' );
+        const bars = document.querySelectorAll( '#masthead .ast-main-header-wrap' );
+        if ( ! hero || ! bars.length || ! document.body.classList.contains( 'ast-theme-transparent-header' ) ) return;
+        function measure() {
+            const height = Math.max( ...Array.from( bars, bar => bar.getBoundingClientRect().height ) );
+            if ( height > 0 ) hero.style.setProperty( '--sfp-sws-header', Math.ceil( height ) + 'px' );
+        }
+        measure();
+        if ( window.ResizeObserver ) {
+            const observer = new ResizeObserver( measure );
+            bars.forEach( bar => observer.observe( bar ) );
+        } else {
+            window.addEventListener( 'resize', measure );
+        }
+    }
+
     function start() {
+        reserveHeader();
         const row = document.querySelector( '#services .sfp-kolommen--drie' );
         if ( row && row.children.length === 3 && Array.from( row.children ).every( card =>
             card.matches( '.sfp-kaart' ) && card.querySelector( ':scope > h3:first-child + p + p + p.is-style-sfp-pijl' ) &&

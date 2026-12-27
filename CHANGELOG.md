@@ -4,6 +4,19 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.96.1-beta.3] - 2026-12-27
+
+### Gerepareerd
+
+- SwS 377 houdt de ruimte voor de transparante Astra-header vrij bij wisselingen van schermbreedte en bij het sluiten van de aankondiging. De paginatitel blijft leesbaar en de knoppen passen ook op kleine liggende schermen.
+- WP Rocket laat de teksten voor de twee logoknoppen tegelijk met hun script laden.
+
+## [3.96.1-beta.2] - 2026-12-27
+
+### Gerepareerd
+
+- Herstel voor SwS de code van 3.96.0 vanwege de overlap tussen de transparante Astra-header en de paginatitel in de eerste proefversie.
+
 ## [3.96.1-beta.1] - 2026-12-27
 
 ### Gerepareerd
