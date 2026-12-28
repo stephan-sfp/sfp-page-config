@@ -69,6 +69,7 @@ foreach ( $rijen as list( $domein, $pagina, $start, $beheer, $soort ) ) {
     $css  = $soort ? array( 'sfp-sws-' . $soort ) : array();
     $js   = $soort ? array( 'sfp-sws' ) : array();
     if ( $home ) {
+        $css[] = 'sfp-sws-opening';
         $css[] = 'sfp-sws-ontwerp5';
         $css[] = 'sfp-sws-formulier';
         $js[]  = 'sfp-sws-ontwerp5';

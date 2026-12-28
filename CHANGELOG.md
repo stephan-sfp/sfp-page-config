@@ -4,6 +4,17 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.97.1-beta.1] - 2026-12-28
+
+### Gewijzigd
+
+- Op de homepage van SpeakwithSteve is ook op een telefoon de tweede inleidende alinea zichtbaar. De opening volgt de hoogte van de aankondigingsbalk.
+- De blokken met logo’s, praktische informatie en contactgegevens volgen de goedgekeurde opmaak. Links en toetsenbordfocus zijn beter zichtbaar.
+
+### Gerepareerd
+
+- Afbeeldingen op deze homepage tonen de paginatitel niet meer als extra tekst bij aanwijzen. Eigen beeldtitels en alternatieve teksten blijven staan.
+
 ## [3.97.0] - 2026-12-28
 
 ### Toegevoegd

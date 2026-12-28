@@ -97,6 +97,7 @@ function sfp_page_config_css_inline_handles() {
         // Sinds 3.36.0: de incompanycalculator.
         'sfp-calculator',
         'sfp-sws-home',
+        'sfp-sws-opening',
         'sfp-sws-ontwerp5',
         'sfp-sws-formulier',
         'sfp-sws-compare',

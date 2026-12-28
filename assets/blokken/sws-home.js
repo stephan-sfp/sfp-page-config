@@ -18,8 +18,46 @@
         }
     }
 
+    // De aankondiging kan na de eerste meting alsnog over twee regels lopen.
+    function watchBanner() {
+        const banner = document.querySelector( '#sfp-banner' );
+        if ( ! banner || ! window.ResizeObserver || ! document.querySelector( '#post-377 .sfp-held--breed' ) ) return;
+        const compact = matchMedia( '(width <= 699px), (height <= 480px)' );
+        function measure() {
+            if ( compact.matches ) document.documentElement.style.setProperty( '--sfp-banner-h', ( banner.hidden ? 0 : banner.offsetHeight ) + 'px' );
+        }
+        measure();
+        new ResizeObserver( measure ).observe( banner );
+        compact.addEventListener( 'change', measure );
+    }
+
+    // Bied uitsluitend bij een te breed woord een afbreekpunt aan. Laat de groene span intact.
+    function watchTitle() {
+        const title = document.querySelector( '#post-377 .sfp-held--breed h1' );
+        if ( ! title || ! window.ResizeObserver ) return;
+        const text = Array.from( title.childNodes ).filter( node => node.nodeType === 3 ).map( node => [ node, node.data ] );
+        const context = document.createElement( 'canvas' ).getContext( '2d' );
+        if ( ! context ) return;
+        function measure() {
+            if ( ! title.clientWidth ) return;
+            const css = getComputedStyle( title );
+            context.font = [ css.fontWeight, css.fontSize, css.fontFamily ].join( ' ' );
+            context.letterSpacing = css.letterSpacing === 'normal' ? '0px' : css.letterSpacing;
+            for ( const [ node, source ] of text ) {
+                const next = source.replace( /\b(?:presentation|professionals)\b/gi, word =>
+                    context.measureText( word.toUpperCase() ).width > title.clientWidth + 1 ? word.slice( 0, 6 ) + '\u00ad' + word.slice( 6 ) : word
+                );
+                if ( node.data !== next ) node.data = next;
+            }
+        }
+        document.fonts?.ready.then( measure );
+        new ResizeObserver( measure ).observe( title );
+    }
+
     function start() {
         reserveHeader();
+        watchBanner();
+        watchTitle();
         const row = document.querySelector( '#services .sfp-kolommen--drie' );
         if ( row && row.children.length === 3 && Array.from( row.children ).every( card =>
             card.matches( '.sfp-kaart' ) && card.querySelector( ':scope > h3:first-child + p + p + p.is-style-sfp-pijl' ) &&

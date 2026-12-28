@@ -32,6 +32,7 @@ function sfp_page_config_sws_assets() {
                 'readLess' => sfp_page_config_tekst( 'verhaal_minder' ),
             )
         );
+        sfp_page_config_css_inline( 'sfp-sws-opening', 'sws-opening.css' );
         sfp_page_config_css_inline( 'sfp-sws-ontwerp5', 'sws-ontwerp5.css' );
         sfp_page_config_css_inline( 'sfp-sws-formulier', 'sws-formulier.css' );
         wp_enqueue_script( 'sfp-sws-ontwerp5', $pad . 'ontwerp5.js', array( 'sfp-sws' ), SFP_PAGE_CONFIG_VERSION, true );
@@ -54,3 +55,26 @@ function sfp_page_config_sws_kaart( $html ) {
     return $tags->get_updated_html();
 }
 add_filter( 'render_block_sfp/kaart', 'sfp_page_config_sws_kaart' );
+
+/**
+ * Verwijder alleen de dubbele paginatitel op afbeeldingen van de homepage.
+ * Alternatieve teksten, eigen beeldtitels en links blijven intact.
+ */
+function sfp_page_config_sws_beeldtitels( $html ) {
+    if ( ! str_contains( $html, 'title=' ) || 'home' !== sfp_page_config_sws_pagina()
+        || 377 !== get_the_ID() || wp_is_json_request() ) {
+        return $html;
+    }
+    $titel = get_the_title( 377 );
+    if ( '' === $titel ) {
+        return $html;
+    }
+    $tags = new WP_HTML_Tag_Processor( $html );
+    while ( $tags->next_tag() ) {
+        if ( in_array( $tags->get_tag(), array( 'IMG', 'PICTURE' ), true ) && $titel === $tags->get_attribute( 'title' ) ) {
+            $tags->remove_attribute( 'title' );
+        }
+    }
+    return $tags->get_updated_html();
+}
+add_filter( 'the_content', 'sfp_page_config_sws_beeldtitels', 999 );
