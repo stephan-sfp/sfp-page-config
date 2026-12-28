@@ -2,6 +2,24 @@
 @media screen and (orientation:landscape) and (max-height:480px) {
     body.page-id-377 #waButton { display:none; }
 }
+/* Naast de inhoud van 1132 px is op kleinere laptops te weinig ruimte. */
+@media screen and (922px <= width < 1280px) {
+    body.page-id-377 #waButton { display:none; }
+}
+@media screen and (min-width:1280px) {
+    /* Percentages gebruiken de beschikbare breedte zonder de schuifbalk. */
+    body.page-id-377 #waButton {
+        --sfp-sws-marge:calc(50% - 566px);
+        width:clamp(48px, var(--sfp-sws-marge) - 24px, 60px);
+        height:auto;
+        aspect-ratio:1;
+        left:calc(100% - min(45.75px, var(--sfp-sws-marge) / 2));
+        bottom:78px;
+    }
+    body.page-id-377 #ast-scroll-top {
+        right:calc(min(45.75px, (50% - 566px) / 2) - 15.75px);
+    }
+}
 /* Behoud de afmetingen voor de overlapmeting, ook als het formulier de knop verbergt. */
 body.page-id-377 #waButton.is-hidden-by-card {
     visibility:hidden;
