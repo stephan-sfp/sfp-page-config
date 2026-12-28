@@ -4,6 +4,12 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.97.1-beta.2] - 2026-12-28
+
+### Gerepareerd
+
+- Op de homepage van SpeakwithSteve verdwijnt de zwevende WhatsApp-knop in liggende vensters tot en met 480 px hoog. Zo blijft de tekst op de kaarten leesbaar. De WhatsApp-link in de footer blijft beschikbaar.
+
 ## [3.97.1-beta.1] - 2026-12-28
 
 ### Gewijzigd

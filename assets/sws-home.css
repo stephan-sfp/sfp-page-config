@@ -1,3 +1,8 @@
+/* Houd de kaarten vrij op lage liggende schermen. De footerlink blijft beschikbaar. */
+@media screen and (orientation:landscape) and (max-height:480px) {
+    body.page-id-377 #waButton { display:none; }
+}
+
 /* Alleen rijen van drie gelijk opgebouwde dienstkaarten. */
 @media (min-width:981px) {
     @supports (grid-template-rows:subgrid) {

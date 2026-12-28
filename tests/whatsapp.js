@@ -6,6 +6,13 @@ const vm = require( 'node:vm' );
 const path = require( 'node:path' );
 const source = fs.readFileSync( path.join( __dirname, '../includes/whatsapp.php' ), 'utf8' );
 const script = source.match( /<script>([\s\S]+?)<\/script>/ )[1];
+// De zwevende knop staat buiten #post-377. De WhatsApp-link in de footer blijft beschikbaar.
+const home = fs.readFileSync( path.join( __dirname, '../assets/sws-home.css' ), 'utf8' );
+assert.match(
+    home,
+    /@media screen and \(orientation:\s*landscape\) and \(max-height:\s*480px\)\s*\{\s*body\.page-id-377 #waButton\s*\{\s*display:\s*none;\s*\}\s*\}/,
+    'Verberg alleen de zwevende knop op de lage, liggende SwS-homepage'
+);
 for ( const sws of [ false, true ] ) {
     const classes = new Set();
     const button = {
