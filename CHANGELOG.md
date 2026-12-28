@@ -8,7 +8,7 @@ Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies 
 
 ### Gerepareerd
 
-- Op de homepage van SpeakwithSteve verdwijnt de zwevende WhatsApp-knop in liggende vensters tot en met 480 px hoog. Zo blijft de tekst op de kaarten leesbaar. De WhatsApp-link in de footer blijft beschikbaar.
+- Op de homepage van SpeakwithSteve verdwijnt de zwevende WhatsApp-knop in liggende vensters tot en met 480 px hoog. Op andere schermen verdwijnt de knop zodra die een dienstkaart bedekt. De WhatsApp-link in de footer blijft beschikbaar.
 
 ## [3.97.1-beta.1] - 2026-12-28
 

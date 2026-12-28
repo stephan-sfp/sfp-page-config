@@ -54,10 +54,45 @@
         new ResizeObserver( measure ).observe( title );
     }
 
+    // Observeer alleen het vlak van de vaste knop, los van de in- en uitschuifanimatie.
+    function watchServiceCards() {
+        const button = document.querySelector( '#waButton' );
+        if ( ! button || ! window.IntersectionObserver ) return;
+        const cards = document.querySelectorAll( '#post-377 #services .sfp-kaart' );
+        if ( ! cards.length ) return;
+        let observer;
+        function measure() {
+            observer?.disconnect();
+            observer = null;
+            const rect = button.getBoundingClientRect();
+            if ( ! rect.height ) {
+                button.classList.toggle( 'is-hidden-by-card', false );
+                return;
+            }
+            const bottom = parseFloat( getComputedStyle( button ).bottom );
+            const top = document.documentElement.clientHeight - bottom - rect.height;
+            const right = document.documentElement.clientWidth - rect.right;
+            const rootMargin = [ top, right, bottom, rect.left ].map( n => -n + 'px' ).join( ' ' );
+            const hits = new Set();
+            observer = new IntersectionObserver( ( entries, current ) => {
+                if ( current !== observer ) return;
+                for ( const entry of entries ) {
+                    if ( entry.isIntersecting ) hits.add( entry.target );
+                    else hits.delete( entry.target );
+                }
+                button.classList.toggle( 'is-hidden-by-card', hits.size > 0 );
+            }, { rootMargin } );
+            cards.forEach( card => observer.observe( card ) );
+        }
+        measure();
+        window.addEventListener( 'resize', measure );
+    }
+
     function start() {
         reserveHeader();
         watchBanner();
         watchTitle();
+        watchServiceCards();
         const row = document.querySelector( '#services .sfp-kolommen--drie' );
         if ( row && row.children.length === 3 && Array.from( row.children ).every( card =>
             card.matches( '.sfp-kaart' ) && card.querySelector( ':scope > h3:first-child + p + p + p.is-style-sfp-pijl' ) &&
