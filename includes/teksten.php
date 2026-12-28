@@ -55,6 +55,48 @@ function sfp_page_config_teksten_register() {
     }
 
     $register = array(
+        'sws_menu_coaching' => array(
+            'groep' => 'SwS',
+            'label' => 'Menulink coaching',
+            'nl'    => 'Coaching',
+            'en'    => 'Coaching',
+            'pt'    => 'Coaching',
+        ),
+        'sws_menu_boek' => array(
+            'groep' => 'SwS',
+            'label' => 'Menulink boek',
+            'nl'    => 'Het boek',
+            'en'    => 'The book',
+            'pt'    => 'O livro',
+        ),
+        'sws_menu_over' => array(
+            'groep' => 'SwS',
+            'label' => 'Menulink biografie',
+            'nl'    => 'Over Stephan',
+            'en'    => 'About Stephan',
+            'pt'    => 'Sobre Stephan',
+        ),
+        'sws_menu_faq' => array(
+            'groep' => 'SwS',
+            'label' => 'Menulink vragen',
+            'nl'    => 'Veelgestelde vragen',
+            'en'    => 'FAQ',
+            'pt'    => 'Perguntas frequentes',
+        ),
+        'sws_telefoon' => array(
+            'groep' => 'SwS',
+            'label' => 'Telefoonveld contactformulier',
+            'nl'    => 'Telefoonnummer (optioneel)',
+            'en'    => 'Phone number (optional)',
+            'pt'    => 'Telefone (opcional)',
+        ),
+        'sws_verzend' => array(
+            'groep' => 'SwS',
+            'label' => 'Verzendknop contactformulier',
+            'nl'    => 'Bericht versturen',
+            'en'    => 'Send message',
+            'pt'    => 'Enviar mensagem',
+        ),
         // Knop onderaan.
         'knop_coaching'               => array(
             'groep'  => 'Knop onderaan',
@@ -276,6 +318,13 @@ function sfp_page_config_teksten_register() {
             'pt'    => 'Aluno, Aluna, Participante, Anônimo',
         ),
 
+        'reviews_volledig' => array(
+            'groep' => 'Reviews',
+            'label' => 'Volledige review openen',
+            'nl'    => 'Lees de hele review',
+            'en'    => 'Read full review',
+            'pt'    => 'Ler avaliação completa',
+        ),
         'reviews_minder'              => array(
             'groep' => 'Reviews',
             'label' => 'Lange review sluiten',

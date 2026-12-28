@@ -63,6 +63,10 @@ function same( $expected, $actual, $message ) {
         throw new RuntimeException( $message . ': expected ' . var_export( $expected, true ) . ', got ' . var_export( $actual, true ) );
     }
 }
+$delay = apply_filters( 'rocket_delay_js_exclusions', array() );
+same( true, in_array( 'sfpSws', $delay, true ), 'SwS logo controls need their settings before startup' );
+same( true, in_array( 'sfp-page-config/assets/blokken/', $delay, true ), 'SwS script starts without delay' );
+
 function selectors( $css ) {
     $css = preg_replace( '#/\*.*?\*/#s', '', $css );
     $css = preg_replace( '/\{[^{}]*\}/', '{}', $css );
@@ -85,6 +89,11 @@ $bestanden = array(
     'sfp-longread-nav'      => 'longread-nav.css',
     'sfp-zelftest'          => 'zelftest/zelftest.css',
     'sfp-calculator'        => 'calculator/calculator.css',
+    'sfp-sws-home'          => 'sws-home.css',
+    'sfp-sws-ontwerp5'      => 'sws-ontwerp5.css',
+    'sfp-sws-formulier'     => 'sws-formulier.css',
+    'sfp-sws-compare'       => 'sws-compare.css',
+    'sfp-functies-koppen'   => 'functies-koppen.css',
 );
 
 // Every handle that goes inline is known to the exclusion list, and the other way round.

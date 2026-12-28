@@ -96,6 +96,11 @@ function sfp_page_config_css_inline_handles() {
         'sfp-zelftest',
         // Sinds 3.36.0: de incompanycalculator.
         'sfp-calculator',
+        'sfp-sws-home',
+        'sfp-sws-ontwerp5',
+        'sfp-sws-formulier',
+        'sfp-sws-compare',
+        'sfp-functies-koppen',
     );
 }
 
@@ -191,6 +196,7 @@ function sfp_page_config_rocket_delay_lijst() {
         'sfp-page-config/assets/longread-nav',
         'sfp-page-config/assets/artikel',
         'sfp-page-config/assets/blokken/',
+        'sfpSws',
         'sfp-page-config/assets/tool/',
         'sfp-page-config/assets/tooltip/',
         'sfp-page-config/assets/footer-groepen',

@@ -417,6 +417,7 @@ function sfp_page_config_beheer_stand() {
 
     return array(
         'versie'           => SFP_PAGE_CONFIG_VERSION,
+        'functiebeheer'    => function_exists( 'sfp_page_config_functies_site' ) && 'sfp' === sfp_page_config_functies_site(),
         'site'             => array(
             'host' => preg_replace( '/^www\./', '', (string) wp_parse_url( home_url(), PHP_URL_HOST ) ),
             'taal' => sfp_page_config_taal(),

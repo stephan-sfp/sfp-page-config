@@ -4,6 +4,84 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.97.0] - 2026-12-28
+
+### Toegevoegd
+
+- In SFP Beheer op de hoofdsite kiezen beheerders per website welke functies actief zijn. De eerste keuze laat koppen in SFP-blokken de beschikbare breedte van hun kolom benutten. Tekst loopt vanzelf door op de volgende regel.
+- De websites halen de keuzes elk kwartier op en bewaren de laatste geldige stand. Een beheerder kan deze synchronisatie ook direct starten en controleren.
+
+### Gewijzigd
+
+- De bestaande homepage, contactsectie en boekingsweergave van SpeakwithSteve blijven behouden. De aanpassingen voor WhatsApp en reviewfragmenten gelden alleen op die site.
+
+## [3.96.1-beta.8] - 2026-12-27
+
+### Gewijzigd
+
+- Koppen op de SwS-homepage benutten de breedte van hun kolom en lopen vanzelf door naar een volgende regel. De alinea’s bij de zelftest en het boek behouden hun leesbreedte.
+
+## [3.96.1-beta.7] - 2026-12-27
+
+### Gerepareerd
+
+- Op de SwS-homepage staan de bel- en maillink samen onder beide contacttabbladen. De witte kaart en de kolom met de foto lijnen boven en onder uit op desktop.
+- Bij een volgende stap en bij teruggaan in de boekingskalender blijft de stapkop met toetsenbordfocus zichtbaar onder het vaste menu. De kalender kan nog steeds laden zonder dat de pagina verspringt.
+
+## [3.96.1-beta.6] - 2026-12-27
+
+### Gerepareerd
+
+- Op de SwS-homepage blijven gezicht en handen in beeld als de biografie opengaat. De leesknop geeft ook aan schermlezers door dat de tekst weer dicht kan.
+- De kaarten en stappen lijnen uit. Op tablets blijven de boekomslag en het rapport op maat. Op telefoons behouden ze de volle breedte.
+- Het contactgedeelte toont de twee inleidende alinea’s op mobiel. Formulier 441 krijgt blijvende veldnamen, een kortere verzendknop en een internationaal leesbaar telefoonnummer.
+
+### Gewijzigd
+
+- Op alleen de SwS-voorpagina sluiten logo en hoofdmenu aan op het openingsblok en komen er links naar de biografie en de vragen. De gedeelde menu’s en formulierinstellingen blijven intact.
+
+## [3.96.1-beta.5] - 2026-12-27
+
+### Gerepareerd
+
+- De SwS-homepage toont meer logo’s op brede schermen en kleinere pijlen zonder knoprand. De kop boven de drie situaties gebruikt de volle breedte en de toelichtingen blijven zichtbaar.
+- De uitgelichte review is compacter. De drie principes hebben groene lijnen en onder de biografie staat weer ruimte voor de overgang naar het boek.
+- De footer van de SwS-homepage groepeert de links en contacticonen overzichtelijk op mobiel en desktop.
+
+## [3.96.1-beta.4] - 2026-12-27
+
+### Gerepareerd
+
+- De WhatsApp-knop verdwijnt zodra de boekingsmodule van LatePoint in beeld komt. De knop blijft weg tijdens het kiezen van een datum en tijd en bij het invullen van de gegevens. De bestaande werking bij SureForms blijft behouden.
+
+## [3.96.1-beta.3] - 2026-12-27
+
+### Gerepareerd
+
+- SwS 377 houdt de ruimte voor de transparante Astra-header vrij bij wisselingen van schermbreedte en bij het sluiten van de aankondiging. De paginatitel blijft leesbaar en de knoppen passen ook op kleine liggende schermen.
+- WP Rocket laat de teksten voor de twee logoknoppen tegelijk met hun script laden.
+
+## [3.96.1-beta.2] - 2026-12-27
+
+### Gerepareerd
+
+- Herstel voor SwS de code van 3.96.0 vanwege de overlap tussen de transparante Astra-header en de paginatitel in de eerste proefversie.
+
+## [3.96.1-beta.1] - 2026-12-27
+
+### Gerepareerd
+
+- Lijn op SwS de rapportafbeelding en de boekomslag rechts uit op desktop en over de tekstbreedte op mobiel, met de actie onder het beeld.
+
+### Gewijzigd
+
+- SwS 377 krijgt een vrije herofoto, handmatig bediende logo’s, zichtbare principes, een stappenraster en aangepaste ruimte bij coach, boek en footer.
+- Lijn dienstenkaarten per rij uit en open de vergelijking op de coachingpagina direct. Houd brede tabellen binnen het scherm.
+
+### Toegevoegd
+
+- Optioneel letterlijk citaat voor een gekozen eigen review. De volledige beoordeling blijft beschikbaar.
+
 ## [3.96.0] - 2026-12-19
 
 Held: het langste woord van de titel past altijd op één regel, en alinea's staan onder elkaar (besluit Stephan 19-12-2026). Plus drie kleine punten uit het register.

@@ -1,0 +1,140 @@
+/* Behoud de vorige weergave als het formulier geen gedeelde regel kon leveren. */
+#post-377 #discovery-call:has(.sfp-tabpaneel:not([hidden]) .sfp-form-fallback) .is-style-sfp-mailregel {
+    display:none;
+}
+#post-377 #discovery-call .sfp-tabpaneel:has(#srfm-form-441) > p.sfp-form-fallback {
+    margin:18px 0 0;
+    overflow-wrap:anywhere;
+    text-wrap:pretty;
+}
+/* Eén contactregel onder beide tabbladen. */
+#post-377 #discovery-call .sfp-tabs > .sfp-form-fallback {
+    margin:auto 0 0;
+    padding:0 clamp(14px,3vw,38px) 32px;
+    font:400 16px/1.65 var(--sfp-b-tekst);
+    overflow-wrap:anywhere;
+    text-wrap:pretty;
+}
+#post-377 #discovery-call .sfp-tabs > .sfp-tabpaneel {
+    border-radius:0 0 12px 12px;
+}
+#post-377 #discovery-call .current-step-booking__datepicker .latepoint-body {
+    padding-bottom:21px;
+}
+/* De langste kolom bepaalt de hoogte, ook na een tabwissel of validatiefout.
+   De foto vult de resterende ruimte. Het citaat telt mee in de minimale hoogte. */
+@media (width > 920px) {
+    #post-377 #discovery-call .sfp-boekkaart > .sfp-kolom {
+        align-self:stretch;
+        display:flex;
+        flex-direction:column;
+    }
+    #post-377 #discovery-call .sfp-boekkaart .sfp-tabs {
+        flex:1 0 auto;
+        min-width:0;
+    }
+    #post-377 #discovery-call .sfp-founder {
+        flex:1 0 auto;
+        display:flex;
+        flex-direction:column;
+        justify-content:flex-end;
+    }
+    #post-377 #discovery-call .sfp-founder__foto {
+        object-position:30% center!important;
+    }
+    #post-377 #discovery-call .sfp-founder__tekst {
+        position:relative;
+        flex:none;
+    }
+}
+/* Alleen het berichtpaneel van SwS 377. De tabnummers kunnen wijzigen. */
+#post-377 #discovery-call .sfp-tabpaneel:has(#srfm-form-441) {
+    padding:24px clamp(14px,3vw,38px) 18px;
+    container-type:inline-size;
+}
+#post-377 #discovery-call .sfp-tabpaneel:has(#srfm-form-441) > h3 {
+    margin:0 0 12px;
+}
+#post-377 #discovery-call .sfp-tabpaneel:has(#srfm-form-441) > p {
+    margin:0 0 20px;
+}
+#post-377 #discovery-call .sfp-tabpaneel .srfm-form-container:has(#srfm-form-441) {
+    margin:0;
+    padding:0;
+}
+/* Houd de zichtbaarheid, validatie, verzending en foutmeldingen van SureForms intact. */
+#post-377 #discovery-call .sfp-tabpaneel #srfm-form-441 {
+    --srfm-column-gap-between-blocks:14px;
+    --srfm-row-gap-between-blocks:17px;
+    --srfm-input-label-gap:0px;
+    --srfm-input-field-margin-bottom:0px;
+    --srfm-input-field-font-size:16px;
+    --srfm-input-field-font-weight:400;
+    --srfm-input-field-line-height:1.45;
+    --srfm-input-field-padding:10px 12px;
+    --srfm-input-field-border-radius:6px;
+    --srfm-input-height:46px;
+    --srfm-color-input-text:var(--sfp-rol-body);
+    --srfm-color-input-background:var(--sfp-b-wit);
+    --srfm-color-input-border:var(--sfp-b-lijn-sterk);
+    margin:0;
+    padding:0;
+    gap:17px 14px;
+    align-items:flex-start;
+}
+#post-377 #discovery-call .sfp-tabpaneel #srfm-form-441 > :is(.srfm-block-width-50,.srfm-textarea-block,.srfm-submit-container) {
+    box-sizing:border-box;
+    min-width:0;
+    padding:0;
+    margin:0;
+    flex:0 0 100%;
+}
+#post-377 #discovery-call .sfp-tabpaneel #srfm-form-441 > .srfm-block-width-50 {
+    flex-basis:calc(50% - 7px);
+}
+#post-377 #discovery-call .sfp-tabpaneel #srfm-form-441 label.sfp-sws-veldnaam {
+    display:block;
+    margin:0 0 6px;
+    font:700 15px/1.45 var(--sfp-b-tekst);
+    color:var(--sfp-rol-primair);
+}
+#post-377 #discovery-call .sfp-tabpaneel #srfm-form-441 .srfm-input-common {
+    box-sizing:border-box;
+    min-width:0;
+    width:100%;
+    min-height:46px;
+    font:400 16px/1.45 var(--sfp-b-tekst);
+}
+#post-377 #discovery-call .sfp-tabpaneel #srfm-form-441 textarea.srfm-input-textarea {
+    display:block;
+    height:110px;
+    resize:vertical;
+}
+/* De telefoonplugin berekent zelf de inspringing van het gekozen landnummer.
+   Beperk uitsluitend de lokale uitklaplijst, nooit het mobiele dialoogvenster. */
+#post-377 #discovery-call .sfp-tabpaneel #srfm-form-441 .srfm-phone-block > .srfm-block-wrap {
+    container-type:inline-size;
+}
+#post-377 #discovery-call .sfp-tabpaneel #srfm-form-441 .iti--inline-dropdown .iti__dropdown-content {
+    box-sizing:border-box;
+    max-width:100cqw;
+}
+#post-377 #discovery-call .sfp-tabpaneel #srfm-form-441 :is(.iti__selected-country,.srfm-input-common,#srfm-submit-btn):focus-visible {
+    outline:2px solid var(--sfp-rol-primair);
+    outline-offset:2px;
+}
+#post-377 #discovery-call .sfp-tabpaneel #srfm-form-441 #srfm-submit-btn {
+    margin:0;
+    padding:14px 22px;
+    min-height:48px;
+    line-height:1.35;
+    box-shadow:none;
+}
+@container (max-width:440px) {
+    #post-377 #discovery-call .sfp-tabpaneel #srfm-form-441 > .srfm-block-width-50 {
+        flex-basis:100%;
+    }
+    #post-377 #discovery-call .sfp-tabpaneel #srfm-form-441 :is(.wp-block-button,#srfm-submit-btn) {
+        width:100%;
+    }
+}

@@ -36,3 +36,5 @@
 /* In de reviewrij rekt de tekst niet meer op (dan zou line-clamp een vierde regel laten zien); de naam staat onderaan zoals voorheen. */
 :root .sfp-kolommen--reviews .sfp-review-kaart>.sfp-review-kaart__tekst{flex:0 0 auto}
 :root .sfp-kolommen--reviews .sfp-review-kaart>.sfp-review-kaart__naam{margin-top:auto}
+:root .sfp-review-fragment [hidden]{display:none!important}
+:root .sfp-review-fragment .sfp-review-kaart__tekst{display:block;text-align:left;overflow:visible;line-clamp:none;-webkit-line-clamp:unset}

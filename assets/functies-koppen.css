@@ -1,0 +1,26 @@
+/* Alleen Gutenberg-koppen binnen SFP-blokken. Ook specifieke varianten
+   (boekingskolom, held en coachingkaarten) gebruiken de gekozen regelval. */
+:root :is(.sfp-held, .sfp-sectie, .sfp-kolom, .sfp-kaart, .sfp-stap) .wp-block-heading {
+    max-width: none;
+    text-wrap: wrap !important;
+    hyphens: manual;
+}
+/* Overschrijf ook de latere basisregels van 516px en 26ch op de koppen. */
+:root .sfp-held .sfp-held__binnen > h1.wp-block-heading,
+:root .sfp-sectie .sfp-sectie__binnen > h2.wp-block-heading:first-child {
+    max-width: none;
+}
+
+/* Alleen een tekstkolom met een eigen kop mag breder worden. De aparte
+   bescherming van lange woorden in de held en de beeldkolom blijven intact. */
+@media (min-width: 660px) {
+    :root .sfp-kolommen--tekst-boek > .sfp-kolom:has(> .wp-block-heading) {
+        max-width: none;
+    }
+    :root .sfp-kolommen--tekst-boek > .sfp-kolom:has(> .wp-block-heading) > :is(p, ul, ol) {
+        max-width: 620px;
+    }
+    :root .sfp-kolommen--tekst-boek > .sfp-kolom > .wp-block-heading {
+        justify-self: stretch;
+    }
+}

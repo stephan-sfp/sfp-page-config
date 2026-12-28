@@ -13,7 +13,13 @@
 		if ( ! tekst || kaart.classList.contains( 'is-open' ) ) {
 			return;
 		}
-		knop.hidden = tekst.scrollHeight <= tekst.clientHeight + 1;
+		if ( kaart.classList.contains( 'sfp-review-fragment' ) ) {
+            knop.hidden = false;
+            tekst.hidden = true;
+            kaart.querySelector( '.sfp-citaat' ).hidden = false;
+            return;
+        }
+        knop.hidden = tekst.scrollHeight <= tekst.clientHeight + 1;
 	}
 
 	function start() {
@@ -39,6 +45,10 @@
 			}
 			knop.addEventListener( 'click', function () {
 				var open = kaart.classList.toggle( 'is-open' );
+                if ( kaart.classList.contains( 'sfp-review-fragment' ) ) {
+                    kaart.querySelector( '.sfp-citaat' ).hidden = open;
+                    tekst.hidden = ! open;
+                }
 				knop.textContent = open ? knop.getAttribute( 'data-minder' ) : knop.getAttribute( 'data-meer' );
 				knop.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
 				if ( ! open ) {
