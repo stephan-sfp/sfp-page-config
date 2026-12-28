@@ -13,6 +13,19 @@ assert.match(
     /@media screen and \(orientation:\s*landscape\) and \(max-height:\s*480px\)\s*\{\s*body\.page-id-377 #waButton\s*\{\s*display:\s*none;\s*\}\s*\}/,
     'Verberg alleen de zwevende knop op de lage, liggende SwS-homepage'
 );
+assert.match( home, /@media screen and \(922px <= width < 1280px\)\s*\{\s*body\.page-id-377 #waButton\s*\{ display:none; \}/ );
+const marginRules = home.split( '@media screen and (min-width:1280px)' )[1].split( '\n}' )[0];
+assert.match( marginRules, /body\.page-id-377 #waButton\s*\{[^}]*--sfp-sws-marge:calc\(50% - 566px\);[^}]*width:clamp\(48px, var\(--sfp-sws-marge\) - 24px, 60px\);[^}]*aspect-ratio:1;[^}]*left:calc\(100% - min\(45\.75px, var\(--sfp-sws-marge\) \/ 2\)\);[^}]*bottom:78px;/ );
+assert.match( marginRules, /body\.page-id-377 #ast-scroll-top\s*\{\s*right:calc\(min\(45\.75px, \(50% - 566px\) \/ 2\) - 15\.75px\);/ );
+for ( const [ viewport, scrollbar, size, left ] of [ [ 1280, 0, 50, 1218 ], [ 1280, 17, 48, 1206.25 ], [ 1440, 0, 60, 1364.25 ] ] ) {
+    const width = viewport - scrollbar;
+    const space = width / 2 - 566;
+    const centre = Math.min( 45.75, space / 2 );
+    assert.strictEqual( Math.max( 48, Math.min( space - 24, 60 ) ), size );
+    assert.strictEqual( width - centre - size / 2, left );
+    assert.ok( left > width - space && left + size < width );
+}
+console.log( 'OK: SwS WhatsApp boven de Astra-pijl, ook met vaste schuifbalk' );
 for ( const sws of [ false, true ] ) {
     const classes = new Set();
     const button = {
