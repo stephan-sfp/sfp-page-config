@@ -151,7 +151,8 @@ footer#colophon #astra-footer-menu .sws-footer-breuk { display:none; }
         row-gap:18px!important;
     }
     footer#colophon .site-above-footer-inner-wrap>.site-footer-section { margin:0; padding:0; }
-    footer#colophon .site-footer-above-section-1 img { max-width:min(185px,100%)!important; margin:auto; }
+    footer#colophon .site-footer-above-section-1 img { margin:auto; }
+    footer#colophon #media_image-2 img.wp-image-594 { max-width:min(200px,100%)!important; height:auto; }
     footer#colophon .site-footer-above-section-3 .footer-social-inner-wrap {
         display:flex;
         justify-content:space-evenly;

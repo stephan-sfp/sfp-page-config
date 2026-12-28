@@ -13,6 +13,7 @@ Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies 
 
 ### Gerepareerd
 
+- Het bestaande footerlogo houdt op kleine schermen de afgesproken breedte van 200 px, ook als de stijlen in een andere volgorde laden.
 - Afbeeldingen op deze homepage tonen de paginatitel niet meer als extra tekst bij aanwijzen. Eigen beeldtitels en alternatieve teksten blijven staan.
 
 ## [3.97.0] - 2026-12-28
