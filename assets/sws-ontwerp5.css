@@ -18,8 +18,6 @@
 #post-377 #services .sfp-kaart > h3 + p + p {
     border-top: 1px solid var(--ast-global-color-6);
     padding-top: 15px;
-    line-height: 1.5;
-    font-size: 15px;
 }
 @media (min-width: 950px) {
     #post-377 #services .sfp-kolommen--drie {
@@ -322,4 +320,49 @@ body.home.page-id-377.ast-theme-transparent-header:has(#post-377 .sfp-held--bree
     body:has(#post-377) :is(#masthead,#ast-fixed-header) .site-primary-header-wrap:has(.sws-sectielink) .menu-link {
         padding-inline:7px;
     }
+}
+
+/* Tekstvergroting mag extra regels opleveren. Houd de bestaande kopstijl. */
+#post-377 :is(h1,h2,h3), #post-377 .wp-block-buttons a, #post-377 [role=tab] {
+    min-inline-size:0;
+    overflow-wrap:anywhere;
+}
+#post-377 .wp-block-buttons a, #post-377 [role=tab] { white-space:normal; height:auto; }
+#post-377 .wp-block-buttons > .wp-block-button { min-width:0; max-width:100%; }
+#post-377 :is(.sfp-kaart,.sfp-kolom) { min-width:0; }
+#post-377 .sfp-held--breed h1, #post-377 .sfp-held--breed h1 span,
+#post-377 .sfp-kaart h3, #post-377 .wp-block-buttons a, #post-377 .sfp-kaart a:not(.sfp-kaart__link) {
+    word-break:break-word;
+}
+#post-377 .wp-block-buttons a.sfp-1r, #post-377 .sfp-kaart a.sfp-1r { white-space:normal!important; }
+#post-377 .sfp-kolommen--tekst-boek:has(.wp-image-1170) p { text-wrap:pretty; }
+#post-377 .sfp-held--breed h1 { hyphens:manual; }
+
+#post-377 .sws-bewijs .sfp-logostrook__label {
+    margin-bottom:clamp(8px,calc(4px + 1vw),12px);
+}
+#post-377 .sfp-review-kaart .sfp-review-kaart__meer {
+    color:var(--ast-global-color-0);
+    text-decoration-line:underline;
+    text-decoration-thickness:1px;
+    text-underline-offset:3px;
+}
+#post-377 .sfp-kolommen--tekst-boek:has(.wp-image-1170) .is-style-sfp-pijl a {
+    color:var(--ast-global-color-7);
+}
+#post-377 :is(.sfp-review-kaart__meer,.sfp-kolommen--tekst-boek .is-style-sfp-pijl a):is(:hover,:focus-visible) {
+    text-decoration-color:currentColor;
+    text-decoration-thickness:3px;
+}
+#post-377 :is(.sfp-review-kaart__meer,.sfp-kolommen--tekst-boek .is-style-sfp-pijl a):focus-visible {
+    outline:2px solid currentColor;
+    outline-offset:6px;
+}
+
+/* Gewone alinea’s, praktische informatie en de lijst naast de contactkaart. */
+#post-377 p.wp-block-paragraph:not([class*="is-style-"]),
+#post-377 #services .sfp-kaart > h3 + p + p:not(.is-style-sfp-pijl),
+#post-377 #discovery-call .sfp-boekkaart > .sfp-kolom:first-child > :is(ul,ol) > li {
+    font-size:16px;
+    line-height:1.7;
 }

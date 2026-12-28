@@ -18,8 +18,81 @@
         }
     }
 
+    // De aankondiging kan na de eerste meting alsnog over twee regels lopen.
+    function watchBanner() {
+        const banner = document.querySelector( '#sfp-banner' );
+        if ( ! banner || ! window.ResizeObserver || ! document.querySelector( '#post-377 .sfp-held--breed' ) ) return;
+        const compact = matchMedia( '(width <= 699px), (height <= 480px)' );
+        function measure() {
+            if ( compact.matches ) document.documentElement.style.setProperty( '--sfp-banner-h', ( banner.hidden ? 0 : banner.offsetHeight ) + 'px' );
+        }
+        measure();
+        new ResizeObserver( measure ).observe( banner );
+        compact.addEventListener( 'change', measure );
+    }
+
+    // Bied uitsluitend bij een te breed woord een afbreekpunt aan. Laat de groene span intact.
+    function watchTitle() {
+        const title = document.querySelector( '#post-377 .sfp-held--breed h1' );
+        if ( ! title || ! window.ResizeObserver ) return;
+        const text = Array.from( title.childNodes ).filter( node => node.nodeType === 3 ).map( node => [ node, node.data ] );
+        const context = document.createElement( 'canvas' ).getContext( '2d' );
+        if ( ! context ) return;
+        function measure() {
+            if ( ! title.clientWidth ) return;
+            const css = getComputedStyle( title );
+            context.font = [ css.fontWeight, css.fontSize, css.fontFamily ].join( ' ' );
+            context.letterSpacing = css.letterSpacing === 'normal' ? '0px' : css.letterSpacing;
+            for ( const [ node, source ] of text ) {
+                const next = source.replace( /\b(?:presentation|professionals)\b/gi, word =>
+                    context.measureText( word.toUpperCase() ).width > title.clientWidth + 1 ? word.slice( 0, 6 ) + '\u00ad' + word.slice( 6 ) : word
+                );
+                if ( node.data !== next ) node.data = next;
+            }
+        }
+        document.fonts?.ready.then( measure );
+        new ResizeObserver( measure ).observe( title );
+    }
+
+    // Observeer alleen het vlak van de vaste knop, los van de in- en uitschuifanimatie.
+    function watchServiceCards() {
+        const button = document.querySelector( '#waButton' );
+        if ( ! button || ! window.IntersectionObserver ) return;
+        const cards = document.querySelectorAll( '#post-377 #services .sfp-kaart' );
+        if ( ! cards.length ) return;
+        let observer;
+        function measure() {
+            observer?.disconnect();
+            observer = null;
+            const rect = button.getBoundingClientRect();
+            if ( ! rect.height ) {
+                button.classList.toggle( 'is-hidden-by-card', false );
+                return;
+            }
+            const bottom = parseFloat( getComputedStyle( button ).bottom );
+            const top = document.documentElement.clientHeight - bottom - rect.height;
+            const right = document.documentElement.clientWidth - rect.right;
+            const rootMargin = [ top, right, bottom, rect.left ].map( n => -n + 'px' ).join( ' ' );
+            const hits = new Set();
+            observer = new IntersectionObserver( ( entries, current ) => {
+                if ( current !== observer ) return;
+                for ( const entry of entries ) {
+                    if ( entry.isIntersecting ) hits.add( entry.target );
+                    else hits.delete( entry.target );
+                }
+                button.classList.toggle( 'is-hidden-by-card', hits.size > 0 );
+            }, { rootMargin } );
+            cards.forEach( card => observer.observe( card ) );
+        }
+        measure();
+        window.addEventListener( 'resize', measure );
+    }
+
     function start() {
         reserveHeader();
+        watchBanner();
+        watchTitle();
+        watchServiceCards();
         const row = document.querySelector( '#services .sfp-kolommen--drie' );
         if ( row && row.children.length === 3 && Array.from( row.children ).every( card =>
             card.matches( '.sfp-kaart' ) && card.querySelector( ':scope > h3:first-child + p + p + p.is-style-sfp-pijl' ) &&

@@ -6,6 +6,13 @@ const vm = require( 'node:vm' );
 const path = require( 'node:path' );
 const source = fs.readFileSync( path.join( __dirname, '../includes/whatsapp.php' ), 'utf8' );
 const script = source.match( /<script>([\s\S]+?)<\/script>/ )[1];
+// De zwevende knop staat buiten #post-377. De WhatsApp-link in de footer blijft beschikbaar.
+const home = fs.readFileSync( path.join( __dirname, '../assets/sws-home.css' ), 'utf8' );
+assert.match(
+    home,
+    /@media screen and \(orientation:\s*landscape\) and \(max-height:\s*480px\)\s*\{\s*body\.page-id-377 #waButton\s*\{\s*display:\s*none;\s*\}\s*\}/,
+    'Verberg alleen de zwevende knop op de lage, liggende SwS-homepage'
+);
 for ( const sws of [ false, true ] ) {
     const classes = new Set();
     const button = {
@@ -68,3 +75,76 @@ for ( const sws of [ false, true ] ) {
     assert.ok( ! classes.has( 'is-active' ) && ! hidden() );
 }
 console.log( 'OK: SureForms overal, LatePoint alleen op SwS, tabwissel en terugkeer na scrollen' );
+
+// De kaartbewaking hoort alleen bij de SwS-homepage. Meet de vaste eindpositie,
+// ook als de knop tijdens het inschuiven nog buiten het scherm staat.
+{
+    const homeScript = fs.readFileSync( path.join( __dirname, '../assets/blokken/sws-home.js' ), 'utf8' );
+    const cards = [ {}, {}, {} ];
+    const classes = new Set( [ 'is-active' ] );
+    const screen = { clientWidth: 390, clientHeight: 844 };
+    const rect = { left: 167.5, right: 222.5, height: 55, top: 889 };
+    const button = {
+        classList: { toggle: ( name, value ) => value ? classes.add( name ) : classes.delete( name ) },
+        getBoundingClientRect: () => rect,
+    };
+    const document = {
+        readyState: 'complete',
+        documentElement: screen,
+        querySelector: q => q === '#waButton' ? button : null,
+        querySelectorAll: q => q === '#post-377 #services .sfp-kaart' ? cards : [],
+    };
+    let observer, resize, bottom = 20;
+    class IntersectionObserver {
+        constructor( callback, options ) {
+            this.fire = ( ...states ) => callback( states.map( ( state, i ) =>
+                ( { target: cards[i], isIntersecting: state } ) ), this );
+            this.margin = options.rootMargin;
+            this.seen = [];
+            observer = this;
+        }
+        observe( target ) { this.seen.push( target ); }
+        disconnect() { this.seen = []; }
+    }
+    const window = {
+        IntersectionObserver,
+        addEventListener( name, fn ) {
+            assert.notEqual( name, 'scroll' );
+            if ( name === 'resize' ) resize = fn;
+        },
+    };
+    const getComputedStyle = () => ( { bottom: bottom + 'px' } );
+    vm.runInNewContext( homeScript, { document, window, IntersectionObserver, getComputedStyle } );
+    assert.ok( observer, 'De dienstkaarten moeten geobserveerd worden' );
+    assert.deepEqual( observer.seen, cards );
+    assert.equal( observer.margin, '-769px -167.5px -20px -167.5px' );
+    const hidden = () => classes.has( 'is-hidden-by-card' );
+    observer.fire( false, true, false );
+    assert.ok( hidden() );
+    observer.fire( true );
+    observer.fire( false );
+    assert.ok( hidden() );
+    classes.add( 'is-hidden-by-form' );
+    observer.fire( false, false );
+    assert.ok( ! hidden() && classes.has( 'is-hidden-by-form' ) );
+    classes.delete( 'is-hidden-by-form' );
+    const old = observer;
+    rect.height = 0;
+    resize();
+    assert.equal( old.seen.length, 0 );
+    Object.assign( screen, { clientWidth: 1440, clientHeight: 900 } );
+    Object.assign( rect, { height: 60, left: 690, right: 750 } );
+    bottom = 25;
+    resize();
+    assert.equal( observer.margin, '-815px -690px -25px -690px' );
+    old.fire( true );
+    assert.ok( ! hidden() );
+    observer.fire( false, false, false );
+    assert.ok( ! hidden() && classes.has( 'is-active' ) );
+    observer.fire( false, true );
+    assert.ok( hidden() );
+    observer.fire( false, false );
+    assert.ok( ! hidden() );
+    assert.match( home, /#waButton\.is-hidden-by-card\s*\{[^}]*visibility:\s*hidden;[^}]*pointer-events:\s*none;/ );
+}
+console.log( 'OK: WhatsApp boven SwS-dienstkaarten, draaien, formulier en terugkeer' );

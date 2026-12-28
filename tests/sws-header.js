@@ -42,4 +42,61 @@ for ( const observe of [ true, false ] ) {
     assert.equal( t.space(), '102px' );
 }
 assert.equal( page( false ).space(), undefined );
-console.log( 'OK: SwS balkhoogte, letterwissel, breekpunt, resize en niet-transparante header' );
+
+// De aankondiging en de titel veranderen onafhankelijk van de Astra-balk.
+const changes = new Map();
+class ResizeObserver {
+    constructor( fn ) { this.update = fn; }
+    observe( element ) { changes.set( element, this.update ); }
+}
+const compact = { matches: true, addEventListener( event, fn ) { changes.set( this, fn ); } };
+const banner = { offsetHeight: 41 };
+const first = { nodeType: 3, data: 'Presentation coach for ' };
+const green = { nodeType: 1, textContent: 'tech' };
+const last = { nodeType: 3, data: ' PROFESSIONALS' };
+const title = { clientWidth: 360, childNodes: [ first, green, last ] };
+const elements = { '#sfp-banner': banner, '#post-377 .sfp-held--breed': {}, '#post-377 .sfp-held--breed h1': title };
+const style = { setProperty( key, value ) { this[key] = value; } };
+const document = {
+    readyState: 'complete',
+    documentElement: { style },
+    querySelector: q => elements[q] || null,
+    querySelectorAll: () => [],
+    createElement: () => ( { getContext: () => ( { measureText: word => ( { width: word.length * 25 } ) } ) } ),
+};
+vm.runInNewContext( script, {
+    document,
+    window: { ResizeObserver },
+    ResizeObserver,
+    matchMedia: () => compact,
+    getComputedStyle: () => ( { fontWeight: '900', fontSize: '36px', fontFamily: 'sans-serif', letterSpacing: 'normal' } ),
+} );
+assert.equal( style['--sfp-banner-h'], '41px' );
+banner.offsetHeight = 67;
+changes.get( banner )();
+assert.equal( style['--sfp-banner-h'], '67px' );
+banner.hidden = true;
+changes.get( banner )();
+assert.equal( style['--sfp-banner-h'], '0px' );
+compact.matches = false;
+banner.hidden = false;
+changes.get( banner )();
+assert.equal( style['--sfp-banner-h'], '0px' );
+compact.matches = true;
+changes.get( compact )();
+assert.equal( style['--sfp-banner-h'], '67px' );
+
+const resizeTitle = width => {
+    title.clientWidth = width;
+    changes.get( title )();
+    assert.equal( green.textContent, 'tech' );
+};
+resizeTitle( 310 );
+assert.equal( first.data, 'Presentation coach for ' );
+assert.equal( last.data, ' PROFES\u00adSIONALS' );
+resizeTitle( 270 );
+assert.equal( first.data, 'Presen\u00adtation coach for ' );
+resizeTitle( 360 );
+assert.equal( first.data, 'Presentation coach for ' );
+assert.equal( last.data, ' PROFESSIONALS' );
+console.log( 'OK: SwS balkhoogte, letterwissel, breekpunt, resize, aankondiging en uitvergrote kop' );

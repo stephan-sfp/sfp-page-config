@@ -11,7 +11,7 @@
 #post-377 #discovery-call .sfp-tabs > .sfp-form-fallback {
     margin:auto 0 0;
     padding:0 clamp(14px,3vw,38px) 32px;
-    font:400 16px/1.65 var(--sfp-b-tekst);
+    font:400 16px/1.7 var(--sfp-b-tekst);
     overflow-wrap:anywhere;
     text-wrap:pretty;
 }

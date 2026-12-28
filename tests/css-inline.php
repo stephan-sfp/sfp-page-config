@@ -90,6 +90,7 @@ $bestanden = array(
     'sfp-zelftest'          => 'zelftest/zelftest.css',
     'sfp-calculator'        => 'calculator/calculator.css',
     'sfp-sws-home'          => 'sws-home.css',
+    'sfp-sws-opening'       => 'sws-opening.css',
     'sfp-sws-ontwerp5'      => 'sws-ontwerp5.css',
     'sfp-sws-formulier'     => 'sws-formulier.css',
     'sfp-sws-compare'       => 'sws-compare.css',
