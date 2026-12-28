@@ -59,6 +59,9 @@ add_filter( 'render_block_sfp/kaart', 'sfp_page_config_sws_kaart' );
 /**
  * Verwijder alleen de dubbele paginatitel op afbeeldingen van de homepage.
  * Alternatieve teksten, eigen beeldtitels en links blijven intact.
+ *
+ * @param string $html Gerenderde inhoud van de pagina.
+ * @return string Inhoud zonder herhaalde paginatitel op afbeeldingen.
  */
 function sfp_page_config_sws_beeldtitels( $html ) {
     if ( ! str_contains( $html, 'title=' ) || 'home' !== sfp_page_config_sws_pagina()
