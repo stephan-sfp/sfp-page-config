@@ -100,6 +100,7 @@ function sfp_page_config_css_inline_handles() {
         'sfp-sws-ontwerp5',
         'sfp-sws-formulier',
         'sfp-sws-compare',
+        'sfp-functies-koppen',
     );
 }
 

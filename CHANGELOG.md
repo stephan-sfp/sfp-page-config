@@ -4,6 +4,17 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.97.0] - 2026-12-28
+
+### Toegevoegd
+
+- In SFP Beheer op de hoofdsite kiezen beheerders per website welke functies actief zijn. De eerste keuze laat koppen in SFP-blokken de beschikbare breedte van hun kolom benutten. Tekst loopt vanzelf door op de volgende regel.
+- De websites halen de keuzes elk kwartier op en bewaren de laatste geldige stand. Een beheerder kan deze synchronisatie ook direct starten en controleren.
+
+### Gewijzigd
+
+- De bestaande homepage, contactsectie en boekingsweergave van SpeakwithSteve blijven behouden. De aanpassingen voor WhatsApp en reviewfragmenten gelden alleen op die site.
+
 ## [3.96.1-beta.8] - 2026-12-27
 
 ### Gewijzigd

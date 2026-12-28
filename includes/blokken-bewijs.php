@@ -72,7 +72,6 @@ function sfp_page_config_bewijs_blokken( $blokken ) {
         'zonder_basis' => true,
         'inserter'     => $reviews,
         'attributes'   => array(
-            'fragment'  => array( 'type' => 'string', 'default' => '' ),
             'review'    => array(
                 'type'    => 'string',
                 'default' => ''
@@ -85,6 +84,9 @@ function sfp_page_config_bewijs_blokken( $blokken ) {
         ),
         'render'       => 'sfp_page_config_render_review_kaart',
     );
+    if ( 'sws' === sfp_page_config_functies_site() ) {
+        $blokken['sfp/review']['attributes']['fragment'] = array( 'type' => 'string', 'default' => '' );
+    }
     return $blokken;
 }
 
@@ -591,10 +593,13 @@ function sfp_page_config_render_review_kaart( $attrs ) {
     }
     $vermelding = isset( $review['vermelding'] ) ? trim( (string) $review['vermelding'] ) : '';
 
-    $fragment = isset( $attrs['fragment'] ) && is_string( $attrs['fragment'] ) ? trim( $attrs['fragment'] ) : '';
-    $bron     = trim( wp_strip_all_tags( $review['text'] ?? '' ) );
-    if ( '' === $bron || $fragment === $bron || ! str_contains( $bron, $fragment ) || 'google' === ( $attrs['review'] ?? '' ) ) {
-        $fragment = '';
+    $fragment = '';
+    if ( isset( $attrs['fragment'] ) && is_string( $attrs['fragment'] ) && 'sws' === sfp_page_config_functies_site() ) {
+        $fragment = trim( $attrs['fragment'] );
+        $bron     = trim( wp_strip_all_tags( $review['text'] ?? '' ) );
+        if ( '' === $bron || $fragment === $bron || ! str_contains( $bron, $fragment ) || 'google' === ( $attrs['review'] ?? '' ) ) {
+            $fragment = '';
+        }
     }
 
     // Lees verder (3.45.0, wens Stephan 9-11-2026): de tekst staat op drie
@@ -699,5 +704,8 @@ function sfp_page_config_bewijs_editor_data() {
         'beheer'  => admin_url( 'admin.php?page=sfp-page-config#onderdelen/reviews' ),
         'label'   => function_exists( 'sfp_page_config_tekst' ) ? sfp_page_config_tekst( 'logostrook_label' ) : '',
     );
+    if ( 'sws' === sfp_page_config_functies_site() ) {
+        $data['fragment'] = true;
+    }
     wp_add_inline_script( 'sfp-blokken-editor', 'window.sfpBewijs=' . wp_json_encode( $data ) . ';', 'before' );
 }

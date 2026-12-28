@@ -247,12 +247,14 @@
 	function leesHash() {
 		var h = (location.hash || '').replace('#', '').split('/');
 		var bekend = ['overzicht', 'paginas', 'onderdelen', 'teksten', 'onderhoud', 'cursusdata'];
+		if (S.functiebeheer) bekend.push('functies');
 		ui.scherm = bekend.indexOf(h[0]) !== -1 ? h[0] : 'overzicht';
 		ui.detail = ui.scherm === 'onderdelen' && h[1] ? h[1] : '';
 	}
 
 	function kopbalk() {
 		var schermen = [['overzicht', 'Overzicht'], ['paginas', 'Pagina\'s'], ['onderdelen', 'Onderdelen'], ['teksten', 'Teksten'], ['onderhoud', 'Onderhoud']];
+		if (S.functiebeheer) schermen.splice(3, 0, ['functies', 'Functies']);
 		if (onderdeel('cursusdata').aan) schermen.splice(3, 0, ['cursusdata', 'Cursusdata']);
 		var nav = el('nav', { class: 'sfpb-nav', 'aria-label': 'Schermen' });
 		schermen.forEach(function (s) {
@@ -2413,6 +2415,146 @@
 		return d;
 	}
 
+	/* Op de bronsite. De stand is de opdracht per website, geen ontvangstbevestiging. */
+	function schermFuncties() {
+		var scherm = el('div', { class: 'sfpb-scherm sfpb-functies' }, [
+			kop('Functies per website', 'Vink aan waar je een functie wilt gebruiken en sla je keuze op.')
+		]);
+		var inhoud = el('div', { class: 'sfpb-stapel' });
+		scherm.appendChild(inhoud);
+
+		// De vaste navigatie kan bij een terugsprong over het actieve vinkje vallen.
+		scherm.addEventListener('focusin', function (e) {
+			requestAnimationFrame(function () {
+				var balk = wortel.querySelector('.sfpb-top');
+				if (!balk || document.activeElement !== e.target) return;
+				var doel = e.target.closest('label') || e.target;
+				if (doel.getBoundingClientRect().top < balk.getBoundingClientRect().bottom + 4) {
+					doel.scrollIntoView({ block: 'center', behavior: 'instant' });
+				}
+			});
+		});
+
+		function laden() {
+			inhoud.replaceChildren(el('p', { role: 'status', text: 'Keuzes ophalen…' }));
+			api('/functies').then(function (stand) {
+				ui.functies = stand;
+				ui.wijzigingen = {};
+				toon(stand);
+			}, function (fout) {
+				inhoud.replaceChildren(el('p', { role: 'alert', text: foutTekst(fout) }),
+					el('button', { type: 'button', class: 'sfpb-knop', text: 'Opnieuw proberen', klik: laden }));
+			});
+		}
+
+		function toon(stand) {
+			var wijzigingen = ui.wijzigingen, velden = [];
+			var melding = el('p', { role: 'status', class: 'sfpb-zacht' });
+			var fout = el('p', { role: 'alert', class: 'sfpb-mis' });
+			var herlaad = el('button', { type: 'button', class: 'sfpb-knop', hidden: true, text: 'Opgeslagen keuzes laden', klik: laden });
+			var herstel = el('button', { type: 'button', class: 'sfpb-knop', text: 'Wijzigingen terugdraaien', klik: function () {
+				ui.wijzigingen = {};
+				toon(stand);
+				inhoud.querySelector('input').focus();
+			} });
+			var bewaar = el('button', { type: 'button', class: 'sfpb-knop sfpb-hoofd', text: 'Opslaan', klik: opslaan });
+			inhoud.replaceChildren();
+
+			function bijwerken() {
+				var aantal = Object.keys(wijzigingen).reduce(function (n, id) { return n + Object.keys(wijzigingen[id]).length; }, 0);
+				herstel.hidden = !aantal;
+				bewaar.disabled = !aantal || ui.functiesBezig || !herlaad.hidden;
+				melding.textContent = aantal ? meervoud(aantal, 'wijziging', 'wijzigingen') + ' nog niet opgeslagen' : '';
+			}
+
+			function opslaan() {
+				ui.functiesBezig = true;
+				velden.concat([bewaar, herstel]).forEach(function (b) { b.disabled = true; });
+				melding.textContent = 'Bezig met opslaan…';
+				fout.textContent = '';
+				api('/functies', 'POST', { versie: stand.versie, wijzigingen: wijzigingen }).then(function (antwoord) {
+					ui.functiesBezig = false;
+					ui.functies = antwoord;
+					ui.wijzigingen = {};
+					if (!scherm.isConnected) {
+						if (ui.scherm === 'functies') teken();
+						return;
+					}
+					toon(antwoord);
+					var status = inhoud.querySelector('[role=status]');
+					status.textContent = 'Keuzes opgeslagen.';
+					status.className = 'sfpb-bewaard';
+					status.tabIndex = -1;
+					status.focus({ preventScroll: true });
+				}, function (e) {
+					ui.functiesBezig = false;
+					if (!scherm.isConnected) {
+						if (ui.scherm === 'functies') teken();
+						return;
+					}
+					velden.concat([herstel]).forEach(function (b) { b.disabled = false; });
+					herlaad.hidden = !(e && e.code === 'sfp_functies_conflict');
+					fout.textContent = foutTekst(e);
+					bijwerken();
+				});
+			}
+
+			Object.keys(stand.functies).forEach(function (id) {
+				var functie = stand.functies[id];
+				var lijst = el('div', { class: 'sfpb-functie-sites', role: 'group', 'aria-label': functie.naam });
+				var kaart = el('section', { class: 'sfpb-kaart' }, [
+					el('div', { class: 'sfpb-kop' }, [el('h2', { text: functie.naam }), el('p', { text: functie.uitleg })]), lijst
+				]);
+				Object.keys(stand.sites).forEach(function (site) {
+					var naam = site === 'sws' ? 'SwS' : site.toUpperCase();
+					var basis = functie.keuzes[site], deels = functie.deels && functie.deels[site];
+					var keuze = wijzigingen[id] && site in wijzigingen[id] ? wijzigingen[id][site] : basis;
+					var vak = el('input', { type: 'checkbox', name: id + '-' + site });
+					var tekst = el('span', { class: 'sfpb-functie-keuze' });
+					var terug = deels ? el('button', { type: 'button', class: 'sfpb-terug', text: naam + ' terug naar ' + deels.toLowerCase(), klik: function () {
+						wijzig(null);
+						vak.focus();
+					} }) : null;
+					function zet(waarde) {
+						vak.checked = waarde === true;
+						vak.indeterminate = waarde === null;
+						tekst.textContent = waarde === null ? deels : (waarde ? 'Aan' : 'Uit');
+						if (terug) terug.hidden = waarde === null;
+					}
+					function wijzig(waarde) {
+						if (!wijzigingen[id]) wijzigingen[id] = {};
+						if (basis === waarde) delete wijzigingen[id][site];
+						else wijzigingen[id][site] = waarde;
+						if (!Object.keys(wijzigingen[id]).length) delete wijzigingen[id];
+						zet(waarde);
+						bijwerken();
+					}
+					vak.addEventListener('change', function () { wijzig(vak.checked); });
+					velden.push(vak);
+					zet(keuze);
+					lijst.appendChild(el('label', { class: 'sfpb-functie-site' }, [
+						vak, el('span', { class: 'sfpb-functie-naam' }, [
+							el('strong', { text: naam }), el('span', { text: stand.sites[site] })
+						]), tekst
+					]));
+					if (terug) {
+						kaart.appendChild(terug);
+						velden.push(terug);
+					}
+				});
+				inhoud.appendChild(kaart);
+			});
+			inhoud.appendChild(el('div', { class: 'sfpb-rij sfpb-functie-acties' }, [bewaar, herstel, melding, herlaad]));
+			inhoud.appendChild(fout);
+			inhoud.appendChild(el('p', { class: 'sfpb-zacht sfpb-functie-info', text: 'Andere websites met deze pluginversie halen hun keuzes elk kwartier op. De cache kan veranderingen later zichtbaar maken.' }));
+			bijwerken();
+		}
+		if (ui.functiesBezig) inhoud.appendChild(el('p', { role: 'status', text: 'Bezig met opslaan…' }));
+		else if (ui.functies && Object.keys(ui.wijzigingen).length) toon(ui.functies);
+		else laden();
+		return scherm;
+	}
+
 	function schermOnderhoud() {
 		var o = S.onderhoud;
 
@@ -2531,6 +2673,7 @@
 		var scherm;
 		if (ui.scherm === 'paginas') scherm = schermPaginas();
 		else if (ui.scherm === 'teksten') scherm = schermTeksten();
+		else if (ui.scherm === 'functies' && S.functiebeheer) scherm = schermFuncties();
 		else if (ui.scherm === 'onderhoud') scherm = schermOnderhoud();
 		else if (ui.scherm === 'cursusdata') scherm = schermCursusdata();
 		else if (ui.scherm === 'onderdelen') {

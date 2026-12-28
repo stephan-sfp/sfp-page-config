@@ -6,25 +6,29 @@ const vm = require( 'node:vm' );
 const assert = require( 'node:assert/strict' );
 const script = fs.readFileSync( path.join( __dirname, '../assets/blokken/sws-ontwerp5.js' ), 'utf8' );
 
-// Ook de specifiekere kaartregel moet de kop natuurlijk laten doorlopen.
+// Zonder de functie blijven de kaarten op SwS gebalanceerd. Bij aan geldt de
+// gedeelde regel ook boven de specifiekere kaartregel met twee id's.
 {
-    const css = fs.readFileSync( path.join( __dirname, '../assets/sws-ontwerp5.css' ), 'utf8' );
+    const sws = fs.readFileSync( path.join( __dirname, '../assets/sws-ontwerp5.css' ), 'utf8' );
+    const css = fs.readFileSync( path.join( __dirname, '../assets/functies-koppen.css' ), 'utf8' );
+    assert.match( sws, /#post-377 #services \.sfp-kaart > h3\s*\{[^}]*text-wrap:\s*balance;/ );
+    assert.doesNotMatch( sws, /text-wrap:\s*wrap\b/ );
+    assert.doesNotMatch( css, /#post-|#services|word-break|overflow-wrap/ );
     const rule = selector => {
         const start = css.indexOf( selector + ' {' );
         assert.notEqual( start, -1, selector );
         return css.slice( start, css.indexOf( '}', start ) );
     };
-    for ( const selector of [
-        '#post-377 :is(.sfp-held, .sfp-sectie) .wp-block-heading',
-        '#post-377 #services .sfp-kaart > h3',
-    ] ) {
-        assert.match( rule( selector ), /text-wrap:\s*wrap;/ );
-        assert.match( rule( selector ), /max-width:\s*none;/ );
-    }
-    const column = '#post-377 .sfp-kolommen--tekst-boek';
-    assert.match( rule( column + ':has(> figure:is(.sfp-zt-beeld,.is-style-sfp-omslag)) > .sfp-kolom' ), /max-width:\s*none;/ );
-    assert.match( rule( column + ' > .sfp-kolom > .wp-block-heading' ), /justify-self:\s*stretch;/ );
-    assert.match( rule( column + ' > .sfp-kolom > p' ), /max-width:\s*620px;/ );
+    const heading = rule( ':root :is(.sfp-held, .sfp-sectie, .sfp-kolom, .sfp-kaart, .sfp-stap) .wp-block-heading' );
+    assert.match( heading, /text-wrap:\s*wrap\s*!important;/ );
+    assert.match( heading, /max-width:\s*none;/ );
+    assert.match( heading, /hyphens:\s*manual;/ );
+    assert.match( rule( ':root .sfp-held .sfp-held__binnen > h1.wp-block-heading,\n:root .sfp-sectie .sfp-sectie__binnen > h2.wp-block-heading:first-child' ), /max-width:\s*none;/ );
+    const column = ':root .sfp-kolommen--tekst-boek > .sfp-kolom';
+    const withHeading = column + ':has(> .wp-block-heading)';
+    assert.match( rule( withHeading ), /max-width:\s*none;/ );
+    assert.match( rule( column + ' > .wp-block-heading' ), /justify-self:\s*stretch;/ );
+    assert.match( rule( withHeading + ' > :is(p, ul, ol)' ), /max-width:\s*620px;/ );
 }
 
 function page( { open = false, text = 'Read more', more = 'Read less', markup = false, coach = true, loading = false } = {} ) {

@@ -93,6 +93,7 @@ $bestanden = array(
     'sfp-sws-ontwerp5'      => 'sws-ontwerp5.css',
     'sfp-sws-formulier'     => 'sws-formulier.css',
     'sfp-sws-compare'       => 'sws-compare.css',
+    'sfp-functies-koppen'   => 'functies-koppen.css',
 );
 
 // Every handle that goes inline is known to the exclusion list, and the other way round.
