@@ -225,3 +225,14 @@ body.sfp-home-v2 {
         & .entry-content .sfp-opening .sfp-held__bewijs { gap:0; }
     }
 }
+
+@media (min-width:980px) and (height <= 540px) {
+    /* De foto beslaat hier 41% van het scherm. Houd het accent onder de foto. */
+    body.sfp-home-v2.sfp-home-dga .entry-content .sfp-opening__beeld > .sfp-opening__golf {
+        width:calc(100% / .41);
+    }
+    body.sfp-home-v2.sfp-home-dga .sfp-opening__golf > g:last-child > path {
+        transform-origin:right;
+        transform:scaleX(.82);
+    }
+}
