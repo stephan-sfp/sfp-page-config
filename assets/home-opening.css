@@ -280,16 +280,6 @@ body.sfp-home-v2 .entry-content .sfp-opening__beeld > .sfp-opening__golf {
     body.sfp-home-v2:is(.sfp-home-slb,.sfp-home-fl,.sfp-home-sws) { --sfp-op-boven:var(--sfp-op-band); }
     body.sfp-home-v2.sfp-home-fl { --sfp-op-padding:16px; --sfp-op-groep:6px 16px; --sfp-op-spatie:.02em; }
 }
-@media (min-width:980px) and (height <= 540px) {
-    /* De foto beslaat hier 41% van het scherm. Houd het accent onder de foto. */
-    body.sfp-home-v2.sfp-home-dga .entry-content .sfp-opening__beeld > .sfp-opening__golf {
-        width:calc(100% / .41);
-    }
-    body.sfp-home-v2.sfp-home-dga .sfp-opening__golf > g:last-child > path {
-        transform-origin:right;
-        transform:scaleX(.82);
-    }
-}
 @media (min-width:980px) and (height > 640px) {
     body.sfp-home-v2.sfp-home-dps .entry-content .sfp-opening .sfp-opening__beeld img {
         object-position:calc(clamp(74%,74% + 50vw - 490px,82%) - clamp(9px,7vw - 60px,50px)) center;
