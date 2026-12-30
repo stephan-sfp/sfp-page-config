@@ -70,6 +70,12 @@
 :root .sfp-founder__wie{display:grid;gap:2px;margin:0;font-size:13px;color:var(--sfp-b-wit);line-height:1.35}
 :root .sfp-founder__wie span{opacity:.85}
 :root .sfp-founder__wie strong{color:var(--sfp-b-wit);font-size:15px}
+/* Alleen het gekoppelde formulierportret. De afbeelding kan in een picture staan. */
+:root .sfp-founder--formulier :is(img.sfp-founder__foto,picture.sfp-founder__foto > img){
+  display:block;object-fit:cover;object-position:67% top;max-height:none;border-radius:0
+}
+:root .sfp-founder--formulier > picture.sfp-founder__foto > img{position:absolute;inset:0;width:100%;height:100%}
+:root .sfp-founder--formulier .sfp-founder__citaat p{font-size:1rem;line-height:1.38;overflow-wrap:anywhere}
 :root .sfp-editor-founder{display:block;position:relative;min-height:420px;background:var(--sfp-b-primair);border-radius:var(--sfp-b-r-kaart);overflow:hidden}
 @media (min-width:701px) and (max-width:980px){:root .sfp-kolommen--inschrijven{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px}}
 @media (max-width:700px){:root .sfp-kolommen--inschrijven{grid-template-columns:minmax(0,1fr);gap:32px}:root .sfp-kolommen--inschrijven .sfp-kaart{padding:30px 22px 26px}}

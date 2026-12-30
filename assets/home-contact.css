@@ -82,7 +82,8 @@ body.sfp-home-v2:not(.sfp-home-fl) :is(#kennismaken,#call,#post-377 #discovery-c
             height:0;
             min-height:max(280px,56.35cqi);
         }
-        & .sfp-founder img.sfp-founder__foto {
+        & .sfp-founder img.sfp-founder__foto,
+        & .sfp-founder--formulier > picture.sfp-founder__foto > img {
             object-fit:cover;
             object-position:67% top!important;
             border-radius:0;
@@ -106,6 +107,7 @@ body.sfp-home-v2:not(.sfp-home-fl) :is(#kennismaken,#call,#post-377 #discovery-c
             line-height:1.38;
             overflow-wrap:anywhere;
         }
+        & .sfp-founder.sfp-founder--formulier .sfp-founder__citaat p { font-size:1rem; }
         & .sfp-founder .sfp-founder__wie { grid-template-columns:minmax(0,1fr); }
     }
     @container sfp-contact (873px <= width <= 932px) {
