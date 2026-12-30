@@ -36,12 +36,12 @@ function sfp_page_config_functies_register() {
         ),
         'portretten' => array(
             'naam'   => 'Portretten bij het aantal deelnemers',
-            'uitleg' => 'Toon in de bestaande rondjes illustratieve, gegenereerde portretten in plaats van initialen. De keuze staat los van Google-reviews.',
+            'uitleg' => 'Toon drie gegenereerde portretten bij de deelnemersregel, ook zonder initialen. De foto’s zijn illustratief en staan los van Google-reviews.',
         ),
     );
 }
 
-/** Alleen de bestaande deelnemersbolletjes krijgen standaard portretten. Null behoudt de gedeeltelijke toepassing. */
+/** Deelnemersregels krijgen standaard drie portretten. Null behoudt de gedeeltelijke toepassing. */
 function sfp_page_config_functies_begin( $functie, $site ) {
     if ( 'portretten' === $functie ) {
         return isset( sfp_page_config_functies_sites()[ $site ] );

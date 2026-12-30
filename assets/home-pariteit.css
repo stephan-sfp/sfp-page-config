@@ -1,0 +1,35 @@
+/* Gedeelde onderdelen van de homepages, ook op de oorspronkelijke SFP-pagina. */
+body.home #primary .entry-content .sfp-sectie :is(.is-style-sfp-tekst > .wp-block-button__link,.is-style-sfp-pijl a) {
+    color:var(--sfp-b-tekstlink);
+    text-decoration-color:currentColor;
+}
+body.home #primary .entry-content :is(.sfp-sectie--donker,.sfp-kaart--donker) :is(.is-style-sfp-tekst > .wp-block-button__link,.is-style-sfp-pijl a) {
+    color:var(--sfp-b-wit);
+}
+
+body.home #primary .entry-content .sfp-reviews-kop > a.sfp-google-sam.sfp-klikkaart {
+    padding:16px 22px;
+    box-sizing:border-box;
+    flex-wrap:nowrap;
+    gap:16px;
+    @media (max-width:700px) {
+        padding:14px 16px;
+        gap:12px;
+    }
+}
+
+@media (width < 700px) and (orientation:portrait), (width < 390px) {
+    body.home #primary .entry-content :is(.sfp-opening,.sfp-held--foto) {
+        & .sfp-held__bewijs { justify-items:start; }
+        & .is-style-sfp-tekst .wp-block-button__link { justify-content:start; text-align:start; }
+        & .wp-block-buttons > .wp-block-button:first-child { width:100% !important; }
+    }
+}
+
+@media (width < 980px) {
+    body.home #sfp-banner .sfp-banner__inner {
+        display:flex;
+        flex-direction:column;
+        justify-content:center;
+    }
+}

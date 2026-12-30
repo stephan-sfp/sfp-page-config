@@ -379,16 +379,20 @@
 					return el( 'div', { key: i }, el( 'span', { className: 'is-style-sfp-label' }, f.label ), el( 'strong', null, f.waarde ) );
 				} ) ) );
 			}
+			var deelnemers = ( a.deelnemers || '' ).trim();
 			var koppen = ( a.initialen || '' ).split( /[\s,]+/ ).filter( Boolean ).slice( 0, 3 );
 			var rondjes = { className: 'sfp-held__koppen' };
 			if ( H.portretten && H.portretten[ '--sfp-portretten' ] ) {
+				while ( koppen.length < 3 ) {
+					koppen.push( '' );
+				}
 				rondjes[ 'data-portretten' ] = 'illustratief';
 				rondjes.style = H.portretten;
 			}
-			if ( H.cijfer || a.deelnemers ) {
+			if ( H.cijfer || deelnemers ) {
 				voorbeeld.push( el( 'p', { key: 'sfp-bewijs', className: 'sfp-held__bewijs sfp-held__bewijs--editor', 'aria-hidden': 'true' },
 					H.cijfer ? el( 'span', { className: 'sfp-held__score' }, el( 'span', { className: 'sfp-held__sterren' }, '\u2605\u2605\u2605\u2605\u2605' ), el( 'span', null, el( 'strong', null, H.cijfer ), ' ' + ( H.opGoogle || '' ) ) ) : null,
-					a.deelnemers ? el( 'span', { className: 'sfp-held__deelnemers' }, koppen.length ? el( 'span', rondjes, koppen.map( function ( k, i ) { return el( 'span', { key: i }, k.slice( 0, 2 ) ); } ) ) : null, el( 'span', null, a.deelnemers ) ) : null
+					deelnemers ? el( 'span', { className: 'sfp-held__deelnemers' }, koppen.length ? el( 'span', rondjes, koppen.map( function ( k, i ) { return el( 'span', { key: i }, k.slice( 0, 2 ) ); } ) ) : null, el( 'span', null, deelnemers ) ) : null
 				) );
 			}
 		}

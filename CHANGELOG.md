@@ -4,6 +4,14 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.98.4] - 2026-12-31
+
+### Gerepareerd
+
+- De deelnemersregel toont op elk merk drie illustratieve portretten, ook als er minder dan drie initialen zijn ingevuld. De instelling voor initialen blijft werken. Zonder deelnemersregel verschijnen geen foto's.
+- Op de mobiele homepages staan beoordelingen, deelnemers en de tweede link links. De hoofdknop vult de tekstkolom. De aankondigingsbalk verdeelt de ruimte boven en onder de tekst gelijk.
+- Secundaire links in de homepages volgen de tekstlinkkleur van het merk en blijven wit op donkere vlakken. De klikbare Google-score krijgt rondom ruimte.
+
 ## [3.98.3] - 2026-12-30
 
 ### Gewijzigd

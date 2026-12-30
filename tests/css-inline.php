@@ -97,6 +97,7 @@ $bestanden = array(
     'sfp-home-bewijs'       => 'home-bewijs.css',
     'sfp-home-beeld'        => 'home-beeld.css',
     'sfp-home-contact'      => 'home-contact.css',
+    'sfp-home-pariteit'     => 'home-pariteit.css',
     'sfp-sws-home'          => 'sws-home.css',
     'sfp-sws-opening'       => 'sws-opening.css',
     'sfp-sws-ontwerp5'      => 'sws-ontwerp5.css',

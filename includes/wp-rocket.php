@@ -91,6 +91,7 @@ function sfp_page_config_css_inline_handles() {
         'sfp-home-bewijs',
         'sfp-home-beeld',
         'sfp-home-contact',
+        'sfp-home-pariteit',
         'sfp-whatsapp',
         'sfp-reviews',
         'sfp-page-config-sales',
