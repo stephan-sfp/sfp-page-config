@@ -19,3 +19,19 @@
   :root .sfp-kolommen--boeking .sfp-tabpaneel>.sfp-gesprek-belofte{padding:16px 15px 0}
   :root .sfp-kolommen--boeking .sfp-tabpaneel:has(>.sfp-gesprek-belofte) .current-step-booking__datepicker .latepoint-body{padding-top:12px}
 }
+
+/* Het gekoppelde portret groeit mee met de hoogte van de boekingskaart. */
+@media (min-width:981px){
+  :root body:not(.sfp-home-v2) .sfp-founder--formulier{
+    display:flex;flex-direction:column;flex:1 0 auto;min-width:0;width:100%;
+    background:var(--sfp-b-primair);container-type:inline-size
+  }
+  :root body:not(.sfp-home-v2) .sfp-founder--formulier > .sfp-founder__foto{
+    position:relative;inset:auto;flex:1 1 0;min-height:max(280px,56.35cqi);height:0;width:100%
+  }
+  :root body:not(.sfp-home-v2) .sfp-founder--formulier .sfp-founder__tekst{
+    position:relative;inset:auto;flex:none;min-width:0;grid-template-columns:minmax(0,1fr);
+    margin-top:-187px;padding:115px clamp(16px,5.7cqi,32px) 25px;overflow-wrap:anywhere;
+    background:linear-gradient(transparent,color-mix(in srgb,var(--sfp-b-primair) 84%,transparent) 115px,var(--sfp-b-primair) 187px)
+  }
+}
