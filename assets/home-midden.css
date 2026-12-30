@@ -1,0 +1,144 @@
+/* Alleen de blokken tussen de opening en de afsluitende contactkaart. */
+:root body.sfp-home-v2 article[id] {
+    & .entry-content > .sfp-sectie:not(:has(.sfp-logostrook,.sfp-boekkaart)) {
+        padding-block:clamp(36px,5vw,68px);
+    }
+    & .sfp-sectie:not(:has(.sfp-boekkaart)) .sfp-sectie__binnen :is(h2,h3) {
+        margin:0; padding:0; max-width:none; text-wrap:wrap; overflow-wrap:anywhere; hyphens:manual;
+    }
+    & .sfp-sectie:not(:has(.sfp-boekkaart,.sfp-logostrook)) .sfp-sectie__binnen h2 {font-size:clamp(1.25rem,2vw + .75rem,1.75rem);line-height:1.24}
+    & .sfp-sectie:not(:has(.sfp-boekkaart)) .sfp-sectie__binnen h3 {font-size:clamp(1.125rem,1vw + .875rem,1.375rem);line-height:1.26}
+    & .sfp-sectie__binnen > .is-style-sfp-label {margin:0 0 12px}
+    & .sfp-sectie__binnen > h2 + .is-style-sfp-kernzin {margin:14px 0 0;max-width:70ch}
+    & .sfp-sectie__binnen > h2 + :is(.sfp-kolommen--drie,.sfp-stappen,.sfp-faq,.sfp-principes) {margin-block-start:clamp(22px,3vw,32px)}
+    & :is(.sfp-kaart,.sfp-sectie__binnen) .is-style-sfp-pijl a,
+    & .sfp-kaart .is-style-sfp-tekst a {
+        display:inline-flex;align-items:center;justify-content:start;max-width:100%;min-height:44px;
+        text-align:left;padding:0;white-space:normal;overflow-wrap:anywhere;font:700 1rem/1.4 var(--sfp-b-tekst);
+    }
+    & .sfp-sectie .sfp-kaart:focus-within {outline:3px solid var(--sfp-b-primair);outline-offset:3px}
+    & .sfp-sectie .sfp-kolommen--drie:has(> .sfp-kaart) {
+        display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin-block-start:clamp(24px,3vw,32px)
+    }
+    & .sfp-kolommen--drie > .sfp-kaart {
+        border-top:4px solid var(--sfp-b-secundair);border-radius:6px;min-width:0;width:100%;
+        box-shadow:0 5px 24px rgb(0 0 0/.065);position:relative;
+    }
+    & .sfp-kaart .sfp-kaart__tekst {padding:22px 24px 18px;gap:10px}
+    & .sfp-kaart :is(p,.wp-block-buttons) {margin:0;min-width:0;overflow-wrap:anywhere}
+    & .sfp-kaart .wp-block-buttons {padding:0;justify-content:flex-start}
+    & .sfp-kolommen--drie > .sfp-kaart:not(.sfp-kaart--beeld) {
+        display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:24px 24px 18px;background:var(--sfp-b-wit);
+    }
+}
+:root body.sfp-home-sws #post-377 #services .sfp-kaart > p:nth-of-type(2) {
+    font-weight:700;color:var(--sfp-b-primair);padding-top:12px;border-top:1px solid var(--sfp-b-lijn)
+}
+:root body.sfp-home-slb #keynotes .sfp-sectie__binnen > .is-style-sfp-pijl {text-align:center;margin:20px auto 0}
+@media (width <= 700px) {
+    :root body.sfp-home-v2 article[id] .sfp-kaart .sfp-kaart__tekst {padding:18px 20px 12px;gap:8px}
+    :root body.sfp-home-v2 article[id] #services .sfp-kaart--beeld > .wp-block-image img {aspect-ratio:2.35/1;object-fit:cover}
+}
+@media (width >= 981px) {
+    :root body.sfp-home-v2 article[id] .sfp-sectie .sfp-kolommen--drie:has(> .sfp-kaart) {grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px}
+    @supports (grid-template-rows:subgrid) {
+        :root body.sfp-home-v2 article[id] .sfp-sectie .sfp-kolommen--drie > .sfp-kaart:not(.sfp-artikel) {
+            display:grid;grid-template-columns:minmax(0,1fr);grid-row:span 3;grid-template-rows:subgrid;row-gap:14px;align-items:start;
+        }
+        :root body.sfp-home-sws #post-377 .sfp-sectie #services .sfp-kaart,
+        :root body.sfp-home-sws #post-377 #services .sfp-kolommen--drie > .sfp-kaart:not(.sfp-artikel) {grid-row:span 4;padding-inline:clamp(18px,2vw,28px)}
+        :root body.sfp-home-v2 article[id] #services .sfp-kolommen--drie > .sfp-kaart--beeld:not(.sfp-artikel) {grid-row:span 5;row-gap:0}
+        :root body.sfp-home-v2 article[id] #services .sfp-kaart__tekst {
+            display:grid;grid-row:span 4;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr);align-items:start
+        }
+        :root body.sfp-home-v2 article[id] #services .sfp-kaart__tekst .wp-block-buttons {align-self:end;margin-top:8px}
+    }
+}
+:root body.sfp-home-v2 article[id] {
+    /* Artikelkaarten met één zichtbare leeslink. */
+    & .sfp-sectie .sfp-artikelen .sfp-artikel {
+        display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start;padding:0 0 8px;
+    }
+    & .sfp-artikel .sfp-kaart__tekst {display:contents}
+    & .sfp-sectie .sfp-artikel :is(h3.wp-block-heading,p) {margin:0;padding-inline:clamp(14px,2vw,24px)}
+    & .sfp-artikel figure {width:100%;margin:0}
+    & .sfp-artikel figure.wp-block-image img {position:static;display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+    & .sfp-artikel .sfp-artikel__uittreksel {display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+    & .sfp-artikel .sfp-artikel__meta {display:flex;align-items:center;gap:10px;font:400 .875rem/1.5 var(--sfp-b-tekst)}
+    & .sfp-artikel .is-style-sfp-pijl, & .sfp-artikel .sfp-home-datum {display:block}
+    & .sfp-artikel .sfp-artikel__meta {color:var(--sfp-b-body)}
+    & .sfp-artikel .sfp-home-avatar {flex:none;width:36px;height:36px;border-radius:50%;object-fit:cover}
+    @media (width >= 960px) {
+        & .sfp-sectie .sfp-kolommen--drie.sfp-artikelen:has(> .sfp-kaart) {grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px}
+        @supports (grid-template-rows:subgrid) {
+            & .sfp-sectie .sfp-artikelen .sfp-artikel {grid-row:span 5;grid-template-rows:subgrid}
+            & .sfp-artikel .sfp-artikel__meta {grid-row:4}
+            & .sfp-artikel .is-style-sfp-pijl {grid-row:5}
+        }
+    }
+    @media (width < 960px) {
+        & .sfp-sectie .sfp-artikelen .sfp-artikel {grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:4px 12px;padding:16px;align-items:center}
+        & .sfp-artikel figure.wp-block-image {grid-column:2;grid-row:2/4;min-height:0}
+        & .sfp-sectie .sfp-artikel h3.wp-block-heading {grid-column:1/-1;grid-row:1;padding:0 0 8px}
+        & .sfp-sectie .sfp-artikel .sfp-kaart__tekst p {padding:0}
+        & .sfp-artikel .sfp-artikel__uittreksel {display:none}
+    }
+    @media (width < 360px) {
+        & .sfp-artikel .sfp-home-avatar {width:30px;height:30px}
+    }
+}
+/* Keuzehulp met een directe actie en het bestaande anker. */
+:root body.sfp-home-v2 :is(#wegwijzer,#keuzehulp) .sfp-sectie__binnen {
+    display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 28px;align-items:center
+}
+:root body.sfp-home-v2 :is(#wegwijzer,#keuzehulp) .sfp-sectie__binnen > p {grid-column:1;margin:0;max-width:62ch}
+:root body.sfp-home-v2 :is(#wegwijzer,#keuzehulp) .wp-block-buttons {grid-column:2;grid-row:1/3;max-width:100%;margin:0}
+:root body.sfp-home-v2 :is(#wegwijzer,#keuzehulp) .wp-block-button__link {white-space:normal;overflow-wrap:anywhere;min-height:48px}
+@media (width < 760px) {
+    :root body.sfp-home-v2 :is(#wegwijzer,#keuzehulp) .sfp-sectie__binnen {display:flex;flex-direction:column;align-items:stretch}
+    :root body.sfp-home-v2 :is(#wegwijzer,#keuzehulp) :is(.wp-block-button,.wp-block-button__link) {width:100%}
+}
+/* Drie zichtbare situaties. De eigen contacttabs vallen hierbuiten. */
+:root body.sfp-home-v2 article[id] .entry-content .sfp-sectie:is(.sfp-uitdagingen,.sws-uitdagingen) .sfp-sectie__binnen,
+:root body.sfp-home-sws #post-377 .sfp-sectie .sfp-principes {
+    display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-items:start;
+}
+:root body.sfp-home-v2 article[id] :is(.sfp-uitdagingen,.sws-uitdagingen) .sfp-sectie__binnen > h2 {grid-column:1/-1;margin-bottom:24px}
+:root body.sfp-home-v2 article[id] :is(.sfp-uitdagingen,.sws-uitdagingen,.sfp-principes) h3 {border-top:1px solid var(--sfp-b-lijn-sterk);padding:20px 0 0}
+:root body.sfp-home-v2 article[id] :is(.sfp-uitdagingen,.sws-uitdagingen,.sfp-principes) h3 + p {margin:0;padding:8px 0 20px;overflow-wrap:anywhere}
+:root body.sfp-home-sws #post-377 .sfp-principes > div {display:contents}
+@media (width >= 760px) {
+    :root body.sfp-home-v2 article[id] .entry-content .sfp-sectie:is(.sfp-uitdagingen,.sws-uitdagingen) .sfp-sectie__binnen,
+    :root body.sfp-home-sws #post-377 .sfp-sectie .sfp-principes {grid-template-columns:39% minmax(0,1fr)}
+    :root body.sfp-home-v2 article[id] :is(.sfp-uitdagingen,.sws-uitdagingen,.sfp-principes) h3 {padding:24px 36px 24px 0}
+    :root body.sfp-home-v2 article[id] :is(.sfp-uitdagingen,.sws-uitdagingen,.sfp-principes) h3 + p {padding:24px 0;border-top:1px solid var(--sfp-b-lijn-sterk)}
+}
+:root body.sfp-home-v2 article[id] .sfp-sectie .sfp-stappen {display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin-top:28px}
+:root body.sfp-home-v2 article[id] .sfp-sectie .sfp-stappen>.sfp-stap {display:grid;border-top:2px solid var(--sfp-b-secundair);padding:20px 0 0;grid-template-columns:auto minmax(0,1fr);gap:6px 16px}
+:root body.sfp-home-v2 article[id] .sfp-stap::before {display:block;grid-row:span 2;font-size:1.875rem}
+:root body.sfp-home-v2 article[id] .sfp-stap p {grid-column:2;margin:0}
+:root body.sfp-home-sws #post-377 .sfp-stappen>.sfp-stap {gap:10px 14px;padding-top:16px}
+@media (width >= 981px) {
+    :root body.sfp-home-slb article[id] .sfp-sectie .sfp-stappen {grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+}
+@media (width >= 760px) {
+    :root body.sfp-home-sws #post-377 .sfp-sectie .sfp-stappen {grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,3vw,36px) clamp(28px,4vw,48px)}
+}
+:root body.sfp-home-v2 article[id] .sfp-faq {width:100%;max-width:none;margin-inline:0}
+:root body.sfp-home-v2 article[id] .sfp-faq details {border:0;border-bottom:1px solid var(--sfp-b-lijn);background:none;border-radius:0;margin:0}
+:root body.sfp-home-v2 article[id] .sfp-faq summary {
+    display:flex;align-items:center;width:100%;font:700 clamp(1rem,1vw + .5rem,1.125rem)/1.5 var(--sfp-b-tekst);
+    text-align:left;overflow-wrap:anywhere;gap:16px;padding:17px 4px 17px 0;min-height:56px;
+}
+:root body.sfp-home-v2 article[id] .sfp-faq summary:focus-visible {outline:2px solid currentColor;outline-offset:3px}
+:root body.sfp-home-v2 article[id] .sfp-faq .sfp-faq__antwoord {max-width:68ch;padding:0 12px 20px 0}
+:root body.sfp-home-v2 article[id] .sfp-faq .sfp-faq__antwoord p {margin:0;max-width:none}
+:root body.sfp-home-sws #faq .sfp-faq__antwoord a {display:inline-block;max-width:100%;overflow-wrap:anywhere}
+@media (width >= 760px) {
+    :root body.sfp-home-v2 article[id] .sfp-faq summary {min-height:64px}
+}
+:root body.sfp-home-fl article[id] .entry-content > section:last-of-type .sfp-sectie__binnen {text-align:center;display:grid;justify-items:center;gap:16px}
+:root body.sfp-home-fl article[id] .entry-content > section:last-of-type :is(.wp-block-buttons,p) {margin:0;justify-content:center}
+@media (width < 600px) {
+    :root body.sfp-home-fl article[id] .entry-content > section:last-of-type :is(.wp-block-buttons,.wp-block-button,.wp-block-button__link) {width:100%;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+}

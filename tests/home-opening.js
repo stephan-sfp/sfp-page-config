@@ -1,0 +1,157 @@
+/** node tests/home-opening.js – menuomslag, toetsenbord en ruimte voor de knoppen. */
+'use strict';
+const assert = require( 'node:assert/strict' );
+const fs = require( 'node:fs' );
+const path = require( 'node:path' );
+const vm = require( 'node:vm' );
+const script = fs.readFileSync( path.join( __dirname, '../assets/home-opening.js' ), 'utf8' );
+
+function fixture( enabled = true ) {
+    const listeners = new Map();
+    const frames = [];
+    let measure;
+    const element = ( classes = [] ) => {
+        const list = new Set( classes );
+        const events = new Map();
+        const children = new Map();
+        const attributes = new Map();
+        const node = {
+            children,
+            classList: {
+                contains: name => list.has( name ),
+                toggle: ( name, active ) => active ? list.add( name ) : list.delete( name ),
+            },
+            addEventListener( name, fn ) {
+                if ( ! events.has( name ) ) events.set( name, new Set() );
+                events.get( name ).add( fn );
+            },
+            click() {
+                events.get( 'click' )?.forEach( fn => fn.call( node, { target: node } ) );
+            },
+            focus() { document.activeElement = node; },
+            setAttribute( name, value ) { attributes.set( name, value ); },
+            getAttribute( name ) { return attributes.get( name ); },
+            querySelector: name => children.get( name ),
+            closest: name => children.get( name ),
+            getBoundingClientRect: () => ( { width: node.width, right: node.right } ),
+            getClientRects: () => [ 1 ],
+            width: 0,
+            scrollWidth: 0,
+            right: 0,
+        };
+        return node;
+    };
+    const body = element( enabled ? [ 'sfp-home-v2' ] : [] );
+    const banner = element();
+    const props = new Map();
+    body.style = { setProperty: ( k, v ) => props.set( k, v ), getPropertyValue: k => props.get( k ) };
+    banner.offsetHeight = 42;
+    body.children.set( '#sfp-banner', banner );
+    const menu = element(), button = element(), mobile = element(), desktop = element(), first = element();
+    const hero = element(), actions = element(), primary = element(), header = element();
+    const row = element(), logo = element(), links = element(), wrap = element();
+    const narrow = { matches: false }, short = { matches: false };
+    const document = {
+        body,
+        readyState: 'complete',
+        activeElement: body,
+        querySelector: () => desktop,
+        querySelectorAll: () => [ mobile ],
+        getElementById: () => header,
+        addEventListener: ( name, fn ) => listeners.set( name, fn ),
+    };
+    body.children.set( '.entry-content .sfp-opening', hero );
+    hero.children.set( '.wp-block-buttons', actions );
+    actions.children.set( '.wp-block-button__link', primary );
+    header.children.set( ':scope > #ast-mobile-header .main-header-menu-toggle', button );
+    header.children.set( ':scope > #ast-desktop-header .main-header-menu .menu-link', first );
+    mobile.children.set( '.main-header-menu-toggle', button );
+    mobile.children.set( '.ast-mobile-header-content', menu );
+    button.children.set( '#ast-mobile-header', mobile );
+    first.children.set( '#ast-desktop-header', desktop );
+    desktop.children.set( '.ast-builder-grid-row', row );
+    row.children.set( '.site-primary-header-wrap', wrap );
+    row.children.set( '.site-header-primary-section-left', logo );
+    row.children.set( '.site-header-primary-section-right', links );
+    const window = {
+        matchMedia: query => query.includes( '390px' ) ? short : narrow,
+        addEventListener: ( name, fn ) => listeners.set( name, fn ),
+        astraNavMenuToggle() {
+            this.classList.toggle( 'toggled', ! this.classList.contains( 'toggled' ) );
+        },
+        ResizeObserver: true,
+    };
+    const requestAnimationFrame = fn => frames.push( fn );
+    class ResizeObserver {
+        constructor( fn ) { measure = () => { fn(); fn(); assert.equal( frames.length, 1 ); frames.shift()(); }; }
+        observe() {}
+    }
+    class MutationObserver { observe() {} }
+    const getComputedStyle = node => ( { fontSize: node.size + 'px', visibility: 'visible', paddingRight: '35px' } );
+    wrap.right = 1035;
+    row.right = 1000;
+    logo.right = 250;
+    links.width = 730;
+    primary.size = 13;
+    actions.width = 320;
+    vm.runInNewContext( script, { window, document, getComputedStyle, ResizeObserver, MutationObserver, requestAnimationFrame } );
+    return { document, actions, primary, button, first, links, short, narrow, listeners, measure, banner, props, row, logo, wrap,
+        compact: () => body.classList.contains( 'sfp-op-krap' ),
+        stacked: () => actions.classList.contains( 'sfp-acties-stapelen' ) };
+}
+
+assert.equal( fixture( false ).listeners.size, 0 );
+const zoom = fixture();
+zoom.wrap.right = 1440;
+zoom.row.right = 1607;
+zoom.logo.right = 302;
+zoom.links.width = 1285;
+zoom.measure();
+assert.equal( zoom.compact(), true );
+zoom.links.width = 706;
+zoom.measure();
+assert.equal( zoom.compact(), false );
+const page = fixture();
+assert.equal( page.compact(), false );
+assert.equal( page.props.get( '--sfp-banner-h' ), '42px' );
+page.banner.offsetHeight = 65;
+page.measure();
+assert.equal( page.props.get( '--sfp-banner-h' ), '65px' );
+page.banner.hidden = true;
+page.measure();
+assert.equal( page.props.get( '--sfp-banner-h' ), '0px' );
+page.first.focus();
+page.links.width += .5;
+page.measure();
+assert.equal( page.compact(), true );
+assert.equal( page.document.activeElement, page.button );
+page.listeners.get( 'load' )();
+page.button.click();
+assert.equal( page.button.classList.contains( 'toggled' ), true );
+page.listeners.get( 'keydown' )( { key: 'Escape' } );
+assert.equal( page.button.classList.contains( 'toggled' ), false );
+assert.equal( page.document.activeElement, page.button );
+page.links.width -= .5;
+page.measure();
+assert.equal( page.compact(), false );
+assert.equal( page.document.activeElement, page.first );
+page.links.scrollWidth = 731;
+page.measure();
+assert.equal( page.compact(), true );
+page.narrow.matches = true;
+page.links.scrollWidth = 500;
+page.short.matches = true;
+page.measure();
+assert.equal( page.compact(), true );
+assert.equal( page.stacked(), false );
+page.primary.size = 26;
+page.measure();
+assert.equal( page.stacked(), true );
+page.primary.size = 13;
+page.actions.width = 253;
+page.measure();
+assert.equal( page.stacked(), true );
+page.actions.width = 254;
+page.measure();
+assert.equal( page.stacked(), false );
+console.log( 'OK: beschikbare breedte, tekstvergroting, laatste link, focus, Escape en actievolgorde.' );

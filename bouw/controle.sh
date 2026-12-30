@@ -17,4 +17,7 @@ done
 node tests/sws-header.js || fout=1
 node tests/sws-ontwerp5.js || fout=1
 node tests/whatsapp.js || fout=1
+node tests/home-randen.js || fout=1
+node tests/home-contact.js || fout=1
+node tests/home-opening.js || fout=1
 exit $fout
