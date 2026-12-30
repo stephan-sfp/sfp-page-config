@@ -236,3 +236,10 @@ body.sfp-home-v2 {
         transform:scaleX(.82);
     }
 }
+@media (width < 700px) and (orientation:portrait), (width < 390px) {
+    body.sfp-home-v2:is(.sfp-home-dps,.sfp-home-dga) .entry-content .sfp-opening {
+        & .sfp-held__bewijs { justify-items:start; }
+        & .is-style-sfp-tekst .wp-block-button__link { justify-content:start; text-align:start; }
+        & .wp-block-buttons > .wp-block-button:first-child { width:100% !important; }
+    }
+}

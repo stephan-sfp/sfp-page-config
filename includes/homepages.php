@@ -66,6 +66,7 @@ function sfp_page_config_home_start() {
     require_once __DIR__ . '/home-opening.php';
     require_once __DIR__ . '/home-randen.php';
     require_once __DIR__ . '/home-midden.php';
+    require_once __DIR__ . '/adviesgesprek.php';
     if ( 'fl' !== $merk ) {
         require_once __DIR__ . '/home-contact.php';
     }

@@ -55,6 +55,13 @@ function sfp_page_config_teksten_register() {
     }
 
     $register = array(
+        'home_adviesgesprek'          => array(
+            'groep' => 'Homepage',
+            'label' => 'Openingsknop naar de gesprekstab',
+            'nl'    => 'Plan een adviesgesprek',
+            'en'    => 'Book a consultation',
+            'pt'    => 'Agende uma conversa',
+        ),
         'home_teller_van'             => array(
             'groep' => 'Homepage',
             'label' => 'Plaats in de rij beoordelingen',

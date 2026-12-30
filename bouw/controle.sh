@@ -20,4 +20,5 @@ node tests/whatsapp.js || fout=1
 node tests/home-randen.js || fout=1
 node tests/home-contact.js || fout=1
 node tests/home-opening.js || fout=1
+node tests/home-team.js || fout=1
 exit $fout

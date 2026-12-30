@@ -641,6 +641,29 @@ function sfp_page_config_nlvorm_google_aantal() {
 }
 
 /**
+ * Elk merk begint op de homepage met een eigen drietal van het fotoblad.
+ * Andere pagina’s wisselen op paginanummer, onafhankelijk van bezoekers en initialen.
+ *
+ * @param int $pagina Bericht of pagina in de editor of op de voorkant.
+ * @return array CSS-variabelen voor de 24 portretten of een lege array.
+ */
+function sfp_page_config_nlvorm_portretten( $pagina ) {
+    if ( ! sfp_page_config_functie_actief( 'portretten' ) ) {
+        return array();
+    }
+
+    $merk   = array_search( sfp_page_config_functies_site(), array_keys( sfp_page_config_functies_sites() ), true );
+    $pagina = absint( $pagina );
+    $groep  = ( $merk + ( (int) get_option( 'page_on_front' ) === $pagina ? 0 : $pagina ) ) % 8;
+    $rijen  = array( '0%', '33.333333%', '66.666667%', '100%' );
+    return array(
+        '--sfp-portretten' => 'url("' . esc_url_raw( sfp_page_config_asset_url( 'deelnemersportretten.jpg' ) ) . '")',
+        '--sfp-portret-x'  => $groep % 2 ? '60%' : '0%',
+        '--sfp-portret-y'  => $rijen[ intdiv( $groep, 2 ) ],
+    );
+}
+
+/**
  * De bewijsregel onder de knoppen van de held "wit": sterren met het
  * Google-cijfer als link naar het profiel, en het aantal deelnemers.
  *
@@ -673,7 +696,15 @@ function sfp_page_config_nlvorm_bewijsregel( $attrs ) {
         foreach ( array_slice( preg_split( '/[\s,]+/', isset( $attrs['initialen'] ) ? (string) $attrs['initialen'] : '', -1, PREG_SPLIT_NO_EMPTY ), 0, 3 ) as $i ) {
             $koppen .= '<span>' . esc_html( mb_substr( $i, 0, 2 ) ) . '</span>';
         }
-        $uit .= '<span class="sfp-held__deelnemers">' . ( '' !== $koppen ? '<span class="sfp-held__koppen" aria-hidden="true">' . $koppen . '</span>' : '' ) . '<span>' . esc_html( $deelnemers ) . '</span></span>';
+        if ( '' !== $koppen ) {
+            $regels = array();
+            foreach ( sfp_page_config_nlvorm_portretten( get_the_ID() ) as $eigenschap => $waarde ) {
+                $regels[] = $eigenschap . ':' . $waarde;
+            }
+            $stijl  = $regels ? ' data-portretten="illustratief" style="' . esc_attr( implode( ';', $regels ) ) . '"' : '';
+            $koppen = '<span class="sfp-held__koppen" aria-hidden="true"' . $stijl . '>' . $koppen . '</span>';
+        }
+        $uit .= '<span class="sfp-held__deelnemers">' . $koppen . '<span>' . esc_html( $deelnemers ) . '</span></span>';
     }
     return '<p class="sfp-held__bewijs">' . $uit . '</p>';
 }
@@ -1807,11 +1838,12 @@ function sfp_page_config_nlvorm_volgende_start( $post_id ) {
  * Zet window.sfpHeldWit voor de editor.
  */
 function sfp_page_config_nlvorm_editor_data() {
-    $post_id = (int) get_the_ID();
-    $data    = array(
+    $post_id            = (int) get_the_ID();
+    $data               = array(
         'volgende' => $post_id ? sfp_page_config_nlvorm_volgende_start( $post_id ) : null,
         'cijfer'   => sfp_page_config_nlvorm_google_cijfer(),
         'opGoogle' => sfp_page_config_tekst( 'held_op_google' ),
     );
+    $data['portretten'] = sfp_page_config_nlvorm_portretten( $post_id );
     wp_add_inline_script( 'sfp-blokken-editor', 'window.sfpHeldWit=' . wp_json_encode( $data ) . ';', 'before' );
 }

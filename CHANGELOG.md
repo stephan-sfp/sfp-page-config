@@ -4,6 +4,22 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.98.3] - 2026-12-30
+
+### Gewijzigd
+
+- Op de mobiele homepages van De Presenteerschool, Centrum voor Didactiek, De Gespreksacademie en De Schrijftrainers schuift de toelichting per trainer open. Naam, rol en foto blijven zichtbaar.
+- Op de homepages van Centrum voor Didactiek, De Gespreksacademie en De Schrijftrainers opent de adviesknop rechtstreeks de agenda bij het contactformulier. De tussenstap vervalt.
+- Op de homepage van De Presenteerschool volgen secundaire links de tekstlinkkleur en staat er meer ruimte rond de Google-score.
+
+### Toegevoegd
+
+- De bestaande deelnemersbolletjes tonen illustratieve portretten uit een reeks van 24. Per website kan de beheerder terugschakelen naar initialen.
+
+### Gerepareerd
+
+- Op de mobiele homepages van De Presenteerschool en De Gespreksacademie staan de beoordelingen, deelnemersregel en tweede link links. De hoofdknop vult de tekstkolom en de tekst in de aankondigingsbalk staat verticaal in het midden.
+
 ## [3.98.2] - 2026-12-30
 
 ### Gewijzigd
