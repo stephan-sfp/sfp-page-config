@@ -8,6 +8,7 @@
 
         const desktop = document.querySelector( '#masthead > #ast-desktop-header' );
         const row = desktop?.querySelector( '.ast-builder-grid-row' );
+        const wrap = row?.closest( '.site-primary-header-wrap' );
         const logo = row?.querySelector( '.site-header-primary-section-left' );
         const links = row?.querySelector( '.site-header-primary-section-right' );
         const bars = Array.from( document.querySelectorAll( '#masthead > #ast-mobile-header, #ast-fixed-header > #ast-mobile-header' ) );
@@ -52,10 +53,13 @@
             }
             if ( ! logo || ! links || ! buttons.length ) return;
 
-            // De verborgen rij blijft meetbaar, zonder de breedte van het document te bepalen.
-            const available = row.getBoundingClientRect().right - logo.getBoundingClientRect().right;
+            // De rij kan breder worden dan de header als de bezoeker de tekst vergroot.
+            const edge = wrap
+                ? wrap.getBoundingClientRect().right - parseFloat( getComputedStyle( wrap ).paddingRight )
+                : row.getBoundingClientRect().right;
+            const available = edge - logo.getBoundingClientRect().right;
             const required = Math.max( links.getBoundingClientRect().width, links.scrollWidth ) + 20;
-            const compact = narrow.matches || ( available > 0 && required > available );
+            const compact = narrow.matches || ( edge > 0 && required > available );
             if ( compact === body.classList.contains( 'sfp-op-krap' ) ) return;
 
             const active = document.activeElement;
@@ -119,7 +123,7 @@
         document.fonts?.ready.then( schedule );
         if ( window.ResizeObserver ) {
             const watcher = new ResizeObserver( schedule );
-            [ row, logo, links, actions, primary, banner ].filter( Boolean ).forEach( item => watcher.observe( item ) );
+            [ wrap, row, logo, links, actions, primary, banner ].filter( Boolean ).forEach( item => watcher.observe( item ) );
         }
         measure();
     }

@@ -65,7 +65,10 @@ function sfp_page_config_home_opening( $html, $block ) {
     $tags->add_class( 'sfp-opening' );
     $attrs = $block['attrs'] ?? array();
     $style = (string) $tags->get_attribute( 'style' );
-    foreach ( array( 'focus' => '--sfp-held-focus', 'focusMobiel' => '--sfp-held-focus-m' ) as $key => $property ) {
+    foreach ( array(
+        'focus'       => '--sfp-held-focus',
+        'focusMobiel' => '--sfp-held-focus-m',
+    ) as $key => $property ) {
         if ( isset( $attrs[ $key ] ) && is_string( $attrs[ $key ] ) && ! str_contains( $style, $property . ':' ) ) {
             $style .= ';' . $property . ':' . sfp_page_config_nlvorm_focus( $attrs[ $key ] );
         }
@@ -121,9 +124,13 @@ function sfp_page_config_home_logo( $html ) {
     if ( 2997 !== $id || ! wp_attachment_is_image( $id ) ) {
         return $html;
     }
-    $src  = wp_get_attachment_image_src( $id, 'medium' );
-    $tags = new WP_HTML_Tag_Processor( $html );
-    if ( ! $src || ! $tags->next_tag( array( 'tag_name' => 'IMG', 'class_name' => 'custom-logo' ) ) ) {
+    $src   = wp_get_attachment_image_src( $id, 'medium' );
+    $tags  = new WP_HTML_Tag_Processor( $html );
+    $query = array(
+        'tag_name'   => 'IMG',
+        'class_name' => 'custom-logo',
+    );
+    if ( ! $src || ! $tags->next_tag( $query ) ) {
         return $html;
     }
     $tags->set_attribute( 'src', $src[0] );

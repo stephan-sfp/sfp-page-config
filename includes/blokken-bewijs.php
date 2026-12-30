@@ -609,7 +609,7 @@ function sfp_page_config_render_review_kaart( $attrs ) {
 
     $voorbeeld = function_exists( 'sfp_page_config_home_merk' ) && wp_is_json_request() && sfp_page_config_home_review_editor();
     $home      = $voorbeeld || ( function_exists( 'sfp_page_config_home_merk' ) && sfp_page_config_home_merk() );
-    $fragment = '';
+    $fragment  = '';
     if ( isset( $attrs['fragment'] ) && is_string( $attrs['fragment'] ) && ( 'sws' === sfp_page_config_functies_site() || ( $home && in_array( sfp_page_config_functies_site(), array( 'dps', 'cvd', 'dst', 'slb' ), true ) ) ) ) {
         $fragment = trim( $attrs['fragment'] );
         $bron     = trim( wp_strip_all_tags( $review['text'] ?? '' ) );
@@ -628,7 +628,7 @@ function sfp_page_config_render_review_kaart( $attrs ) {
         $tekst_id = 'sfp-review-kaart-tekst-' . $volgnummer;
     }
     if ( '' !== $tekst && ( ! $home || $fragment || 'sws' === sfp_page_config_functies_site() ) ) {
-        $meer     = '<button type="button" class="sfp-review-kaart__meer" aria-expanded="false" aria-controls="' . esc_attr( $tekst_id ) . '"'
+        $meer = '<button type="button" class="sfp-review-kaart__meer" aria-expanded="false" aria-controls="' . esc_attr( $tekst_id ) . '"'
             . ' data-minder="' . esc_attr( sfp_page_config_tekst( 'reviews_minder' ) ) . '" hidden>'
             . esc_html( sfp_page_config_tekst( $fragment ? 'reviews_volledig' : 'reviews_lees_verder' ) ) . '</button>';
         sfp_page_config_review_kaart_js_nodig( true );
@@ -636,7 +636,7 @@ function sfp_page_config_render_review_kaart( $attrs ) {
 
     if ( $fragment && $tekst ) {
         $afzender = implode( ' · ', array_filter( array( $naam, $vermelding ) ) );
-        $apart = $home && 'sws' !== sfp_page_config_functies_site();
+        $apart    = $home && 'sws' !== sfp_page_config_functies_site();
         return sfp_page_config_blokken_css_vangnet( 'sfp/review' )
             . '<div ' . sfp_page_config_blok_omhulling( array( 'sfp-review-kaart', 'sfp-review-fragment' ) ) . '>'
             . sfp_page_config_review_kaart_sterren( $review['rating'] ?? 5 )

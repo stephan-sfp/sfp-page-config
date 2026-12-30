@@ -263,8 +263,8 @@ function sfp_page_config_artikel_kaart( WP_Post $post, $uittreksel = false, arra
         if ( $auteur && $home ) {
             $avatar = sfp_page_config_home_avatar( (int) $post->post_author );
         }
-        $datum  = wp_date( 'j F Y', (int) get_post_timestamp( $post ) );
-        $meta   = trim( ( '' !== (string) $auteur ? $auteur . ' · ' : '' ) . $datum );
+        $datum = wp_date( 'j F Y', (int) get_post_timestamp( $post ) );
+        $meta  = trim( ( '' !== (string) $auteur ? $auteur . ' · ' : '' ) . $datum );
     }
     $tekst = '';
     if ( $uittreksel ) {

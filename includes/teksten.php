@@ -55,35 +55,35 @@ function sfp_page_config_teksten_register() {
     }
 
     $register = array(
-        'home_teller_van' => array(
+        'home_teller_van'             => array(
             'groep' => 'Homepage',
             'label' => 'Plaats in de rij beoordelingen',
             'nl'    => 'van',
             'en'    => 'of',
             'pt'    => 'de',
         ),
-        'home_footer_kennis' => array(
+        'home_footer_kennis'          => array(
             'groep' => 'Homepage',
             'label' => 'Voetmenu kennis',
             'nl'    => 'Kennis',
             'en'    => 'Explore',
             'pt'    => 'Conhecimento',
         ),
-        'home_footer_organisatie' => array(
+        'home_footer_organisatie'     => array(
             'groep' => 'Homepage',
             'label' => 'Voetmenu organisatie',
             'nl'    => 'Organisatie',
             'en'    => 'SpeakwithSteve',
             'pt'    => 'Institucional',
         ),
-        'logostrook_vorige' => array(
+        'logostrook_vorige'           => array(
             'groep' => 'Homepage',
             'label' => 'Vorige logo’s',
             'nl'    => 'Vorige logo’s',
             'en'    => 'Previous logos',
             'pt'    => 'Logotipos anteriores',
         ),
-        'logostrook_volgende' => array(
+        'logostrook_volgende'         => array(
             'groep' => 'Homepage',
             'label' => 'Volgende logo’s',
             'nl'    => 'Volgende logo’s',

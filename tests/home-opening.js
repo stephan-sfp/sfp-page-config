@@ -49,7 +49,7 @@ function fixture( enabled = true ) {
     body.children.set( '#sfp-banner', banner );
     const menu = element(), button = element(), mobile = element(), desktop = element(), first = element();
     const hero = element(), actions = element(), primary = element(), header = element();
-    const row = element(), logo = element(), links = element();
+    const row = element(), logo = element(), links = element(), wrap = element();
     const narrow = { matches: false }, short = { matches: false };
     const document = {
         body,
@@ -70,6 +70,7 @@ function fixture( enabled = true ) {
     button.children.set( '#ast-mobile-header', mobile );
     first.children.set( '#ast-desktop-header', desktop );
     desktop.children.set( '.ast-builder-grid-row', row );
+    row.children.set( '.site-primary-header-wrap', wrap );
     row.children.set( '.site-header-primary-section-left', logo );
     row.children.set( '.site-header-primary-section-right', links );
     const window = {
@@ -86,19 +87,30 @@ function fixture( enabled = true ) {
         observe() {}
     }
     class MutationObserver { observe() {} }
-    const getComputedStyle = node => ( { fontSize: node.size + 'px', visibility: 'visible' } );
+    const getComputedStyle = node => ( { fontSize: node.size + 'px', visibility: 'visible', paddingRight: '35px' } );
+    wrap.right = 1035;
     row.right = 1000;
     logo.right = 250;
     links.width = 730;
     primary.size = 13;
     actions.width = 320;
     vm.runInNewContext( script, { window, document, getComputedStyle, ResizeObserver, MutationObserver, requestAnimationFrame } );
-    return { document, actions, primary, button, first, links, short, narrow, listeners, measure, banner, props,
+    return { document, actions, primary, button, first, links, short, narrow, listeners, measure, banner, props, row, logo, wrap,
         compact: () => body.classList.contains( 'sfp-op-krap' ),
         stacked: () => actions.classList.contains( 'sfp-acties-stapelen' ) };
 }
 
 assert.equal( fixture( false ).listeners.size, 0 );
+const zoom = fixture();
+zoom.wrap.right = 1440;
+zoom.row.right = 1607;
+zoom.logo.right = 302;
+zoom.links.width = 1285;
+zoom.measure();
+assert.equal( zoom.compact(), true );
+zoom.links.width = 706;
+zoom.measure();
+assert.equal( zoom.compact(), false );
 const page = fixture();
 assert.equal( page.compact(), false );
 assert.equal( page.props.get( '--sfp-banner-h' ), '42px' );

@@ -145,7 +145,11 @@ function sfp_zelftest_cta_html( array $g, $extra = '', $icoon = false ) {
         $kop = render_block(
             array(
                 'blockName'    => 'core/heading',
-                'attrs'        => array( 'level' => 2, 'anchor' => $id, 'className' => 'sfp-zt-cta__kop' ),
+                'attrs'        => array(
+                    'level'     => 2,
+                    'anchor'    => $id,
+                    'className' => 'sfp-zt-cta__kop',
+                ),
                 'innerBlocks'  => array(),
                 'innerHTML'    => '',
                 'innerContent' => array( '<h2 class="wp-block-heading sfp-zt-cta__kop" id="' . esc_attr( $id ) . '">' . esc_html( $g['kop'] ) . '</h2>' ),
@@ -241,8 +245,8 @@ function sfp_zelftest_cta_render( $attrs, $content = '' ) {
     if ( ! $g ) {
         return '';
     }
-    $icoon = isset( $attrs['icoon'] ) && in_array( $attrs['icoon'], array( true, 1, '1', 'true', 'ja' ), true );
-    $extra = function_exists( 'get_block_wrapper_attributes' ) && class_exists( 'WP_Block_Supports' ) && ! empty( WP_Block_Supports::$block_to_render )
+    $icoon   = isset( $attrs['icoon'] ) && in_array( $attrs['icoon'], array( true, 1, '1', 'true', 'ja' ), true );
+    $extra   = function_exists( 'get_block_wrapper_attributes' ) && class_exists( 'WP_Block_Supports' ) && ! empty( WP_Block_Supports::$block_to_render )
         ? sfp_page_config_blok_omhulling( array( 'sfp-zt-cta', $icoon ? 'sfp-zt-cta--icoon' : '', 'omlijnd' === sfp_page_config_blok_attr( $attrs, 'knop' ) ? 'sfp-zt-cta--omlijnd' : '' ) )
         : '';
     $omlijnd = 'omlijnd' === sfp_page_config_blok_attr( $attrs, 'knop' ) && function_exists( 'sfp_page_config_blokken_css_vangnet_bestand' ) ? sfp_page_config_blokken_css_vangnet_bestand( 'nlvorm-inhoud' ) : '';

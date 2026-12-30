@@ -11,6 +11,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Test de contactkaart en de volledige tweede render van het tabsblok.
  *
+ * @throws RuntimeException Bij ontbrekende of onjuiste uitvoer van de contactkaart.
  * @return void
  */
 function sfp_test_home_contact() {
@@ -28,7 +29,7 @@ function sfp_test_home_contact() {
         throw new RuntimeException( 'Open een van de zes proefhomepages met echte contactkaart.' );
     }
     foreach ( parse_blocks( $inhoud ) as $blok ) {
-        if ( 'sfp/sectie' !== $blok['blockName'] || $ankers[ $merk ] !== ( $blok['attrs']['anker'] ?? '' ) ) {
+        if ( 'sfp/sectie' !== $blok['blockName'] || ( $blok['attrs']['anker'] ?? '' ) !== $ankers[ $merk ] ) {
             continue;
         }
         $html = render_block( $blok );

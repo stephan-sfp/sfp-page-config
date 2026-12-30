@@ -18,7 +18,10 @@ $sfp_review_rij  = array(
     'innerBlocks' => array( $sfp_review_kind ),
 );
 $sfp_review_leeg = '<style>.sfp-review-kaart{display:block}</style><div class="sfp-reviews-rij"></div>';
-foreach ( array( 'sfp/kolom' => $sfp_review_kind, 'sfp/sectie' => $sfp_review_rij ) as $sfp_soort => $sfp_kind ) {
+foreach ( array(
+    'sfp/kolom'  => $sfp_review_kind,
+    'sfp/sectie' => $sfp_review_rij,
+) as $sfp_soort => $sfp_kind ) {
     $sfp_blok = array(
         'blockName'   => $sfp_soort,
         'innerBlocks' => array( $sfp_kind ),
