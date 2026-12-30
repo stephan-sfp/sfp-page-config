@@ -4,6 +4,13 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.98.2] - 2026-12-30
+
+### Gewijzigd
+
+- De golf op de homepage van De Gespreksacademie loopt vanaf 980 px door onder de tekst. De foto en de accentlijn blijven rechts.
+- Op de homepage van De Presenteerschool krijgt het citaat naast het formulier meer regelruimte door een maximale zijmarge van 30 px.
+
 ## [3.98.1] - 2026-12-30
 
 ### Gewijzigd

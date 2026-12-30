@@ -1,5 +1,6 @@
 /* Afsluitende kaart. De DOM begint op alle maten met de toelichting.
    De beschikbare binnenbreedte stuurt de kolommen, de velden meten hun eigen paneel. */
+body.sfp-home-v2.sfp-home-dps #kennismaken { --sfp-citaatrand:30px; }
 body.sfp-home-v2:not(.sfp-home-fl) :is(#kennismaken,#call,#post-377 #discovery-call) {
     & > .sfp-sectie__binnen { container:sfp-contact / inline-size; }
     & .sfp-boekkaart {
@@ -99,7 +100,7 @@ body.sfp-home-v2:not(.sfp-home-fl) :is(#kennismaken,#call,#post-377 #discovery-c
             container-type:inline-size;
             overflow-wrap:anywhere;
             margin-top:calc(-1 * var(--sfp-overlap));
-            padding:var(--sfp-fade) clamp(20px,2vw,32px) 25px;
+            padding:var(--sfp-fade) clamp(20px,2vw,var(--sfp-citaatrand,32px)) 25px;
             background:linear-gradient(transparent,color-mix(in srgb,var(--sfp-b-primair) 84%,transparent) var(--sfp-fade),var(--sfp-b-primair) var(--sfp-overlap));
         }
         & .sfp-founder .sfp-founder__citaat p {

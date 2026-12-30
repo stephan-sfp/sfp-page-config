@@ -11,11 +11,25 @@ defined( 'ABSPATH' ) || exit;
  * Hoofdvorm 01 licht met de goedgekeurde kleine afronding en een losse onderrand.
  * Alleen de geometrie is vast. De kleurrollen komen uit dezelfde site als de foto.
  *
- * @param string $id Uniek voor deze afbeelding.
+ * @param string $id        Uniek voor deze afbeelding.
+ * @param bool   $doorlopen Geef de golf op brede schermen een linkerkant.
  * @return string
  */
-function sfp_page_config_home_golf( $id ) {
-    $id = esc_attr( $id );
+function sfp_page_config_home_golf( $id, $doorlopen = false ) {
+    $id      = esc_attr( $id );
+    $verloop = '';
+    $breed   = '';
+    if ( $doorlopen ) {
+        // Behoud de kleurverdeling van de bestaande 735 eenheden onder de foto.
+        foreach ( array( 'basis', 'glans', 'rug' ) as $laag ) {
+            $verloop .= '<linearGradient id="' . $id . '-breed-' . $laag . '" href="#' . $id . '-' . $laag . '" gradientTransform="translate(.4895833333 0) scale(.5104166667 1)"/>';
+        }
+        $breed = '<g class="sfp-golf-breed" display="none">'
+            . '<path fill="url(#' . $id . '-breed-basis)" d="M0 201 C222 224 470 189.02 705 177 C920 166 1200 52 1440 26 L1440 245 H0 Z"/>'
+            . '<g transform="translate(0 15)">'
+            . '<path fill="url(#' . $id . '-breed-glans)" d="M0 186 C218 221 490 181.32 705 177 C954 172 1215 57 1440 39 V245 H0 Z"/>'
+            . '<path fill="url(#' . $id . '-breed-rug)" d="M0 186 C208 236 520 175.53 705 191 C1016 217 1132 94 1440 97 V245 H0 Z"/></g></g>';
+    }
     return '<svg class="sfp-opening__golf" aria-hidden="true" focusable="false" viewBox="0 0 1440 240" preserveAspectRatio="none">'
         . '<defs><clipPath id="' . $id . '-boog" clipPathUnits="objectBoundingBox">'
         . '<path d="M1 0 H.34 C.047 .202 .08 .455 .034 .776 C.022 .870 .011 .936 .007 .977 Q.005 1 .028 1 H1Z"/></clipPath>'
@@ -25,11 +39,14 @@ function sfp_page_config_home_golf( $id ) {
         . '<linearGradient id="' . $id . '-rug" x1="0" y1="0" x2=".95" y2=".85">'
         . '<stop offset=".13" stop-color="var(--sfp-golf-licht)"/><stop offset=".72" stop-color="var(--sfp-b-primair)"/><stop offset="1" stop-color="var(--sfp-golf-donker)"/></linearGradient>'
         . '<linearGradient id="' . $id . '-zijde" x1="0" y1=".7" x2=".9" y2=".2">'
-        . '<stop offset="0" stop-color="var(--sfp-b-primair)"/><stop offset="1" stop-color="var(--sfp-golf-licht)"/></linearGradient></defs>'
+        . '<stop offset="0" stop-color="var(--sfp-b-primair)"/><stop offset="1" stop-color="var(--sfp-golf-licht)"/></linearGradient>'
+        . $verloop . '</defs>' . $breed
+        . ( $doorlopen ? '<g class="sfp-golf-smal">' : '' )
         . '<path fill="url(#' . $id . '-basis)" d="M705 177 C920 166 1200 52 1440 26 L1440 245 H705 Z"/>'
         . '<g transform="translate(0 15)">'
         . '<path fill="url(#' . $id . '-glans)" d="M705 177 C954 172 1215 57 1440 39 V245 H705 Z"/>'
         . '<path fill="url(#' . $id . '-rug)" d="M705 191 C1016 217 1132 94 1440 97 V245 H705 Z"/>'
+        . ( $doorlopen ? '</g></g><g transform="translate(0 15)">' : '' )
         . '<path fill="url(#' . $id . '-zijde)" d="M928 245 C1128 179 1282 175 1440 131 V245 Z"/>'
         . '<path fill="var(--sfp-b-secundair)" d="M812 192 C1034 186 1147 99 1368 99 C1152 121 1056 198 812 192 Z"/></g></svg>';
 }
@@ -103,7 +120,14 @@ function sfp_page_config_home_opening( $html, $block ) {
         return $html;
     }
 
-    $figure  = str_replace( '</figure>', sfp_page_config_home_golf( $id ) . '</figure>', $match[0] );
+    $doorlopen = 'dga' === sfp_page_config_home_merk();
+    $figure    = $match[0];
+    if ( $doorlopen ) {
+        $begin  = strpos( $figure, '>' ) + 1;
+        $figure = substr_replace( $figure, '<span class="sfp-fotokader">', $begin, 0 );
+        $figure = str_replace( '</figure>', '</span></figure>', $figure );
+    }
+    $figure  = str_replace( '</figure>', sfp_page_config_home_golf( $id, $doorlopen ) . '</figure>', $figure );
     $opening = str_replace( $match[0], '', $opening );
     return str_replace( '</section>', $figure . '</section>', $opening );
 }

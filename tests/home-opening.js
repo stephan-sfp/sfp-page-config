@@ -155,3 +155,13 @@ page.actions.width = 254;
 page.measure();
 assert.equal( page.stacked(), false );
 console.log( 'OK: beschikbare breedte, tekstvergroting, laatste link, focus, Escape en actievolgorde.' );
+
+const openingCss = fs.readFileSync( path.join( __dirname, '../assets/home-opening.css' ), 'utf8' );
+const desktop = openingCss.split( '@media (min-width:980px) {' ).find( part => part.includes( '.sfp-golf-breed' ) );
+assert.match( desktop, /\.sfp-home-dga \.sfp-opening__golf > \.sfp-golf-breed\s*\{\s*display:block;/ );
+assert.match( desktop, /\.sfp-home-dga \.sfp-opening__golf > \.sfp-golf-smal\s*\{\s*display:none;/ );
+assert.match( desktop, /\.sfp-fotokader\s*\{[^}]*clip-path:var\(--sfp-boog\)/ );
+assert.match( openingCss, /@media \(min-width:980px\) and \(height <= 540px\)[^{]*\{[^}]*width:calc\(100% \/ \.41\)/ );
+const contactCss = fs.readFileSync( path.join( __dirname, '../assets/home-contact.css' ), 'utf8' );
+assert.match( contactCss, /\.sfp-home-dps #kennismaken\s*\{\s*--sfp-citaatrand:30px;/ );
+assert.match( contactCss, /clamp\(20px,2vw,var\(--sfp-citaatrand,32px\)\)/ );
