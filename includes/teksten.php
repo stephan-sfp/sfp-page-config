@@ -1056,6 +1056,27 @@ function sfp_page_config_teksten_register() {
             'en'    => 'Founder of %s',
             'pt'    => 'Fundador da %s',
         ),
+        'formulierportret_citaat'     => array(
+            'groep' => 'Formulieren en cursusdata',
+            'label' => 'Citaat bij het formulierportret',
+            'nl'    => 'Hoe goed je ook bent in je vak, je succes hangt af van je vermogen om anderen te bereiken. Precies daarin trainen wij professionals.',
+            'en'    => 'No matter how good you are at what you do, your success depends on your ability to reach others. That’s exactly what we train professionals to do.',
+            'pt'    => 'Por melhor que você seja no que faz, seu sucesso depende da sua capacidade de se conectar com as pessoas. É exatamente isso que ensinamos aos profissionais.',
+        ),
+        'formulierportret_rol'        => array(
+            'groep' => 'Formulieren en cursusdata',
+            'label' => 'Rol onder het formulierportret',
+            'nl'    => 'Oprichter van School for Professionals',
+            'en'    => 'Founder of School for Professionals',
+            'pt'    => 'Fundador da School for Professionals',
+        ),
+        'formulierportret_alt'        => array(
+            'groep' => 'Formulieren en cursusdata',
+            'label' => 'Alternatieve tekst van het formulierportret',
+            'nl'    => 'Stephan Borggreve in een witte trui, glimlachend aan tafel',
+            'en'    => 'Stephan Borggreve smiling, leaning on a table in a white jumper',
+            'pt'    => 'Stephan Borggreve de blusa branca, sorrindo à mesa',
+        ),
         'formulier_regel' => array(
             'groep' => 'Formulieren en cursusdata',
             'label' => 'Regel onder een formulier (%1$s is het telefoonnummer, %2$s het e-mailadres)',

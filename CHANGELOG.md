@@ -4,6 +4,16 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.98.1] - 2026-12-30
+
+### Gewijzigd
+
+- Formulieren met een bestaand portret van Stephan tonen dezelfde liggende foto, met het goedgekeurde citaat en zijn rol in de taal van de site. Opgeslagen pagina’s en andere citaten blijven gelijk.
+
+### Gerepareerd
+
+- De foto behoudt haar verhoudingen wanneer de beeldoptimalisatie er een picture-element omheen zet.
+
 ## [3.98.0] - 2026-12-30
 
 ### Gewijzigd
