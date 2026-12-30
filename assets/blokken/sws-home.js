@@ -114,7 +114,7 @@
             grid.className = 'sfp-principes';
             panels.forEach( ( panel, i ) => {
                 const col = document.createElement( 'div' );
-                const label = document.createElement( 'strong' );
+                const label = document.createElement( group.closest( '.sfp-home-v2' ) ? 'h3' : 'strong' );
                 label.textContent = tabs[i].textContent;
                 col.append( label, ...Array.from( panel.childNodes ) );
                 grid.append( col );
@@ -124,7 +124,7 @@
         const coach = document.querySelector( '#post-377 .sfp-kolommen--tekst-beeld:has(.sfp-uitklap--compact)' );
         const photo = coach?.querySelector( 'figure.wp-block-image' );
         const intro = coach?.querySelector( '.sfp-kolom > h2 + p' );
-        if ( photo && intro && photo.parentElement === coach ) {
+        if ( photo && intro && photo.parentElement === coach && ! coach.closest( '.sfp-home-v2' ) ) {
             const marker = document.createComment( 'sfp-coach' );
             photo.before( marker );
             const mobile = matchMedia( '(max-width:980px)' );
@@ -133,6 +133,7 @@
             mobile.addEventListener( 'change', move );
         }
         document.querySelectorAll( '.sws-bewijs .sfp-logostrook__logos' ).forEach( list => {
+            if ( list.closest( '.sfp-home-v2' ) ) return;
             list.tabIndex = 0;
             const strip = document.createElement( 'div' );
             strip.className = 'sfp-logo-bediening';

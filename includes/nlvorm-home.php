@@ -254,10 +254,15 @@ function sfp_page_config_artikel_kaart( WP_Post $post, $uittreksel = false, arra
         $icoon = get_site_icon_url( 192 );
         $beeld = '<figure class="wp-block-image sfp-geenbeeld" aria-hidden="true">' . ( $icoon ? '<img src="' . esc_url( $icoon ) . '" alt="" loading="lazy" decoding="async" width="96" height="96">' : '' ) . '</figure>';
     }
+    $avatar = '';
+    $home   = function_exists( 'sfp_page_config_home_avatar' ) && sfp_page_config_home_merk();
     if ( array_key_exists( 'meta', $opties ) ) {
         $meta = trim( (string) $opties['meta'] );
     } else {
         $auteur = get_the_author_meta( 'display_name', (int) $post->post_author );
+        if ( $auteur && $home ) {
+            $avatar = sfp_page_config_home_avatar( (int) $post->post_author );
+        }
         $datum  = wp_date( 'j F Y', (int) get_post_timestamp( $post ) );
         $meta   = trim( ( '' !== (string) $auteur ? $auteur . ' · ' : '' ) . $datum );
     }
@@ -268,13 +273,19 @@ function sfp_page_config_artikel_kaart( WP_Post $post, $uittreksel = false, arra
     }
     $label = isset( $opties['label'] ) ? trim( (string) $opties['label'] ) : '';
     $pijl  = ! isset( $opties['pijl'] ) || $opties['pijl'];
+    $lees  = $pijl ? sfp_page_config_tekst( 'artikel_lees' ) : '';
+    $aria  = $home && $pijl ? ' aria-label="' . esc_attr( $lees . ' · ' . wp_strip_all_tags( $titel ) ) . '"' : '';
+    $regel = esc_html( $meta );
+    if ( $home && ! empty( $auteur ) ) {
+        $regel = '<span>' . esc_html( $auteur ) . '<span class="sfp-home-datum">' . esc_html( $datum ) . '</span></span>';
+    }
     // Zonder pijllink staat de titel zelf als link (voor schermlezers en het toetsenbord).
     $kop = $pijl ? esc_html( $titel ) : '<a href="' . esc_url( $link ) . '">' . esc_html( $titel ) . '</a>';
     return '<article class="sfp-kaart sfp-kaart--vlak sfp-kaart--beeld sfp-kaart--link sfp-kaart--bericht sfp-artikel">' . $beeld
         . '<div class="sfp-kaart__tekst">' . ( '' !== $label ? '<p class="is-style-sfp-label">' . esc_html( $label ) . '</p>' : '' )
         . '<h3 class="wp-block-heading">' . $kop . '</h3>' . $tekst
-        . ( '' !== $meta ? '<p class="sfp-artikel__meta">' . esc_html( $meta ) . '</p>' : '' )
-        . ( $pijl ? '<p class="is-style-sfp-pijl"><a href="' . esc_url( $link ) . '">' . esc_html( sfp_page_config_tekst( 'artikel_lees' ) ) . '</a></p>' : '' ) . '</div>'
+        . ( '' !== $meta ? '<p class="sfp-artikel__meta">' . $avatar . $regel . '</p>' : '' )
+        . ( $pijl ? '<p class="is-style-sfp-pijl"><a href="' . esc_url( $link ) . '"' . $aria . '>' . esc_html( $lees ) . '</a></p>' : '' ) . '</div>'
         . '<a class="sfp-kaart__link" href="' . esc_url( $link ) . '" tabindex="-1" aria-hidden="true"></a></article>';
 }
 

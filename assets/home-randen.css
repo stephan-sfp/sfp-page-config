@@ -1,0 +1,359 @@
+/*
+ * De bestaande sectie houdt haar eigen tint en typografie. De vrije breedte
+ * bepaalt hoeveel logo's naast elkaar passen. Zonder JS blijft vegen mogelijk.
+ */
+body.sfp-home-v2 :is(#primary, article[id]) .entry-content > .sfp-sectie:has(> .sfp-sectie__binnen > .sfp-logostrook:first-child) {
+    padding-block: 40px;
+    @media (max-width: 700px) { padding-block: 32px; }
+}
+body.sfp-home-v2 :is(#primary, article[id]) .entry-content .sfp-logostrook {
+    container: sfp-logos / inline-size;
+    & .sfp-logostrook__label {
+        margin: 0 0 32px;
+        overflow-wrap: anywhere;
+        hyphens: auto;
+        @media (max-width: 700px) { margin-bottom: 24px; }
+    }
+    & .sfp-home-logo-rij {
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr) 44px;
+        align-items: center;
+        @media (max-width: 600px) { margin-inline: -8px; }
+    }
+    & .sfp-home-logo-rij.sfp-past { display: block; margin-inline: 0; }
+    & .sfp-home-logo-rij button {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 0;
+        box-shadow: none;
+        color: var(--sfp-b-primair);
+        background: transparent;
+        cursor: pointer;
+        &[hidden] { display: none; }
+        &[aria-disabled="true"] { opacity: .38; cursor: default; }
+        &:hover:not([aria-disabled="true"]) {
+            border-radius: 50%;
+            background: color-mix(in srgb, currentColor 7%, transparent);
+        }
+        &::before {
+            content: "";
+            width: 11px;
+            height: 11px;
+            border: solid currentColor;
+            border-width: 2.5px 2.5px 0 0;
+            transform: rotate(45deg);
+            margin-right: 4px;
+        }
+        &:first-child::before { transform: rotate(-135deg); margin: 0 0 0 4px; }
+    }
+    & :focus-visible { outline: 2px solid var(--sfp-b-primair); outline-offset: 2px; }
+    & .sfp-logostrook__logos {
+        --sfp-plaatsen: 5;
+        --sfp-logo-factor: 1.18;
+        width: 100%;
+        max-width: none;
+        display: flex;
+        gap: 0;
+        overflow: auto hidden;
+        scroll-snap-type: x mandatory;
+        scroll-behavior: auto;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+        margin: 0;
+        padding: 0;
+        &::-webkit-scrollbar { display: none; }
+        /* Sectie met 24 px zijruimte, op telefoon 16 px. */
+        @container sfp-logos (max-width: 1072px) { --sfp-plaatsen: 4; --sfp-logo-factor: 1.06; }
+        @container sfp-logos (max-width: 792px)  { --sfp-plaatsen: 3; --sfp-logo-factor: 1; }
+        @media (max-width: 600px) { --sfp-plaatsen: 2; --sfp-logo-factor: 1; }
+        @container sfp-logos (width < 328px) { --sfp-plaatsen: 1; }
+        &:not(:has(> li:nth-child(4))) {
+            --sfp-plaatsen: var(--sfp-logos-n, 3);
+            margin-inline: auto;
+            max-width: calc(var(--sfp-plaatsen) * 260px);
+            @media (max-width: 600px) { --sfp-logo-factor: .83; }
+        }
+        & > li {
+            flex: 0 0 calc(100% / min(var(--sfp-plaatsen), var(--sfp-logos-n, 5)));
+            min-width: 0;
+            min-height: 68px;
+            box-sizing: border-box;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            place-items: center;
+            scroll-snap-align: start;
+            padding: 0 11px;
+            @media (max-width: 600px) { min-height: 56px; padding-inline: 7px; }
+        }
+        & > li > picture {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            place-items: center;
+            width: 100%;
+            max-width: 100%;
+        }
+        & li img {
+            width: calc(var(--sfp-logo-b, 100%) * var(--sfp-logo-factor));
+            height: calc(var(--sfp-logo-h, 48px) * var(--sfp-logo-factor));
+            max-width: 100%;
+            max-height: none;
+            object-fit: contain;
+            user-select: none;
+        }
+    }
+}
+
+/* Het Astra-menu, de lokale sociale kanalen en het bestaande juridische blok. */
+body.sfp-home-v2 footer#colophon.site-footer {
+    & .site-above-footer-wrap[data-section] {
+        padding: 36px clamp(16px, 3vw, 36px);
+        min-height: 0;
+    }
+    & :is(.site-above-footer-wrap, .site-primary-footer-wrap)[data-section] .ast-builder-grid-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+        align-items: center;
+        width: 100%;
+        max-width: 1132px;
+        min-height: 0;
+        padding: 0;
+        margin-inline: auto;
+    }
+    & :is(.site-footer-section, .footer-widget-area, .footer-bar-navigation, .footer-nav-wrap, .ast-builder-grid-row-container-inner) {
+        min-width: 0;
+        max-width: 100%;
+        width: 100%;
+    }
+    & :is(.site-above-footer-inner-wrap, .site-primary-footer-inner-wrap) .site-footer-section {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        margin: 0;
+    }
+    & .widget { display: block; margin: 0; }
+    & .widget_media_image a { display: flex; align-items: center; min-height: 44px; }
+    & .widget_media_image img { display: block; margin: 0 auto 0 0; height: auto; width: min(224px, 100%); }
+    & .site-footer-above-section-3 .footer-social-inner-wrap {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: nowrap;
+        gap: clamp(4px, calc(4vw - 33px), 14px);
+    }
+    & .footer-social-inner-wrap .ast-builder-social-element {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        width: 44px;
+        height: 44px;
+        box-sizing: border-box;
+    }
+    & .footer-nav-wrap { container: sfp-voet / inline-size; }
+    & #astra-footer-menu.sfp-voetgroepen {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        width: 100%;
+        max-width: 460px;
+        margin: auto;
+        padding: 0;
+        text-align: left;
+        gap: 14px;
+        & li { list-style: none; display: block; min-width: 0; margin: 0; padding: 0; }
+        & > li > span {
+            display: block;
+            color: var(--sfp-rol-secundair);
+            font: 900 max(13px, .8125rem)/1.35 var(--sfp-b-kop);
+            text-transform: uppercase;
+            word-spacing: normal;
+            letter-spacing: .07em;
+            overflow-wrap: anywhere;
+            margin-bottom: 4px;
+        }
+        & > li > ul {
+            display: flex;
+            flex-flow: row wrap;
+            column-gap: clamp(14px, calc(4vw - 24px), 24px);
+            margin: 0;
+            padding: 0;
+        }
+        & li.menu-item { flex: 0 1 auto; width: auto; }
+        & li.menu-item > a.menu-link {
+            display: flex;
+            align-items: center;
+            font: 900 max(16px, 1rem)/1.35 var(--sfp-b-kop);
+            letter-spacing: normal;
+            word-spacing: normal;
+            text-transform: uppercase;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            text-align: left;
+            width: 100%;
+            min-height: 44px;
+            margin: 0;
+            padding: 6px 0 !important; /* FL heeft vaste zijdelingse menuruimte. */
+            color: var(--ast-global-color-5);
+            &:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: .3em; }
+        }
+    }
+    & .site-primary-footer-wrap[data-section] { padding: 30px 28px; }
+    & .sfp-fj {
+        width: 100%;
+        min-width: 0;
+        margin: auto;
+        column-gap: 24px;
+        & .sfp-fj__groep { min-width: 0; }
+        & .sfp-fj__kop { overflow-wrap: anywhere; white-space: normal; word-spacing: normal; }
+        & .sfp-fj__links { margin: 0; line-height: 1.55; }
+        & .sfp-fj__links li { white-space: normal; display: inline; }
+        & .sfp-fj__links li:not(:last-child)::after { padding-inline: 4px; }
+        & .sfp-fj__links li a {
+            display: inline-block;
+            max-width: 100%;
+            overflow-wrap: anywhere;
+            white-space: normal;
+            padding-block: 4px;
+            text-underline-offset: .2em;
+        }
+    }
+    & .site-below-footer-wrap[data-section] { padding: 16px; min-height: 0; }
+    & .site-below-footer-wrap .site-below-footer-inner-wrap.ast-builder-grid-row { padding-inline: 0; }
+    & .ast-footer-copyright p { margin: 0; line-height: 1.35; text-wrap: pretty; overflow-wrap: anywhere; }
+    & .ast-footer-copyright p span { font-size: max(12px, .75rem) !important; }
+    & :is(a, summary):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+    @media (min-width: 922px) {
+        & .site-above-footer-wrap[data-section] .ast-builder-grid-row {
+            grid-template-columns: minmax(156px, 1fr) minmax(424px, 2.25fr) minmax(192px, 1fr);
+            gap: clamp(12px, 2vw, 28px);
+        }
+        & .sfp-fj { grid-template-columns: minmax(0, 1.22fr) minmax(0, 1.15fr) minmax(0, .55fr); }
+        & .sfp-fj:not(:has(> :nth-child(3))) { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 600px; }
+        & .sfp-fj:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+        & .sfp-fj:has(> :nth-child(4)) { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); }
+    }
+    @media (922px <= width < 1188px) {
+        & .sfp-fj .sfp-fj__links { display: flex; flex-flow: row wrap; column-gap: 16px; justify-content: center; }
+        & .sfp-fj .sfp-fj__links li { min-width: 0; }
+        & .sfp-fj .sfp-fj__links li:not(:last-child)::after { content: none; }
+        & .sfp-fj .sfp-fj__links a { text-decoration: underline; }
+    }
+    @media (width < 922px) {
+        & .site-above-footer-wrap[data-section] { padding: 30px 16px 24px !important; }
+        & .site-above-footer-wrap[data-section] .ast-builder-grid-row {
+            max-width: 440px;
+            grid-template-areas: "logo socials" "menu menu";
+            grid-template-columns: minmax(0, 1fr) max-content;
+            column-gap: 4px;
+            row-gap: 32px !important;
+        }
+        & .site-footer-above-section-1 { grid-area: logo; min-height: 80px; }
+        & .site-footer-above-section-2 { grid-area: menu; }
+        & .site-footer-above-section-3 { grid-area: socials; }
+        & .site-footer-above-section-3 .footer-social-inner-wrap {
+            width: auto;
+            margin: 0;
+            border: 0;
+            padding: 0;
+            gap: 12px;
+            &:has(> :nth-child(4)) { gap: 0; }
+            @media (width < 355px) { gap: 3px; }
+        }
+        & #astra-footer-menu.sfp-voetgroepen > li > ul {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+            gap: 0 16px;
+            & > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+            @container sfp-voet (width < 20em) { grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr); }
+            @container sfp-voet (width < 17.5em) { grid-template-columns: minmax(0, 1fr); }
+        }
+        & .site-primary-footer-wrap[data-section] { padding: 14px 16px; }
+        & .sfp-fj {
+            max-width: 440px;
+            grid-auto-flow: row;
+            grid-auto-columns: auto;
+            grid-template-columns: minmax(0, 1fr);
+            & .sfp-fj__groep + .sfp-fj__groep { border-top: 1px solid var(--sfp-b-lijn); }
+            & .sfp-fj__kop {
+                box-sizing: border-box;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                min-height: 50px;
+                margin: 0;
+                padding: 10px 6px 10px 0;
+                text-align: left;
+                gap: 14px;
+                cursor: pointer;
+                &::after {
+                    content: "";
+                    flex: none;
+                    width: 7px;
+                    height: 7px;
+                    border: solid currentColor;
+                    border-width: 0 2px 2px 0;
+                    transform: translateY(-2px) rotate(45deg);
+                }
+            }
+            & [open] > .sfp-fj__kop::after { transform: translateY(2px) rotate(-135deg); }
+            & .sfp-fj__links {
+                display: flex;
+                flex-direction: column;
+                align-items: stretch;
+                text-align: left;
+                padding: 0 0 10px;
+                font-size: max(16px, 1rem);
+            }
+            & .sfp-fj__links li:not(:last-child)::after { content: none; }
+            & .sfp-fj__links li a { display: flex; align-items: center; min-height: 44px; padding: 8px 0; }
+        }
+    }
+}
+
+/* Optische uitlijning van de bestaande beeldbestanden, inclusief witruimte. */
+body.sfp-home-v2:is(.sfp-home-dps, .sfp-home-cvd, .sfp-home-dga, .sfp-home-dst) footer#colophon.site-footer .widget_media_image img {
+    width: min(222px, 106%);
+    margin-left: -2.3%;
+    @media (width < 922px) { width: min(170px, 100%); }
+}
+body.sfp-home-v2.sfp-home-dps footer#colophon.site-footer .widget_media_image img {
+    margin-left: -6%;
+    max-width: 106% !important;
+    @media (width < 922px) {
+        width: min(170px, 112%);
+        max-width: 112% !important;
+        margin-left: max(-12px, -7%);
+    }
+}
+body.sfp-home-v2.sfp-home-dst footer#colophon.site-footer .widget_media_image img { margin-left: -4.3%; }
+
+@media (width < 922px) {
+    body.sfp-home-v2:is(.sfp-home-slb, .sfp-home-sws, .sfp-home-fl) footer#colophon.site-footer {
+        & .site-footer-above-section-1 { min-height: 68px; }
+    }
+    body.sfp-home-v2.sfp-home-sws footer#colophon.site-footer .widget_media_image img { width: min(190px, 100%); }
+    body.sfp-home-v2.sfp-home-slb footer#colophon.site-footer {
+        & .widget_media_image img { width: min(222px, 100%); }
+        @container sfp-voet (width >= 17.5em) {
+            & #astra-footer-menu.sfp-voetgroepen > li > ul {
+                grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr);
+                & > li:last-child:nth-child(odd) { grid-column: auto; }
+            }
+        }
+    }
+}
+body.sfp-home-v2.sfp-home-fl footer#colophon.site-footer {
+    & .site-footer-above-section-3 .ast-footer-social-1-wrap { margin-top: 0; }
+    & .widget_media_image img {
+        width: min(166px, 100%);
+        @media (width < 922px) { width: min(117px, 100%); }
+    }
+    @media (min-width: 922px) {
+        & .sfp-fj:not(:has(> :nth-child(3))) { grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); max-width: 960px; }
+    }
+}

@@ -3,7 +3,7 @@
  * Plugin Name: SFP Page Config
  * Plugin URI:  https://schoolforprofessionals.com
  * Description: SFP Beheer: paginaconfiguratie, artikelopmaak, bouwstenen, tooltips, reviews, cursusdata, zelftest, incompanycalculator en de knop onderaan voor het School for Professionals netwerk.
- * Version:     3.97.2
+ * Version:     3.98.0
  * Author:      School for Professionals
  * Author URI:  https://schoolforprofessionals.com
  * License:     GPL-2.0-or-later
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Constants
  * ====================================================================== */
 
-define( 'SFP_PAGE_CONFIG_VERSION', '3.97.2' );
+define( 'SFP_PAGE_CONFIG_VERSION', '3.98.0' );
 define( 'SFP_PAGE_CONFIG_FILE', __FILE__ );
 define( 'SFP_PAGE_CONFIG_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SFP_PAGE_CONFIG_URL', plugin_dir_url( __FILE__ ) );
@@ -532,6 +532,7 @@ $sfp_includes = array(
     'includes/keuzehulp.php',
     'includes/blokken.php',
     'includes/sws-home.php',
+    'includes/homepages.php',
     'includes/functies.php',
     'includes/functies-koppen.php',
     'includes/sws-menu.php',

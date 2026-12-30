@@ -84,7 +84,7 @@ function sfp_page_config_bewijs_blokken( $blokken ) {
         ),
         'render'       => 'sfp_page_config_render_review_kaart',
     );
-    if ( 'sws' === sfp_page_config_functies_site() ) {
+    if ( in_array( sfp_page_config_functies_site(), array( 'sws', 'dps', 'cvd', 'dst', 'slb' ), true ) ) {
         $blokken['sfp/review']['attributes']['fragment'] = array( 'type' => 'string', 'default' => '' );
     }
     return $blokken;
@@ -367,7 +367,8 @@ function sfp_page_config_render_logostrook( $attrs ) {
     // de CSS toont de eerste vijf (drie), het script laat om de ruim twee
     // seconden op een plek een logo uit de rest van de lijst invloeien. Zonder
     // script of bij prefers-reduced-motion blijven de eerste staan.
-    $handmatig = function_exists( 'sfp_page_config_sws_pagina' ) && 'home' === sfp_page_config_sws_pagina();
+    $handmatig = ( function_exists( 'sfp_page_config_sws_pagina' ) && 'home' === sfp_page_config_sws_pagina() )
+        || ( function_exists( 'sfp_page_config_home_merk' ) && sfp_page_config_home_merk() );
     $wissel    = ! $handmatig && count( $ids ) > 3;
     if ( $wissel ) {
         sfp_page_config_logostrook_js_nodig( true );
@@ -570,6 +571,19 @@ function sfp_page_config_review_kaart_sterren( $cijfer ) {
 }
 
 /**
+ * Het blokvoorbeeld van de editor heeft een berichtcontext zonder voorpaginaverzoek.
+ *
+ * @return bool
+ */
+function sfp_page_config_home_review_editor() {
+    return function_exists( 'sfp_page_config_home_kandidaat' )
+        && in_array( sfp_page_config_functies_site(), array( 'dps', 'cvd', 'dst', 'slb' ), true )
+        && (int) get_option( 'page_on_front' ) === get_the_ID()
+        && sfp_page_config_home_kandidaat( get_post() )
+        && current_user_can( 'edit_post', get_the_ID() );
+}
+
+/**
  * sfp/review. Geen review gekozen, review weg of onderdeel uit: de site
  * toont niets; de editor zegt waarom (ontwerpregel 14 en 15).
  *
@@ -593,8 +607,10 @@ function sfp_page_config_render_review_kaart( $attrs ) {
     }
     $vermelding = isset( $review['vermelding'] ) ? trim( (string) $review['vermelding'] ) : '';
 
+    $voorbeeld = function_exists( 'sfp_page_config_home_merk' ) && wp_is_json_request() && sfp_page_config_home_review_editor();
+    $home      = $voorbeeld || ( function_exists( 'sfp_page_config_home_merk' ) && sfp_page_config_home_merk() );
     $fragment = '';
-    if ( isset( $attrs['fragment'] ) && is_string( $attrs['fragment'] ) && 'sws' === sfp_page_config_functies_site() ) {
+    if ( isset( $attrs['fragment'] ) && is_string( $attrs['fragment'] ) && ( 'sws' === sfp_page_config_functies_site() || ( $home && in_array( sfp_page_config_functies_site(), array( 'dps', 'cvd', 'dst', 'slb' ), true ) ) ) ) {
         $fragment = trim( $attrs['fragment'] );
         $bron     = trim( wp_strip_all_tags( $review['text'] ?? '' ) );
         if ( '' === $bron || $fragment === $bron || ! str_contains( $bron, $fragment ) || 'google' === ( $attrs['review'] ?? '' ) ) {
@@ -610,6 +626,8 @@ function sfp_page_config_render_review_kaart( $attrs ) {
         static $volgnummer = 0;
         ++$volgnummer;
         $tekst_id = 'sfp-review-kaart-tekst-' . $volgnummer;
+    }
+    if ( '' !== $tekst && ( ! $home || $fragment || 'sws' === sfp_page_config_functies_site() ) ) {
         $meer     = '<button type="button" class="sfp-review-kaart__meer" aria-expanded="false" aria-controls="' . esc_attr( $tekst_id ) . '"'
             . ' data-minder="' . esc_attr( sfp_page_config_tekst( 'reviews_minder' ) ) . '" hidden>'
             . esc_html( sfp_page_config_tekst( $fragment ? 'reviews_volledig' : 'reviews_lees_verder' ) ) . '</button>';
@@ -618,12 +636,14 @@ function sfp_page_config_render_review_kaart( $attrs ) {
 
     if ( $fragment && $tekst ) {
         $afzender = implode( ' · ', array_filter( array( $naam, $vermelding ) ) );
+        $apart = $home && 'sws' !== sfp_page_config_functies_site();
         return sfp_page_config_blokken_css_vangnet( 'sfp/review' )
             . '<div ' . sfp_page_config_blok_omhulling( array( 'sfp-review-kaart', 'sfp-review-fragment' ) ) . '>'
             . sfp_page_config_review_kaart_sterren( $review['rating'] ?? 5 )
-            . '<p class="sfp-citaat" hidden>' . esc_html( $fragment ) . '</p>'
-            . '<div class="sfp-review-kaart__tekst" id="' . esc_attr( $tekst_id ) . '">' . $tekst . '</div>'
-            . '<p class="sfp-review-kaart__naam">' . esc_html( $afzender ) . '</p>' . $meer . '</div>';
+            . '<p class="sfp-citaat"' . ( $voorbeeld ? '' : ' hidden' ) . '>' . esc_html( $fragment ) . '</p>'
+            . '<div class="sfp-review-kaart__tekst" id="' . esc_attr( $tekst_id ) . '"' . ( $voorbeeld ? ' hidden' : '' ) . '>' . $tekst . '</div>'
+            . '<p class="sfp-review-kaart__naam">' . esc_html( $apart ? $naam : $afzender ) . '</p>'
+            . ( $apart && $vermelding ? '<p class="sfp-review-kaart__bron">' . esc_html( $vermelding ) . '</p>' : '' ) . $meer . '</div>';
     }
 
     return sfp_page_config_blokken_css_vangnet( 'sfp/review' )
@@ -704,7 +724,7 @@ function sfp_page_config_bewijs_editor_data() {
         'beheer'  => admin_url( 'admin.php?page=sfp-page-config#onderdelen/reviews' ),
         'label'   => function_exists( 'sfp_page_config_tekst' ) ? sfp_page_config_tekst( 'logostrook_label' ) : '',
     );
-    if ( 'sws' === sfp_page_config_functies_site() ) {
+    if ( 'sws' === sfp_page_config_functies_site() || sfp_page_config_home_review_editor() ) {
         $data['fragment'] = true;
     }
     wp_add_inline_script( 'sfp-blokken-editor', 'window.sfpBewijs=' . wp_json_encode( $data ) . ';', 'before' );

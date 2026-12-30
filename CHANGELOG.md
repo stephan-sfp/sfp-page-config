@@ -4,6 +4,18 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.98.0] - 2026-12-30
+
+### Gewijzigd
+
+- De geselecteerde voorpagina’s van DPS, CVD, DGA, DST, SLB, SwS en FL krijgen de nieuwe indeling zodra het eerste heldblok het kenmerk `sfp-home-start` bevat. De vorige revisie en andere pagina’s behouden hun weergave.
+- Menu, openingsfoto, knoppen en kaarten passen zich aan de beschikbare ruimte aan. Bezoekers kunnen de klantlogo’s en ervaringen zelf doorlopen. Op kleine schermen blijven de leeslinks bereikbaar en kan de bezoeker de toelichting bij een trainer openen.
+- De vaste navigatie houdt rekening met de aankondiging en de stappen in de boekingsmodule. De contactkaart houdt de bestaande velden, de contactgegevens van het merk en de toetsenbordbediening. De footer groepeert de eigen menulinks.
+
+### Toegevoegd
+
+- De artikelkaarten van de vier Nederlandse opleidingssites tonen het eigen portret van de auteur wanneer de koppeling is bevestigd. Bij ontbrekend beeld blijven de naam en de datum zichtbaar.
+
 ## [3.97.2] - 2026-12-28
 
 ### Gerepareerd

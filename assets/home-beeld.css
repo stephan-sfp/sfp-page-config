@@ -1,0 +1,314 @@
+/* Alleen de persoonlijke introducties, uitslagvoorbeelden en boeken op de vrijgegeven voorpagina's.
+   Beeld en actie krijgen een eigen plaats in het raster, zonder dubbele content of een tweede knop. */
+body.sfp-home-v2 .entry-content .sfp-sectie :is(.sfp-kolommen--tekst-beeld,.sfp-kolommen--boek,.sfp-kolommen--tekst-boek) {
+    & :is(h2,.wp-block-paragraph,.sfp-zt-cta__zin) { margin:0; overflow-wrap:anywhere; }
+    & :is(.wp-block-paragraph:not([class*="is-style-"]),.sfp-zt-cta__zin) {
+        font:400 16px/1.7 var(--sfp-b-tekst);
+        color:var(--sfp-b-body);
+    }
+    & :is(.is-style-sfp-pijl a,.is-style-sfp-tekst .wp-block-button__link) {
+        display:inline-flex;
+        align-items:center;
+        min-height:44px;
+        max-width:100%;
+        gap:.32em;
+        font:700 16px/1.4 var(--sfp-b-tekst);
+        text-transform:none;
+        letter-spacing:normal;
+        overflow-wrap:anywhere;
+        white-space:normal;
+        text-decoration:underline;
+        text-underline-offset:4px;
+    }
+    & .wp-block-buttons { min-width:0; margin:0; }
+    @media (min-width:660px) {
+        & .wp-block-buttons { justify-content:flex-start!important; justify-self:start; }
+    }
+}
+
+/* DPS en SwS. De foto blijft een zelfstandig blok naast de tekst en groeit begrensd mee. */
+body.sfp-home-v2:is(.sfp-home-dps,.sfp-home-sws) :is(.sfp-sectie,#about) .sfp-kolommen--tekst-beeld {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:center;
+    gap:clamp(28px,4vw,48px);
+    container-type:inline-size;
+    & > .sfp-kolom { display:flex; flex-direction:column; gap:16px; }
+    & > figure {
+        position:relative;
+        align-self:stretch;
+        margin:0;
+        width:100%;
+        max-width:none;
+        min-height:0;
+        max-height:65cqi;
+        overflow:hidden;
+        border-radius:var(--sfp-b-r-kaart);
+    }
+    & > figure img {
+        position:absolute;
+        inset:0;
+        width:100%;
+        height:100%;
+        aspect-ratio:auto;
+        object-fit:cover;
+        object-position:72% 40%;
+    }
+    & .sfp-uitklap--compact { margin:0; }
+    & .sfp-uitklap--compact .sfp-uitklap__inhoud { display:grid; gap:16px; padding:12px 0 0; }
+    & .sfp-uitklap--compact summary {
+        min-height:46px;
+        font:700 16px/1.5 var(--sfp-b-tekst);
+        text-transform:none;
+        overflow-wrap:anywhere;
+        align-items:center;
+    }
+    @media (width < 760px) {
+        grid-template-columns:minmax(0,1fr);
+        gap:16px;
+        & > .sfp-kolom { display:contents; }
+        & > .sfp-kolom > :is(.is-style-sfp-label,h2) { order:-2; }
+        & .is-style-sfp-label { margin-bottom:-6px; }
+        & > figure { order:-1; aspect-ratio:16/9; margin-block:4px; max-height:335px; }
+        & > figure img { object-position:50% 40%; }
+    }
+}
+body.sfp-home-v2.sfp-home-sws #post-377 #about .sfp-kolommen--tekst-beeld > figure {
+    & img { object-position:33% 30%; }
+    @media (min-width:760px) { min-height:27.2cqi; max-height:57cqi; aspect-ratio:auto; }
+}
+body.sfp-home-v2.sfp-home-dps .sfp-kolommen--tekst-beeld .wp-block-buttons {
+    & .wp-block-button__link { min-height:46px; }
+    @media (min-width:760px) {
+        &, & .wp-block-button { align-self:flex-start; width:auto; text-align:left; }
+    }
+}
+
+/* DGA, CVD en DST. Het bestaande verhaalblok heeft drie kinderen. De knop, de relatie
+   met de uitklaptekst en zoeken op de pagina blijven bij het originele blok. */
+body.sfp-home-v2:is(.sfp-home-dga,.sfp-home-cvd,.sfp-home-dst) .sfp-sectie .sfp-verhaal {
+    display:grid;
+    position:relative;
+    grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);
+    gap:16px clamp(24px,4vw,48px);
+    align-items:center;
+    & .sfp-verhaal__tekst, & .sfp-verhaal__meer:not([hidden]) {
+        display:grid;
+        grid-template-columns:minmax(0,1fr);
+        justify-items:start;
+        gap:16px;
+        columns:auto;
+        margin:0;
+    }
+    & .sfp-verhaal__knop { min-height:44px; max-width:100%; margin:0; padding:0; overflow-wrap:anywhere; }
+    & .sfp-verhaal__meer[hidden] { position:absolute; }
+    & .sfp-verhaal__beeld {
+        position:relative;
+        margin:0;
+        width:100%;
+        min-height:0;
+        order:0;
+        aspect-ratio:16/9;
+    }
+    & .sfp-verhaal__beeld :is(figure,picture,img) {
+        display:block;
+        position:absolute;
+        inset:0;
+        width:100%;
+        height:100%;
+        aspect-ratio:auto;
+        min-height:0;
+        max-height:none;
+        object-fit:cover;
+        object-position:50% 40%;
+        border-radius:var(--sfp-b-r-kaart);
+    }
+    @media (width < 760px) {
+        grid-template-columns:minmax(0,1fr);
+        & .sfp-verhaal__tekst { display:contents; }
+        & .sfp-verhaal__tekst > :is(.is-style-sfp-label,h2) { order:-1; }
+        & :is(.sfp-verhaal__lead,.sfp-verhaal__knop,.sfp-verhaal__meer) { order:1; }
+    }
+    @media (min-width:760px) {
+        & .sfp-verhaal__beeld { container-type:inline-size; }
+        & .sfp-verhaal__beeld figure { max-height:124cqi; }
+    }
+    @media (760px <= width < 1160px) {
+        & .sfp-verhaal__tekst { display:contents; }
+        & .sfp-verhaal__beeld { grid-area:1/2/5/3; align-self:stretch; aspect-ratio:auto; }
+        & .sfp-verhaal__beeld img { object-position:77% 40%; }
+        & .sfp-verhaal__meer:not([hidden]) { grid-column:1/-1; max-width:76ch; }
+    }
+    @media (min-width:1160px) {
+        & .sfp-verhaal__meer:not([hidden]) { grid-column:1; grid-row:2; }
+        &:has(.sfp-verhaal__knop[aria-expanded=true]) .sfp-verhaal__beeld {
+            grid-column:2;
+            grid-row:1/span 2;
+            align-self:stretch;
+            aspect-ratio:auto;
+            & img { object-position:77% 40%; }
+        }
+    }
+}
+
+/* Retorica en de Portugese introductie. Op een kleine tablet staan alleen kop
+   en kernzin naast de foto. Op een telefoon volgt het portret direct na de kop. */
+body.sfp-home-v2:is(.sfp-home-slb,.sfp-home-fl) .entry-content .sfp-sectie .sfp-kolommen--tekst-beeld {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);
+    align-items:center;
+    gap:clamp(24px,4vw,54px);
+    & > .sfp-kolom { display:grid; align-content:center; gap:16px; }
+    & > .sfp-kolom > h2 + p { font:700 18px/1.5 var(--sfp-b-tekst); color:var(--sfp-b-primair); }
+    & > figure { width:100%; margin:0; align-self:center; min-height:0; max-height:none; }
+    & > figure img { display:block; width:100%; height:auto; border-radius:var(--sfp-b-r-kaart); }
+    @media (width < 760px) {
+        & > .sfp-kolom { display:contents; }
+        & h2 { order:-2; }
+        & > figure { order:-1; }
+    }
+    @media (width < 600px) {
+        grid-template-columns:minmax(0,1fr);
+        gap:18px;
+    }
+    @media (600px <= width < 760px) {
+        gap:16px 26px;
+        & h2 { grid-column:1; grid-row:1; align-self:end; }
+        & > figure { grid-column:2; grid-row:1/span 2; }
+        & > .sfp-kolom > h2 + p { grid-column:1; grid-row:2; align-self:start; }
+        & > .sfp-kolom > p + p { grid-column:1/-1; }
+    }
+    @media (min-width:760px) {
+        & > .sfp-kolom { grid-column:1; grid-row:1; }
+        & > figure { grid-column:2; grid-row:1; }
+    }
+}
+body.sfp-home-v2.sfp-home-fl .entry-content .sfp-sectie .sfp-kolommen--tekst-beeld {
+    & > figure { position:relative; aspect-ratio:16/9; }
+    & > figure img { position:absolute; inset:0; height:100%; object-fit:cover; object-position:50% 32%; }
+    @media (600px <= width < 760px) { grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); }
+}
+
+/* Zelftests en boeken. Laat de afzonderlijke afbeeldingen en oorspronkelijke links intact. */
+:is(body.sfp-home-v2.sfp-home-sws #post-377,body.sfp-home-v2:is(.sfp-home-dps,.sfp-home-slb,.sfp-home-fl)) .sfp-sectie .sfp-kolommen:is(.sfp-kolommen--boek,.sfp-kolommen--tekst-boek) {
+    display:grid;
+    grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);
+    align-items:center;
+    gap:clamp(26px,4vw,48px);
+    & > .sfp-kolom {
+        display:grid;
+        grid-template-columns:minmax(0,1fr);
+        align-content:center;
+        gap:16px;
+        justify-items:start;
+        min-width:0;
+        order:0;
+    }
+    & > .sfp-kolom > * { margin:0; min-width:0; max-width:100%; }
+    & > figure.wp-block-image {
+        position:static;
+        order:1;
+        align-self:center;
+        justify-self:center;
+        margin:0 auto;
+        width:100%;
+        max-width:none;
+        text-align:center;
+        padding:0;
+    }
+    & > figure.is-style-sfp-omslag picture { display:contents; }
+    & > figure.wp-block-image img {
+        display:block;
+        position:static;
+        width:min(100%,clamp(200px,25vw,308px));
+        max-width:100%;
+        margin:auto;
+        height:auto;
+        max-height:none;
+        object-fit:contain;
+    }
+    & > figure.is-style-sfp-omslag img {
+        width:min(100%,clamp(182px,19vw,252px));
+        box-shadow:0 15px 40px rgb(0 0 0/.16);
+    }
+    & .sfp-zt-cta { padding:0; gap:24px; min-width:0; }
+    & .sfp-zt-cta__tekst { display:grid; justify-items:start; text-align:left; gap:16px; }
+    & .sfp-zt-cta__zin, &:has(> .sfp-zt-beeld) .sfp-kolom > p:not(.is-style-sfp-label) { max-width:53ch; }
+    & .sfp-zt-cta__knop { margin:0; min-width:0; }
+    & :is(.sfp-zt-cta__knop,.wp-block-buttons:not(:has(.is-style-sfp-tekst))) .wp-block-button__link {
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        min-height:48px;
+        white-space:normal;
+        overflow-wrap:anywhere;
+        text-align:center;
+    }
+    & .is-style-sfp-alleen-telefoon { display:none!important; }
+    & .is-style-sfp-niet-telefoon { display:block!important; }
+    @media (width < 660px) {
+        grid-template-columns:minmax(0,1fr);
+        align-items:start;
+        gap:18px;
+        & > .sfp-kolom, & .sfp-zt-cta { display:contents; }
+        & > .sfp-kolom > :is(.wp-block-buttons,.is-style-sfp-pijl,.is-style-sfp-wachtlijst), & .sfp-zt-cta__knop { order:2; }
+        & > figure.wp-block-image img { width:min(100%,460px); }
+        & > figure.is-style-sfp-omslag img { width:min(65%,212px); }
+        & > figure.is-style-sfp-omslag { margin:5px auto 10px; }
+        & .is-style-sfp-alleen-telefoon { display:block!important; }
+        & .is-style-sfp-niet-telefoon { display:none!important; }
+        & :is(.wp-block-buttons,.sfp-zt-cta__knop), & .wp-block-buttons .wp-block-button, & .wp-block-button__link { width:100%; }
+    }
+}
+body.sfp-home-v2.sfp-home-dps #zelftest .sfp-kolommen { gap:24px; }
+@media (min-width:660px) {
+    body.sfp-home-v2.sfp-home-dps #zelftest .sfp-kolommen { gap:clamp(26px,4vw,48px); }
+}
+body.sfp-home-v2.sfp-home-dps #boek {
+    & .sfp-kolom > .is-style-sfp-kernzin { font:700 18px/1.5 var(--sfp-b-tekst); color:var(--sfp-b-primair); }
+    & .sfp-lijst :is(ul,li) { margin:0; font:400 16px/1.7 var(--sfp-b-tekst); overflow-wrap:anywhere; }
+    & .sfp-lijst--vink ul { gap:10px; }
+}
+body.sfp-home-v2.sfp-home-sws #post-377 .entry-content .sfp-sectie .sfp-kolommen--tekst-boek:has(> .is-style-sfp-omslag) {
+    grid-template-columns:minmax(0,1fr);
+    align-items:center;
+    gap:16px;
+    & > .sfp-kolom { display:contents; max-width:none; }
+    & > .sfp-kolom > p:has(strong) { font:700 18px/1.45 var(--sfp-b-tekst); color:var(--sfp-b-primair); }
+    & > .sfp-kolom > p > strong { font:inherit; color:inherit; }
+    & > figure.is-style-sfp-omslag { width:min(68%,224px); margin:5px 0 6px; justify-self:center; }
+    & > figure.is-style-sfp-omslag img { width:100%; }
+    & > .sfp-kolom > .is-style-sfp-pijl { order:2; justify-self:center; }
+    & .is-style-sfp-pijl a {
+        display:inline-block;
+        padding-block:10px;
+        color:var(--sfp-b-primair);
+        text-decoration-color:currentColor;
+        text-indent:0;
+        text-align:center;
+        line-height:1.5;
+        overflow-wrap:anywhere;
+    }
+    & .is-style-sfp-pijl a::after { color:currentColor; }
+    @media (min-width:660px) {
+        grid-template-columns:minmax(0,1fr) clamp(220px,30vw,300px);
+        gap:clamp(28px,5vw,72px);
+        & > .sfp-kolom { display:grid; gap:18px; }
+        & > .sfp-kolom > p { max-width:min(100%,65ch); }
+        & > .sfp-kolom > .is-style-sfp-pijl { justify-self:start; }
+        & > figure.is-style-sfp-omslag { width:100%; justify-self:end; order:0; margin:0; }
+    }
+}
+
+/* Alleen de vaste veldnaam bij de bestaande Portugese wachtlijst. */
+body.sfp-home-v2.sfp-home-fl .sfp-kolommen--tekst-boek .is-style-sfp-wachtlijst {
+    width:100%;
+    & #srfm-form-2937 .sfp-home-veldnaam {
+        display:block;
+        color:var(--sfp-b-primair);
+        font:700 16px/1.5 var(--sfp-b-tekst);
+        margin:0 0 6px;
+        overflow-wrap:anywhere;
+    }
+    & #srfm-form-2937 .sfp-home-veldnaam + input::placeholder { color:transparent; }
+}

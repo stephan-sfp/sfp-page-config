@@ -68,7 +68,7 @@
     }
 
     function start() {
-        booking();
+        if ( ! document.querySelector( 'body.sfp-home-v2' ) ) booking();
         const coach = document.querySelector( '#post-377 .sfp-kolommen--tekst-beeld:has(.wp-image-362)' );
         const details = coach?.querySelector( '.sfp-uitklap--compact details' );
         const summary = details?.querySelector( ':scope > summary' );
