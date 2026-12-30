@@ -10,6 +10,7 @@ if ( 'cli' !== PHP_SAPI || defined( 'ABSPATH' ) ) {
 }
 define( 'ABSPATH', __DIR__ . '/' );
 require __DIR__ . '/hulp/class-wp-post.php';
+class_alias( SFP_Test_Home_Post::class, 'WP_Post' );
 require dirname( __DIR__ ) . '/includes/reviews/class-sfp-reviews-manual.php';
 
 /** Registreer geen acties tijdens deze test. */

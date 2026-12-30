@@ -10,7 +10,7 @@ if ( 'cli' !== PHP_SAPI || ! defined( 'ABSPATH' ) ) {
 }
 
 /** Alleen de opgeslagen velden die de homepagecontrole gebruikt. */
-class WP_Post {
+class SFP_Test_Home_Post {
     /**
      * Paginanummer op het eigen domein.
      *
