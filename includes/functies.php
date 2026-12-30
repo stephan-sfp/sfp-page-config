@@ -26,19 +26,26 @@ function sfp_page_config_functies_site() {
     return array_search( preg_replace( '/^www\./', '', $host ), sfp_page_config_functies_sites(), true );
 }
 
-/** Nieuwe functies beginnen uit. De bestaande SwS-uitzondering blijft tot een bewuste keuze. */
+/** De centrale lijst met de weergavekeuzes per merk. */
 function sfp_page_config_functies_register() {
     return array(
-        'koppen' => array(
+        'koppen'     => array(
             'naam'   => 'Koppen over de volle breedte',
             'uitleg' => 'Koppen gebruiken de ruimte in hun kolom. De tekst loopt vanzelf door naar de volgende regel.',
             'deels'  => array( 'sws' => 'Alleen de homepage' ),
         ),
+        'portretten' => array(
+            'naam'   => 'Portretten bij het aantal deelnemers',
+            'uitleg' => 'Toon in de bestaande rondjes illustratieve, gegenereerde portretten in plaats van initialen. De keuze staat los van Google-reviews.',
+        ),
     );
 }
 
-/** Onbekende codes hebben geen effect. Null betekent de bestaande gedeeltelijke toepassing. */
+/** Alleen de bestaande deelnemersbolletjes krijgen standaard portretten. Null behoudt de gedeeltelijke toepassing. */
 function sfp_page_config_functies_begin( $functie, $site ) {
+    if ( 'portretten' === $functie ) {
+        return isset( sfp_page_config_functies_sites()[ $site ] );
+    }
     return isset( sfp_page_config_functies_register()[ $functie ]['deels'][ $site ] ) ? null : false;
 }
 
@@ -70,6 +77,11 @@ function sfp_page_config_functie_actief( $functie ) {
     }
     if ( $site === ( $stand['site'] ?? '' ) && is_bool( $stand['keuzes'][ $functie ] ?? null ) ) {
         return $stand['keuzes'][ $functie ];
+    }
+    // Een kopie van vóór de uitgave kent de nieuwe keuze nog niet.
+    $begin = sfp_page_config_functies_begin( $functie, $site );
+    if ( is_bool( $begin ) ) {
+        return $begin;
     }
     return 'koppen' === $functie && 'sws' === $site && ! is_admin() && is_front_page() && is_page( 377 );
 }

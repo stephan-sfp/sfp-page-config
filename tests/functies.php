@@ -64,6 +64,18 @@ foreach ( $sites as $code => $host ) {
     sfp_test_keuze( $code, sfp_page_config_functies_site() );
     sfp_test_keuze( 'sws' === $code, sfp_page_config_functie_actief( 'koppen' ) );
     sfp_test_keuze( false, sfp_page_config_functie_actief( 'onbekend' ) );
+    sfp_test_keuze( true, sfp_page_config_functie_actief( 'portretten' ) );
+    sfp_test_keuze( true, sfp_page_config_functies_beheer( array() )['functies']['portretten']['keuzes'][ $code ] );
+    $keuze = sfp_page_config_functies_wijzig(
+        array(),
+        array(
+            'versie'      => 0,
+            'wijzigingen' => array( 'portretten' => array( $code => false ) ),
+        )
+    );
+    sfp_test_keuze( array( $code => false ), $keuze['keuzes']['portretten'] );
+    sfp_test_keuze( false, isset( $keuze['keuzes']['koppen'] ) );
+    sfp_test_keuze( false, sfp_page_config_functies_selectie( $keuze, $code )['keuzes']['portretten'] );
     $invoer = array( 'versie' => 0, 'wijzigingen' => array( 'koppen' => array( $code => true ) ) );
     $stand  = sfp_page_config_functies_wijzig( array(), $invoer );
     sfp_test_keuze( 1, $stand['versie'] );
@@ -90,6 +102,7 @@ foreach ( array( array(), array( 'koppen' => array( 'test' => true ) ), array( '
 }
 $domein = 'speakwithsteve.com.example.org';
 sfp_test_keuze( false, sfp_page_config_functies_site() );
+sfp_test_keuze( false, sfp_page_config_functie_actief( 'portretten' ) );
 sfp_test_keuze( false, sfp_page_config_functies_ophalen() );
 $domein = $sites['dps'];
 $kopie  = array( 'site' => 'dps', 'versie' => 4, 'keuzes' => array( 'koppen' => true ) );
@@ -107,7 +120,15 @@ foreach ( array(
     sfp_test_keuze( true, sfp_page_config_functie_actief( 'koppen' ) );
 }
 $bron = array_merge( $kopie, array( 'schema' => 1 ) );
+sfp_test_keuze( true, is_wp_error( sfp_page_config_functies_ophalen() ) );
+sfp_test_keuze( true, sfp_page_config_functie_actief( 'koppen' ) );
+sfp_test_keuze( true, sfp_page_config_functie_actief( 'portretten' ) );
+// Gelijke stand na synchronisatie. Deze losse test gebruikt geen database.
+$kopie['keuzes']['portretten']            = false;
+$opties['sfp_page_config_functies_kopie'] = $kopie;
+$bron                                     = array_merge( $kopie, array( 'schema' => 1 ) );
 sfp_test_keuze( true, sfp_page_config_functies_ophalen() );
+sfp_test_keuze( false, sfp_page_config_functie_actief( 'portretten' ) );
 function register_rest_route( $ruimte, $pad, $opties ) {
     $GLOBALS['routes'][ $ruimte . $pad ] = $opties;
 }

@@ -380,10 +380,15 @@
 				} ) ) );
 			}
 			var koppen = ( a.initialen || '' ).split( /[\s,]+/ ).filter( Boolean ).slice( 0, 3 );
+			var rondjes = { className: 'sfp-held__koppen' };
+			if ( H.portretten && H.portretten[ '--sfp-portretten' ] ) {
+				rondjes[ 'data-portretten' ] = 'illustratief';
+				rondjes.style = H.portretten;
+			}
 			if ( H.cijfer || a.deelnemers ) {
 				voorbeeld.push( el( 'p', { key: 'sfp-bewijs', className: 'sfp-held__bewijs sfp-held__bewijs--editor', 'aria-hidden': 'true' },
 					H.cijfer ? el( 'span', { className: 'sfp-held__score' }, el( 'span', { className: 'sfp-held__sterren' }, '\u2605\u2605\u2605\u2605\u2605' ), el( 'span', null, el( 'strong', null, H.cijfer ), ' ' + ( H.opGoogle || '' ) ) ) : null,
-					a.deelnemers ? el( 'span', { className: 'sfp-held__deelnemers' }, koppen.length ? el( 'span', { className: 'sfp-held__koppen' }, koppen.map( function ( k, i ) { return el( 'span', { key: i }, k.slice( 0, 2 ) ); } ) ) : null, el( 'span', null, a.deelnemers ) ) : null
+					a.deelnemers ? el( 'span', { className: 'sfp-held__deelnemers' }, koppen.length ? el( 'span', rondjes, koppen.map( function ( k, i ) { return el( 'span', { key: i }, k.slice( 0, 2 ) ); } ) ) : null, el( 'span', null, a.deelnemers ) ) : null
 				) );
 			}
 		}

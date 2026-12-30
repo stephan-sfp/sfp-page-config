@@ -204,3 +204,11 @@ body.sfp-home-v2:has(.sfp-opening) #sfp-banner .sfp-banner__tekst { font-size:in
     body.sfp-home-v2:has(.sfp-opening) #sfp-banner .sfp-banner__inner { padding-block:2px; min-height:34px; }
     body.sfp-home-v2:has(.sfp-opening) #sfp-banner .sfp-banner__sluit { height:34px; line-height:34px; }
 }
+/* Alleen de actieve aankondiging op de twee mobiele homepages. */
+@media (width < 980px) {
+    body.sfp-home-v2:is(.sfp-home-dps,.sfp-home-dga):has(.sfp-opening) #sfp-banner .sfp-banner__inner {
+        display:flex;
+        flex-direction:column;
+        justify-content:center;
+    }
+}

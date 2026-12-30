@@ -5,6 +5,7 @@
     function team( cards ) {
         if ( ! cards.length ) return;
         const phone = matchMedia( '(max-width: 700px)' );
+        const reduced = matchMedia( '(prefers-reduced-motion: reduce)' );
         const changes = [];
         cards.forEach( ( card, index ) => {
             const heading = card.querySelector( '.sfp-team__tekst > h3' );
@@ -16,10 +17,29 @@
             button.type = 'button';
             button.setAttribute( 'aria-controls', detail.id );
             button.setAttribute( 'aria-expanded', 'false' );
-            button.addEventListener( 'click', () => {
-                const open = detail.hidden;
+            // Schuif de kaart tussen de werkelijke hoogtes. De portret- en
+            // naamrij blijven op hun plek, ook bij dubbelgrote letters.
+            let slide;
+            function toggle( open ) {
+                const motion = ! reduced.matches && typeof card.animate === 'function';
+                const from = motion && card.offsetHeight;
+                slide?.cancel();
                 detail.hidden = ! open;
                 button.setAttribute( 'aria-expanded', String( open ) );
+                if ( ! motion ) return;
+                const to = card.offsetHeight;
+                if ( from === to ) return;
+                slide = card.animate( [
+                    { height: from + 'px', overflow: 'clip' },
+                    { height: to + 'px', overflow: 'clip' },
+                ], { duration: 180, easing: 'ease-out' } );
+            }
+            button.addEventListener( 'click', () => toggle( detail.hidden ) );
+            button.addEventListener( 'keydown', event => {
+                if ( event.key === 'Escape' && ! detail.hidden ) {
+                    event.preventDefault();
+                    toggle( false );
+                }
             } );
             changes.push( () => {
                 if ( phone.matches ) {
@@ -27,6 +47,7 @@
                     heading.append( button );
                     detail.hidden = button.getAttribute( 'aria-expanded' ) !== 'true';
                 } else if ( button.parentNode === heading ) {
+                    slide?.cancel();
                     const focused = document.activeElement === button;
                     heading.replaceChildren( ...button.childNodes );
                     detail.hidden = false;

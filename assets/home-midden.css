@@ -1,4 +1,13 @@
 /* Alleen de blokken tussen de opening en de afsluitende contactkaart. */
+/* De secundaire tekstknoppen op de DPS-home volgen de gewone linkkleur. */
+body.sfp-home-v2.sfp-home-dps .sfp-sectie .is-style-sfp-tekst > .wp-block-button__link {
+    color:var(--sfp-b-tekstlink);
+    text-decoration-color:currentColor;
+}
+body.sfp-home-v2.sfp-home-dps :is(.sfp-sectie--donker,.sfp-kaart--donker) .is-style-sfp-tekst > .wp-block-button__link {
+    color:var(--sfp-b-wit);
+}
+
 :root body.sfp-home-v2 article[id] {
     & .entry-content > .sfp-sectie:not(:has(.sfp-logostrook,.sfp-boekkaart)) {
         padding-block:clamp(36px,5vw,68px);
@@ -141,4 +150,18 @@
 :root body.sfp-home-fl article[id] .entry-content > section:last-of-type :is(.wp-block-buttons,p) {margin:0;justify-content:center}
 @media (width < 600px) {
     :root body.sfp-home-fl article[id] .entry-content > section:last-of-type :is(.wp-block-buttons,.wp-block-button,.wp-block-button__link) {width:100%;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+}
+
+/* Ruimte rond de klikbare Google-score op de DPS-homepage. */
+body.sfp-home-v2.sfp-home-dps #post-22429 #reviews .sfp-reviews-kop > a.sfp-google-sam.sfp-klikkaart {
+  padding:16px 22px;
+  box-sizing:border-box;
+  flex-wrap:nowrap;
+  gap:16px;
+}
+@media (max-width:700px) {
+  body.sfp-home-v2.sfp-home-dps #post-22429 #reviews .sfp-reviews-kop > a.sfp-google-sam.sfp-klikkaart {
+    padding:14px 16px;
+    gap:12px;
+  }
 }
