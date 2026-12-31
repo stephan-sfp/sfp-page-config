@@ -4,6 +4,12 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.98.5] - 2026-12-31
+
+### Gerepareerd
+
+- Op de zeven vernieuwde homepages blijven de openingsfoto en het menu bij uitzoomen binnen de breedte van 1920 px. Zo blijven ook de foto's van De Gespreksacademie en Centrum voor Didactiek op dezelfde hoogte en in dezelfde uitsnede. De bestaande golf per merk en de weergave op liggende telefoons blijven behouden.
+
 ## [3.98.4] - 2026-12-31
 
 ### Gerepareerd

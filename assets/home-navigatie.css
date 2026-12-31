@@ -204,3 +204,25 @@ body.sfp-home-v2:has(.sfp-opening) #sfp-banner .sfp-banner__tekst { font-size:in
     body.sfp-home-v2:has(.sfp-opening) #sfp-banner .sfp-banner__inner { padding-block:2px; min-height:34px; }
     body.sfp-home-v2:has(.sfp-opening) #sfp-banner .sfp-banner__sluit { height:34px; line-height:34px; }
 }
+
+/* Houd op brede schermen de foto en de navigatie binnen dezelfde 1920 px. */
+@media (width > 1920px) and (height > 540px) {
+    body.sfp-home-v2:has(.sfp-opening) {
+        --sfp-op-buitenrand:max(0px,50% - 960px);
+    }
+    body.sfp-home-v2 .entry-content .sfp-opening > .sfp-opening__beeld {
+        right:var(--sfp-op-buitenrand);
+    }
+    body.sfp-home-v2:has(.sfp-opening) #masthead > #ast-desktop-header .site-primary-header-wrap {
+        padding-right:calc(var(--sfp-op-buitenrand) + 35px);
+    }
+    /* Bij FL houdt Astra aan beide zijden 40 px binnenruimte vrij. */
+    body.sfp-home-v2.sfp-home-fl:has(.sfp-opening) #masthead > #ast-desktop-header .site-primary-header-wrap {
+        --sfp-op-buitenrand:max(0px,50% - 920px);
+    }
+    /* Een kleinere maximumbreedte van Astra blijft gelden. */
+    body.sfp-home-v2:has(.sfp-opening) #ast-fixed-header > #ast-desktop-header .site-primary-header-wrap {
+        width:min(100%,1920px);
+        margin-inline:auto;
+    }
+}
