@@ -56,9 +56,9 @@ try {
         throw new RuntimeException( 'Andere wijziging dan de decoratieve portretten.' );
     }
 
-    foreach ( array( array(), array( 'initialen' => 'JK' ), array( 'deelnemers' => 'Aantal' ) ) as $sfp_leeg ) {
+    foreach ( array( array(), array( 'initialen' => 'JK' ), array( 'deelnemers' => '   ' ) ) as $sfp_leeg ) {
         if ( str_contains( sfp_page_config_nlvorm_bewijsregel( $sfp_leeg ), 'sfp-held__koppen' ) ) {
-            throw new RuntimeException( 'Rondjes toegevoegd zonder oorspronkelijke inhoud.' );
+            throw new RuntimeException( 'Rondjes toegevoegd zonder deelnemersregel.' );
         }
     }
     $sfp_groepen = array();
@@ -91,11 +91,27 @@ try {
         'drie'    => sfp_page_config_nlvorm_bewijsregel( $sfp_attributen ),
         'stijl'   => sfp_page_config_nlvorm_portretten( get_the_ID() ),
     );
-    $sfp_aan          = null;
+    $sfp_verwacht     = array(
+        'leeg' => '<span></span><span></span><span></span>',
+        'een'  => '<span>JK</span><span></span><span></span>',
+        'twee' => '<span>JK</span><span>AM</span><span></span>',
+        'drie' => '<span>JK</span><span>AM</span><span>SD</span>',
+    );
+    foreach ( $sfp_verwacht as $sfp_sleutel => $sfp_rondjes ) {
+        $sfp_html = $sfp_portretproef[ $sfp_sleutel ];
+        if ( 1 !== substr_count( $sfp_html, ' data-portretten="illustratief"' )
+            || ! str_contains( $sfp_html, '">' . $sfp_rondjes . '</span>' ) ) {
+            throw new RuntimeException( 'Drie portretten met alleen de bestaande initialen verwacht.' );
+        }
+    }
+    $sfp_aan = null;
     if ( do_blocks( $sfp_blok ) !== $sfp_met ) {
         throw new RuntimeException( 'Bij een oudere kopie ontbreken de standaardportretten.' );
     }
     $sfp_aan = false;
+    if ( str_contains( sfp_page_config_nlvorm_bewijsregel( array( 'deelnemers' => 'Aantal' ) ), 'sfp-held__koppen' ) ) {
+        throw new RuntimeException( 'Lege rondjes na uitschakelen.' );
+    }
     if ( do_blocks( $sfp_blok ) !== $sfp_uit ) {
         throw new RuntimeException( 'Uitschakelen herstelt de oorspronkelijke weergave niet.' );
     }

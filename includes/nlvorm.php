@@ -692,13 +692,16 @@ function sfp_page_config_nlvorm_bewijsregel( $attrs ) {
             : '<span class="sfp-held__score">' . $score . '</span>';
     }
     if ( '' !== $deelnemers ) {
+        $portretten = sfp_page_config_nlvorm_portretten( get_the_ID() );
+        $initialen  = array_slice( preg_split( '/[\s,]+/', isset( $attrs['initialen'] ) ? (string) $attrs['initialen'] : '', -1, PREG_SPLIT_NO_EMPTY ), 0, 3 );
+        // Elk fotodrietal heeft drie plaatsen. Bewaar alleen ingevulde initialen als terugval.
         $koppen = '';
-        foreach ( array_slice( preg_split( '/[\s,]+/', isset( $attrs['initialen'] ) ? (string) $attrs['initialen'] : '', -1, PREG_SPLIT_NO_EMPTY ), 0, 3 ) as $i ) {
+        foreach ( $portretten ? array_pad( $initialen, 3, '' ) : $initialen as $i ) {
             $koppen .= '<span>' . esc_html( mb_substr( $i, 0, 2 ) ) . '</span>';
         }
         if ( '' !== $koppen ) {
             $regels = array();
-            foreach ( sfp_page_config_nlvorm_portretten( get_the_ID() ) as $eigenschap => $waarde ) {
+            foreach ( $portretten as $eigenschap => $waarde ) {
                 $regels[] = $eigenschap . ':' . $waarde;
             }
             $stijl  = $regels ? ' data-portretten="illustratief" style="' . esc_attr( implode( ';', $regels ) ) . '"' : '';

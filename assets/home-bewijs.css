@@ -354,17 +354,3 @@ body.sfp-home-v2 #primary .entry-content .sfp-review-kaart:not(.sfp-review-fragm
 	max-height: none;
 	overflow: visible;
 }
-
-/* Ruimte rond de klikbare Google-score op de DPS-homepage. */
-body.sfp-home-v2.sfp-home-dps #post-22429 #reviews .sfp-reviews-kop > a.sfp-google-sam.sfp-klikkaart {
-  padding:16px 22px;
-  box-sizing:border-box;
-  flex-wrap:nowrap;
-  gap:16px;
-}
-@media (max-width:700px) {
-  body.sfp-home-v2.sfp-home-dps #post-22429 #reviews .sfp-reviews-kop > a.sfp-google-sam.sfp-klikkaart {
-    padding:14px 16px;
-    gap:12px;
-  }
-}

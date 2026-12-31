@@ -96,6 +96,16 @@ function sfp_page_config_home_start() {
 add_action( 'wp', 'sfp_page_config_home_start' );
 
 /**
+ * Deel alleen de bestaande onderdelen met de oorspronkelijke SFP-voorpagina.
+ */
+function sfp_page_config_home_pariteit() {
+    if ( sfp_page_config_home_merk() || ( is_front_page() && is_page( 698 ) && 'sfp' === sfp_page_config_functies_site() ) ) {
+        sfp_page_config_css_inline( 'sfp-home-pariteit', 'home-pariteit.css' );
+    }
+}
+add_action( 'wp_enqueue_scripts', 'sfp_page_config_home_pariteit', 61 );
+
+/**
  * Laad de gedeelde bestanden na de bestaande blokopmaak.
  */
 function sfp_page_config_home_assets() {

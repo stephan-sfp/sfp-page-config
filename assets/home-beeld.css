@@ -282,7 +282,7 @@ body.sfp-home-v2.sfp-home-sws #post-377 .entry-content .sfp-sectie .sfp-kolommen
     & .is-style-sfp-pijl a {
         display:inline-block;
         padding-block:10px;
-        color:var(--sfp-b-primair);
+        color:var(--sfp-b-tekstlink);
         text-decoration-color:currentColor;
         text-indent:0;
         text-align:center;

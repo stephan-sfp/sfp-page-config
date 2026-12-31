@@ -63,6 +63,7 @@ html:has(.sfp-held--wit,.sfp-held--foto,.sfp-held--gesplitst){scroll-behavior:au
 :root .sfp-held__koppen span{width:34px;height:34px;border-radius:50%;background:var(--sfp-b-tint2);color:var(--sfp-b-primair);border:2px solid var(--sfp-b-wit);display:grid;place-items:center;font:700 12px/1 var(--sfp-b-tekst);margin-left:-8px}
 :root .sfp-held__koppen span:first-child{margin-left:0}
 /* Eén lokaal fotoblad van zes bij vier. Zonder beeld blijven de initialen zichtbaar. */
+:root .sfp-held .sfp-held__bewijs>.sfp-held__deelnemers:has(>[data-portretten]){max-width:100%;white-space:normal;text-wrap:balance}
 :root .sfp-held__koppen[data-portretten]>span{position:relative}
 :root .sfp-held__koppen[data-portretten]>span::after{
   content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
