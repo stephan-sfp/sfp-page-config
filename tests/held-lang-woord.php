@@ -8,10 +8,24 @@
  * - de verwante kaarten volgen de breedte van het blok en breken lange woorden af.
  *
  * Gebruik: php tests/held-lang-woord.php
+ *
+ * @package SFP_Page_Config
  */
+
+if ( 'cli' !== PHP_SAPI ) {
+    exit( 1 );
+}
+
 $root = dirname( __DIR__ );
 $ok   = 0;
 $fout = 0;
+
+/**
+ * Toetst de voorwaarde en meldt bij een fout welke controle faalt.
+ *
+ * @param bool   $v   Te toetsen voorwaarde.
+ * @param string $wat Omschrijving van de controle.
+ */
 function hl_check( $v, $wat ) {
     global $ok, $fout;
     if ( $v ) {

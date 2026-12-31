@@ -4,7 +4,14 @@
  * 14-11-2026). Draait in een lokale WordPress, nooit op een live site.
  *
  * Draaien: wp eval-file wp-content/plugins/sfp-page-config/tests/dga-ronde-wp.php
+ *
+ * @package SFP_Page_Config
  */
+
+if ( 'cli' !== PHP_SAPI ) {
+    exit( 1 );
+}
+
 if ( ! defined( 'ABSPATH' ) ) {
     exit( 1 );
 }
@@ -73,8 +80,8 @@ if ( null === $oud_eigen ) {
 }
 
 /* ---------- Laatste artikelen: standaard met samenvatting ---------- */
-$type = WP_Block_Type_Registry::get_instance()->get_registered( 'sfp/artikelen' );
-$check( 'artikelen: uittreksel standaard aan', $type && true === $type->attributes['uittreksel']['default'] );
+$test_type = WP_Block_Type_Registry::get_instance()->get_registered( 'sfp/artikelen' );
+$check( 'artikelen: uittreksel standaard aan', $test_type && true === $test_type->attributes['uittreksel']['default'] );
 $p    = wp_insert_post(
     array(
         'post_title'   => 'Test samenvatting',

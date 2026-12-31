@@ -4,7 +4,14 @@
  * Tool-uitklap, keuzehulpstappen en tabbladen als kaart: H3-/H4-opmaak, geen kop.
  *
  * Gebruik: php tests/labels-geen-kop.php
+ *
+ * @package SFP_Page_Config
  */
+
+if ( 'cli' !== PHP_SAPI ) {
+    exit( 1 );
+}
+
 $root = dirname( __DIR__ );
 $lees = function ( $pad ) use ( $root ) {
     return file_get_contents( $root . '/' . $pad );
@@ -18,6 +25,13 @@ $ocss = $lees( 'assets/blokken/nlvorm-over.css' );
 $tek  = $lees( 'includes/artikel-teksten.php' );
 $ok   = 0;
 $fout = 0;
+
+/**
+ * Toetst de voorwaarde en meldt bij een fout welke controle faalt.
+ *
+ * @param bool   $v   Te toetsen voorwaarde.
+ * @param string $wat Omschrijving van de controle.
+ */
 function lg_check( $v, $wat ) {
     global $ok, $fout;
     if ( $v ) {

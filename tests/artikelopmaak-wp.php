@@ -13,6 +13,7 @@
  *
  * @package SFP_Page_Config
  */
+
 if ( 'cli' !== PHP_SAPI ) {
     exit( 1 );
 }
@@ -44,7 +45,7 @@ $gevallen = array(
 );
 foreach ( $gevallen as $naam => $g ) {
     $uit = $l( $g[0] );
-    $check( 'link: ' . $naam, false !== strpos( $uit, $g[1] ), $uit );
+    $check( 'link: ' . $naam, str_contains( $uit, $g[1] ), $uit );
 }
 $al = 'Bron: <a href="https://example.com/x">https://example.com/x</a> en <em>titel</em>';
 $check( 'bestaande link blijft gelijk', $al === $l( $al ), $l( $al ) );

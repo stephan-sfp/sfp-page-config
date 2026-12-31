@@ -4,7 +4,14 @@
  * tests/infographic.php; geen WordPress.
  *
  * Gebruik: php tests/infographic-menu.php
+ *
+ * @package SFP_Page_Config
  */
+
+if ( 'cli' !== PHP_SAPI ) {
+    exit( 1 );
+}
+
 require __DIR__ . '/hulp/infographic-stubs.php';
 $root = dirname( __DIR__ );
 require $root . '/includes/teksten.php';
@@ -13,6 +20,13 @@ require $root . '/includes/infographic-menu.php';
 
 $ok   = 0;
 $fout = 0;
+
+/**
+ * Toetst de voorwaarde en meldt bij een fout welke controle faalt.
+ *
+ * @param bool   $v   Te toetsen voorwaarde.
+ * @param string $wat Omschrijving van de controle.
+ */
 function mn_check( $v, $wat ) {
     global $ok, $fout;
     if ( $v ) {
@@ -29,6 +43,11 @@ $GLOBALS['mn'] = array(
     'pagina'       => '',
 );
 if ( ! function_exists( 'get_posts' ) ) {
+    /**
+     * Bootst de selectie van berichten na.
+     *
+     * @param array $args Selectiecriteria.
+     */
     function get_posts( $args ) {
         $taal = 'nl';
         if ( ! empty( $args['meta_query'] ) ) {
@@ -44,21 +63,42 @@ if ( ! function_exists( 'get_posts' ) ) {
     }
 }
 if ( ! function_exists( 'wp_json_encode' ) ) {
+    /**
+     * Codeert de testgegevens als JSON.
+     *
+     * @param mixed $v Te coderen waarde.
+     */
     function wp_json_encode( $v ) {
         return json_encode( $v );
     }
 }
 if ( ! function_exists( 'is_post_type_archive' ) ) {
+    /**
+     * Bootst de controle op een berichttypearchief na.
+     *
+     * @param mixed $t Berichttype.
+     */
     function is_post_type_archive( $t = '' ) {
         return 'archief' === $GLOBALS['mn']['pagina'];
     }
 }
 if ( ! function_exists( 'is_singular' ) ) {
+    /**
+     * Geeft aan of de proef een enkel bericht betreft.
+     *
+     * @param mixed $t Berichttype.
+     */
     function is_singular( $t = '' ) {
         return 'pagina' === $GLOBALS['mn']['pagina'];
     }
 }
 if ( ! function_exists( 'wp_parse_url' ) ) {
+    /**
+     * Vervangt het ontleden van een URL.
+     *
+     * @param string $url  Webadres.
+     * @param int    $deel Gevraagd URL-onderdeel.
+     */
     function wp_parse_url( $url, $deel = -1 ) {
         return parse_url( $url, $deel );
     }
@@ -72,20 +112,32 @@ $GLOBALS['ig_test']['posts'][23152]             = (object) array(
     'post_name' => 'blog',
 );
 
-function mn_item( $id, $titel, $url, $object = 'page', $object_id = 0, $ouder = 0 ) {
+/**
+ * Maakt een menu-item voor de proef.
+ *
+ * @param int    $id         ID van het testobject.
+ * @param string $titel      Titel voor de proef.
+ * @param string $url        Webadres.
+ * @param string $objecttype Type van het gekoppelde object.
+ * @param int    $object_id  ID van het gekoppelde object.
+ * @param int    $ouder      ID van het bovenliggende menu-item.
+ */
+function mn_item( $id, $titel, $url, $objecttype = 'page', $object_id = 0, $ouder = 0 ) {
     return (object) array(
         'ID'               => $id,
         'db_id'            => $id,
         'title'            => $titel,
         'url'              => $url,
-        'object'           => $object,
+        'object'           => $objecttype,
         'object_id'        => $object_id,
-        'type'             => 'page' === $object ? 'post_type' : 'post_type_archive',
+        'type'             => 'page' === $objecttype ? 'post_type' : 'post_type_archive',
         'menu_item_parent' => $ouder,
         'menu_order'       => 0,
         'classes'          => array( 'menu-item' ),
     );
 }
+
+/** Stelt het menu van De Gespreksacademie voor de proef samen. */
 function mn_dga() {
     return array(
         mn_item( 23167, 'Blog', 'https://degespreksacademie.nl/blog/', 'page', 23152 ),
@@ -95,6 +147,12 @@ function mn_dga() {
         mn_item( 23169, 'Contact', 'https://degespreksacademie.nl/contact/', 'page', 3 ),
     );
 }
+
+/**
+ * Verzamelt de titels van de menu-items.
+ *
+ * @param array $items Te verwerken items.
+ */
 function mn_titels( $items ) {
     return implode(
         ' · ',

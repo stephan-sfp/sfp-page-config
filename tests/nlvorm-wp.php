@@ -6,7 +6,14 @@
  * nooit een live site). Maakt eigen pagina's en ruimt ze op.
  *
  * Draaien: wp eval-file wp-content/plugins/sfp-page-config/tests/nlvorm-wp.php
+ *
+ * @package SFP_Page_Config
  */
+
+if ( 'cli' !== PHP_SAPI ) {
+    exit( 1 );
+}
+
 if ( ! defined( 'ABSPATH' ) ) {
     exit( 1 );
 }
@@ -21,7 +28,7 @@ $is     = function ( $verwacht, $echt, $wat ) use ( &$checks, &$fouten ) {
     }
 };
 $bevat  = function ( $naald, $hooi, $wat, $ja = true ) use ( $is ) {
-    $is( $ja, false !== strpos( (string) $hooi, $naald ), $wat );
+    $is( $ja, str_contains( (string) $hooi, $naald ), $wat );
 };
 
 /* ---------- Cursusdata: status, plaats en prijs ---------- */
@@ -143,6 +150,7 @@ sfp_page_config_cursusinfo_bewaar(
         'prijs'  => '1995',
     )
 );
+// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Selecteert het testbericht voor de WordPress-loop.
 $GLOBALS['post'] = get_post( $pagina );
 setup_postdata( $GLOBALS['post'] );
 $html = sfp_page_config_render_groepskaarten( array() );
@@ -188,7 +196,8 @@ preg_match( '/<span class="sfp-held__koppen"[^>]*>(.*?)<\/span><\/span>/', $bewi
 $is( 3, isset( $k[1] ) ? substr_count( $k[1], '<span>' ) : 0, 'hoogstens drie initialen' );
 
 /*
----------- Zonder geplande groep: wachtlijstkaart (3.31.0) ---------- */
+---------- Zonder geplande groep: wachtlijstkaart (3.31.0) ----------
+ */
 // Eigen post_id: de toekomstige groepen worden per post_id onthouden.
 $pagina2 = wp_insert_post(
     array(
@@ -200,6 +209,7 @@ $pagina2 = wp_insert_post(
 );
 update_post_meta( $pagina2, 'sfp_page_type', 'training' );
 sfp_page_config_cursusdata_bewaar( $pagina2, array( array( 'data' => array( '2000-01-01' ) ) ) );
+// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Selecteert het testbericht voor de WordPress-loop.
 $GLOBALS['post'] = get_post( $pagina2 );
 setup_postdata( $GLOBALS['post'] );
 $leeg = sfp_page_config_render_groepskaarten( array() );

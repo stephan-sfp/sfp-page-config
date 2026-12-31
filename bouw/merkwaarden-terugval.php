@@ -8,28 +8,63 @@
  *
  * Gebruikt dezelfde lezer als de plugin; faalt die, dan schrijft het script
  * niets.
+ *
+ * @package SFP_Page_Config
  */
+
 if ( 'cli' !== PHP_SAPI || $argc < 3 ) {
     fwrite( STDERR, "Gebruik: php bouw/merkwaarden-terugval.php branding.md merkwaarden.md\n" );
     exit( 1 );
 }
 define( 'ABSPATH', __DIR__ . '/' );
+/** Stelt een WordPress-fout voor. */
 class WP_Error {
+    /**
+     * Foutmelding.
+     *
+     * @var string
+     */
     private $m;
+
+    /**
+     * Initialiseert het testobject.
+     *
+     * @param string $c Foutcode.
+     * @param string $m Foutmelding.
+     */
     public function __construct( $c = '', $m = '' ) {
         $this->m = $m;
     }
+
+    /** Leest de foutmelding van het testobject. */
     public function get_error_message() {
         return $this->m;
     }
 }
+
+/**
+ * Controleert of de waarde een WordPress-fout voorstelt.
+ *
+ * @param mixed $x Te verwerken waarde.
+ */
 function is_wp_error( $x ) {
     return $x instanceof WP_Error;
 }
+
+/**
+ * Bootst de verwerking van filterwaarden na.
+ *
+ * @param string $h Naam van de hook.
+ * @param mixed  $v Te filteren waarde.
+ */
 function apply_filters( $h, $v ) {
     return $v;
 }
+
+/** Vervangt de registratie van een WordPress-actie. */
 function add_action() {}
+
+/** Vervangt de registratie van een WordPress-filter. */
 function add_filter() {}
 require dirname( __DIR__ ) . '/includes/merkwaarden.php';
 

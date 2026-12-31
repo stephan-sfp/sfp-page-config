@@ -5,10 +5,24 @@
  * tabs als kaart blijven ongewijzigd.
  *
  * Gebruik: php tests/variant-tabs-situaties.php
+ *
+ * @package SFP_Page_Config
  */
+
+if ( 'cli' !== PHP_SAPI ) {
+    exit( 1 );
+}
+
 $root = dirname( __DIR__ );
 $ok   = 0;
 $fout = 0;
+
+/**
+ * Toetst de voorwaarde en meldt bij een fout welke controle faalt.
+ *
+ * @param bool   $voorwaarde Te toetsen voorwaarde.
+ * @param string $wat        Omschrijving van de controle.
+ */
 function vts_check( $voorwaarde, $wat ) {
     global $ok, $fout;
     if ( $voorwaarde ) {
@@ -18,20 +32,20 @@ function vts_check( $voorwaarde, $wat ) {
         echo "FOUT: $wat\n";
     }
 }
-$tabs   = file_get_contents( $root . '/assets/blokken/tabs.css' );
-$inhoud = file_get_contents( $root . '/assets/blokken/nlvorm-inhoud.css' );
-$php    = file_get_contents( $root . '/includes/blokken.php' );
-$nl     = file_get_contents( $root . '/includes/nlvorm.php' );
-$js     = file_get_contents( $root . '/assets/blokken/editor.js' );
+$test_tabs = file_get_contents( $root . '/assets/blokken/tabs.css' );
+$inhoud    = file_get_contents( $root . '/assets/blokken/nlvorm-inhoud.css' );
+$php       = file_get_contents( $root . '/includes/blokken.php' );
+$nl        = file_get_contents( $root . '/includes/nlvorm.php' );
+$js        = file_get_contents( $root . '/assets/blokken/editor.js' );
 
 // Tabs in variantstand.
-vts_check( false !== strpos( $tabs, ':root .sfp-tabs--variant{max-width:none;margin:0}' ), 'variant: volle breedte' );
-vts_check( false !== strpos( $tabs, ':root .sfp-tabs--variant .sfp-tablijst{justify-content:flex-start}' ), 'variant: tabs links' );
-vts_check( false !== strpos( $tabs, ':root .sfp-tabs--variant .sfp-tabpaneel{max-width:none;margin:0;text-align:left;justify-items:stretch}' ), 'variant: paneel links en breed' );
+vts_check( false !== strpos( $test_tabs, ':root .sfp-tabs--variant{max-width:none;margin:0}' ), 'variant: volle breedte' );
+vts_check( false !== strpos( $test_tabs, ':root .sfp-tabs--variant .sfp-tablijst{justify-content:flex-start}' ), 'variant: tabs links' );
+vts_check( false !== strpos( $test_tabs, ':root .sfp-tabs--variant .sfp-tabpaneel{max-width:none;margin:0;text-align:left;justify-items:stretch}' ), 'variant: paneel links en breed' );
 // Gewone tabs ongewijzigd.
-vts_check( false !== strpos( $tabs, ':root .sfp-tabs{max-width:900px;margin:0 auto}' ), 'gewone tabs: 900 px gecentreerd' );
-vts_check( false !== strpos( $tabs, ':root .sfp-tabpaneel{padding:28px 0 0;display:grid;gap:14px;max-width:680px;margin:0 auto;text-align:center;justify-items:center}' ), 'gewone tabs: paneel gecentreerd' );
-vts_check( 1 === preg_match_all( '/\.sfp-tablijst\{[^}]*justify-content:center/', $tabs ), 'gewone tabs: knoppen in het midden' );
+vts_check( false !== strpos( $test_tabs, ':root .sfp-tabs{max-width:900px;margin:0 auto}' ), 'gewone tabs: 900 px gecentreerd' );
+vts_check( false !== strpos( $test_tabs, ':root .sfp-tabpaneel{padding:28px 0 0;display:grid;gap:14px;max-width:680px;margin:0 auto;text-align:center;justify-items:center}' ), 'gewone tabs: paneel gecentreerd' );
+vts_check( 1 === preg_match_all( '/\.sfp-tablijst\{[^}]*justify-content:center/', $test_tabs ), 'gewone tabs: knoppen in het midden' );
 
 // Programma met drie dagen.
 $drie = '@media (min-width:701px){:root .sfp-kolommen--situaties:has(>:nth-child(3):last-child),:root .sfp-uitklap--programma.sfp-uitklap--drie{grid-template-columns:repeat(3,minmax(0,1fr))}}';

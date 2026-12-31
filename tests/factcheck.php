@@ -11,6 +11,7 @@
  *
  * @package SFP_Page_Config
  */
+
 if ( 'cli' !== PHP_SAPI ) {
     exit( 1 );
 }
@@ -19,7 +20,7 @@ define( 'DAY_IN_SECONDS', 86400 );
 
 /* ---------- Stubs ---------- */
 $GLOBALS['meta']       = array();
-$GLOBALS['posts']      = array();
+$GLOBALS['test_posts'] = array();
 $GLOBALS['opties']     = array();
 $GLOBALS['links']      = array(
     'artikel_redactie'  => 'https://voorbeeld.nl/redactionele-verantwoording/',
@@ -32,58 +33,201 @@ $GLOBALS['gebruikers'] = array(
 $GLOBALS['acties']     = array();
 $GLOBALS['taal']       = 'nl';
 
+/** Stelt een WordPress-fout voor. */
 class WP_Error {
+    /**
+     * Foutcode.
+     *
+     * @var string
+     */
     public $code;
+
+    /**
+     * Initialiseert het testobject.
+     *
+     * @param string $code Foutcode.
+     * @param string $msg  Foutmelding.
+     * @param mixed  $data Aanvullende gegevens.
+     */
     public function __construct( $code = '', $msg = '', $data = array() ) {
         $this->code = $code; }
 }
+/** Stelt een WordPress-bericht voor. */
 class WP_Post {
+    /**
+     * Bericht-ID.
+     *
+     * @var int
+     */
     public $ID;
+    /**
+     * Berichttype.
+     *
+     * @var string
+     */
     public $post_type;
+    /**
+     * Publicatiedatum.
+     *
+     * @var string
+     */
     public $post_date;
+    /**
+     * Wijzigingsdatum.
+     *
+     * @var string
+     */
     public $post_modified;
+    /**
+     * Titel van het bericht.
+     *
+     * @var string
+     */
     public $post_title = 'Titel';
+
+    /**
+     * Initialiseert het testobject.
+     *
+     * @param array $a Velden van het object.
+     */
     public function __construct( $a ) {
         foreach ( $a as $k => $v ) {
             $this->$k = $v; } }
 }
+
+/**
+ * Vervangt de registratie van een WordPress-actie.
+ *
+ * @param string   $h Naam van de hook.
+ * @param callable $f Geregistreerde callback.
+ * @param int      $p Prioriteit van de callback.
+ * @param int      $n Aantal doorgegeven argumenten.
+ */
 function add_action( $h, $f, $p = 10, $n = 1 ) {
     $GLOBALS['acties'][ $h ][] = $f; }
+
+/**
+ * Vervangt de registratie van een WordPress-filter.
+ *
+ * @param string   $h Naam van de hook.
+ * @param callable $f Geregistreerde callback.
+ * @param int      $p Prioriteit van de callback.
+ * @param int      $n Aantal doorgegeven argumenten.
+ */
 function add_filter( $h, $f, $p = 10, $n = 1 ) {}
+
+/**
+ * Bootst de verwerking van filterwaarden na.
+ *
+ * @param string $h Naam van de hook.
+ * @param mixed  $v Te filteren waarde.
+ */
 function apply_filters( $h, $v ) {
     return $v; }
+
+/**
+ * Bootst een WordPress-actie na.
+ *
+ * @param string $h    Naam van de actie.
+ * @param mixed  ...$a Argument voor de actie.
+ */
 function do_action( $h, ...$a ) {
     foreach ( isset( $GLOBALS['acties'][ $h ] ) ? $GLOBALS['acties'][ $h ] : array() as $f ) {
         $f( ...$a ); } }
+
+/**
+ * Controleert of de waarde een WordPress-fout voorstelt.
+ *
+ * @param mixed $x Te verwerken waarde.
+ */
 function is_wp_error( $x ) {
     return $x instanceof WP_Error; }
+
+/** Geeft de tijdzone van de testomgeving. */
 function wp_timezone() {
     return new DateTimeZone( 'Europe/Amsterdam' ); }
+
+/**
+ * Formatteert een datum in de testomgeving.
+ *
+ * @param string $f  Gewenste datumnotatie.
+ * @param int    $ts Unix-tijdstempel.
+ */
 function wp_date( $f, $ts = null ) {
     $d = new DateTime( '@' . ( null === $ts ? time() : $ts ) );
     $d->setTimezone( wp_timezone() );
     return $d->format( $f ); }
+
+/**
+ * Haalt een bericht uit de testgegevens.
+ *
+ * @param mixed $p Bericht of bericht-ID.
+ */
 function get_post( $p ) {
     if ( $p instanceof WP_Post ) {
         return $p;
-    } return isset( $GLOBALS['posts'][ $p ] ) ? $GLOBALS['posts'][ $p ] : null; }
+    } return isset( $GLOBALS['test_posts'][ $p ] ) ? $GLOBALS['test_posts'][ $p ] : null; }
+
+/**
+ * Geeft het tijdstip van een testbericht.
+ *
+ * @param mixed  $p     Bericht of bericht-ID.
+ * @param string $soort Gewenst type.
+ */
 function get_post_timestamp( $p, $soort = 'date' ) {
     $p = get_post( $p );
     return strtotime( 'date' === $soort ? $p->post_date : $p->post_modified ); }
+
+/**
+ * Vervangt het opvragen van berichtmetadata.
+ *
+ * @param int    $id     ID van het testobject.
+ * @param string $k      Op te vragen sleutel.
+ * @param bool   $single Of één waarde wordt opgevraagd.
+ */
 function get_post_meta( $id, $k, $single = true ) {
     return isset( $GLOBALS['meta'][ $id ][ $k ] ) ? $GLOBALS['meta'][ $id ][ $k ] : ''; }
+
+/**
+ * Bewaart een metagegeven bij het testbericht.
+ *
+ * @param int    $id ID van het testobject.
+ * @param string $k  Op te vragen sleutel.
+ * @param mixed  $v  Te verwerken waarde.
+ */
 function update_post_meta( $id, $k, $v ) {
     $bestond = isset( $GLOBALS['meta'][ $id ][ $k ] );
     if ( $bestond ) {
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Roept de bestaande hook op onder de naam die de plugin verwacht.
         do_action( 'update_postmeta', 1, $id, $k, $v ); }
     $GLOBALS['meta'][ $id ][ $k ] = $v;
+    // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- Roept de bestaande hook op onder de naam die de plugin verwacht.
     do_action( $bestond ? 'updated_post_meta' : 'added_post_meta', 1, $id, $k, $v );
     return true;
 }
+
+/**
+ * Geeft het testobject van de gebruiker.
+ *
+ * @param int $id ID van het testobject.
+ */
 function get_userdata( $id ) {
     return isset( $GLOBALS['gebruikers'][ $id ] ) ? (object) array( 'ID' => $id ) : false; }
+
+/**
+ * Leest een auteursgegeven uit de testomgeving.
+ *
+ * @param string $k  Op te vragen sleutel.
+ * @param int    $id ID van het testobject.
+ */
 function get_the_author_meta( $k, $id ) {
     return isset( $GLOBALS['gebruikers'][ $id ] ) ? $GLOBALS['gebruikers'][ $id ] : ''; }
+
+/**
+ * Bootst het opvragen van gebruikers na.
+ *
+ * @param array $a Selectiecriteria.
+ */
 function get_users( $a ) {
     $u = array();
     foreach ( $GLOBALS['gebruikers'] as $id => $n ) {
@@ -92,21 +236,72 @@ function get_users( $a ) {
             'display_name' => $n,
         );
     } return $u; }
+
+/**
+ * Geeft de avatar uit de testomgeving.
+ *
+ * @param mixed  $id  Auteur van het bericht.
+ * @param int    $s   Gewenste afbeeldingsmaat.
+ * @param string $d   Standaardafbeelding.
+ * @param string $alt Alternatieve tekst.
+ * @param array  $a   Aanvullende opties.
+ */
 function get_avatar( $id, $s, $d, $alt, $a ) {
     return '<img class="' . $a['class'] . '" src="https://secure.gravatar.com/avatar/x" alt="' . $alt . '" width="' . $s . '">'; }
+
+/**
+ * Leest een optie uit de testinstellingen.
+ *
+ * @param string $k Optienaam.
+ * @param mixed  $d Waarde bij een ontbrekende optie.
+ */
 function get_option( $k, $d = false ) {
     return isset( $GLOBALS['opties'][ $k ] ) ? $GLOBALS['opties'][ $k ] : $d; }
+
+/**
+ * Bewaart een optie in de testinstellingen.
+ *
+ * @param string $k Optienaam.
+ * @param mixed  $v Nieuwe waarde.
+ * @param mixed  $a Of de optie direct wordt geladen.
+ */
 function update_option( $k, $v, $a = null ) {
     $GLOBALS['opties'][ $k ] = $v;
     return true; }
+
+/**
+ * Controleert of het berichttype in de test bekend is.
+ *
+ * @param mixed $t Berichttype.
+ */
 function post_type_exists( $t ) {
     return in_array( $t, array( 'post', 'begrippen' ), true ); }
+
+/** Geeft aan of de begrippenfunctie in de test aanstaat. */
 function sfp_page_config_begrip_aan() {
     return true; }
+
+/**
+ * Geeft de opgegeven linkinstelling uit de testgegevens.
+ *
+ * @param string $k Op te vragen sleutel.
+ */
 function sfp_page_config_link_instelling( $k ) {
     return isset( $GLOBALS['links'][ $k ] ) ? $GLOBALS['links'][ $k ] : ''; }
+
+/**
+ * Levert het testicoon voor een artikel.
+ *
+ * @param string $n Naam van het icoon.
+ */
 function sfp_page_config_artikel_icoon( $n ) {
     return '<svg data-i="' . $n . '"></svg>'; }
+
+/**
+ * Geeft een artikeltekst uit de testgegevens.
+ *
+ * @param string $k Op te vragen sleutel.
+ */
 function sfp_page_config_artikel_tekst( $k ) {
     $t = array(
         'nl' => array(
@@ -123,12 +318,37 @@ function sfp_page_config_artikel_tekst( $k ) {
     );
     return $t['nl'][ $k ];
 }
+
+/**
+ * Vervangt de escaping van tekst in HTML in de test.
+ *
+ * @param string $s Te verwerken tekst.
+ */
 function esc_html( $s ) {
     return htmlspecialchars( (string) $s, ENT_QUOTES ); }
+
+/**
+ * Vervangt de escaping van een HTML-attribuut in de test.
+ *
+ * @param string $s Te verwerken tekst.
+ */
 function esc_attr( $s ) {
     return htmlspecialchars( (string) $s, ENT_QUOTES ); }
+
+/**
+ * Vervangt de escaping van een URL in de test.
+ *
+ * @param string $s Webadres.
+ */
 function esc_url( $s ) {
     return (string) $s; }
+
+/**
+ * Verzamelt de waarden van één veld uit een lijst.
+ *
+ * @param array  $l Te doorzoeken lijst.
+ * @param string $k Opgevraagd veld.
+ */
 function wp_list_pluck( $l, $k ) {
     return array_map(
         function ( $x ) use ( $k ) {
@@ -136,8 +356,14 @@ function wp_list_pluck( $l, $k ) {
         },
         $l
     ); }
+
+/** Vervangt de registratie van berichtmetadata. */
 function register_post_meta() {}
+
+/** Vervangt de registratie van een REST-route. */
 function register_rest_route() {}
+
+/** Bootst de rechtencontrole voor de testgebruiker na. */
 function current_user_can() {
     return true; }
 
@@ -193,7 +419,7 @@ $check( 'schoon: oudste eerst', isset( $schoon[0] ) && '2026-03-05' === $schoon[
 $check( 'schoon: geen lijst wordt leeg', array() === sfp_page_config_factcheck_schoon( 'x' ) );
 
 /* ---------- Artikel zonder controle ---------- */
-$GLOBALS['posts'][10] = new WP_Post(
+$GLOBALS['test_posts'][10] = new WP_Post(
     array(
         'ID'            => 10,
         'post_type'     => 'post',
@@ -201,8 +427,8 @@ $GLOBALS['posts'][10] = new WP_Post(
         'post_modified' => '2026-11-07 10:00:00',
     )
 );
-$GLOBALS['meta'][10]  = array( 'sfp_herzien' => '2026-11-07' );
-$label                = sfp_page_config_factcheck_label( 10 );
+$GLOBALS['meta'][10]       = array( 'sfp_herzien' => '2026-11-07' );
+$label                     = sfp_page_config_factcheck_label( 10 );
 $check( 'zonder controle: link naar redactionele verantwoording', false !== strpos( $label, '<a class="sfp-art-kop__check" href="https://voorbeeld.nl/redactionele-verantwoording/">' ), $label );
 $check( 'zonder controle: geen paneel', '' === sfp_page_config_factcheck_paneel( 10 ) );
 $GLOBALS['links']['artikel_redactie'] = '';
@@ -251,7 +477,7 @@ $check( 'nieuwste controleur in het paneel', false !== strpos( sfp_page_config_f
 $check( 'standaard volgt de nieuwste', 7 === sfp_page_config_factcheck_standaard() );
 
 /* ---------- Herziening op de publicatiedag telt niet ---------- */
-$GLOBALS['posts'][11] = new WP_Post(
+$GLOBALS['test_posts'][11] = new WP_Post(
     array(
         'ID'            => 11,
         'post_type'     => 'post',
@@ -259,7 +485,7 @@ $GLOBALS['posts'][11] = new WP_Post(
         'post_modified' => '2026-11-02 11:00:00',
     )
 );
-$GLOBALS['meta'][11]  = array( 'sfp_herzien' => '2026-11-02' );
+$GLOBALS['meta'][11]       = array( 'sfp_herzien' => '2026-11-02' );
 sfp_page_config_factcheck_leg_vast( 11, '2026-11-02', 4 );
 $g = array_map(
     function ( $r ) {
@@ -270,7 +496,7 @@ $g = array_map(
 $check( 'geen herziening op de publicatiedag', array( 'controle', 'gepub' ) === $g, json_encode( $g ) );
 
 /* ---------- Begrip ---------- */
-$GLOBALS['posts'][12] = new WP_Post(
+$GLOBALS['test_posts'][12] = new WP_Post(
     array(
         'ID'            => 12,
         'post_type'     => 'begrippen',
@@ -290,7 +516,7 @@ $g = array_map(
 $check( 'begrip: herziening uit laatste wijziging', array( 'controle 2026-06-02', 'herzien 2026-06-01', 'gepub 2026-01-10' ) === $g, json_encode( $g ) );
 
 /* ---------- Andere soort: geen controle mogelijk ---------- */
-$GLOBALS['posts'][13] = new WP_Post(
+$GLOBALS['test_posts'][13] = new WP_Post(
     array(
         'ID'            => 13,
         'post_type'     => 'page',

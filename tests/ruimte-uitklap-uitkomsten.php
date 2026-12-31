@@ -5,10 +5,24 @@
  * telt geen rijen mee (geen vaste span over negen rijen meer).
  *
  * Gebruik: php tests/ruimte-uitklap-uitkomsten.php
+ *
+ * @package SFP_Page_Config
  */
+
+if ( 'cli' !== PHP_SAPI ) {
+    exit( 1 );
+}
+
 $root = dirname( __DIR__ );
 $ok   = 0;
 $fout = 0;
+
+/**
+ * Toetst de voorwaarde en meldt bij een fout welke controle faalt.
+ *
+ * @param bool   $v   Te toetsen voorwaarde.
+ * @param string $wat Omschrijving van de controle.
+ */
 function ru_check( $v, $wat ) {
     global $ok, $fout;
     if ( $v ) {

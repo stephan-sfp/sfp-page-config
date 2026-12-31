@@ -2,10 +2,25 @@
 /**
  * Test voor de vierkante deelkaart, versie 7 (3.90.0): de logomaat naast het
  * vaste portret, en wanneer een bewaarde kaart nog bij de inhoud past.
+ *
+ * @package SFP_Page_Config
  */
+
+if ( 'cli' !== PHP_SAPI ) {
+    exit( 1 );
+}
+
 define( 'ABSPATH', __DIR__ . '/' );
 define( 'SFP_PAGE_CONFIG_DIR', dirname( __DIR__ ) . '/' );
 $fout = 0;
+
+/**
+ * Vergelijkt de werkelijke uitkomst met de verwachte waarde.
+ *
+ * @param mixed  $a Verwachte uitkomst.
+ * @param mixed  $b Werkelijke uitkomst.
+ * @param string $m Omschrijving van de controle.
+ */
 function same( $a, $b, $m ) {
     global $fout;
     if ( $a !== $b ) {
@@ -16,21 +31,61 @@ function same( $a, $b, $m ) {
 // Kleine vervangers voor WordPress.
 $GLOBALS['meta']  = array();
 $GLOBALS['titel'] = 'Een presentatie opbouwen: hoe doe je dat?';
+
+/**
+ * Vervangt het verwijderen van HTML-tags.
+ *
+ * @param string $t Te verwerken inhoud.
+ */
 function wp_strip_all_tags( $t ) {
     return trim( strip_tags( (string) $t ) );
 }
+
+/**
+ * Geeft de titel van het testbericht.
+ *
+ * @param mixed $p Bericht of bericht-ID.
+ */
 function get_the_title( $p = 0 ) {
     return $GLOBALS['titel'];
 }
+
+/**
+ * Vervangt het opvragen van berichtmetadata.
+ *
+ * @param int    $id      ID van het testobject.
+ * @param string $sleutel Op te vragen sleutel.
+ * @param bool   $enkel   Of één waarde wordt opgevraagd.
+ */
 function get_post_meta( $id, $sleutel, $enkel = false ) {
     return $GLOBALS['meta'][ $id ][ $sleutel ] ?? '';
 }
+
+/**
+ * Leest een attribuut van het testblok.
+ *
+ * @param array  $attrs     Blokattributen.
+ * @param string $naam      Gevraagde sleutel.
+ * @param mixed  $standaard Standaardwaarde.
+ */
 function sfp_page_config_blok_attr( $attrs, $naam, $standaard = '' ) {
     return isset( $attrs[ $naam ] ) ? (string) $attrs[ $naam ] : $standaard;
 }
+
+/**
+ * Geeft een artikeltekst uit de testgegevens.
+ *
+ * @param string $sleutel Op te vragen sleutel.
+ */
 function sfp_page_config_artikel_tekst( $sleutel ) {
     return '%d dingen om te weten over';
 }
+
+/**
+ * Bootst de controle van het deelbeeld na.
+ *
+ * @param string $tekst Te verwerken tekst.
+ */
 function sfp_page_config_deelbeeld_controle( $tekst ) {
     $tekst = html_entity_decode( (string) $tekst, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
     return md5( trim( preg_replace( '/\s+/u', ' ', $tekst ) ) );

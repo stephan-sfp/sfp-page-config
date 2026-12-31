@@ -7,7 +7,14 @@
  * testinstallatie, nooit een live site). Maakt eigen berichten en ruimt ze op.
  *
  * Draaien: wp eval-file wp-content/plugins/sfp-page-config/tests/home-over-wp.php
+ *
+ * @package SFP_Page_Config
  */
+
+if ( 'cli' !== PHP_SAPI ) {
+    exit( 1 );
+}
+
 if ( ! defined( 'ABSPATH' ) ) {
     exit( 1 );
 }
@@ -22,7 +29,7 @@ $is     = function ( $verwacht, $echt, $wat ) use ( &$checks, &$fouten ) {
     }
 };
 $bevat  = function ( $naald, $hooi, $wat, $ja = true ) use ( $is ) {
-    $is( $ja, false !== strpos( (string) $hooi, $naald ), $wat );
+    $is( $ja, str_contains( (string) $hooi, $naald ), $wat );
 };
 $weg    = array();
 
@@ -103,9 +110,9 @@ $is( 2, substr_count( $tb, 'sfp-tabpaneel__tekst' ), 'tekstvak per tab' );
 $bevat( 'sfp-tabpaneel__tekst', do_blocks( '<!-- wp:sfp/tabs --><!-- wp:sfp/tab {"titel":"Een"} --><!-- /wp:sfp/tab --><!-- /wp:sfp/tabs -->' ), 'gewone tabs ongewijzigd', false );
 
 /* ---------- Netwerk ---------- */
-$oud          = get_option( 'sfp_settings', array() );
-$s            = $oud;
-$s['netwerk'] = array(
+$oud               = get_option( 'sfp_settings', array() );
+$test_s            = $oud;
+$test_s['netwerk'] = array(
     array(
         'naam'  => 'Ander',
         'url'   => 'https://ander.example',
@@ -123,7 +130,7 @@ $s['netwerk'] = array(
         'url'  => 'https://leeg.example',
     ),
 );
-update_option( 'sfp_settings', $s );
+update_option( 'sfp_settings', $test_s );
 $n = do_blocks( '<!-- wp:sfp/netwerk /-->' );
 $bevat( 'Ander', $n, 'ander label staat er' );
 $bevat( 'Zelf', $n, 'eigen site valt weg', false );
@@ -149,7 +156,7 @@ $is(
 );
 // Vier labels (3.45.0): 2 x 2 in plaats van 3 + 1.
 $bevat( 'sfp-netwerk--vier', $n, 'twee labels: geen klasse vier', false );
-$s['netwerk'] = array(
+$test_s['netwerk'] = array(
     array(
         'naam'  => 'Een',
         'url'   => 'https://een.example',
@@ -181,11 +188,11 @@ $s['netwerk'] = array(
         'icoon' => 0,
     ),
 );
-update_option( 'sfp_settings', $s );
+update_option( 'sfp_settings', $test_s );
 $bevat( 'sfp-netwerk--vier', do_blocks( '<!-- wp:sfp/netwerk /-->' ), 'vier labels (eigen site eraf): klasse vier' );
-array_pop( $s['netwerk'] );
-array_pop( $s['netwerk'] );
-update_option( 'sfp_settings', $s );
+array_pop( $test_s['netwerk'] );
+array_pop( $test_s['netwerk'] );
+update_option( 'sfp_settings', $test_s );
 $bevat( 'sfp-netwerk--vier', do_blocks( '<!-- wp:sfp/netwerk /-->' ), 'drie labels: geen klasse vier', false );
 update_option( 'sfp_settings', $oud );
 if ( empty( $oud['netwerk'] ) ) {
@@ -219,7 +226,7 @@ if ( sfp_page_config_review_google_lijst() ) {
     $is( null, sfp_page_config_review_kaart_vind( 'google' ), 'vanzelf zonder Google: niets' );
 }
 
-foreach ( $weg as $id ) {
-    wp_delete_post( $id, true );
+foreach ( $weg as $test_id ) {
+    wp_delete_post( $test_id, true );
 }
 echo $fouten ? "MISLUKT: {$fouten} van {$checks}\n" : "OK: {$checks} checks\n";

@@ -11,6 +11,7 @@
  *
  * @package SFP_Page_Config
  */
+
 if ( 'cli' !== PHP_SAPI ) {
     exit( 1 );
 }
@@ -31,12 +32,12 @@ $check  = function ( $naam, $ok, $detail = '' ) use ( &$fouten, &$goed ) {
 };
 $houd   = isset( $args[0] ) && 'houd' === $args[0];
 
-$bewaard                   = get_option( 'sfp_settings', array() );
-$s                         = is_array( $bewaard ) ? $bewaard : array();
-$s['artikel_aan']          = '1';
-$s['onderdelen']['tools']  = '1';
-$s['onderdelen']['begrip'] = '1';
-update_option( 'sfp_settings', $s );
+$bewaard                        = get_option( 'sfp_settings', array() );
+$test_s                         = is_array( $bewaard ) ? $bewaard : array();
+$test_s['artikel_aan']          = '1';
+$test_s['onderdelen']['tools']  = '1';
+$test_s['onderdelen']['begrip'] = '1';
+update_option( 'sfp_settings', $test_s );
 if ( ! post_type_exists( 'tool' ) ) {
     sfp_page_config_berichttypes_registreer();
     sfp_page_config_tool_meta();
@@ -216,7 +217,10 @@ $rij   = array_values(
 );
 $check( 'beheer stand: alleen_artikel', $rij && ! empty( $rij[0]['alleen_artikel'] ) );
 
-/* Zijkolom van een begrip: inhoudsopgave bij drie hoofdstukken. */
+/*
+ * Zijkolom van een begrip: inhoudsopgave bij drie hoofdstukken.
+ */
+// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Selecteert het testbericht voor de WordPress-loop.
 $GLOBALS['post'] = get_post( $begrip );
 setup_postdata( $GLOBALS['post'] );
 $render = sfp_page_config_artikel_render( get_post( $begrip ) );
@@ -234,8 +238,8 @@ if ( $houd ) {
     echo 'begrip=' . get_permalink( $begrip ) . "\n";
     echo 'archief=' . get_post_type_archive_link( 'tool' ) . "\n";
 } else {
-    foreach ( array( $tool_a, $tool_b, $tool_c, $artikel, $begrip ) as $id ) {
-        wp_delete_post( $id, true );
+    foreach ( array( $tool_a, $tool_b, $tool_c, $artikel, $begrip ) as $test_id ) {
+        wp_delete_post( $test_id, true );
     }
     update_option( 'sfp_settings', $bewaard );
 }

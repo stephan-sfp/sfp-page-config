@@ -7,7 +7,14 @@
  * WordPress (lokale testinstallatie, nooit een live site). Ruimt op.
  *
  * Draaien: wp eval-file wp-content/plugins/sfp-page-config/tests/slb-wensen-wp.php
+ *
+ * @package SFP_Page_Config
  */
+
+if ( 'cli' !== PHP_SAPI ) {
+    exit( 1 );
+}
+
 if ( ! defined( 'ABSPATH' ) ) {
     exit( 1 );
 }
@@ -21,7 +28,7 @@ $is     = function ( $verwacht, $echt, $wat ) use ( &$checks, &$fouten ) {
     }
 };
 $bevat  = function ( $naald, $hooi, $wat, $ja = true ) use ( $is ) {
-    $is( $ja, false !== strpos( (string) $hooi, $naald ), $wat );
+    $is( $ja, str_contains( (string) $hooi, $naald ), $wat );
 };
 $weg    = array();
 
@@ -101,36 +108,36 @@ $bevat( 'p:not(.is-style-sfp-kernzin)+.sfp-stappen{margin-top:32px}', sfp_page_c
 
 /* ---------- Deelbeeld: eigen kop en titelwijziging ---------- */
 if ( function_exists( 'sfp_page_config_deelbeeld_slots' ) ) {
-    $sv    = '<!-- wp:sfp/samenvatting %s --><!-- wp:list --><ul class="wp-block-list"><!-- wp:list-item --><li>Een</li><!-- /wp:list-item --><!-- wp:list-item --><li>Twee</li><!-- /wp:list-item --><!-- wp:list-item --><li>Drie</li><!-- /wp:list-item --></ul><!-- /wp:list --><!-- /wp:sfp/samenvatting -->';
-    $pid   = wp_insert_post(
+    $sv     = '<!-- wp:sfp/samenvatting %s --><!-- wp:list --><ul class="wp-block-list"><!-- wp:list-item --><li>Een</li><!-- /wp:list-item --><!-- wp:list-item --><li>Twee</li><!-- /wp:list-item --><!-- wp:list-item --><li>Drie</li><!-- /wp:list-item --></ul><!-- /wp:list --><!-- /wp:sfp/samenvatting -->';
+    $pid    = wp_insert_post(
         array(
             'post_title'   => 'Oude titel',
             'post_status'  => 'publish',
             'post_content' => sprintf( $sv, '' ),
         )
     );
-    $weg[] = $pid;
-    $s     = sfp_page_config_deelbeeld_slots( get_post( $pid ) );
-    $is( 'Oude titel', $s['samenvatting-1']['titel'], 'zonder kop: titel van het artikel' );
-    $is( '', $s['samenvatting-1']['label'], 'v7: geen bovenregel' );
+    $weg[]  = $pid;
+    $test_s = sfp_page_config_deelbeeld_slots( get_post( $pid ) );
+    $is( 'Oude titel', $test_s['samenvatting-1']['titel'], 'zonder kop: titel van het artikel' );
+    $is( '', $test_s['samenvatting-1']['label'], 'v7: geen bovenregel' );
     wp_update_post(
         array(
             'ID'           => $pid,
             'post_content' => sprintf( $sv, '{"kop":"4 dingen om te weten over kaartjes"}' ),
         )
     );
-    $s = sfp_page_config_deelbeeld_slots( get_post( $pid ) );
-    $is( 'Oude titel', $s['samenvatting-1']['titel'], 'v7: artikel blijft leidend' );
-    $is( '', $s['samenvatting-1']['label'], 'eigen kop zonder label' );
-    $is( 'Oude titel', $s['samenvatting-1']['alt'], 'v7: alt is de artikeltitel' );
+    $test_s = sfp_page_config_deelbeeld_slots( get_post( $pid ) );
+    $is( 'Oude titel', $test_s['samenvatting-1']['titel'], 'v7: artikel blijft leidend' );
+    $is( '', $test_s['samenvatting-1']['label'], 'eigen kop zonder label' );
+    $is( 'Oude titel', $test_s['samenvatting-1']['alt'], 'v7: alt is de artikeltitel' );
     wp_update_post(
         array(
             'ID'         => $pid,
             'post_title' => 'Nieuwe titel',
         )
     );
-    $s = sfp_page_config_deelbeeld_slots( get_post( $pid ) );
-    $is( 'Nieuwe titel', $s['samenvatting-1']['titel'], 'v7: volg de nieuwe titel' );
+    $test_s = sfp_page_config_deelbeeld_slots( get_post( $pid ) );
+    $is( 'Nieuwe titel', $test_s['samenvatting-1']['titel'], 'v7: volg de nieuwe titel' );
     if ( sfp_page_config_deelbeeld_kan() && '' === sfp_page_config_deelbeeld_voorwaarden()['reden'] ) {
         $b1 = get_post_meta( $pid, '_sfp_deelbeeld', true );
         wp_update_post(
@@ -168,7 +175,7 @@ if ( function_exists( 'sfp_page_config_deelbeeld_slots' ) ) {
     }
 }
 
-foreach ( array_unique( $weg ) as $id ) {
-    'attachment' === get_post_type( $id ) ? wp_delete_attachment( $id, true ) : wp_delete_post( $id, true );
+foreach ( array_unique( $weg ) as $test_id ) {
+    'attachment' === get_post_type( $test_id ) ? wp_delete_attachment( $test_id, true ) : wp_delete_post( $test_id, true );
 }
 echo $fouten ? "MISLUKT: $fouten van $checks controles\n" : "OK: $checks controles\n";

@@ -4,24 +4,48 @@
  *
  * Het eerste toolscherm (3.22.1) tekent dezelfde pictogrammen als de motor:
  * de lijst komt uit assets/tool/generator-bouw.js, met alleen SVG-vormen.
+ *
+ * @package SFP_Page_Config
  */
+
 if ( 'cli' !== PHP_SAPI ) {
     exit( 1 );
 }
 define( 'ABSPATH', __DIR__ . '/' );
 define( 'SFP_PAGE_CONFIG_DIR', dirname( __DIR__ ) . '/' );
 $GLOBALS['kses'] = null;
+
+/**
+ * Vervangt de controle op toegestane HTML.
+ *
+ * @param string $s          Te verwerken inhoud.
+ * @param array  $toegestaan Toegestane HTML-elementen.
+ */
 function wp_kses( $s, $toegestaan ) {
     $GLOBALS['kses'] = $toegestaan;
     return strip_tags( $s, '<' . implode( '><', array_keys( $toegestaan ) ) . '>' );
 }
+
+/** Vervangt de registratie van een WordPress-actie. */
 function add_action() {}
+
+/** Vervangt de registratie van een WordPress-filter. */
 function add_filter() {}
 $src   = file_get_contents( SFP_PAGE_CONFIG_DIR . 'includes/tool-eerste-scherm.php' );
 $start = strpos( $src, 'function sfp_page_config_tool_iconen(' );
+// phpcs:ignore Squiz.PHP.Eval.Discouraged -- Laadt alleen de geteste code uit de lokale plugin zonder WordPress op te starten.
 eval( substr( $src, $start, strpos( $src, "\n}\n", $start ) - $start + 2 ) );
 
 $checks = 0;
+
+/**
+ * Vergelijkt de werkelijke uitkomst met de verwachte waarde.
+ *
+ * @param mixed  $e Verwachte uitkomst.
+ * @param mixed  $a Werkelijke uitkomst.
+ * @param string $m Omschrijving van de controle.
+ * @throws RuntimeException Als de werkelijke waarde afwijkt van de verwachting.
+ */
 function same( $e, $a, $m ) {
     global $checks;
     ++$checks;

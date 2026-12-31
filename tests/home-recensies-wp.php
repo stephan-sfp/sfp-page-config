@@ -5,6 +5,10 @@
  * @package SFP_Page_Config
  */
 
+if ( 'cli' !== PHP_SAPI ) {
+    exit( 1 );
+}
+
 defined( 'ABSPATH' ) || exit;
 
 if ( ! in_array( sfp_page_config_home_merk(), array( 'dps', 'cvd', 'dst', 'slb' ), true ) ) {

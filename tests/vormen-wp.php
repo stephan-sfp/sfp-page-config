@@ -10,6 +10,7 @@
  *
  * @package SFP_Page_Config
  */
+
 if ( 'cli' !== PHP_SAPI ) {
     exit( 1 );
 }
@@ -29,14 +30,14 @@ $check  = function ( $naam, $ok ) use ( &$fouten, &$goed ) {
     echo "FOUT: $naam\n";
 };
 
-$bewaard                   = get_option( 'sfp_settings', array() );
-$s                         = is_array( $bewaard ) ? $bewaard : array();
-$s['artikel_aan']          = '1';
-$s['onderdelen']           = isset( $s['onderdelen'] ) && is_array( $s['onderdelen'] ) ? $s['onderdelen'] : array();
-$s['onderdelen']['pijler'] = '1';
-$s['onderdelen']['begrip'] = '1';
-$s['kop_leestekens']       = '1';
-update_option( 'sfp_settings', $s );
+$bewaard                        = get_option( 'sfp_settings', array() );
+$test_s                         = is_array( $bewaard ) ? $bewaard : array();
+$test_s['artikel_aan']          = '1';
+$test_s['onderdelen']           = isset( $test_s['onderdelen'] ) && is_array( $test_s['onderdelen'] ) ? $test_s['onderdelen'] : array();
+$test_s['onderdelen']['pijler'] = '1';
+$test_s['onderdelen']['begrip'] = '1';
+$test_s['kop_leestekens']       = '1';
+update_option( 'sfp_settings', $test_s );
 if ( function_exists( 'sfp_page_config_instellingen_vergeet' ) ) {
     sfp_page_config_instellingen_vergeet();
 }
@@ -66,7 +67,7 @@ $opruimen = array_merge( $opruimen, $artikelen );
 $lead     = trim( str_repeat( 'woord ', 60 ) );
 // Een pijler is een pagina (3.33.0).
 $maak_gids  = function ( $titel, $status, $inhoud, $term_id ) {
-    $id = wp_insert_post(
+    $test_id = wp_insert_post(
         array(
             'post_type'    => 'page',
             'post_title'   => $titel,
@@ -74,10 +75,10 @@ $maak_gids  = function ( $titel, $status, $inhoud, $term_id ) {
             'post_content' => $inhoud,
         )
     );
-    update_post_meta( $id, 'sfp_vorm', 'pijler' );
-    update_post_meta( $id, 'sfp_gids_van', (int) $term_id );
+    update_post_meta( $test_id, 'sfp_vorm', 'pijler' );
+    update_post_meta( $test_id, 'sfp_gids_van', (int) $term_id );
     delete_transient( 'sfp_pc_gidsen' );
-    return $id;
+    return $test_id;
 };
 $gids       = $maak_gids( 'Gids: een test-titel, klaar.', 'publish', '<!-- wp:paragraph --><p>' . $lead . '</p><!-- /wp:paragraph --><!-- wp:paragraph --><p><a href="' . get_permalink( $artikelen[0] ) . '">oud</a></p><!-- /wp:paragraph --><!-- wp:sfp/lees-ook {"postId":' . $artikelen[2] . '} /-->', $pijler['term_id'] );
 $opruimen[] = $gids;
@@ -85,19 +86,19 @@ $opruimen[] = $gids;
 // Vorm.
 $check( 'vorm pijler', 'pijler' === sfp_page_config_vorm( $gids ) );
 $check( 'vorm artikel', 'artikel' === sfp_page_config_vorm( $artikelen[0] ) );
-$check( 'gids van de categorie', $gids === sfp_page_config_gids_van_term( $pijler['term_id'] ) );
+$check( 'gids van de categorie', sfp_page_config_gids_van_term( $pijler['term_id'] ) === $gids );
 update_post_meta( $artikelen[1], 'sfp_vorm', 'pijler' );
 $check( 'bericht is nooit een pijler', 'artikel' === sfp_page_config_vorm( $artikelen[1] ) );
 delete_post_meta( $artikelen[1], 'sfp_vorm' );
 
 // Adres: de pijler houdt zijn eigen adres, de categorie verwijst naar de pijler.
-$term = get_term( $pijler['term_id'], 'category' );
+$test_term = get_term( $pijler['term_id'], 'category' );
 $check( 'adres is de pagina', false !== strpos( get_permalink( $gids ), get_post_field( 'post_name', $gids ) ) );
 $check( 'categorielink is de pijler', get_permalink( $gids ) === get_term_link( $pijler['term_id'], 'category' ) );
-$check( 'archief blijft', get_permalink( $gids ) !== sfp_page_config_categorie_archief_url( $term ) && '' !== sfp_page_config_categorie_archief_url( $term ) );
+$check( 'archief blijft', get_permalink( $gids ) !== sfp_page_config_categorie_archief_url( $test_term ) && '' !== sfp_page_config_categorie_archief_url( $test_term ) );
 
 // Volgorde in de kaart: eerst wat de gids noemt (link, dan Lees ook), dan nieuwste eerst.
-$lijst = sfp_page_config_pijler_artikelen( $term, get_post( $gids ) );
+$lijst = sfp_page_config_pijler_artikelen( $test_term, get_post( $gids ) );
 $ids   = wp_list_pluck( $lijst, 'ID' );
 $check( 'eerst de link', (int) $ids[0] === $artikelen[0] );
 $check( 'dan Lees ook', (int) $ids[1] === $artikelen[2] );
@@ -127,7 +128,7 @@ if ( post_type_exists( 'begrippen' ) ) {
     $kaart = sfp_page_config_gids_kaart( get_post( $gids ) );
     preg_match( '#sfp-gids__rij">(.*?)</p>#s', $kaart, $rij );
     $check( 'acht begrippen in de rij', isset( $rij[1] ) && 9 === substr_count( $rij[1], '<a ' ) );
-    $check( 'link naar alle begrippen', false !== strpos( $kaart, 'pijler=' . $term->slug ) );
+    $check( 'link naar alle begrippen', false !== strpos( $kaart, 'pijler=' . $test_term->slug ) );
 }
 
 // Hoofdpijler gegroepeerd.
@@ -145,7 +146,7 @@ $check( 'pijlerregel pijler in', 1 === preg_match( '#(Guide in|Gids in|Guia em) 
 $concept    = $maak_gids( 'Concept pijler', 'draft', '<!-- wp:paragraph --><p>Lead</p><!-- /wp:paragraph -->', $pijler['term_id'] );
 $opruimen[] = $concept;
 $check( 'concept: kaart', '' !== sfp_page_config_gids_kaart( get_post( $concept ) ) );
-$check( 'concept: telt niet als gids', $gids === sfp_page_config_gids_van_term( $pijler['term_id'] ) );
+$check( 'concept: telt niet als gids', sfp_page_config_gids_van_term( $pijler['term_id'] ) === $gids );
 
 // Kaart na de lead.
 $html = sfp_page_config_gids_na_lead( '<p>Lead</p><h2>Kop</h2><p>Meer</p>', '<nav>K</nav>' );
@@ -156,7 +157,7 @@ $check( 'kaart bovenaan zonder lead', 0 === strpos( $html, '<nav>K</nav>' ) );
 // Twee gidsen voor één categorie: de oudste telt, de controle meldt het.
 $tweede     = $maak_gids( 'Tweede gids', 'publish', '<!-- wp:paragraph --><p>kort</p><!-- /wp:paragraph -->', $pijler['term_id'] );
 $opruimen[] = $tweede;
-$check( 'oudste gids telt', $gids === sfp_page_config_gids_van_term( $pijler['term_id'] ) );
+$check( 'oudste gids telt', sfp_page_config_gids_van_term( $pijler['term_id'] ) === $gids );
 $codes = wp_list_pluck( sfp_page_config_pijler_controle( get_post( $tweede ) ), 'code' );
 $check( 'controle dubbel', in_array( 'pijler-dubbel', $codes, true ) );
 $check( 'controle korte lead', in_array( 'pijler-lead', $codes, true ) );
@@ -168,18 +169,18 @@ $check( 'hoofdpijler: geen melding verwijzing', ! in_array( 'pijler-verwijzing',
 
 // Een andere gekozen categorie.
 update_post_meta( $tweede, 'sfp_gids_van', $ander['term_id'] );
-$check( 'gekozen categorie', $tweede === sfp_page_config_gids_van_term( $ander['term_id'] ) );
+$check( 'gekozen categorie', sfp_page_config_gids_van_term( $ander['term_id'] ) === $tweede );
 
 // Promokaart per vorm.
-$s                         = get_option( 'sfp_settings' );
-$s['artikel_promo_titel']  = 'Het boek';
-$s['artikel_promo_url']    = 'https://example.com/boek';
-$s['artikel_promo2_titel'] = 'Discovery call';
-$s['artikel_promo2_url']   = 'https://example.com/call';
-$s['artikel_promo2_vorm']  = 'rond';
-$s['promo_vorm_artikel']   = '';
-$s['promo_vorm_pijler']    = 'tweede';
-update_option( 'sfp_settings', $s );
+$test_s                         = get_option( 'sfp_settings' );
+$test_s['artikel_promo_titel']  = 'Het boek';
+$test_s['artikel_promo_url']    = 'https://example.com/boek';
+$test_s['artikel_promo2_titel'] = 'Discovery call';
+$test_s['artikel_promo2_url']   = 'https://example.com/call';
+$test_s['artikel_promo2_vorm']  = 'rond';
+$test_s['promo_vorm_artikel']   = '';
+$test_s['promo_vorm_pijler']    = 'tweede';
+update_option( 'sfp_settings', $test_s );
 if ( function_exists( 'sfp_page_config_instellingen_vergeet' ) ) {
     sfp_page_config_instellingen_vergeet();
 }
@@ -295,9 +296,9 @@ if ( post_type_exists( 'begrippen' ) && function_exists( 'sfp_page_config_begrip
     update_post_meta( $b2, 'sfp_pijler', $pijler['term_id'] );
 
     $check( 'begrip vorm', 'begrip' === sfp_page_config_vorm( get_post( $b1 ) ) );
-    $check( 'definitie gelezen', $zin === sfp_page_config_begrip_definitie( $b1 ) );
+    $check( 'definitie gelezen', sfp_page_config_begrip_definitie( $b1 ) === $zin );
     $check( 'geen definitie', '' === sfp_page_config_begrip_definitie( $b2 ) );
-    $check( 'definitie als samenvatting', $zin === get_the_excerpt( $b1 ) );
+    $check( 'definitie als samenvatting', get_the_excerpt( $b1 ) === $zin );
 
     // Tooltip in een artikel.
     $html = sfp_page_config_begrip_tooltips( '<p>Met <span class="sfp-begrip" data-sfp-begrip="' . $b1 . '">ethos</span> en <span class="sfp-begrip" data-sfp-begrip="' . $b2 . '">los</span> en <span class="sfp-begrip" data-sfp-begrip="' . $b3 . '">concept</span>.</p>' );
@@ -306,8 +307,8 @@ if ( post_type_exists( 'begrippen' ) && function_exists( 'sfp_page_config_begrip
     $check( 'zonder definitie of concept: alleen woord', 2 === substr_count( $html, 'class="sfp-begrip-woord"' ) );
 
     // Controle.
-    $codes = function ( $id ) {
-        return wp_list_pluck( sfp_page_config_begrip_controle( get_post( $id ) ), 'code' );
+    $codes = function ( $test_id ) {
+        return wp_list_pluck( sfp_page_config_begrip_controle( get_post( $test_id ) ), 'code' );
     };
     $check( 'controle schoon', array() === $codes( $b1 ) );
     $check( 'controle geen definitie', array( 'begrip-definitie' ) === $codes( $b2 ) );
@@ -402,24 +403,27 @@ if ( post_type_exists( 'begrippen' ) && function_exists( 'sfp_page_config_begrip
     $blokken = sfp_page_config_blokken();
     $check( 'blokken definitie en talk', isset( $blokken['sfp/definitie'], $blokken['sfp/in-een-talk'] ) );
     $check( 'definitie rendert', false !== strpos( render_block( parse_blocks( $def )[0] ), $zin ) );
-    $GLOBALS['wp_query']     = new WP_Query(
+    // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Stelt de hoofdquery voor deze WordPress-proef in.
+    $GLOBALS['wp_query'] = new WP_Query(
         array(
             'p'         => $b1,
             'post_type' => 'begrippen',
         )
     );
+    // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Stelt de hoofdquery voor deze WordPress-proef in.
     $GLOBALS['wp_the_query'] = $GLOBALS['wp_query'];
     ob_start();
     sfp_page_config_begrip_schema();
     $ld = json_decode( preg_replace( '#^<script[^>]*>|</script>\s*$#', '', trim( ob_get_clean() ) ), true );
     $check( 'DefinedTerm', is_array( $ld ) && 'DefinedTerm' === $ld['@type'] && $zin === $ld['description'] && isset( $ld['inDefinedTermSet'] ) );
+    // phpcs:ignore WordPress.WP.DiscouragedFunctions.wp_reset_query_wp_reset_query -- Herstelt de hoofdquery na vervanging in deze proef.
     wp_reset_query();
 }
 
 // Uit: geen gids, gewoon adres.
-$s                         = get_option( 'sfp_settings' );
-$s['onderdelen']['pijler'] = '0';
-update_option( 'sfp_settings', $s );
+$test_s                         = get_option( 'sfp_settings' );
+$test_s['onderdelen']['pijler'] = '0';
+update_option( 'sfp_settings', $test_s );
 if ( function_exists( 'sfp_page_config_instellingen_vergeet' ) ) {
     sfp_page_config_instellingen_vergeet();
 }
@@ -427,8 +431,8 @@ $check( 'uit: geen pijler', 'artikel' === sfp_page_config_vorm( $gids ) );
 $check( 'uit: eigen adres', get_permalink( $gids ) !== get_term_link( $pijler['term_id'], 'category' ) );
 
 // Opruimen.
-foreach ( $opruimen as $id ) {
-    wp_delete_post( $id, true );
+foreach ( $opruimen as $test_id ) {
+    wp_delete_post( $test_id, true );
 }
 foreach ( array_reverse( $termen ) as $t ) {
     wp_delete_term( $t, 'category' );

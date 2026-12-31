@@ -8,7 +8,14 @@
  * eigen berichten, een categorie en een gebruiker en ruimt ze op.
  *
  * Draaien: wp eval-file wp-content/plugins/sfp-page-config/tests/archieven-wp.php
+ *
+ * @package SFP_Page_Config
  */
+
+if ( 'cli' !== PHP_SAPI ) {
+    exit( 1 );
+}
+
 if ( ! defined( 'ABSPATH' ) ) {
     exit( 1 );
 }
@@ -23,7 +30,7 @@ $is         = function ( $verwacht, $echt, $wat ) use ( &$checks, &$fouten ) {
     }
 };
 $bevat      = function ( $naald, $hooi, $wat, $ja = true ) use ( $is ) {
-    $is( $ja, false !== strpos( (string) $hooi, $naald ), $wat );
+    $is( $ja, str_contains( (string) $hooi, $naald ), $wat );
 };
 $zonder_css = function ( $html ) {
     return preg_replace( '#<style[^>]*>.*?</style>#s', '', (string) $html );
@@ -31,6 +38,7 @@ $zonder_css = function ( $html ) {
 $ga         = function ( $url ) {
     // Een verzoek aan de voorkant nabootsen: de hoofdlijst opnieuw opbouwen.
     $GLOBALS['wp']->main( wp_parse_url( $url, PHP_URL_QUERY ) ? wp_parse_url( $url, PHP_URL_QUERY ) : '' );
+    // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Stelt de hoofdquery voor deze WordPress-proef in.
     $GLOBALS['wp_the_query'] = $GLOBALS['wp_query'];
 };
 
@@ -55,26 +63,26 @@ $schoon = sfp_page_config_contact_schoon(
 $is( '0850601355', str_replace( ' ', '', $schoon['telefoon'] ), 'telefoon zonder tags' );
 $is( '', $schoon['email'], 'ongeldig e-mailadres valt weg' );
 $bevat( '<script', $schoon['adres'], 'adres zonder script', false );
-$oud          = get_option( 'sfp_settings', array() );
-$s            = is_array( $oud ) ? $oud : array();
-$s['contact'] = array(
+$oud               = get_option( 'sfp_settings', array() );
+$test_s            = is_array( $oud ) ? $oud : array();
+$test_s['contact'] = array(
     'telefoon' => '',
     'email'    => '',
     'adres'    => '',
 );
-unset( $s['whatsapp_number'] );
-update_option( 'sfp_settings', $s );
+unset( $test_s['whatsapp_number'] );
+update_option( 'sfp_settings', $test_s );
 $c = sfp_page_config_contact();
 $is( '085 060 1355', $c['telefoon']['tekst'], 'leeg: het nummer van het netwerk' );
 $is( '', $c['adres'], 'leeg adres: geen adres' );
 $html = $zonder_css( do_blocks( '<!-- wp:sfp/contactgegevens /-->' ) );
 $bevat( 'sfp-tekstlink', $html, 'zonder adres geen Maps-link', false );
-$s['contact'] = array(
+$test_s['contact'] = array(
     'telefoon' => '085 060 13 55',
     'email'    => 'info@voorbeeld.nl',
     'adres'    => 'Keizersgracht 520h, 1017 EK Amsterdam',
 );
-update_option( 'sfp_settings', $s );
+update_option( 'sfp_settings', $test_s );
 $html = $zonder_css( do_blocks( '<!-- wp:sfp/contactgegevens /-->' ) );
 $is( 4, substr_count( $html, '<dt' ), 'vier regels' );
 $bevat( 'href="tel:+31850601355"', $html, 'tel-link' );
@@ -84,10 +92,10 @@ $bevat( 'query=Keizersgracht%20520h', $html, 'Maps-link uit het adres' );
 $bevat( 'openstreetmap', $html, 'geen kaart van OpenStreetMap', false );
 
 /* ---------- Testinhoud ---------- */
-$weg   = array();
-$cat   = wp_insert_term( 'Proefcategorie archief', 'category', array( 'description' => 'Omschrijving van de proefcategorie.' ) );
-$catid = (int) $cat['term_id'];
-$user  = wp_insert_user(
+$weg      = array();
+$test_cat = wp_insert_term( 'Proefcategorie archief', 'category', array( 'description' => 'Omschrijving van de proefcategorie.' ) );
+$catid    = (int) $test_cat['term_id'];
+$user     = wp_insert_user(
     array(
         'user_login'   => 'proefauteur' . wp_rand( 100, 999 ),
         'user_pass'    => wp_generate_password(),
@@ -218,8 +226,8 @@ foreach ( array( 'archief_resultaten_voor', 'archief_alle_over', 'archief_pagina
 }
 
 /* ---------- Opruimen ---------- */
-foreach ( $weg as $id ) {
-    wp_delete_post( $id, true );
+foreach ( $weg as $test_id ) {
+    wp_delete_post( $test_id, true );
 }
 wp_delete_term( $catid, 'category' );
 require_once ABSPATH . 'wp-admin/includes/user.php';

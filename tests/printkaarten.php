@@ -2,13 +2,16 @@
 /**
  * Tests voor de printkaarten, een variant van de generator (3.87.0).
  *
- *   php tests/printkaarten.php
+ *   Gebruik: php tests/printkaarten.php
  *
  * Controleert het normaliseren en controleren van de beschrijving, dat een
  * gewone generator er niet door verandert, dat de teksten in nl, en en pt
  * dezelfde plaatshouders hebben, dat de scripts de invoer nergens bewaren
  * of versturen, en draait tests/printkaarten.js (de kaartmotor, node nodig).
+ *
+ * @package SFP_Page_Config
  */
+
 if ( 'cli' !== PHP_SAPI ) {
     exit( 1 );
 }
@@ -21,32 +24,79 @@ set_error_handler(
 define( 'ABSPATH', __DIR__ . '/' );
 define( 'SFP_PAGE_CONFIG_DIR', dirname( __DIR__ ) . '/' );
 
+/**
+ * Bootst de controle op een geregistreerde shortcode na.
+ *
+ * @param string $s Naam van de shortcode.
+ */
 function shortcode_exists( $s ) {
     return false;
 }
+
+/**
+ * Vervangt de escaping van tekst in HTML in de test.
+ *
+ * @param string $s Te verwerken tekst.
+ */
 function esc_html( $s ) {
     return htmlspecialchars( (string) $s, ENT_QUOTES, 'UTF-8' );
 }
+
+/**
+ * Vervangt de escaping van een URL in de test.
+ *
+ * @param string $s Webadres.
+ */
 function esc_url( $s ) {
     return $s;
 }
+
+/** Geeft een sitegegeven uit de testomgeving. */
 function get_bloginfo() {
     return 'nl-NL';
 }
+
+/**
+ * Bootst de verwerking van filterwaarden na.
+ *
+ * @param string $h Naam van de hook.
+ * @param mixed  $v Te filteren waarde.
+ */
 function apply_filters( $h, $v ) {
     return $v;
 }
+
+/** Vervangt de registratie van een WordPress-filter. */
 function add_filter() {}
+
+/** Vervangt de registratie van een WordPress-actie. */
 function add_action() {}
+
+/** Geeft de taalcode van de testomgeving. */
 function get_locale() {
     return 'nl_NL';
 }
+
+/**
+ * Codeert de testgegevens als JSON.
+ *
+ * @param mixed $a Te coderen waarde.
+ * @param int   $f Opties voor de codering.
+ */
 function wp_json_encode( $a, $f = 0 ) {
     return json_encode( $a, $f );
 }
+
+/**
+ * Vervangt het verwijderen van HTML-tags.
+ *
+ * @param string $s Te verwerken inhoud.
+ */
 function wp_strip_all_tags( $s ) {
     return trim( strip_tags( (string) $s ) );
 }
+
+/** Geeft de taal van de testsite. */
 function sfp_page_config_taal() {
     return 'nl';
 }
@@ -56,6 +106,7 @@ require_once SFP_PAGE_CONFIG_DIR . 'includes/generator.php';
 require_once SFP_PAGE_CONFIG_DIR . 'includes/tool-printkaarten.php';
 require_once SFP_PAGE_CONFIG_DIR . 'includes/tool-eerste-scherm.php';
 
+/** Levert de soorten hulpmiddelen voor de test. */
 function sfp_page_config_tool_soorten() {
     return array(
         'test'         => 'tool_test',
@@ -68,6 +119,13 @@ function sfp_page_config_tool_soorten() {
 
 $fouten = 0;
 $aantal = 0;
+
+/**
+ * Toetst de voorwaarde en meldt bij een fout welke controle faalt.
+ *
+ * @param bool   $cond Te toetsen voorwaarde.
+ * @param string $naam Omschrijving van de controle.
+ */
 function ok( $cond, $naam ) {
     global $fouten, $aantal;
     ++$aantal;
@@ -178,10 +236,22 @@ $bv = sfp_page_config_tool_normaliseer( json_decode( (string) file_get_contents(
 ok( 'presentatiekaartjes-a7' === $bv['acties']['pdf_bestandsnaam'] && 2 === count( $bv['printkaarten']['voorbeelden'] ), 'voorbeeld: bestandsnaam en twee kaarten' );
 
 // De zijkolom voor het voorbeeld (3.87.1): alleen bij de variant.
+
+/**
+ * Vervangt de escaping van een HTML-attribuut in de test.
+ *
+ * @param string $s Te verwerken tekst.
+ */
 function esc_attr( $s ) {
     return htmlspecialchars( (string) $s, ENT_QUOTES, 'UTF-8' );
 }
 $GLOBALS['sfp_test_beschrijving'] = $b;
+
+/**
+ * Levert de omschrijving van het testhulpmiddel.
+ *
+ * @param int $id ID van het testobject.
+ */
 function sfp_page_config_tool_beschrijving( $id ) {
     return $GLOBALS['sfp_test_beschrijving'];
 }
@@ -211,7 +281,7 @@ ok( false !== strpos( $pk_css389, '@media (min-width:981px){:root .sfp-artikel--
 // met zijn eerste bolletje links buiten de kaart, dus de regel moet sterker zijn dan :root .sfp-art-auteur p.
 $tv  = (string) file_get_contents( SFP_PAGE_CONFIG_DIR . 'includes/tool-vorm.php' );
 $tcs = (string) file_get_contents( SFP_PAGE_CONFIG_DIR . 'assets/tool/tool.css' );
-ok( false === strpos( $tv, "'sfp_rol'" ) && false === strpos( $tv, 'esc_html( $' . 'rol )' ), 'auteurskaart tool: geen rol onder de naam' );
+ok( false === strpos( $tv, "'sfp_rol'" ) && false === strpos( $tv, 'esc_html( $rol )' ), 'auteurskaart tool: geen rol onder de naam' );
 ok( false !== strpos( $tcs, ':root .sfp-tool-maker .sfp-tool-maker__feiten{' ) && false !== strpos( $tcs, '-22px' ), 'auteurskaart tool: feitenregel wint van de alinearegel van de auteurskaart' );
 ok( false === strpos( $tcs, 'sfp-tool-maker h3 small' ), 'auteurskaart tool: geen opmaak meer voor de rol' );
 // De indeling (3.88.0): één beslissing in het script, geen breedteregel in de opmaak die meebeslist.
@@ -313,12 +383,14 @@ ok( ! preg_match( '/Nunito|Roboto|Rubik|Archivo/i', $code . (string) file_get_co
 
 /* ---------- 5. De kaartmotor (node) ---------- */
 
+// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_shell_exec -- Zoekt Node voor de lokale vergelijking.
 $node = trim( (string) shell_exec( 'command -v node 2>/dev/null' ) );
 if ( '' === $node ) {
     echo "Let op: node ontbreekt, tests/printkaarten.js is niet gedraaid.\n";
 } else {
     $uit  = array();
     $code = 0;
+    // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_exec -- Voert de lokale Node-controle met afgeschermde argumenten uit.
     exec( escapeshellarg( $node ) . ' ' . escapeshellarg( __DIR__ . '/printkaarten.js' ) . ' 2>&1', $uit, $code );
     ok( 0 === $code, 'tests/printkaarten.js: ' . implode( ' ', array_slice( $uit, -3 ) ) );
 }

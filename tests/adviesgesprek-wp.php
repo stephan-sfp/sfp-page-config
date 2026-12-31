@@ -5,6 +5,10 @@
  * @package SFP_Page_Config
  */
 
+if ( 'cli' !== PHP_SAPI ) {
+    exit( 1 );
+}
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -43,6 +47,7 @@ function sfp_test_adviesgesprek() {
         }
     }
 
+    // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Roept de bestaande hook op onder de naam die de plugin verwacht.
     $html = apply_filters( 'the_content', $inhoud );
     if ( str_contains( $html, 'Welke training past bij mij?' )
         || 1 !== substr_count( $html, 'href="#' . $anker . '">' . esc_html( sfp_page_config_tekst( 'home_adviesgesprek' ) ) . '</a>' )

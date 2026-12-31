@@ -3,7 +3,14 @@
  * 3.69.0: Kop in kader (alinea met H3-opmaak, geen kop) en praktijkblok 16 px.
  *
  * Gebruik: php tests/kaderkop.php
+ *
+ * @package SFP_Page_Config
  */
+
+if ( 'cli' !== PHP_SAPI ) {
+    exit( 1 );
+}
+
 $root = dirname( __DIR__ );
 $css  = file_get_contents( $root . '/assets/blokken/kader.css' );
 $pb   = file_get_contents( $root . '/assets/blokken/praktijkblok.css' );
@@ -12,6 +19,13 @@ $ed   = file_get_contents( $root . '/includes/editor.php' );
 $js   = file_get_contents( $root . '/assets/blokken/editor.js' );
 $fout = 0;
 $ok   = 0;
+
+/**
+ * Toetst de voorwaarde en meldt bij een fout welke controle faalt.
+ *
+ * @param bool   $voorwaarde Te toetsen voorwaarde.
+ * @param string $wat        Omschrijving van de controle.
+ */
 function kk_check( $voorwaarde, $wat ) {
     global $ok, $fout;
     if ( $voorwaarde ) {

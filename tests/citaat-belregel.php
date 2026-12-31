@@ -5,7 +5,14 @@
  * keer tekent).
  *
  * Gebruik: php tests/citaat-belregel.php
+ *
+ * @package SFP_Page_Config
  */
+
+if ( 'cli' !== PHP_SAPI ) {
+    exit( 1 );
+}
+
 $root = dirname( __DIR__ );
 $fout = 0;
 $css  = file_get_contents( $root . '/assets/blokken/nlvorm-inschrijven.css' ) . file_get_contents( $root . '/assets/blokken/nlvorm-boeking.css' );

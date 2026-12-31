@@ -8,7 +8,10 @@
  * Draait de site ook als webserver, geef dan het adres mee in
  * SFP_TEST_URL; dan wordt ook gemeten of de code echt draait.
  * Maakt eigen snippets aan en ruimt ze aan het eind op.
+ *
+ * @package SFP_Page_Config
  */
+
 if ( 'cli' !== PHP_SAPI ) {
     exit( 1 );
 }
@@ -68,8 +71,8 @@ $aantal = function () {
         )
     );
 };
-$boom   = function ( $id ) {
-    return array_key_exists( (int) $id, sfp_page_config_snippets_boom() );
+$boom   = function ( $test_id ) {
+    return array_key_exists( (int) $test_id, sfp_page_config_snippets_boom() );
 };
 $url    = getenv( 'SFP_TEST_URL' );
 $kop    = function () use ( $url ) {
@@ -114,6 +117,7 @@ $same( 400, $code, 'Syntaxfout: 400' );
 $same( 'sfp_snippets_syntax', $data['code'], 'Syntaxfout: eigen foutcode' );
 $same( $voor, $aantal(), 'Syntaxfout: geen snippet aangemaakt' );
 
+/** Bootst een al aanwezige snippet na. */
 function sfp_snippet_proef_bestaat_al() {}
 list( $code, $data ) = $rest(
     'POST',
@@ -170,7 +174,7 @@ $meet_kses = function ( $data ) use ( &$kses_aan ) {
     return $data;
 };
 add_filter( 'rest_pre_dispatch', $meet_kses );
-list( $code, $s ) = $rest(
+list( $code, $test_s ) = $rest(
     'POST',
     '/snippets',
     array(
@@ -186,50 +190,50 @@ $same( 10, has_filter( 'content_save_pre', 'wp_filter_post_kses' ), 'kses staat 
 remove_filter( 'user_has_cap', $geen_html );
 wp_set_current_user( $claude->ID );
 $same( 201, $code, 'Aanmaken: 201' );
-$id         = isset( $s['id'] ) ? (int) $s['id'] : 0;
-$opruimen[] = $id;
-$post       = get_post( $id );
-$same( 'asenha_code_snippet', $post ? $post->post_type : '', 'Posttype van ASE' );
-$same( "<?php\n" . $v1, $post ? $post->post_content : '', 'Code met <?php ervoor, niet door kses gewijzigd' );
-$same( 'publish', $s['status'], 'Nieuw: gepubliceerd' );
-$same( false, $s['actief'], 'Nieuw: staat uit' );
-$same( 'no', get_post_meta( $id, '_active', true ), 'Nieuw: _active no' );
-$opties = get_post_meta( $id, 'options', true );
+$test_id    = isset( $test_s['id'] ) ? (int) $test_s['id'] : 0;
+$opruimen[] = $test_id;
+$test_post  = get_post( $test_id );
+$same( 'asenha_code_snippet', $test_post ? $test_post->post_type : '', 'Posttype van ASE' );
+$same( "<?php\n" . $v1, $test_post ? $test_post->post_content : '', 'Code met <?php ervoor, niet door kses gewijzigd' );
+$same( 'publish', $test_s['status'], 'Nieuw: gepubliceerd' );
+$same( false, $test_s['actief'], 'Nieuw: staat uit' );
+$same( 'no', get_post_meta( $test_id, '_active', true ), 'Nieuw: _active no' );
+$opties = get_post_meta( $test_id, 'options', true );
 $same( 'php', $opties['language'], 'Opties: taal php' );
 $same( 'plugins_loaded', $opties['execution_location'], 'Opties: standaardhook' );
 $same( 'everywhere', $opties['execution_location_details'], 'Opties: overal' );
 $same( 'sitewide', $opties['side'], 'Opties: sitewide' );
-$same( 'Test 3.3.0', get_post_meta( $id, 'code_snippet_description', true ), 'Beschrijving bewaard' );
-$same( true, $s['bestand']['bestaat'], 'Bestand geschreven' );
-$same( true, $s['bestand']['gelijk'], 'Bestand gelijk aan database' );
-$same( "<?php\n" . $v1, (string) file_get_contents( sfp_page_config_snippets_bestand( $id ) ), 'Bestand bevat de code' );
-$same( false, $boom( $id ), 'Uit: niet in de lijst van ASE' );
-$same( false, $s['draait'], 'Uit: draait niet' );
-$waar( '' !== (string) get_post_meta( $id, '_csm_php_validated_file_hash', true ), 'Controle van ASE bewaard (md5)' );
-$same( md5_file( sfp_page_config_snippets_bestand( $id ) ), get_post_meta( $id, '_csm_php_validated_file_hash', true ), 'md5 klopt' );
+$same( 'Test 3.3.0', get_post_meta( $test_id, 'code_snippet_description', true ), 'Beschrijving bewaard' );
+$same( true, $test_s['bestand']['bestaat'], 'Bestand geschreven' );
+$same( true, $test_s['bestand']['gelijk'], 'Bestand gelijk aan database' );
+$same( "<?php\n" . $v1, (string) file_get_contents( sfp_page_config_snippets_bestand( $test_id ) ), 'Bestand bevat de code' );
+$same( false, $boom( $test_id ), 'Uit: niet in de lijst van ASE' );
+$same( false, $test_s['draait'], 'Uit: draait niet' );
+$waar( '' !== (string) get_post_meta( $test_id, '_csm_php_validated_file_hash', true ), 'Controle van ASE bewaard (md5)' );
+$same( md5_file( sfp_page_config_snippets_bestand( $test_id ) ), get_post_meta( $test_id, '_csm_php_validated_file_hash', true ), 'md5 klopt' );
 if ( $url ) {
     $same( '', $kop(), 'Voorkant: uit draait niet' );
 }
 
 /* ---------- Aan en uit ---------- */
 
-list( $code, $s ) = $rest( 'POST', '/snippets/' . $id . '/actief', array( 'aan' => true ), $claude );
+list( $code, $test_s ) = $rest( 'POST', '/snippets/' . $test_id . '/actief', array( 'aan' => true ), $claude );
 $same( 200, $code, 'Aanzetten: 200' );
-$same( true, $s['actief'], 'Aanzetten: actief' );
-$same( true, $boom( $id ), 'Aan: in de lijst van ASE' );
-$same( true, $s['draait'], 'Aan: draait' );
+$same( true, $test_s['actief'], 'Aanzetten: actief' );
+$same( true, $boom( $test_id ), 'Aan: in de lijst van ASE' );
+$same( true, $test_s['draait'], 'Aan: draait' );
 if ( $url ) {
     $same( 'v1', $kop(), 'Voorkant: de code draait' );
 }
-list( $code, $data ) = $rest( 'POST', '/snippets/' . $id . '/actief', array(), $claude );
+list( $code, $data ) = $rest( 'POST', '/snippets/' . $test_id . '/actief', array(), $claude );
 $same( 400, $code, 'Aan/uit zonder waarde: 400' );
 
 /* ---------- Bijwerken ---------- */
 
-$v2               = str_replace( 'v1', 'v2', $v1 );
-list( $code, $s ) = $rest(
+$v2                    = str_replace( 'v1', 'v2', $v1 );
+list( $code, $test_s ) = $rest(
     'POST',
-    '/snippets/' . $id,
+    '/snippets/' . $test_id,
     array(
         'code'       => "<?php\n" . $v2,
         'hook'       => 'init',
@@ -238,35 +242,35 @@ list( $code, $s ) = $rest(
     $claude
 );
 $same( 200, $code, 'Bijwerken: 200' );
-$same( "<?php\n" . $v2, $s['code'], 'Bijwerken: nieuwe code, geen dubbele <?php' );
-$same( 'init', $s['hook'], 'Bijwerken: hook' );
-$same( 20, $s['prioriteit'], 'Bijwerken: prioriteit' );
-$same( 'Proef kop', $s['titel'], 'Bijwerken: titel blijft' );
-$same( true, $s['actief'], 'Bijwerken: blijft aan' );
-$same( true, $s['bestand']['gelijk'], 'Bijwerken: bestand gelijk' );
+$same( "<?php\n" . $v2, $test_s['code'], 'Bijwerken: nieuwe code, geen dubbele <?php' );
+$same( 'init', $test_s['hook'], 'Bijwerken: hook' );
+$same( 20, $test_s['prioriteit'], 'Bijwerken: prioriteit' );
+$same( 'Proef kop', $test_s['titel'], 'Bijwerken: titel blijft' );
+$same( true, $test_s['actief'], 'Bijwerken: blijft aan' );
+$same( true, $test_s['bestand']['gelijk'], 'Bijwerken: bestand gelijk' );
 $tak = sfp_page_config_snippets_boom();
-$same( 'init', isset( $tak[ $id ]['execution_location'] ) ? $tak[ $id ]['execution_location'] : '', 'Bijwerken: lijst van ASE kent de nieuwe hook' );
+$same( 'init', isset( $tak[ $test_id ]['execution_location'] ) ? $tak[ $test_id ]['execution_location'] : '', 'Bijwerken: lijst van ASE kent de nieuwe hook' );
 if ( $url ) {
     $same( 'v2', $kop(), 'Voorkant: de nieuwe code draait' );
 }
-list( $code, $data ) = $rest( 'POST', '/snippets/' . $id, array( 'code' => 'echo "kapot"' ), $claude );
+list( $code, $data ) = $rest( 'POST', '/snippets/' . $test_id, array( 'code' => 'echo "kapot"' ), $claude );
 $same( 400, $code, 'Bijwerken met fout: 400' );
-$same( "<?php\n" . $v2, get_post( $id )->post_content, 'Bijwerken met fout: oude code blijft' );
+$same( "<?php\n" . $v2, get_post( $test_id )->post_content, 'Bijwerken met fout: oude code blijft' );
 
 /* ---------- Concept ---------- */
 
-list( $code, $s ) = $rest( 'POST', '/snippets/' . $id, array( 'status' => 'draft' ), $claude );
-$same( 'draft', $s['status'], 'Concept: status' );
-$same( true, $s['actief'], 'Concept: schakelaar blijft aan' );
-$same( false, $boom( $id ), 'Concept: niet in de lijst van ASE' );
-$same( false, $s['draait'], 'Concept: draait niet' );
+list( $code, $test_s ) = $rest( 'POST', '/snippets/' . $test_id, array( 'status' => 'draft' ), $claude );
+$same( 'draft', $test_s['status'], 'Concept: status' );
+$same( true, $test_s['actief'], 'Concept: schakelaar blijft aan' );
+$same( false, $boom( $test_id ), 'Concept: niet in de lijst van ASE' );
+$same( false, $test_s['draait'], 'Concept: draait niet' );
 if ( $url ) {
     $same( '', $kop(), 'Voorkant: concept draait niet' );
 }
-$rest( 'POST', '/snippets/' . $id, array( 'status' => 'publish' ), $claude );
-list( $code, $s ) = $rest( 'POST', '/snippets/' . $id . '/actief', array( 'aan' => false ), $claude );
-$same( false, $s['actief'], 'Uitzetten: uit' );
-$same( false, $boom( $id ), 'Uitzetten: niet in de lijst van ASE' );
+$rest( 'POST', '/snippets/' . $test_id, array( 'status' => 'publish' ), $claude );
+list( $code, $test_s ) = $rest( 'POST', '/snippets/' . $test_id . '/actief', array( 'aan' => false ), $claude );
+$same( false, $test_s['actief'], 'Uitzetten: uit' );
+$same( false, $boom( $test_id ), 'Uitzetten: niet in de lijst van ASE' );
 if ( $url ) {
     $same( '', $kop(), 'Voorkant: uitgezet draait niet' );
 }
@@ -276,13 +280,13 @@ if ( $url ) {
 list( $code, $lijst ) = $rest( 'GET', '/snippets', null, $claude );
 $rij                  = null;
 foreach ( $lijst['snippets'] as $r ) {
-    if ( $r['id'] === $id ) {
+    if ( $r['id'] === $test_id ) {
         $rij = $r;
     }
 }
 $waar( $rij, 'Lijst bevat het snippet' );
 $same( false, $rij && array_key_exists( 'code', $rij ), 'Lijst zonder code' );
-list( $code, $een ) = $rest( 'GET', '/snippets/' . $id, null, $claude );
+list( $code, $een ) = $rest( 'GET', '/snippets/' . $test_id, null, $claude );
 $same( 200, $code, 'Eén snippet: 200' );
 $same( "<?php\n" . $v2, $een['code'], 'Eén snippet: met code' );
 list( $code ) = $rest( 'GET', '/snippets/999999', null, $claude );

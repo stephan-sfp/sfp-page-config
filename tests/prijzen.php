@@ -4,7 +4,10 @@
  * calculator en cursusdata lezen uit de tabel, tekst van een bedrag.
  *
  * Gebruik: php tests/prijzen.php
+ *
+ * @package SFP_Page_Config
  */
+
 if ( 'cli' !== PHP_SAPI ) {
     exit( 1 );
 }
@@ -23,25 +26,79 @@ $GLOBALS['instellingen'] = array();
 $GLOBALS['home']         = 'https://depresenteerschool.nl/';
 $GLOBALS['taal']         = 'nl';
 
+/**
+ * Leest een optie uit de testinstellingen.
+ *
+ * @param string $n Optienaam.
+ * @param mixed  $d Waarde bij een ontbrekende optie.
+ */
 function get_option( $n, $d = false ) {
     return array_key_exists( $n, $GLOBALS['opties'] ) ? $GLOBALS['opties'][ $n ] : $d; }
+
+/**
+ * Bewaart een optie in de testinstellingen.
+ *
+ * @param string $n Optienaam.
+ * @param mixed  $w Nieuwe waarde.
+ * @param mixed  $a Of de optie direct wordt geladen.
+ */
 function update_option( $n, $w, $a = null ) {
     $GLOBALS['opties'][ $n ] = $w;
     return true; }
+
+/**
+ * Bouwt een URL voor de testsite.
+ *
+ * @param string $p Pad.
+ */
 function home_url( $p = '' ) {
     return $GLOBALS['home']; }
+
+/**
+ * Vervangt het ontleden van een URL.
+ *
+ * @param string $u Webadres.
+ * @param int    $c Gevraagd URL-onderdeel.
+ */
 function wp_parse_url( $u, $c = -1 ) {
     return parse_url( $u, $c ); }
+
+/**
+ * Sluit het pad af met een schuine streep.
+ *
+ * @param string $s Pad.
+ */
 function trailingslashit( $s ) {
     return rtrim( $s, '/\\' ) . '/'; }
+
+/**
+ * Geeft een instelling uit de testgegevens.
+ *
+ * @param string $k Op te vragen sleutel.
+ * @param mixed  $d Waarde bij een ontbrekende instelling.
+ */
 function sfp_page_config_get_setting( $k, $d = '' ) {
     return isset( $GLOBALS['instellingen'][ $k ] ) ? $GLOBALS['instellingen'][ $k ] : $d; }
+
+/** Geeft de taal van de testsite. */
 function sfp_page_config_taal() {
     return $GLOBALS['taal']; }
+
+/** Vervangt de registratie van een WordPress-actie. */
 function add_action() {}
+
+/** Vervangt de registratie van een shortcode. */
 function add_shortcode() {}
+
+/** Bootst de controle op een geregistreerde shortcode na. */
 function shortcode_exists() {
     return false; }
+
+/**
+ * Vervangt de opschoning van een tekstveld.
+ *
+ * @param string $s Te verwerken tekst.
+ */
 function sanitize_text_field( $s ) {
     return trim( (string) $s ); }
 
@@ -140,7 +197,7 @@ $t(
 );
 
 // Opschonen.
-$s = sfp_prijzen_schoon(
+$test_s = sfp_prijzen_schoon(
     array(
         'ic_1' => array(
             'nl'  => -5,
@@ -149,9 +206,9 @@ $s = sfp_prijzen_schoon(
         'boek' => array( 'nl' => '1995' ),
     )
 );
-$t( 'negatief wordt 0', 0 === $s['ic_1']['nl'] );
-$t( 'tekst wordt leeg', null === $s['ic_1']['sws'] );
-$t( 'getal als tekst', 1995 === $s['boek']['nl'] );
+$t( 'negatief wordt 0', 0 === $test_s['ic_1']['nl'] );
+$t( 'tekst wordt leeg', null === $test_s['ic_1']['sws'] );
+$t( 'getal als tekst', 1995 === $test_s['boek']['nl'] );
 
 // Tekst.
 $t( 'nl 3.500', '€ 3.500' === sfp_prijs_tekst( 350000 ) );

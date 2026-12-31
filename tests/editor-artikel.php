@@ -10,11 +10,24 @@
  * - de verhaalvorm in de editor volgt dezelfde regel als de site.
  *
  * Draaien: php tests/editor-artikel.php
+ *
+ * @package SFP_Page_Config
  */
+
+if ( 'cli' !== PHP_SAPI ) {
+    exit( 1 );
+}
 
 $basis  = dirname( __DIR__ );
 $fouten = 0;
 $aantal = 0;
+
+/**
+ * Toetst de voorwaarde en meldt bij een fout welke controle faalt.
+ *
+ * @param bool   $ok    Te toetsen voorwaarde.
+ * @param string $tekst Omschrijving van de controle.
+ */
 function controle( $ok, $tekst ) {
     global $fouten, $aantal;
     ++$aantal;
@@ -88,6 +101,7 @@ console.log( JSON.stringify( r ) );
 JS;
 $bestand  = tempnam( sys_get_temp_dir(), 'verhaal' ) . '.js';
 file_put_contents( $bestand, $code . "\n" . $gevallen );
+// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_shell_exec -- Voert de lokale Node-controle met afgeschermde argumenten uit.
 $uitvoer = shell_exec( 'node ' . escapeshellarg( $bestand ) . ' 2>&1' );
 unlink( $bestand );
 $r = json_decode( trim( (string) $uitvoer ), true );

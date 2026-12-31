@@ -10,7 +10,10 @@
  * kleur en maat in een vorm, een link van de eigen site als pagina, het
  * sjabloon van een begrip en de nieuwe teksten.
  * Vervangt geen proef in een echte WordPress met een browser.
+ *
+ * @package SFP_Page_Config
  */
+
 if ( 'cli' !== PHP_SAPI ) {
     exit( 1 );
 }
@@ -29,137 +32,335 @@ define( 'HOUR_IN_SECONDS', 3600 );
 
 /* ---------- Stubs ---------- */
 
-$GLOBALS['options']    = array();
-$GLOBALS['transients'] = array();
-$GLOBALS['locale']     = 'en_GB';
-$GLOBALS['admin']      = false;
-$GLOBALS['caps']       = true;
-$GLOBALS['types']      = array();
-$GLOBALS['paginas']    = array(); // id => array( uri, status, type )
-$GLOBALS['redirect']   = null;
-$GLOBALS['is404']      = false;
-$GLOBALS['aan']        = array(
+$GLOBALS['options']     = array();
+$GLOBALS['transients']  = array();
+$GLOBALS['test_locale'] = 'en_GB';
+$GLOBALS['admin']       = false;
+$GLOBALS['caps']        = true;
+$GLOBALS['types']       = array();
+$GLOBALS['paginas']     = array(); // id => array( uri, status, type ).
+$GLOBALS['redirect']    = null;
+$GLOBALS['is404']       = false;
+$GLOBALS['aan']         = array(
     'reviews'      => true,
     'berichttypes' => true,
     'tools'        => false,
     'artikel'      => true,
 );
 
+/** Stelt een WordPress-fout voor. */
 class WP_Error {
+    /**
+     * Foutcode.
+     *
+     * @var string
+     */
     public $code;
+    /**
+     * Foutmelding.
+     *
+     * @var string
+     */
     public $message;
+    /**
+     * Aanvullende foutgegevens.
+     *
+     * @var mixed
+     */
     public $data;
+
+    /**
+     * Initialiseert het testobject.
+     *
+     * @param string $code    Foutcode.
+     * @param string $message Foutmelding.
+     * @param mixed  $data    Aanvullende gegevens.
+     */
     public function __construct( $code = '', $message = '', $data = null ) {
         $this->code    = $code;
         $this->message = $message;
         $this->data    = $data;
     }
+
+    /** Leest de foutcode van het testobject. */
     public function get_error_code() {
         return $this->code;
     }
+
+    /** Leest de foutmelding van het testobject. */
     public function get_error_message() {
         return $this->message;
     }
+
+    /** Leest de aanvullende gegevens bij de fout. */
     public function get_error_data() {
         return $this->data;
     }
 }
+/** Stelt een WordPress-bericht voor. */
 class WP_Post {
+    /**
+     * Bericht-ID.
+     *
+     * @var int
+     */
     public $ID;
+    /**
+     * Berichttype.
+     *
+     * @var string
+     */
     public $post_type;
+
+    /**
+     * Initialiseert het testobject.
+     *
+     * @param int    $id   ID van het testobject.
+     * @param string $type Gewenst type.
+     */
     public function __construct( $id, $type ) {
         $this->ID        = $id;
         $this->post_type = $type;
     }
 }
+/** Vangt een omleiding in de test op. */
 class StubRedirect extends Exception {}
 
+/**
+ * Controleert of de waarde een WordPress-fout voorstelt.
+ *
+ * @param mixed $x Te verwerken waarde.
+ */
 function is_wp_error( $x ) {
     return $x instanceof WP_Error;
 }
+
+/**
+ * Leest een optie uit de testinstellingen.
+ *
+ * @param string $k Optienaam.
+ * @param mixed  $d Waarde bij een ontbrekende optie.
+ */
 function get_option( $k, $d = false ) {
     return $GLOBALS['options'][ $k ] ?? $d;
 }
+
+/**
+ * Bewaart een optie in de testinstellingen.
+ *
+ * @param string $k        Optienaam.
+ * @param mixed  $v        Nieuwe waarde.
+ * @param mixed  $autoload Of de optie direct wordt geladen.
+ */
 function update_option( $k, $v, $autoload = null ) {
     $GLOBALS['options'][ $k ] = $v;
     return true;
 }
+
+/**
+ * Verwijdert een optie uit de tijdelijke instellingen.
+ *
+ * @param string $k Op te vragen sleutel.
+ */
 function delete_option( $k ) {
     unset( $GLOBALS['options'][ $k ] );
     return true;
 }
+
+/**
+ * Leest een tijdelijke testwaarde.
+ *
+ * @param string $k Op te vragen sleutel.
+ */
 function get_transient( $k ) {
     return $GLOBALS['transients'][ $k ] ?? false;
 }
+
+/**
+ * Bewaart een tijdelijke waarde voor de test.
+ *
+ * @param string $k Naam van de tijdelijke waarde.
+ * @param mixed  $v Te bewaren waarde.
+ * @param int    $t Geldigheidsduur in seconden.
+ */
 function set_transient( $k, $v, $t = 0 ) {
     $GLOBALS['transients'][ $k ] = $v;
     return true;
 }
+
+/**
+ * Verwijdert de tijdelijke testwaarde.
+ *
+ * @param string $k Op te vragen sleutel.
+ */
 function delete_transient( $k ) {
     unset( $GLOBALS['transients'][ $k ] );
     return true;
 }
+
+/** Vervangt de registratie van een WordPress-actie. */
 function add_action() {}
+
+/** Vervangt de registratie van een WordPress-filter. */
 function add_filter() {}
+
+/** Vervangt de registratie van een shortcode. */
 function add_shortcode() {}
+
+/** Controleert of een actie in de testomgeving is gekoppeld. */
 function has_action() {
     return false;
 }
+
+/** Bootst een WordPress-actie na. */
 function do_action() {}
+
+/**
+ * Bootst de verwerking van filterwaarden na.
+ *
+ * @param string $hook  Naam van de hook.
+ * @param mixed  $value Te filteren waarde.
+ */
 function apply_filters( $hook, $value ) {
     return $value;
 }
+
+/** Geeft aan of de proef in de beheeromgeving draait. */
 function is_admin() {
     return $GLOBALS['admin'];
 }
+
+/** Geeft aan of de proef een ontbrekende pagina betreft. */
 function is_404() {
     return $GLOBALS['is404'];
 }
+
+/** Geeft aan of de testgebruiker is aangemeld. */
 function is_user_logged_in() {
     return $GLOBALS['caps'];
 }
+
+/** Bootst de rechtencontrole voor de testgebruiker na. */
 function current_user_can() {
     return $GLOBALS['caps'];
 }
+
+/** Geeft de taalcode van de testomgeving. */
 function get_locale() {
-    return $GLOBALS['locale'];
+    return $GLOBALS['test_locale'];
 }
+
+/** Geeft de taalcode van de testomgeving. */
 function determine_locale() {
-    return $GLOBALS['locale'];
+    return $GLOBALS['test_locale'];
 }
+
+/**
+ * Bouwt een URL voor de testsite.
+ *
+ * @param string $path Pad.
+ */
 function home_url( $path = '' ) {
     return 'https://example.test' . $path;
 }
+
+/**
+ * Vervangt de opschoning van een tekstveld.
+ *
+ * @param string $s Te verwerken tekst.
+ */
 function sanitize_text_field( $s ) {
     return trim( preg_replace( '/[\r\n\t ]+/', ' ', strip_tags( (string) $s ) ) );
 }
+
+/**
+ * Vervangt de opschoning van een tekst met regeleinden.
+ *
+ * @param string $s Te verwerken tekst.
+ */
 function sanitize_textarea_field( $s ) {
     return trim( strip_tags( (string) $s ) );
 }
+
+/**
+ * Vervangt de opschoning van een sleutel.
+ *
+ * @param string $s Te verwerken tekst.
+ */
 function sanitize_key( $s ) {
     return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $s ) );
 }
+
+/**
+ * Vervangt de omzetting van een titel naar een slug.
+ *
+ * @param string $s Te verwerken tekst.
+ */
 function sanitize_title( $s ) {
     return trim( preg_replace( '/[^a-z0-9]+/', '-', strtolower( (string) $s ) ), '-' );
 }
+
+/**
+ * Zet een testwaarde om in een geheel getal zonder teken.
+ *
+ * @param mixed $n Te verwerken getal.
+ */
 function absint( $n ) {
     return abs( (int) $n );
 }
+
+/**
+ * Codeert de testgegevens als JSON.
+ *
+ * @param mixed $v     Te coderen waarde.
+ * @param int   $flags Opties voor de codering.
+ */
 function wp_json_encode( $v, $flags = 0 ) {
     return json_encode( $v, $flags );
 }
+
+/**
+ * Vervangt het ontleden van een URL.
+ *
+ * @param string $url       Webadres.
+ * @param int    $component Gevraagd URL-onderdeel.
+ */
 function wp_parse_url( $url, $component = -1 ) {
     return parse_url( $url, $component );
 }
+
+/**
+ * Vervangt de opschoning van een URL in de test.
+ *
+ * @param string $u Webadres.
+ */
 function esc_url_raw( $u ) {
     return (string) $u;
 }
+
+/**
+ * Controleert of het berichttype in de test bekend is.
+ *
+ * @param mixed $t Berichttype.
+ */
 function post_type_exists( $t ) {
     return isset( $GLOBALS['types'][ $t ] );
 }
+
+/**
+ * Geeft het testobject voor een berichttype.
+ *
+ * @param mixed $t Berichttype.
+ */
 function get_post_type_object( $t ) {
     return $GLOBALS['types'][ $t ] ?? null;
 }
+
+/**
+ * Koppelt een test-URL aan een bericht.
+ *
+ * @param string $url Webadres.
+ */
 function url_to_postid( $url ) {
     foreach ( $GLOBALS['paginas'] as $id => $p ) {
         if ( rtrim( parse_url( $url, PHP_URL_PATH ), '/' ) === '/' . $p['uri'] ) {
@@ -168,28 +369,70 @@ function url_to_postid( $url ) {
     }
     return 0;
 }
+
+/**
+ * Geeft het berichttype uit de testgegevens.
+ *
+ * @param int $id ID van het testobject.
+ */
 function get_post_type( $id ) {
     return $GLOBALS['paginas'][ $id ]['type'] ?? false;
 }
+
+/**
+ * Geeft de status van een testbericht.
+ *
+ * @param int $id ID van het testobject.
+ */
 function get_post_status( $id ) {
     return $GLOBALS['paginas'][ $id ]['status'] ?? false;
 }
+
+/**
+ * Geeft het relatieve pad van een testpagina.
+ *
+ * @param int $id ID van het testobject.
+ */
 function get_page_uri( $id ) {
     return $GLOBALS['paginas'][ $id ]['uri'] ?? '';
 }
+
+/**
+ * Vervangt de doorverwijzing naar een andere URL.
+ *
+ * @param string $url    Webadres.
+ * @param int    $status HTTP-statuscode.
+ * @throws StubRedirect Om het doel zonder echte doorverwijzing te controleren.
+ */
 function wp_safe_redirect( $url, $status = 302 ) {
     $GLOBALS['redirect'] = array( $url, $status );
     throw new StubRedirect();
 }
+
+/**
+ * Stelt de gekozen functie voor deze proef in.
+ *
+ * @param string $id  Naam van de functie.
+ * @param bool   $aan Gewenste status.
+ */
 function zet_aan( $id, $aan ) {
     $alle                      = get_option( 'sfp_settings', array() );
     $alle['onderdelen'][ $id ] = $aan ? '1' : '0';
     update_option( 'sfp_settings', $alle );
 }
+
+/** Geeft aan of de artikelfunctie in de test aanstaat. */
 function sfp_page_config_artikel_aan() {
     return ! empty( $GLOBALS['aan']['artikel'] );
 }
 
+/**
+ * Vergelijkt de werkelijke uitkomst met de verwachte waarde.
+ *
+ * @param mixed  $verwacht Verwachte uitkomst.
+ * @param mixed  $echt     Werkelijke uitkomst.
+ * @param string $tekst    Omschrijving van de controle.
+ */
 function same( $verwacht, $echt, $tekst ) {
     global $fouten, $tel;
     ++$tel;
@@ -213,6 +456,14 @@ require dirname( __DIR__ ) . '/includes/reviews-abilities.php';
 
 // Uit beheer.php en editor.php alleen de functies die hier getest worden:
 // die bestanden zelf hangen aan veel meer van WordPress.
+
+/**
+ * Laadt de vereiste functies voor de testomgeving.
+ *
+ * @param string $bestand Bestandspad.
+ * @param array  $namen   Namen van de functies.
+ * @throws Exception Als een gevraagde functie in de lokale bron ontbreekt.
+ */
 function stub_functies( $bestand, array $namen ) {
     $code = file_get_contents( dirname( __DIR__ ) . '/includes/' . $bestand );
     foreach ( $namen as $naam ) {
@@ -242,6 +493,8 @@ stub_functies( 'beheer.php', array( 'sfp_page_config_beheer_eigen_pagina' ) );
 stub_functies( 'editor.php', array( 'sfp_page_config_vorm_alineastijlen', 'sfp_page_config_editor_is_vorm', 'sfp_page_config_editor_zonder_kleur', 'sfp_page_config_editor_vorm_instellingen' ) );
 stub_functies( 'zelftest.php', array( 'sfp_zelftest_pad_schoon', 'sfp_zelftest_pdf_pad_vanzelf' ) );
 stub_functies( 'begrip.php', array( 'sfp_page_config_begrip_sjabloon_blokken' ) );
+
+/** Geeft de berichttypen voor de artikelproef. */
 function sfp_page_config_artikel_posttypes() {
     return array( 'post', 'begrippen', 'tool' );
 }
@@ -332,9 +585,23 @@ same( 3, count( SFP_Reviews_Manual::get_all() ), 'toevoegen: drie reviews' );
 
 /* Abilities */
 $GLOBALS['registratie'] = array();
+
+/**
+ * Vervangt de registratie van een WordPress-functie.
+ *
+ * @param string $naam Naam voor de aanroep.
+ * @param mixed  $args Argumenten voor de aanroep.
+ */
 function wp_register_ability( $naam, $args ) {
     $GLOBALS['registratie'][ $naam ] = $args;
 }
+
+/**
+ * Vervangt de registratie van een functiecategorie.
+ *
+ * @param string $naam Naam voor de aanroep.
+ * @param mixed  $args Argumenten voor de aanroep.
+ */
 function wp_register_ability_category( $naam, $args ) {
     $GLOBALS['groepen'][ $naam ] = $args;
 }
@@ -489,8 +756,9 @@ same( false, sfp_page_config_instelling_naar_norm( 'berichttypes.begrippen' ), '
 
 // Doorsturen van het oude adres.
 $GLOBALS['types']['begrippen']->rewrite = array( 'slug' => 'glossary' );
-$GLOBALS['wp']                          = (object) array( 'request' => 'begrippen/spreekangst' );
-$GLOBALS['is404']                       = true;
+// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Bootst de huidige route van de testsite na.
+$GLOBALS['wp']    = (object) array( 'request' => 'begrippen/spreekangst' );
+$GLOBALS['is404'] = true;
 try {
     sfp_page_config_berichttypes_doorsturen();
 } catch ( StubRedirect $x ) {
@@ -498,9 +766,11 @@ try {
 }
 same( array( 'https://example.test/glossary/spreekangst/', 301 ), $GLOBALS['redirect'], 'oud adres stuurt door met de rest van het pad' );
 $GLOBALS['redirect'] = null;
-$GLOBALS['wp']       = (object) array( 'request' => 'begrippenlijst' );
+// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Bootst de huidige route van de testsite na.
+$GLOBALS['wp'] = (object) array( 'request' => 'begrippenlijst' );
 sfp_page_config_berichttypes_doorsturen();
 same( null, $GLOBALS['redirect'], 'een ander adres dat zo begint stuurt niet door' );
+// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Bootst de huidige route van de testsite na.
 $GLOBALS['wp'] = (object) array( 'request' => 'begrippen' );
 try {
     sfp_page_config_berichttypes_doorsturen();
@@ -576,15 +846,15 @@ same(
 /* ---------- Teksten ---------- */
 
 $en = function ( $sleutel ) {
-    $GLOBALS['locale'] = 'en_GB';
+    $GLOBALS['test_locale'] = 'en_GB';
     return sfp_page_config_artikel_tekst( $sleutel );
 };
 same( 'Self-assessment', $en( 'zelftest' ), 'label oproep Engels' );
 same( 'Take the self-assessment', $en( 'doe_zelftest' ), 'knop oproep Engels' );
 same( 'Test', $en( 'tool_test' ), 'test-tool Engels' );
-$GLOBALS['locale'] = 'nl_NL';
+$GLOBALS['test_locale'] = 'nl_NL';
 same( 'Test', sfp_page_config_artikel_tekst( 'tool_test' ), 'test-tool Nederlands' );
-$GLOBALS['locale'] = 'pt_BR';
+$GLOBALS['test_locale'] = 'pt_BR';
 same( 'Teste', sfp_page_config_artikel_tekst( 'tool_test' ), 'test-tool Portugees' );
 
 echo ( $fouten ? "MISLUKT: $fouten van $tel\n" : "OK: $tel checks\n" );

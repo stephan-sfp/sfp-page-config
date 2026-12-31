@@ -5,13 +5,16 @@
  * tweede deel, met een melding.
  *
  * Draaien: php tests/toolmeting.php
+ *
+ * @package SFP_Page_Config
  */
+
 if ( 'cli' !== PHP_SAPI ) {
     exit( 1 );
 }
-$map    = dirname( __DIR__ ) . '/assets/tool/';
-$fouten = 0;
-$checks = 0;
+$test_map = dirname( __DIR__ ) . '/assets/tool/';
+$fouten   = 0;
+$checks   = 0;
 
 $aanroepen = array(
     'generator.js'      => array( 'tool.stap( i + 1, stappen.length )', 'tool.afgerond()', "tool.meet( 'kopieren' )", "tool.meet( 'opnieuw' )", 'data-sfp-meet' ),
@@ -21,7 +24,7 @@ $aanroepen = array(
     'motor.js'          => array( "zelf.meet( 'download_pdf' )", "zelf.meet( 'download_word' )", 'this.luister()' ),
 );
 foreach ( $aanroepen as $bestand => $nodig ) {
-    $code = (string) file_get_contents( $map . $bestand );
+    $code = (string) file_get_contents( $test_map . $bestand );
     foreach ( $nodig as $stuk ) {
         ++$checks;
         if ( false === strpos( $code, $stuk ) ) {
@@ -38,7 +41,7 @@ foreach ( $aanroepen as $bestand => $nodig ) {
 }
 
 ++$checks;
-$leesmij = (string) file_get_contents( $map . 'LEESMIJ.md' );
+$leesmij = (string) file_get_contents( $test_map . 'LEESMIJ.md' );
 foreach ( array( 'start', 'stap', 'afgerond', 'kopieren', 'download_pdf', 'download_word', 'slides_prompt', 'opnieuw' ) as $actie ) {
     if ( false === strpos( $leesmij, '`' . $actie . '`' ) ) {
         ++$fouten;
@@ -46,11 +49,13 @@ foreach ( array( 'start', 'stap', 'afgerond', 'kopieren', 'download_pdf', 'downl
     }
 }
 
+// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_shell_exec -- Zoekt Node voor de lokale vergelijking.
 if ( '' !== trim( (string) shell_exec( 'command -v node 2>/dev/null' ) ) ) {
-    $uit = (string) shell_exec( 'node ' . escapeshellarg( __DIR__ . '/toolmeting.js' ) . ' ' . escapeshellarg( $map ) . ' 2>&1' );
+    // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_shell_exec -- Voert de lokale Node-controle met afgeschermde argumenten uit.
+    $uit = (string) shell_exec( 'node ' . escapeshellarg( __DIR__ . '/toolmeting.js' ) . ' ' . escapeshellarg( $test_map ) . ' 2>&1' );
     echo $uit;
     ++$checks;
-    if ( 0 !== strpos( trim( substr( $uit, strrpos( rtrim( $uit ), "\n" ) ?: 0 ) ), 'OK' ) ) {
+    if ( 0 !== strpos( trim( substr( $uit, (int) strrpos( rtrim( $uit ), "\n" ) ) ), 'OK' ) ) {
         ++$fouten;
     }
 } else {

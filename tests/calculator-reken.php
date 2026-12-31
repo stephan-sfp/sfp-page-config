@@ -6,7 +6,10 @@
  * JavaScript (assets/calculator/motor.js) op 40 scenario's, en controleert
  * een reeks uitkomsten tegen de besluiten (claude/incompanycalculator-besluitenlog.md).
  * Vraagt node.
+ *
+ * @package SFP_Page_Config
  */
+
 if ( 'cli' !== PHP_SAPI ) {
     exit( 1 );
 }
@@ -21,6 +24,7 @@ $dir = dirname( __DIR__ );
 require $dir . '/includes/calculator-norm.php';
 require $dir . '/includes/calculator-reken.php';
 
+/** Geeft de merkcode van de testsite. */
 function sfp_calculator_site_afk() {
     return 'DPS';
 }
@@ -175,10 +179,11 @@ file_put_contents(
         )
     )
 );
-$js  = 'const m=require(' . json_encode( $dir . '/assets/calculator/motor.js' ) . ');'
+$js = 'const m=require(' . json_encode( $dir . '/assets/calculator/motor.js' ) . ');'
     . 'const d=JSON.parse(require("fs").readFileSync(' . json_encode( $tmp ) . ',"utf8"));'
     . 'const u={};for(const [k,s] of Object.entries(d.scenarios)){u[k]=m.reken(s,d.norm);}'
     . 'process.stdout.write(JSON.stringify(u));';
+// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_shell_exec -- Voert de lokale Node-controle met afgeschermde argumenten uit.
 $uit = shell_exec( 'node -e ' . escapeshellarg( $js ) );
 unlink( $tmp );
 $js_uit = json_decode( (string) $uit, true );
@@ -187,7 +192,11 @@ if ( ! is_array( $js_uit ) ) {
     exit( 1 );
 }
 
-/** Maak beide kanten vergelijkbaar (sleutels gesorteerd, getallen als getal). */
+/**
+ * Maak beide kanten vergelijkbaar (sleutels gesorteerd, getallen als getal).
+ *
+ * @param mixed $w Te verwerken waarde.
+ */
 function sfp_t_norm( $w ) {
     if ( is_array( $w ) ) {
         $lijst = array_keys( $w ) === range( 0, count( $w ) - 1 );
@@ -207,8 +216,8 @@ function sfp_t_norm( $w ) {
 }
 
 $php_uit = array();
-foreach ( $scenarios as $naam => $s ) {
-    $php_uit[ $naam ] = sfp_calculator_reken( $s, $norm );
+foreach ( $scenarios as $naam => $test_s ) {
+    $php_uit[ $naam ] = sfp_calculator_reken( $test_s, $norm );
     $p                = json_encode( sfp_t_norm( json_decode( json_encode( $php_uit[ $naam ] ), true ) ) );
     $j                = json_encode( sfp_t_norm( $js_uit[ $naam ] ) );
     if ( $p !== $j ) {

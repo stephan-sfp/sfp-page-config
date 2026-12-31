@@ -1,9 +1,23 @@
 <?php
 /**
  * Auteurskop: foto 144 px in een meegroeiende kolom (3.56.1, 3.56.2).
+ *
+ * @package SFP_Page_Config
  */
+
+if ( 'cli' !== PHP_SAPI ) {
+    exit( 1 );
+}
+
 $fout = 0;
 $ok   = 0;
+
+/**
+ * Toetst de voorwaarde en meldt bij een fout welke controle faalt.
+ *
+ * @param bool   $cond Te toetsen voorwaarde.
+ * @param string $msg  Omschrijving van de controle.
+ */
 function check( $cond, $msg ) {
     global $fout, $ok;
     if ( $cond ) {

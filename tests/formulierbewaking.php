@@ -13,7 +13,10 @@
  * - niets dubbel zolang de snippets draaien.
  *
  * Draaien: php tests/formulierbewaking.php
+ *
+ * @package SFP_Page_Config
  */
+
 if ( 'cli' !== PHP_SAPI ) {
     exit( 1 );
 }
@@ -35,13 +38,30 @@ $GLOBALS['mails']      = array();
 $GLOBALS['ingelogd']   = true;
 $GLOBALS['caps']       = array( 'update_plugins' => true );
 $GLOBALS['onderdeel']  = true;
-$GLOBALS['wp_filter']  = array();
+// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Bootst het WordPress-register met hooks na.
+$GLOBALS['wp_filter'] = array();
 
+/** Bootst de opslag van WordPress-callbacks na. */
 class WP_Hook_Stub {
+    /**
+     * Geregistreerde callbacks per prioriteit.
+     *
+     * @var array
+     */
     public $callbacks = array();
 }
+
+/**
+ * Vervangt de registratie van een WordPress-actie.
+ *
+ * @param string   $hook Naam van de hook.
+ * @param callable $cb   Geregistreerde callback.
+ * @param int      $prio Prioriteit van de callback.
+ * @param int      $args Aantal doorgegeven argumenten.
+ */
 function add_action( $hook, $cb, $prio = 10, $args = 1 ) {
     if ( ! isset( $GLOBALS['wp_filter'][ $hook ] ) ) {
+        // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Bootst het WordPress-register met hooks na.
         $GLOBALS['wp_filter'][ $hook ] = new WP_Hook_Stub();
     }
     $GLOBALS['wp_filter'][ $hook ]->callbacks[ $prio ][] = array(
@@ -49,6 +69,14 @@ function add_action( $hook, $cb, $prio = 10, $args = 1 ) {
         'accepted_args' => $args,
     );
 }
+
+/**
+ * Vervangt het loskoppelen van een actie.
+ *
+ * @param string   $hook Naam van de hook.
+ * @param callable $cb   Callback voor de hook.
+ * @param int      $prio Prioriteit van de callback.
+ */
 function remove_action( $hook, $cb, $prio = 10 ) {
     if ( empty( $GLOBALS['wp_filter'][ $hook ]->callbacks[ $prio ] ) ) {
         return false;
@@ -61,86 +89,229 @@ function remove_action( $hook, $cb, $prio = 10 ) {
     }
     return false;
 }
+
+/**
+ * Bootst de verwerking van filterwaarden na.
+ *
+ * @param string $hook   Naam van de hook.
+ * @param mixed  $waarde Te filteren waarde.
+ */
 function apply_filters( $hook, $waarde ) {
     return $waarde;
 }
+
+/**
+ * Geeft aan of het onderdeel in de test actief is.
+ *
+ * @param string $id Naam van het onderdeel.
+ */
 function sfp_page_config_onderdeel_aan( $id ) {
     return 'formulierbewaking' === $id ? $GLOBALS['onderdeel'] : true;
 }
+
+/**
+ * Vervangt de registratie van een REST-route.
+ *
+ * @param string $ns    Naamruimte.
+ * @param string $route REST-route.
+ * @param array  $args  Instellingen van de route.
+ */
 function register_rest_route( $ns, $route, $args ) {
     $GLOBALS['routes'][ $ns . $route ][] = $args;
 }
+
+/** Geeft aan of de testgebruiker is aangemeld. */
 function is_user_logged_in() {
     return $GLOBALS['ingelogd'];
 }
+
+/**
+ * Bootst de rechtencontrole voor de testgebruiker na.
+ *
+ * @param string $cap Vereist recht.
+ */
 function current_user_can( $cap ) {
     return ! empty( $GLOBALS['caps'][ $cap ] );
 }
+
+/**
+ * Leest een optie uit de testinstellingen.
+ *
+ * @param string $k Optienaam.
+ * @param mixed  $d Waarde bij een ontbrekende optie.
+ */
 function get_option( $k, $d = false ) {
     return array_key_exists( $k, $GLOBALS['options'] ) ? $GLOBALS['options'][ $k ] : $d;
 }
+
+/**
+ * Bewaart een optie in de testinstellingen.
+ *
+ * @param string $k        Optienaam.
+ * @param mixed  $v        Nieuwe waarde.
+ * @param mixed  $autoload Of de optie direct wordt geladen.
+ */
 function update_option( $k, $v, $autoload = null ) {
     $GLOBALS['options'][ $k ] = $v;
     return true;
 }
+
+/**
+ * Leest een tijdelijke testwaarde.
+ *
+ * @param string $k Op te vragen sleutel.
+ */
 function get_transient( $k ) {
     return $GLOBALS['transients'][ $k ] ?? false;
 }
+
+/**
+ * Bewaart een tijdelijke waarde voor de test.
+ *
+ * @param string $k   Naam van de tijdelijke waarde.
+ * @param mixed  $v   Te bewaren waarde.
+ * @param int    $ttl Geldigheidsduur in seconden.
+ */
 function set_transient( $k, $v, $ttl = 0 ) {
     $GLOBALS['transients'][ $k ] = $v;
     return true;
 }
+
+/**
+ * Geeft een sitegegeven uit de testomgeving.
+ *
+ * @param string $k Op te vragen sleutel.
+ */
 function get_bloginfo( $k ) {
     return 'De Presenteerschool';
 }
+
+/** Bouwt een URL voor de testsite. */
 function home_url() {
     return 'https://www.depresenteerschool.nl';
 }
+
+/**
+ * Bouwt een beheeradres voor de testsite.
+ *
+ * @param string $p Pad.
+ */
 function admin_url( $p ) {
     return 'https://depresenteerschool.nl/wp-admin/' . $p;
 }
+
+/**
+ * Vervangt het ontleden van een URL.
+ *
+ * @param string $url  Webadres.
+ * @param int    $part Gevraagd URL-onderdeel.
+ */
 function wp_parse_url( $url, $part ) {
     return parse_url( $url, $part );
 }
+
+/**
+ * Vervangt de opschoning van een sleutel.
+ *
+ * @param string $k Op te vragen sleutel.
+ */
 function sanitize_key( $k ) {
     return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $k ) );
 }
+
+/**
+ * Zet een testwaarde om in een geheel getal zonder teken.
+ *
+ * @param mixed $v Te verwerken getal.
+ */
 function absint( $v ) {
     return abs( (int) $v );
 }
+
+/**
+ * Codeert de testgegevens als JSON.
+ *
+ * @param mixed $v Te coderen waarde.
+ */
 function wp_json_encode( $v ) {
     return json_encode( $v );
 }
+
+/**
+ * Formatteert een datum in de testomgeving.
+ *
+ * @param string $f Gewenste datumnotatie.
+ */
 function wp_date( $f ) {
     return gmdate( $f );
 }
+
+/**
+ * Decodeert speciale tekens voor de test.
+ *
+ * @param string $s Te verwerken tekst.
+ */
 function wp_specialchars_decode( $s ) {
     return $s;
 }
+
+/**
+ * Bootst de omzetting naar een REST-antwoord na.
+ *
+ * @param mixed $x Te verwerken waarde.
+ */
 function rest_ensure_response( $x ) {
     return $x;
 }
+
+/**
+ * Bootst het versturen van een bericht na.
+ *
+ * @param mixed  $aan       Geadresseerde.
+ * @param string $onderwerp Onderwerp van het bericht.
+ * @param string $tekst     Te verwerken tekst.
+ * @param mixed  $koppen    Kopregels van het bericht.
+ */
 function wp_mail( $aan, $onderwerp, $tekst, $koppen ) {
     $GLOBALS['mails'][] = compact( 'aan', 'onderwerp', 'tekst', 'koppen' );
     return true;
 }
+/** Vervangt het REST-verzoek in de test. */
 class Verzoek_Stub {
+    /**
+     * Parameters van het testverzoek.
+     *
+     * @var array
+     */
     private $p;
+
+    /**
+     * Initialiseert het testobject.
+     *
+     * @param array $p Parameters van het verzoek.
+     */
     public function __construct( $p ) {
         $this->p = $p;
     }
+
+    /**
+     * Geeft een parameter uit het testverzoek.
+     *
+     * @param string $k Op te vragen sleutel.
+     */
     public function get_param( $k ) {
         return $this->p[ $k ] ?? null;
     }
 }
 
 /*
-SureForms en SureContact, zo klein mogelijk. */
-// phpcs:disable
+SureForms en SureContact, zo klein mogelijk.
+ */
+// phpcs:disable Squiz.PHP.Eval.Discouraged -- Vaste vervangers van de drie externe klassen in hun eigen naamruimten.
 eval( 'namespace SRFM\Inc; class Client_Logger { public static $pad = ""; public static function is_enabled() { return true; } public static function get_failures() { return array( "submission" => array( "count" => 2 ) ); } public static function get_log_path( $x ) { return self::$pad; } public function reset_fault_streak() {} }' );
 eval( 'namespace SRFM\Inc\Database\Tables; class Entries { public static $weg = array(); public static function delete( $id ) { self::$weg[] = $id; return true; } }' );
 eval( 'namespace SureContact\Integrations; class SureForms_Integration { public function handle_form_submission() {} }' );
-// phpcs:enable
+// phpcs:enable Squiz.PHP.Eval.Discouraged
 
 require __DIR__ . '/../includes/formulierbewaking.php';
 
@@ -148,6 +319,13 @@ require __DIR__ . '/../includes/formulierbewaking.php';
 
 $fouten = 0;
 $checks = 0;
+
+/**
+ * Toetst de voorwaarde en meldt bij een fout welke controle faalt.
+ *
+ * @param bool   $voorwaarde Te toetsen voorwaarde.
+ * @param string $wat        Omschrijving van de controle.
+ */
 function controleer( $voorwaarde, $wat ) {
     global $fouten, $checks;
     ++$checks;
@@ -239,6 +417,7 @@ unlink( $pad );
 
 /* ---------- Testinzending ---------- */
 
+// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Bootst het WordPress-register met hooks na.
 $GLOBALS['wp_filter'] = array();
 $crm                  = new \SureContact\Integrations\SureForms_Integration();
 $teller               = new \SRFM\Inc\Client_Logger();
@@ -288,17 +467,24 @@ sfp_page_config_formulierbewaking_fout_melden(
     )
 );
 controleer( 1 === count( $GLOBALS['mails'] ), 'stijgende teller: een mail' );
-$m = $GLOBALS['mails'][0];
-controleer( 'info@depresenteerschool.nl' === $m['aan'], 'naar info@ van het domein zonder www' );
-controleer( '[Formulierfout De Presenteerschool] bezoeker liep vast op een formulier' === $m['onderwerp'], 'onderwerp letterlijk gelijk' );
-controleer( false !== strpos( $m['tekst'], 'Formulier: Contact (ID 12)' ) && false !== strpos( $m['tekst'], 'Totaal geteld in deze categorie: 3' ), 'tekst met formulier en telling' );
+$test_m = $GLOBALS['mails'][0];
+controleer( 'info@depresenteerschool.nl' === $test_m['aan'], 'naar info@ van het domein zonder www' );
+controleer( '[Formulierfout De Presenteerschool] bezoeker liep vast op een formulier' === $test_m['onderwerp'], 'onderwerp letterlijk gelijk' );
+controleer( false !== strpos( $test_m['tekst'], 'Formulier: Contact (ID 12)' ) && false !== strpos( $test_m['tekst'], 'Totaal geteld in deze categorie: 3' ), 'tekst met formulier en telling' );
 sfp_page_config_formulierbewaking_fout_melden( array(), array( 'notification' => array( 'count' => 1 ) ) );
 controleer( 1 === count( $GLOBALS['mails'] ), 'binnen het uur geen tweede mail' );
 
 /* ---------- Snippets draaien nog: niets dubbel ---------- */
 
-// Pas hier bestaand (eval): een gewone functie zou PHP vooraf al kennen.
-eval( 'function sfp_logs_v1_routes() {} function sfp_bewaking_monitor_afschermen() {}' ); // phpcs:ignore
+// Maak de functies pas beschikbaar na de proef zonder de oude snippets.
+if ( ! function_exists( 'sfp_logs_v1_routes' ) ) {
+    /** Bootst het oude logscript na. */
+    function sfp_logs_v1_routes() {}
+}
+if ( ! function_exists( 'sfp_bewaking_monitor_afschermen' ) ) {
+    /** Bootst de al aanwezige afscherming na. */
+    function sfp_bewaking_monitor_afschermen() {}
+}
 $GLOBALS['routes'] = array();
 sfp_page_config_formulierbewaking_routes();
 controleer( empty( $GLOBALS['routes'] ), 'snippet actief: plugin registreert de route niet' );

@@ -2,14 +2,17 @@
 /**
  * Tests voor de toolmotor, soort generator.
  *
- *   php tests/generator.php                 de ingebouwde controles en alle
+ *   Gebruik: php tests/generator.php                 de ingebouwde controles en alle
  *                                           generatoren in tests/tool-voorbeelden
  *   php tests/generator.php <map-met-json>  ook de beschrijvingen in die map
  *
  * Legt sfp_page_config_generator_bouw() (PHP) naast bouw() in
  * assets/tool/generator.js met dezelfde antwoorden: beide moeten dezelfde
  * blokken geven. Node is nodig voor die vergelijking.
+ *
+ * @package SFP_Page_Config
  */
+
 if ( 'cli' !== PHP_SAPI ) {
     exit( 1 );
 }
@@ -22,29 +25,70 @@ set_error_handler(
 define( 'ABSPATH', __DIR__ . '/' );
 define( 'SFP_PAGE_CONFIG_DIR', dirname( __DIR__ ) . '/' );
 
+/**
+ * Bootst de controle op een geregistreerde shortcode na.
+ *
+ * @param string $s Naam van de shortcode.
+ */
 function shortcode_exists( $s ) {
     return 'sureforms' === $s;
 }
+
+/**
+ * Vervangt de escaping van tekst in HTML in de test.
+ *
+ * @param string $s Te verwerken tekst.
+ */
 function esc_html( $s ) {
     return htmlspecialchars( (string) $s, ENT_QUOTES, 'UTF-8' );
 }
+
+/**
+ * Vervangt de escaping van een URL in de test.
+ *
+ * @param string $s Webadres.
+ */
 function esc_url( $s ) {
     return $s;
 }
+
+/** Geeft een sitegegeven uit de testomgeving. */
 function get_bloginfo() {
     return 'nl-NL';
 }
+
+/**
+ * Bootst de verwerking van filterwaarden na.
+ *
+ * @param string $h Naam van de hook.
+ * @param mixed  $v Te filteren waarde.
+ */
 function apply_filters( $h, $v ) {
     return $v;
 }
+
+/** Vervangt de registratie van een WordPress-filter. */
 function add_filter() {}
+
+/** Vervangt de registratie van een WordPress-actie. */
 function add_action() {}
+
+/** Geeft de taalcode van de testomgeving. */
 function get_locale() {
     return 'nl_NL';
 }
+
+/**
+ * Codeert de testgegevens als JSON.
+ *
+ * @param mixed $a Te coderen waarde.
+ * @param int   $f Opties voor de codering.
+ */
 function wp_json_encode( $a, $f = 0 ) {
     return json_encode( $a, $f );
 }
+
+/** Geeft de taal van de testsite. */
 function sfp_page_config_taal() {
     return 'nl';
 }
@@ -52,6 +96,7 @@ require_once SFP_PAGE_CONFIG_DIR . 'includes/artikel-teksten.php';
 require_once SFP_PAGE_CONFIG_DIR . 'includes/tool-beschrijving.php';
 require_once SFP_PAGE_CONFIG_DIR . 'includes/generator.php';
 
+/** Levert de soorten hulpmiddelen voor de test. */
 function sfp_page_config_tool_soorten() {
     return array(
         'test'         => 'tool_test',
@@ -64,6 +109,13 @@ function sfp_page_config_tool_soorten() {
 
 $fouten = 0;
 $aantal = 0;
+
+/**
+ * Toetst de voorwaarde en meldt bij een fout welke controle faalt.
+ *
+ * @param bool   $cond Te toetsen voorwaarde.
+ * @param string $naam Omschrijving van de controle.
+ */
 function ok( $cond, $naam ) {
     global $fouten, $aantal;
     ++$aantal;
@@ -255,7 +307,7 @@ ok( 'Aa • Bee' === sfp_page_config_generator_vul( '{vink|label|samen: • }', 
 ok( 'sara' === sfp_page_config_generator_vul( '{naam}', $b, array( 'naam' => '  sara  ' ) ), 'kort veld zonder spaties eromheen' );
 ok( 'Zin een.' === sfp_page_config_generator_filter( $b, array(), 'Zin een. Zin twee.', 'x', 'eerstezin', null ), 'eerste zin' );
 ok( 'Klaar.' === sfp_page_config_generator_filter( $b, array(), 'Klaar', 'x', 'zin', null ) && 'Klaar?' === sfp_page_config_generator_filter( $b, array(), 'Klaar?', 'x', 'zin', null ), 'zin met punt' );
-$m = sfp_page_config_generator_mail_antwoorden(
+$test_m = sfp_page_config_generator_mail_antwoorden(
     $b,
     array(
         'rol'    => 'x',
@@ -264,7 +316,7 @@ $m = sfp_page_config_generator_mail_antwoorden(
         'vreemd' => 'x',
     )
 );
-ok( ! isset( $m['tekst'] ) && ! isset( $m['vreemd'] ) && 80 === mb_strlen( $m['naam'] ), 'mail: geen tekstvak, onbekend veld weg, kort veld afgekapt' );
+ok( ! isset( $test_m['tekst'] ) && ! isset( $test_m['vreemd'] ) && 80 === mb_strlen( $test_m['naam'] ), 'mail: geen tekstvak, onbekend veld weg, kort veld afgekapt' );
 
 $fout = sfp_page_config_generator_controleer(
     sfp_page_config_tool_normaliseer(
@@ -336,10 +388,18 @@ ok( '€ 12.346' === sfp_page_config_reken_formaat( 'euro', '', '12345.5' ) && '
 
 /* ---------- 2. PHP tegen JS ---------- */
 
+/**
+ * Vergelijkt de resultaten van PHP met die van JavaScript.
+ *
+ * @param string $naam Naam van de proef.
+ * @param array  $b    Gegevens van het hulpmiddel.
+ * @param array  $sets Reeksen testantwoorden.
+ */
 function vergelijk_js( $naam, array $b, array $sets ) {
     static $harness = null;
     if ( null === $harness ) {
         $harness = '';
+        // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_shell_exec -- Zoekt Node voor de lokale vergelijking.
         if ( '' !== trim( (string) shell_exec( 'command -v node 2>/dev/null' ) ) ) {
             $harness = sys_get_temp_dir() . '/sfp-gen-harness-' . getmypid() . '.js';
             file_put_contents(
@@ -381,6 +441,7 @@ JS
     );
     file_put_contents( $bpad, json_encode( $browser ) );
     file_put_contents( $spad, json_encode( $sets ) );
+    // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_shell_exec -- Voert de lokale Node-controle met afgeschermde argumenten uit.
     $uit = shell_exec( 'node ' . escapeshellarg( $harness ) . ' ' . escapeshellarg( SFP_PAGE_CONFIG_DIR . 'assets/tool/' ) . ' ' . escapeshellarg( $bpad ) . ' ' . escapeshellarg( $spad ) . ' ' . escapeshellarg( $tpad ) . ' 2>&1' );
     $jsr = json_decode( (string) $uit, true );
     ok( is_array( $jsr ) && count( $jsr ) === count( $sets ), $naam . ': JS leverde uitkomsten (' . substr( (string) $uit, 0, 300 ) . ')' );
@@ -411,6 +472,9 @@ JS
 /**
  * Antwoordsets: volledig, deels leeg en met vreemde waarden zoals een
  * deellink ze kan bevatten.
+ *
+ * @param array $b      Gegevens van het hulpmiddel.
+ * @param int   $aantal Aantal testgevallen.
  */
 function maak_sets( array $b, $aantal ) {
     $sets = array();
@@ -572,8 +636,8 @@ $mappen = array( SFP_PAGE_CONFIG_DIR . 'tests/tool-voorbeelden' );
 if ( isset( $argv[1] ) ) {
     $mappen[] = $argv[1];
 }
-foreach ( $mappen as $map ) {
-    foreach ( glob( rtrim( $map, '/' ) . '/{,*/}*.json', GLOB_BRACE ) as $bestand ) {
+foreach ( $mappen as $test_map ) {
+    foreach ( glob( rtrim( $test_map, '/' ) . '/{,*/}*.json', GLOB_BRACE ) as $bestand ) {
         $data = json_decode( file_get_contents( $bestand ), true );
         if ( ! is_array( $data ) || ! in_array( $data['soort'] ?? '', sfp_page_config_generator_soorten(), true ) ) {
             continue;

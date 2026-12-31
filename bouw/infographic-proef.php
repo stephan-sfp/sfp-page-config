@@ -17,7 +17,10 @@
  *
  * Dit is geen test in WordPress: adressen, het berichttype, de editor en de
  * caches zijn hiermee niet getest.
+ *
+ * @package SFP_Page_Config
  */
+
 if ( 'cli' !== PHP_SAPI ) {
     exit;
 }
@@ -25,7 +28,7 @@ if ( $argc < 6 ) {
     fwrite( STDERR, "Gebruik: php bouw/infographic-proef.php <omhulsel.html> <uitmap> <locale> <merknaam> <home-url> [dga]\n" );
     exit( 1 );
 }
-list( , $omhulsel, $uit, $locale, $merk, $home ) = $argv;
+list( , $omhulsel, $uit, $test_locale, $merk, $home ) = $argv;
 $dga = isset( $argv[6] ) && 'dga' === $argv[6];
 
 require dirname( __DIR__ ) . '/tests/hulp/infographic-stubs.php';
@@ -35,7 +38,7 @@ require $root . '/includes/infographic.php';
 require $root . '/includes/infographic-weergave.php';
 require $root . '/includes/infographic-download.php';
 
-$GLOBALS['ig_test']['locale'] = $locale;
+$GLOBALS['ig_test']['locale'] = $test_locale;
 $GLOBALS['ig_test']['naam']   = $merk;
 $GLOBALS['ig_test']['home']   = rtrim( $home, '/' );
 $taal                         = sfp_page_config_infographic_sitetaal();
@@ -46,9 +49,18 @@ if ( '' !== $tweede ) {
 }
 
 /* Een neutraal proefbeeld: een omlijnd vlak met het woord Proefbeeld. Geen merkbeeld. */
+
+/**
+ * Maakt een proefafbeelding met de aangegeven afmetingen.
+ *
+ * @param int    $b     Breedte in pixels.
+ * @param int    $h     Hoogte in pixels.
+ * @param string $label Label voor de proef.
+ */
 function proef_beeld( $b, $h, $label ) {
     $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' . $b . ' ' . $h . '"><rect x="4" y="4" width="' . ( $b - 8 ) . '" height="' . ( $h - 8 ) . '" rx="24" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="6" stroke-dasharray="28 22"/>'
         . '<text x="50%" y="' . min( $h / 2, 520 ) . '" text-anchor="middle" font-family="sans-serif" font-size="' . round( $b / 14 ) . '" fill="#000" fill-opacity=".45">' . $label . '</text></svg>';
+    // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- Sluit de lokale SVG als data-URL in de proefpagina in.
     return 'data:image/svg+xml;base64,' . base64_encode( $svg );
 }
 
@@ -200,7 +212,7 @@ foreach ( $items as $i => $item ) {
         // De proefpagina toont vrijgegeven downloads; de testmodus heeft eigen controles in tests/infographic.php.
         $meta['_sfp_ig_dl_vrij'] = '1';
     }
-    $post       = ig_test_post(
+    $test_post  = ig_test_post(
         array(
             'ID'           => 10 + $i,
             'post_name'    => 0 === $i ? $slug1 : 'proef-' . ( $i + 1 ),
@@ -210,7 +222,7 @@ foreach ( $items as $i => $item ) {
         ),
         $meta
     );
-    $gegevens[] = sfp_page_config_infographic_gegevens( $post );
+    $gegevens[] = sfp_page_config_infographic_gegevens( $test_post );
 }
 $kaal = sfp_page_config_infographic_gegevens(
     ig_test_post(
@@ -241,6 +253,16 @@ $kaart_css = sfp_page_config_css_lees( 'blokken/infographic-kaart.css' );
 $css       = '<style id="sfp-infographic">' . $variabelen . $kaart_css . sfp_page_config_css_lees( 'infographic.css' ) . '</style>';
 $js        = '<script id="sfp-infographic-js">' . file_get_contents( $root . '/assets/infographic.js' ) . '</script>';
 
+/**
+ * Bouwt een lokale voorbeeldpagina met de opgegeven inhoud.
+ *
+ * @param string $shell      Basissjabloon van de proef.
+ * @param string $primary    Primaire inhoud van de proef.
+ * @param string $inhoud     Te verwerken inhoud.
+ * @param string $css        Stijlregels voor de proef.
+ * @param string $js         Script voor de proef.
+ * @param string $bodyklasse Klassen op het body-element.
+ */
 function proef_pagina( $shell, $primary, $inhoud, $css, $js, $bodyklasse ) {
     $html = str_replace( $primary, '<div id="primary" class="content-area primary sfp-ig-primary"><main id="main" class="site-main">' . $inhoud . '</main></div>', $shell );
     $html = str_replace( '</head>', $css . '</head>', $html );

@@ -3,7 +3,14 @@
  * 3.71.0: accentrand op de netwerkkaarten, formulierregel ruimer en niet op contact.
  *
  * Gebruik: php tests/netwerkrand-formulierregel.php
+ *
+ * @package SFP_Page_Config
  */
+
+if ( 'cli' !== PHP_SAPI ) {
+    exit( 1 );
+}
+
 $r    = dirname( __DIR__ );
 $home = file_get_contents( "$r/includes/nlvorm-home.php" );
 $css  = file_get_contents( "$r/assets/blokken/nlvorm-over.css" );

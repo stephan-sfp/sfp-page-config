@@ -2,8 +2,14 @@
 /**
  * Knoppen en links (3.81.0, branding.md Knoppen en links).
  *
- * php tests/knoppen-links.php
+ * Gebruik: php tests/knoppen-links.php
+ *
+ * @package SFP_Page_Config
  */
+
+if ( 'cli' !== PHP_SAPI ) {
+    exit( 1 );
+}
 
 $root   = dirname( __DIR__ );
 $fout   = 0;

@@ -4,7 +4,10 @@
  * Optioneel: php tests/sjabloon.php <map> [shortcode,shortcode,...]
  * telt per .html-bestand in <map> wat de controle "Sjabloontekst niet
  * ingevuld" nog meldt, met de opgegeven shortcodes als bekend op de voorkant.
+ *
+ * @package SFP_Page_Config
  */
+
 if ( 'cli' !== PHP_SAPI ) {
     exit( 1 );
 }
@@ -16,35 +19,102 @@ set_error_handler(
 );
 define( 'ABSPATH', __DIR__ . '/' );
 
-$GLOBALS['options']        = array();
-$GLOBALS['transients']     = array();
+$GLOBALS['options']    = array();
+$GLOBALS['transients'] = array();
+// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Bootst het WordPress-register met shortcodes na.
 $GLOBALS['shortcode_tags'] = array();
 $GLOBALS['is_admin']       = true;
+
+/**
+ * Leest een optie uit de testinstellingen.
+ *
+ * @param string $k Optienaam.
+ * @param mixed  $d Waarde bij een ontbrekende optie.
+ */
 function get_option( $k, $d = false ) {
     return $GLOBALS['options'][ $k ] ?? $d; }
+
+/**
+ * Bewaart een optie in de testinstellingen.
+ *
+ * @param string $k Optienaam.
+ * @param mixed  $v Nieuwe waarde.
+ * @param mixed  $a Of de optie direct wordt geladen.
+ */
 function update_option( $k, $v, $a = null ) {
     $GLOBALS['options'][ $k ] = $v;
     return true; }
+
+/**
+ * Verwijdert de tijdelijke testwaarde.
+ *
+ * @param string $k Op te vragen sleutel.
+ */
 function delete_transient( $k ) {
     unset( $GLOBALS['transients'][ $k ] );
     return true; }
+
+/**
+ * Vervangt de registratie van een WordPress-actie.
+ *
+ * @param string   $h  Naam van de hook.
+ * @param callable $cb Geregistreerde callback.
+ * @param int      $p  Prioriteit van de callback.
+ * @param int      $n  Aantal doorgegeven argumenten.
+ */
 function add_action( $h, $cb, $p = 10, $n = 1 ) {}
+
+/**
+ * Controleert of een actie in de testomgeving is gekoppeld.
+ *
+ * @param string $h  Naam van de actie.
+ * @param mixed  $cb Argument voor de actie.
+ */
 function has_action( $h, $cb = false ) {
     return false; }
+
+/** Geeft aan of de proef in de beheeromgeving draait. */
 function is_admin() {
     return $GLOBALS['is_admin']; }
+
+/** Geeft aan of de proef een AJAX-verzoek simuleert. */
 function wp_doing_ajax() {
     return false; }
+
+/** Geeft aan of de proef een geplande taak simuleert. */
 function wp_doing_cron() {
     return false; }
+
+/**
+ * Vervangt de registratie van een shortcode.
+ *
+ * @param string   $t  Naam van de shortcode.
+ * @param callable $cb Geregistreerde callback.
+ */
 function add_shortcode( $t, $cb ) {
+    // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Bootst het WordPress-register met shortcodes na.
     $GLOBALS['shortcode_tags'][ $t ] = $cb; }
+
+/**
+ * Bootst de controle op een geregistreerde shortcode na.
+ *
+ * @param string $t Naam van de shortcode.
+ */
 function shortcode_exists( $t ) {
     return isset( $GLOBALS['shortcode_tags'][ $t ] ); }
 define( 'HOUR_IN_SECONDS', 3600 );
 define( 'MINUTE_IN_SECONDS', 60 );
 
 $checks = 0;
+
+/**
+ * Vergelijkt de werkelijke uitkomst met de verwachte waarde.
+ *
+ * @param mixed  $expected Verwachte uitkomst.
+ * @param mixed  $actual   Werkelijke uitkomst.
+ * @param string $message  Omschrijving van de controle.
+ * @throws RuntimeException Als de werkelijke waarde afwijkt van de verwachting.
+ */
 function same( $expected, $actual, $message ) {
     global $checks;
     ++$checks;
@@ -57,8 +127,8 @@ require dirname( __DIR__ ) . '/includes/placeholder-guard.php';
 
 // Tellen op echte inhoud.
 if ( isset( $argv[1] ) ) {
-    foreach ( array_filter( explode( ',', $argv[2] ?? '' ) ) as $tag ) {
-        add_shortcode( $tag, '__return_empty_string' );
+    foreach ( array_filter( explode( ',', $argv[2] ?? '' ) ) as $test_tag ) {
+        add_shortcode( $test_tag, '__return_empty_string' );
     }
     $totaal = 0;
     foreach ( glob( rtrim( $argv[1], '/' ) . '/*.html' ) as $bestand ) {

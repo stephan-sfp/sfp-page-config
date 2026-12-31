@@ -5,7 +5,10 @@
  * De onderhoudsroute uit de plugin (3.22.0): dezelfde route en parameters als
  * het snippet, geen dubbele route zolang het snippet actief is, en alleen de
  * AI-serviceaccounts met updaterechten.
+ *
+ * @package SFP_Page_Config
  */
+
 if ( 'cli' !== PHP_SAPI ) {
     exit( 1 );
 }
@@ -20,34 +23,108 @@ define( 'ABSPATH', __DIR__ . '/' );
 $GLOBALS['routes'] = array();
 $GLOBALS['user']   = null;
 $GLOBALS['caps']   = array();
+
+/**
+ * Vervangt de registratie van een WordPress-actie.
+ *
+ * @param string   $h  Naam van de hook.
+ * @param callable $cb Geregistreerde callback.
+ * @param int      $p  Prioriteit van de callback.
+ */
 function add_action( $h, $cb, $p = 10 ) {
     $GLOBALS['acties'][ $h ][] = array( $cb, $p ); }
+
+/**
+ * Vervangt de registratie van een REST-route.
+ *
+ * @param string $ns    Naamruimte.
+ * @param string $route REST-route.
+ * @param array  $args  Instellingen van de route.
+ */
 function register_rest_route( $ns, $route, $args ) {
     $GLOBALS['routes'][] = array( $ns, $route, $args ); }
+
+/**
+ * Bootst de verwerking van filterwaarden na.
+ *
+ * @param string $h Naam van de hook.
+ * @param mixed  $v Te filteren waarde.
+ */
 function apply_filters( $h, $v ) {
     return $v; }
+
+/** Geeft de huidige testgebruiker. */
 function wp_get_current_user() {
     return $GLOBALS['user']; }
+
+/**
+ * Bootst de rechtencontrole voor de testgebruiker na.
+ *
+ * @param string $c Vereist recht.
+ */
 function current_user_can( $c ) {
     return in_array( $c, $GLOBALS['caps'], true ); }
+/** Stelt een WordPress-fout voor. */
 class WP_Error {
+    /**
+     * Foutcode.
+     *
+     * @var string
+     */
     public $code;
+    /**
+     * Aanvullende foutgegevens.
+     *
+     * @var mixed
+     */
     public $data;
-    function __construct( $c, $m, $d ) {
+
+    /**
+     * Initialiseert het testobject.
+     *
+     * @param string $c Foutcode.
+     * @param string $m Foutmelding.
+     * @param mixed  $d Aanvullende foutgegevens.
+     */
+    public function __construct( $c, $m, $d ) {
         $this->code = $c;
         $this->data = $d; }
 }
+/** Stelt de aangemelde gebruiker voor. */
 class Gebruiker {
+    /**
+     * Inlognaam van de testgebruiker.
+     *
+     * @var string
+     */
     public $user_login;
-    function __construct( $l ) {
+
+    /**
+     * Initialiseert het testobject.
+     *
+     * @param string $l Inlognaam.
+     */
+    public function __construct( $l ) {
         $this->user_login = $l;
-    } function exists() {
+    }
+
+    /** Geeft aan of de testgebruiker bestaat. */
+    public function exists() {
         return true; }
 }
 
 require dirname( __DIR__ ) . '/includes/onderhoud.php';
 
 $checks = 0;
+
+/**
+ * Vergelijkt de werkelijke uitkomst met de verwachte waarde.
+ *
+ * @param mixed  $e Verwachte uitkomst.
+ * @param mixed  $a Werkelijke uitkomst.
+ * @param string $m Omschrijving van de controle.
+ * @throws RuntimeException Als de werkelijke waarde afwijkt van de verwachting.
+ */
 function same( $e, $a, $m ) {
     global $checks;
     ++$checks;
@@ -69,7 +146,10 @@ same( array( 'stage', 'limit', 'exclude' ), array_keys( $args[1]['args'] ), 'zel
 same( 5, $args[1]['args']['limit']['default'], 'limit standaard 5' );
 
 // Met het oude snippet actief: geen tweede route.
-eval( 'function sfp_onderhoud_v1_routes() {}' );
+if ( ! function_exists( 'sfp_onderhoud_v1_routes' ) ) {
+    /** Bootst de al aanwezige onderhoudsroute na. */
+    function sfp_onderhoud_v1_routes() {}
+}
 $GLOBALS['routes'] = array();
 sfp_page_config_onderhoud_routes();
 same( 0, count( $GLOBALS['routes'] ), 'geen dubbele route naast het snippet' );

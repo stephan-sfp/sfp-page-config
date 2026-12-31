@@ -23,8 +23,7 @@
     <rule ref="WordPress.NamingConventions.PrefixAllGlobals">
         <properties>
             <property name="prefixes" type="array">
-                <element value="sfp"/>
-                <element value="SFP"/>
+                <element value="sfp_"/>
             </property>
         </properties>
     </rule>
@@ -34,5 +33,97 @@
                 <element value="sfp-page-config"/>
             </property>
         </properties>
+    </rule>
+    <!-- Alleen CLI-tests en bouwscripts. Geen van deze bestanden zit in het installatiepakket.
+         De terminal toont tekst en uitzonderingen, geen HTML. Tests moeten waarschuwingen opvangen
+         en de werkelijke waarden met behoud van type rapporteren. -->
+    <rule ref="WordPress.Security.EscapeOutput.OutputNotEscaped">
+        <exclude-pattern>/(?:tests/(?:hulp/)?|bouw/)[^/]+\.php$</exclude-pattern>
+    </rule>
+    <rule ref="WordPress.Security.EscapeOutput.ExceptionNotEscaped">
+        <exclude-pattern>/tests/(?:hulp/)?[^/]+\.php$</exclude-pattern>
+    </rule>
+    <rule ref="WordPress.PHP.DevelopmentFunctions.error_log_var_export">
+        <exclude-pattern>/tests/(?:hulp/)?[^/]+\.php$</exclude-pattern>
+    </rule>
+    <rule ref="WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler">
+        <exclude-pattern>/tests/(?:hulp/)?[^/]+\.php$</exclude-pattern>
+    </rule>
+    <rule ref="WordPress.PHP.DevelopmentFunctions.prevent_path_disclosure_error_reporting">
+        <exclude-pattern>/tests/(?:hulp/)?[^/]+\.php$</exclude-pattern>
+    </rule>
+    <rule ref="WordPress.PHP.DiscouragedPHPFunctions.runtime_configuration_error_reporting">
+        <exclude-pattern>/tests/(?:hulp/)?[^/]+\.php$</exclude-pattern>
+    </rule>
+
+    <!-- Lokale bronnen, tijdelijke proefbestanden en STDERR. WP_HTTP en WP_Filesystem zijn hiervoor ongeschikt. -->
+    <rule ref="WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents">
+        <exclude-pattern>/(?:tests/(?:hulp/)?|bouw/)[^/]+\.php$</exclude-pattern>
+    </rule>
+    <rule ref="WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents">
+        <exclude-pattern>/(?:tests/(?:hulp/)?|bouw/)[^/]+\.php$</exclude-pattern>
+    </rule>
+    <rule ref="WordPress.WP.AlternativeFunctions.file_system_operations_fwrite">
+        <exclude-pattern>/(?:tests/calculator-reken|bouw/(infographic-proef|merkwaarden-terugval))\.php$</exclude-pattern>
+    </rule>
+    <rule ref="WordPress.WP.AlternativeFunctions.file_system_operations_mkdir">
+        <exclude-pattern>/(?:tests/(ajax-lean|hulp/infographic-stubs)|bouw/(eerste-scherm-proef|infographic-proef|merkwaarden-terugval))\.php$</exclude-pattern>
+    </rule>
+    <rule ref="WordPress.WP.AlternativeFunctions.file_system_operations_rmdir">
+        <exclude-pattern>/tests/(ajax-lean|zelftest-cta-wp)\.php$</exclude-pattern>
+    </rule>
+    <rule ref="WordPress.WP.AlternativeFunctions.unlink_unlink">
+        <exclude-pattern>/tests/(ajax-lean|calculator-reken|editor-artikel|fast-kit|formulierbewaking|hulp/infographic-stubs|snippets-wp|updater)\.php$</exclude-pattern>
+    </rule>
+
+    <!-- Zelfstandige stubs draaien per script in een eigen proces, zonder WordPress.
+         Ze bootsen de namen en parameters van de WordPress-API na, ook als niet elk argument nodig is.
+         De integratietests met een echte WordPress-installatie (-wp.php) blijven buiten deze uitzondering. -->
+    <rule ref="Generic.Classes.DuplicateClassName.Found">
+        <exclude-pattern>/(?:tests/(?:hulp/)?|bouw/)[^/]+(?&lt;!-wp)\.php$</exclude-pattern>
+    </rule>
+    <rule ref="Generic.Files.OneObjectStructurePerFile.MultipleFound">
+        <exclude-pattern>/tests/(?:hulp/)?[^/]+(?&lt;!-wp)\.php$</exclude-pattern>
+    </rule>
+    <rule ref="Universal.Files.SeparateFunctionsFromOO.Mixed">
+        <exclude-pattern>/(?:tests/(?:hulp/)?|bouw/)[^/]+(?&lt;!-wp)\.php$</exclude-pattern>
+    </rule>
+    <rule ref="Generic.CodeAnalysis.UnusedFunctionParameter">
+        <exclude-pattern>/(?:tests/(?:hulp/)?|bouw/)[^/]+(?&lt;!-wp)\.php$</exclude-pattern>
+    </rule>
+    <rule ref="WordPress.WP.AlternativeFunctions.json_encode_json_encode">
+        <exclude-pattern>/(?:tests/(?:hulp/)?|bouw/)[^/]+(?&lt;!-wp)\.php$</exclude-pattern>
+    </rule>
+    <rule ref="WordPress.WP.AlternativeFunctions.strip_tags_strip_tags">
+        <exclude-pattern>/tests/(?:hulp/)?[^/]+(?&lt;!-wp)\.php$</exclude-pattern>
+    </rule>
+    <rule ref="WordPress.WP.AlternativeFunctions.parse_url_parse_url">
+        <exclude-pattern>/tests/(?:hulp/)?[^/]+(?&lt;!-wp)\.php$</exclude-pattern>
+    </rule>
+
+    <!-- Voorspelbare testgevallen om PHP- en JavaScript-resultaten te vergelijken. -->
+    <rule ref="WordPress.WP.AlternativeFunctions.rand_mt_rand">
+        <exclude-pattern>/tests/(generator|tool)\.php$</exclude-pattern>
+    </rule>
+    <rule ref="WordPress.WP.AlternativeFunctions.rand_seeding_mt_srand">
+        <exclude-pattern>/tests/tool\.php$</exclude-pattern>
+    </rule>
+
+    <!-- De opdrachten onder tests en bouw worden afzonderlijk vanaf de terminal gestart.
+         De toewijzingen op scriptniveau blijven binnen dat proces. Het overschrijven van
+         bestaande globale WordPress-variabelen wordt ook in deze bestanden getoetst. -->
+    <rule ref="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound">
+        <exclude-pattern>/(?:tests/(?:hulp/)?|bouw/)[^/]+\.php$</exclude-pattern>
+    </rule>
+    <!-- In een los script zonder WordPress gebruiken de stubs de echte functienamen,
+         klassen en constanten. Hulpfuncties bestaan alleen binnen het eigen CLI-proces. Voor WordPress-proeven met wp eval-file geldt dit niet. -->
+    <rule ref="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound">
+        <exclude-pattern>/(?:tests/(?:hulp/)?|bouw/)[^/]+(?&lt;!-wp)\.php$</exclude-pattern>
+    </rule>
+    <rule ref="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound">
+        <exclude-pattern>/(?:tests/(?:hulp/)?|bouw/)[^/]+(?&lt;!-wp)\.php$</exclude-pattern>
+    </rule>
+    <rule ref="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound">
+        <exclude-pattern>/(?:tests/(?:hulp/)?|bouw/)[^/]+(?&lt;!-wp)\.php$</exclude-pattern>
     </rule>
 </ruleset>

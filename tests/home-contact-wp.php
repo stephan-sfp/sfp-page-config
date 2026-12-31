@@ -6,6 +6,10 @@
  * @package SFP_Page_Config
  */
 
+if ( 'cli' !== PHP_SAPI ) {
+    exit( 1 );
+}
+
 defined( 'ABSPATH' ) || exit;
 
 /**

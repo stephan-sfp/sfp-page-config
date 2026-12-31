@@ -6,7 +6,14 @@
  * pagina's en ruimt ze op.
  *
  * Draaien: wp eval-file wp-content/plugins/sfp-page-config/tests/incompany-wp.php
+ *
+ * @package SFP_Page_Config
  */
+
+if ( 'cli' !== PHP_SAPI ) {
+    exit( 1 );
+}
+
 if ( ! defined( 'ABSPATH' ) ) {
     exit( 1 );
 }
@@ -21,7 +28,7 @@ $is     = function ( $verwacht, $echt, $wat ) use ( &$checks, &$fouten ) {
     }
 };
 $bevat  = function ( $naald, $hooi, $wat, $ja = true ) use ( $is ) {
-    $is( $ja, false !== strpos( (string) $hooi, $naald ), $wat );
+    $is( $ja, str_contains( (string) $hooi, $naald ), $wat );
 };
 $weg    = array();
 
@@ -66,7 +73,7 @@ foreach ( array(
     1 => 'Cursus Presenteren',
     2 => 'Cursus Pitchen',
 ) as $o => $t ) {
-    $id = wp_insert_post(
+    $test_id = wp_insert_post(
         array(
             'post_type'   => 'page',
             'post_status' => 'publish',
@@ -75,9 +82,9 @@ foreach ( array(
             'menu_order'  => $o,
         )
     );
-    update_post_meta( $id, 'sfp_page_type', 'incompany' );
-    $kind[ $t ] = $id;
-    $weg[]      = $id;
+    update_post_meta( $test_id, 'sfp_page_type', 'incompany' );
+    $kind[ $t ] = $test_id;
+    $weg[]      = $test_id;
 }
 $concept = wp_insert_post(
     array(
@@ -99,7 +106,7 @@ $bevat( 'Coachgesprek', $html, 'coachgesprek staat er niet in', false );
 $is( '', do_blocks( '<!-- wp:sfp/onderwerpen {"ouder":' . $coach . '} /-->' ), 'zonder onderwerpen: niets' );
 
 /* ---------- Portfolio ---------- */
-$beeld = (int) ( get_posts(
+$beeld    = (int) ( get_posts(
     array(
         'post_type'      => 'attachment',
         'post_mime_type' => 'image',
@@ -107,11 +114,11 @@ $beeld = (int) ( get_posts(
         'fields'         => 'ids',
     )
 )[0] ?? 0 );
-$img   = $beeld ? '<!-- wp:image {"id":' . $beeld . '} --><figure class="wp-block-image"><img src="' . wp_get_attachment_url( $beeld ) . '" alt="x" class="wp-image-' . $beeld . '"/></figure><!-- /wp:image -->' : '';
-$tab   = function ( $naam, $logo ) use ( $img ) {
+$img      = $beeld ? '<!-- wp:image {"id":' . $beeld . '} --><figure class="wp-block-image"><img src="' . wp_get_attachment_url( $beeld ) . '" alt="x" class="wp-image-' . $beeld . '"/></figure><!-- /wp:image -->' : '';
+$test_tab = function ( $naam, $logo ) use ( $img ) {
     return '<!-- wp:sfp/tab {"titel":"' . $naam . '","logoId":' . $logo . '} --><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Kop ' . $naam . '</h3><!-- /wp:heading -->' . $img . '<!-- wp:paragraph --><p>Tekst ' . $naam . '</p><!-- /wp:paragraph --><!-- /wp:sfp/tab -->';
 };
-$pf    = do_blocks( '<!-- wp:sfp/tabs {"vorm":"portfolio","label":"Opdrachtgevers","actieTekst":"Plan een adviesgesprek","actieDoel":"#adviesgesprek"} -->' . $tab( 'KLM', $beeld ) . $tab( 'Alliander', 0 ) . '<!-- /wp:sfp/tabs -->' );
+$pf       = do_blocks( '<!-- wp:sfp/tabs {"vorm":"portfolio","label":"Opdrachtgevers","actieTekst":"Plan een adviesgesprek","actieDoel":"#adviesgesprek"} -->' . $test_tab( 'KLM', $beeld ) . $test_tab( 'Alliander', 0 ) . '<!-- /wp:sfp/tabs -->' );
 $bevat( 'sfp-tabs sfp-tabs--portfolio', $pf, 'portfolio heeft zijn klasse' );
 $bevat( 'role="tablist" aria-label="Opdrachtgevers"', $pf, 'tablist met naam' );
 if ( $beeld ) {
@@ -214,7 +221,7 @@ $is( 'ItemList', $il['@type'] ?? '', 'ItemList' );
 $is( array( 'Cursus Presenteren', 'Cursus Pitchen', 'Cursus Storytelling' ), array_column( $il['itemListElement'], 'name' ), 'ItemList met de volle titels' );
 $is( 3, count( $il['itemListElement'] ), 'drie onderwerpen' );
 
-foreach ( $weg as $id ) {
-    wp_delete_post( $id, true );
+foreach ( $weg as $test_id ) {
+    wp_delete_post( $test_id, true );
 }
 echo "incompany-wp: $checks controles, $fouten fouten\n";

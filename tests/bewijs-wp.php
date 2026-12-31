@@ -6,7 +6,10 @@
  * Draaien: wp eval-file wp-content/plugins/sfp-page-config/tests/bewijs-wp.php
  * in een proefinstallatie met SFP Page Config aan (nooit een live site).
  * Maakt eigen bijlagen en reviews aan en zet alles aan het eind terug.
+ *
+ * @package SFP_Page_Config
  */
+
 if ( 'cli' !== PHP_SAPI ) {
     exit( 1 );
 }
@@ -74,7 +77,7 @@ $maak_beeld = function ( $naam, $breed, $hoog ) use ( &$weg ) {
     imagefill( $img, 0, 0, imagecolorallocate( $img, 200, 200, 200 ) );
     imagepng( $img, $pad );
     imagedestroy( $img );
-    $id = wp_insert_attachment(
+    $test_id = wp_insert_attachment(
         array(
             'post_mime_type' => 'image/png',
             'post_title'     => $naam,
@@ -83,10 +86,10 @@ $maak_beeld = function ( $naam, $breed, $hoog ) use ( &$weg ) {
         $pad
     );
     require_once ABSPATH . 'wp-admin/includes/image.php';
-    wp_update_attachment_metadata( $id, wp_generate_attachment_metadata( $id, $pad ) );
-    update_post_meta( $id, '_wp_attachment_image_alt', $naam . ' logo' );
-    $weg[] = $id;
-    return $id;
+    wp_update_attachment_metadata( $test_id, wp_generate_attachment_metadata( $test_id, $pad ) );
+    update_post_meta( $test_id, '_wp_attachment_image_alt', $naam . ' logo' );
+    $weg[] = $test_id;
+    return $test_id;
 };
 $a          = $maak_beeld( 'proef-klant-a', 600, 200 );
 $b          = $maak_beeld( 'proef-klant-b', 1200, 200 );
@@ -378,8 +381,8 @@ $bevat( $data, 'page=sfp-page-config#onderdelen\\/reviews', 'Editor: link naar S
 
 /* ---------- Opruimen ---------- */
 
-foreach ( $weg as $id ) {
-    wp_delete_post( $id, true );
+foreach ( $weg as $test_id ) {
+    wp_delete_post( $test_id, true );
 }
 if ( null === $oud_eigen ) {
     delete_option( SFP_Reviews_Manual::OPTION );

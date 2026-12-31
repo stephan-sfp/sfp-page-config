@@ -1,5 +1,10 @@
 <?php
-/** Run with: php tests/updater.php */
+/**
+ * Run with: php tests/updater.php
+ *
+ * @package SFP_Page_Config
+ */
+
 if ( 'cli' !== PHP_SAPI ) {
     exit( 1 );
 }
@@ -12,57 +17,184 @@ $GLOBALS['tr']   = array();
 $GLOBALS['http'] = null;
 $GLOBALS['opt']  = array();
 $GLOBALS['dl']   = '';
+/** Stelt een WordPress-fout voor. */
 class WP_Error {
+    /**
+     * Foutcode.
+     *
+     * @var string
+     */
     public $c;
+    /**
+     * Foutmelding.
+     *
+     * @var string
+     */
     public $m;
-    function __construct( $c = '', $m = '' ) {
+
+    /**
+     * Initialiseert het testobject.
+     *
+     * @param string $c Foutcode.
+     * @param string $m Foutmelding.
+     */
+    public function __construct( $c = '', $m = '' ) {
         $this->c = $c;
         $this->m = $m; }
 }
+
+/**
+ * Controleert of de waarde een WordPress-fout voorstelt.
+ *
+ * @param mixed $x Te verwerken waarde.
+ */
 function is_wp_error( $x ) {
     return $x instanceof WP_Error; }
-function add_filter() {} function add_action() {}
+
+/** Vervangt de registratie van een WordPress-filter. */
+function add_filter() {}
+
+/** Vervangt de registratie van een WordPress-actie. */
+function add_action() {}
+
+/**
+ * Geeft de relatieve naam van het pluginbestand.
+ *
+ * @param string $f Bestandspad.
+ */
 function plugin_basename( $f ) {
     return 'sfp-page-config/sfp-page-config.php'; }
+
+/**
+ * Leest een tijdelijke testwaarde.
+ *
+ * @param string $k Op te vragen sleutel.
+ */
 function get_transient( $k ) {
     return $GLOBALS['tr'][ $k ] ?? false; }
+
+/**
+ * Bewaart een tijdelijke waarde voor de test.
+ *
+ * @param string $k Naam van de tijdelijke waarde.
+ * @param mixed  $v Te bewaren waarde.
+ */
 function set_transient( $k, $v ) {
     $GLOBALS['tr'][ $k ] = $v; }
+
+/**
+ * Verwijdert de tijdelijke testwaarde.
+ *
+ * @param string $k Op te vragen sleutel.
+ */
 function delete_transient( $k ) {
     unset( $GLOBALS['tr'][ $k ] ); }
+
+/**
+ * Leest een optie uit de testinstellingen.
+ *
+ * @param string $k Optienaam.
+ * @param mixed  $d Waarde bij een ontbrekende optie.
+ */
 function get_option( $k, $d = false ) {
     return $GLOBALS['opt'][ $k ] ?? $d; }
+
+/** Geeft aan of de proef in de beheeromgeving draait. */
 function is_admin() {
     return false; }
+
+/** Bootst een HTTP-verzoek na. */
 function wp_remote_get() {
     return $GLOBALS['http']; }
+
+/**
+ * Leest de statuscode van het gesimuleerde antwoord.
+ *
+ * @param mixed $r Antwoord op het testverzoek.
+ */
 function wp_remote_retrieve_response_code( $r ) {
     return $r['code']; }
+
+/**
+ * Leest de inhoud van het gesimuleerde antwoord.
+ *
+ * @param mixed $r Antwoord op het testverzoek.
+ */
 function wp_remote_retrieve_body( $r ) {
     return $r['body']; }
+
+/**
+ * Vervangt het ontleden van een URL.
+ *
+ * @param string $u Webadres.
+ * @param int    $c Gevraagd URL-onderdeel.
+ */
 function wp_parse_url( $u, $c ) {
     return parse_url( $u, $c ); }
+
+/**
+ * Bootst het downloaden van een bestand na.
+ *
+ * @param string $u Webadres.
+ */
 function download_url( $u ) {
     $f = tempnam( sys_get_temp_dir(), 'sfp' );
     file_put_contents( $f, $GLOBALS['dl'] );
     return $f; }
+
+/**
+ * Verwijdert het tijdelijke bestand uit de testomgeving.
+ *
+ * @param string $f Bestandspad.
+ */
 function wp_delete_file( $f ) {
-    @unlink( $f ); }
+    if ( is_file( $f ) ) {
+        unlink( $f );
+    }
+}
+
+/**
+ * Sluit het pad af met een schuine streep.
+ *
+ * @param string $s Pad.
+ */
 function trailingslashit( $s ) {
     return rtrim( $s, '/' ) . '/'; }
+
+/**
+ * Verwijdert de afsluitende schuine streep van het pad.
+ *
+ * @param string $s Pad.
+ */
 function untrailingslashit( $s ) {
     return rtrim( $s, '/' ); }
+
+/** Bootst de activering van een plugin na. */
 function activate_plugin() {}
 require dirname( __DIR__ ) . '/includes/updater.php';
 
 $fout = 0;
 $n    = 0;
+
+/**
+ * Toetst de voorwaarde en meldt bij een fout welke controle faalt.
+ *
+ * @param bool   $c Te toetsen voorwaarde.
+ * @param string $m Omschrijving van de controle.
+ */
 function ok( $c, $m ) {
     global $fout, $n;
     ++$n;
     if ( ! $c ) {
         ++$fout;
         echo "FOUT: $m\n"; } }
+
+/**
+ * Stelt de gegevens van een proefrelease samen.
+ *
+ * @param array $assets Bestanden van de proefrelease.
+ * @param mixed $body   Inhoud van het antwoord.
+ */
 function rel( $assets, $body ) {
     return array(
         'code' => 200,

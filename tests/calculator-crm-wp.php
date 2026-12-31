@@ -7,6 +7,10 @@
  * @package SFP_Page_Config
  */
 
+if ( 'cli' !== PHP_SAPI ) {
+    exit( 1 );
+}
+
 $fouten = 0;
 $ok     = function ( $waar, $tekst ) use ( &$fouten ) {
     if ( ! $waar ) {
@@ -19,7 +23,8 @@ global $wpdb;
 delete_option( 'sfp_calculator_db' );
 $ok( sfp_calculator_tabel_klaar(), 'tabel klaar' );
 $tabel = sfp_calculator_tabel();
-$kolom = $wpdb->get_var( "SHOW COLUMNS FROM {$tabel} LIKE 'crm_status'" ); // phpcs:ignore
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Schema rechtstreeks na de migratie opvragen.
+$kolom = $wpdb->get_var( $wpdb->prepare( 'SHOW COLUMNS FROM %i LIKE %s', $tabel, 'crm_status' ) );
 $ok( 'crm_status' === $kolom, 'kolom crm_status bestaat' );
 
 $oud = get_option( 'sfp_calculator', array() );
@@ -43,7 +48,7 @@ $ok( in_array( 'budget_phase', $stand['crm_sleutels'], true ), 'stand noemt sleu
 // Een rij die moet worden verstuurd.
 $maak = function ( $extra ) use ( $wpdb, $tabel ) {
     $kenmerk = 'DPS-T-' . wp_rand( 100000, 999999 );
-    $wpdb->insert( // phpcs:ignore
+    $wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Voegt een proefaanvraag zonder verzending toe.
         $tabel,
         array_merge(
             array(
@@ -73,11 +78,11 @@ $maak = function ( $extra ) use ( $wpdb, $tabel ) {
     return (int) $wpdb->insert_id;
 };
 
-$gezien = array();
-$status = 200;
+$gezien      = array();
+$test_status = 200;
 add_filter(
     'pre_http_request',
-    function ( $pre, $args, $url ) use ( &$gezien, &$status ) {
+    function ( $pre, $args, $url ) use ( &$gezien, &$test_status ) {
         if ( false === strpos( (string) $url, 'example.test' ) ) {
             return $pre;
         }
@@ -89,7 +94,7 @@ add_filter(
             'headers'  => array(),
             'body'     => '',
             'response' => array(
-                'code'    => $status,
+                'code'    => $test_status,
                 'message' => '',
             ),
             'cookies'  => array(),
@@ -99,9 +104,9 @@ add_filter(
     3
 );
 
-$id = $maak( array() );
-sfp_calculator_crm_verwerk( $id );
-$rij = sfp_calculator_rij_op( 'id', $id );
+$test_id = $maak( array() );
+sfp_calculator_crm_verwerk( $test_id );
+$rij = sfp_calculator_rij_op( 'id', $test_id );
 $ok( 'verstuurd' === $rij['crm_status'], 'verstuurd (' . $rij['crm_status'] . ')' );
 $b = end( $gezien )['body'];
 $ok( 'https://example.test/hook' === end( $gezien )['url'], 'naar het adres' );
@@ -201,16 +206,16 @@ $ok( '' === sfp_calculator_herkomst_schoon( 'javascript:alert(1)' ) && '' === sf
 
 // Tweede aanroep stuurt niet opnieuw.
 $n = count( $gezien );
-sfp_calculator_crm_verwerk( $id );
+sfp_calculator_crm_verwerk( $test_id );
 $ok( count( $gezien ) === $n, 'niet dubbel' );
 
 // Mislukt: opnieuw proberen.
-$status = 500;
-$id2    = $maak( array() );
+$test_status = 500;
+$id2         = $maak( array() );
 sfp_calculator_crm_verwerk( $id2 );
 $rij2 = sfp_calculator_rij_op( 'id', $id2 );
 $ok( 'wacht' === $rij2['crm_status'] && 1 === (int) $rij2['crm_pogingen'] && ! empty( $rij2['crm_volgende'] ), 'herhaalt later' );
-$status = 200;
+$test_status = 200;
 
 // Proefbegroting: nooit versturen.
 $n   = count( $gezien );
@@ -228,8 +233,8 @@ $ok( 'geen' === sfp_calculator_rij_op( 'id', $id4 )['crm_status'], 'zonder adres
 $ok( 'explore' === sfp_calculator_crm_fase( 'verkennen' ) && 'schedule' === sfp_calculator_crm_fase( 'plannen' ) && 'procurement' === sfp_calculator_crm_fase( 'procedure' ) && '' === sfp_calculator_crm_fase( 'x' ), 'fasecodes' );
 
 // Opruimen.
-foreach ( array( $id, $id2, $id3, $id4, $id5, $id6 ) as $weg ) {
-    $wpdb->delete( $tabel, array( 'id' => $weg ) ); // phpcs:ignore
+foreach ( array( $test_id, $id2, $id3, $id4, $id5, $id6 ) as $weg ) {
+    $wpdb->delete( $tabel, array( 'id' => $weg ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Ruimt de eigen proefrijen op.
 }
 update_option( 'sfp_calculator', $oud, false );
 

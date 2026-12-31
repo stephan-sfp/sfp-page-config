@@ -1,5 +1,10 @@
 <?php
-/** Run with: php tests/brand-regression.php [raw] */
+/**
+ * Run with: php tests/brand-regression.php [raw]
+ *
+ * @package SFP_Page_Config
+ */
+
 if ( 'cli' !== PHP_SAPI ) {
     exit( 1 );
 }
@@ -10,17 +15,54 @@ set_error_handler(
     }
 );
 define( 'ABSPATH', __DIR__ . '/' );
+
+/**
+ * Geeft de map van het testbestand.
+ *
+ * @param string $file Bestandspad.
+ */
 function plugin_dir_path( $file ) {
     return dirname( $file ) . '/'; }
+
+/**
+ * Geeft het webadres van de pluginmap.
+ *
+ * @param string $file Bestandspad.
+ */
 function plugin_dir_url( $file ) {
     return 'https://example.test/plugin/'; }
-function get_option( $key, $default = false ) {
-    return $GLOBALS['options'][ $key ] ?? $default; }
+
+/**
+ * Leest een optie uit de testinstellingen.
+ *
+ * @param string $key      Optienaam.
+ * @param mixed  $terugval Waarde bij een ontbrekende optie.
+ */
+function get_option( $key, $terugval = false ) {
+    return $GLOBALS['options'][ $key ] ?? $terugval; }
+
+/**
+ * Bouwt een URL voor de testsite.
+ *
+ * @param string $path Pad.
+ */
 function home_url( $path = '' ) {
     return 'https://' . $GLOBALS['host'] . $path; }
+
+/**
+ * Vervangt het ontleden van een URL.
+ *
+ * @param string $url       Webadres.
+ * @param int    $component Gevraagd URL-onderdeel.
+ */
 function wp_parse_url( $url, $component = -1 ) {
     return parse_url( $url, $component ); }
 if ( ! in_array( 'raw', $argv ?? array(), true ) ) {
+    /**
+     * Geeft een Astra-instelling uit de testgegevens.
+     *
+     * @param string $key Op te vragen sleutel.
+     */
     function astra_get_option( $key ) {
         return $GLOBALS['options']['astra-settings'][ $key ] ?? ''; }
 }
@@ -30,8 +72,18 @@ $source = file_get_contents( dirname( __DIR__ ) . '/sfp-page-config.php' );
 $end    = strpos( $source, 'function sfp_page_config_post_types()', strpos( $source, 'function sfp_page_config_get_brand' ) );
 if ( false === $end ) {
     throw new RuntimeException( 'Brand section not found' ); }
+// phpcs:ignore Squiz.PHP.Eval.Discouraged -- Laadt alleen de geteste code uit de lokale plugin zonder WordPress op te starten.
 eval( '?>' . substr( $source, 0, $end ) );
 $checks = 0;
+
+/**
+ * Vergelijkt de werkelijke uitkomst met de verwachte waarde.
+ *
+ * @param mixed  $expected Verwachte uitkomst.
+ * @param mixed  $actual   Werkelijke uitkomst.
+ * @param string $message  Omschrijving van de controle.
+ * @throws RuntimeException Als de werkelijke waarde afwijkt van de verwachting.
+ */
 function same( $expected, $actual, $message ) {
     global $checks;
     ++$checks;
@@ -39,6 +91,13 @@ function same( $expected, $actual, $message ) {
         throw new RuntimeException( $message . ': expected ' . var_export( $expected, true ) . ', got ' . var_export( $actual, true ) );
     }
 }
+
+/**
+ * Stelt de testsite en de kopopmaak voor een proef in.
+ *
+ * @param string $host    Hostnaam van de proef.
+ * @param mixed  $heading Instelling voor de koppen.
+ */
 function configure( $host, $heading = 'var(--ast-global-color-2)' ) {
     $GLOBALS['host']    = $host;
     $GLOBALS['options'] = array(
