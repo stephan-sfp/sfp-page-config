@@ -17,6 +17,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Beheer handmatig ingevoerde reviews.
+ */
 class SFP_Reviews_Manual {
 
     const OPTION = 'sfp_reviews_manual';
@@ -28,7 +31,11 @@ class SFP_Reviews_Manual {
         return is_array( $data ) ? array_values( $data ) : array();
     }
 
-    /** Bewaar de volledige lijst. */
+    /**
+     * Bewaar de volledige lijst.
+     *
+     * @param array $reviews Lijst met reviews.
+     */
     public static function save_all( array $reviews ): void {
         // Niet autoload (3.22.0): de lijst is alleen nodig op pagina's met
         // reviews en in het beheer, niet bij elke aanvraag.
@@ -61,7 +68,11 @@ class SFP_Reviews_Manual {
         );
     }
 
-    /** Voeg een review toe en geef de nieuwe lijst terug. */
+    /**
+     * Voeg een review toe en geef de nieuwe lijst terug.
+     *
+     * @param array $review Gegevens van de review.
+     */
     public static function add( array $review ): array {
         $reviews      = self::get_all();
         $review['id'] = '';
@@ -70,7 +81,12 @@ class SFP_Reviews_Manual {
         return $reviews;
     }
 
-    /** Werk een review bij op ID. Geeft false als hij niet bestaat. */
+    /**
+     * Werk een review bij op ID. Geeft false als hij niet bestaat.
+     *
+     * @param string $id ID van de review.
+     * @param array  $review Gegevens van de review.
+     */
     public static function update( string $id, array $review ): bool {
         $reviews = self::get_all();
         foreach ( $reviews as $i => $bestaand ) {
@@ -84,7 +100,11 @@ class SFP_Reviews_Manual {
         return false;
     }
 
-    /** Verwijder een review op ID. */
+    /**
+     * Verwijder een review op ID.
+     *
+     * @param string $id ID van de review.
+     */
     public static function delete( string $id ): void {
         $reviews = array_filter( self::get_all(), fn( $r ) => ( $r['id'] ?? '' ) !== $id );
         self::save_all( array_values( $reviews ) );
@@ -93,6 +113,8 @@ class SFP_Reviews_Manual {
     /**
      * Eigen reviews vanaf een aantal sterren, in dezelfde vorm als de reviews
      * van Google. Een datum wordt hier de ouderdom in de taal van de site.
+     *
+     * @param int $min_stars Minimumaantal sterren.
      */
     public static function get_filtered( int $min_stars = 4 ): array {
         $uit = array();

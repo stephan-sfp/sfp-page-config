@@ -97,7 +97,7 @@ function sfp_page_config_tool_limiet( $sleutel, $max, $venster ) {
     if ( ! is_array( $stand ) || ! isset( $stand['n'], $stand['tot'] ) || (int) $stand['tot'] <= $nu ) {
         $stand = array(
             'n'   => 0,
-            'tot' => $nu + $venster
+            'tot' => $nu + $venster,
         );
     }
     if ( (int) $stand['n'] >= $max ) {
@@ -172,10 +172,11 @@ function sfp_page_config_tool_deellink( $post, array $antwoorden ) {
     $json = wp_json_encode(
         array(
             'id' => (int) $post->ID,
-            'a'  => (object) $antwoorden
+            'a'  => (object) $antwoorden,
         ),
         JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
     );
+    // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- Encodeert gegevens als URL-veilige Base64 voor de deelcode.
     $code = rtrim( strtr( base64_encode( (string) $json ), '+/', '-_' ), '=' );
     return add_query_arg( 't', $code, get_permalink( $post ) );
 }
@@ -194,11 +195,13 @@ function sfp_page_config_tool_feedback_adres() {
     return $adres;
 }
 
-/* =========================================================================
+/*
  * Mail naar jezelf
- * ====================================================================== */
+ */
 
 /**
+ * Verwerk de aanvraag om de uitkomst per e-mail te ontvangen.
+ *
  * @param  WP_REST_Request $verzoek Verzoek.
  * @return WP_REST_Response
  */
@@ -215,7 +218,7 @@ function sfp_page_config_tool_rest_mail( WP_REST_Request $verzoek ) {
         return new WP_REST_Response(
             array(
                 'ok'      => false,
-                'message' => 'Verzoek te groot.'
+                'message' => 'Verzoek te groot.',
             ),
             413
         );
@@ -224,7 +227,7 @@ function sfp_page_config_tool_rest_mail( WP_REST_Request $verzoek ) {
         return new WP_REST_Response(
             array(
                 'ok'      => false,
-                'message' => 'Te veel verzoeken. Probeer het later opnieuw.'
+                'message' => 'Te veel verzoeken. Probeer het later opnieuw.',
             ),
             429
         );
@@ -233,7 +236,7 @@ function sfp_page_config_tool_rest_mail( WP_REST_Request $verzoek ) {
         return new WP_REST_Response(
             array(
                 'ok'      => false,
-                'message' => 'Tools staan uit.'
+                'message' => 'Tools staan uit.',
             ),
             404
         );
@@ -243,7 +246,7 @@ function sfp_page_config_tool_rest_mail( WP_REST_Request $verzoek ) {
         return new WP_REST_Response(
             array(
                 'ok'      => false,
-                'message' => 'Onbekende tool.'
+                'message' => 'Onbekende tool.',
             ),
             404
         );
@@ -253,7 +256,7 @@ function sfp_page_config_tool_rest_mail( WP_REST_Request $verzoek ) {
         return new WP_REST_Response(
             array(
                 'ok'      => false,
-                'message' => 'Mail staat bij deze tool uit.'
+                'message' => 'Mail staat bij deze tool uit.',
             ),
             400
         );
@@ -263,7 +266,7 @@ function sfp_page_config_tool_rest_mail( WP_REST_Request $verzoek ) {
         return new WP_REST_Response(
             array(
                 'ok'      => false,
-                'message' => $t( 'tool_mail_fout' )
+                'message' => $t( 'tool_mail_fout' ),
             ),
             400
         );
@@ -273,7 +276,7 @@ function sfp_page_config_tool_rest_mail( WP_REST_Request $verzoek ) {
         return new WP_REST_Response(
             array(
                 'ok'      => false,
-                'message' => 'Geen antwoorden.'
+                'message' => 'Geen antwoorden.',
             ),
             400
         );
@@ -285,7 +288,7 @@ function sfp_page_config_tool_rest_mail( WP_REST_Request $verzoek ) {
         return new WP_REST_Response(
             array(
                 'ok'      => false,
-                'message' => $t( 'tool_mail_fout' )
+                'message' => $t( 'tool_mail_fout' ),
             ),
             400
         );
@@ -307,7 +310,7 @@ function sfp_page_config_tool_rest_mail( WP_REST_Request $verzoek ) {
         return new WP_REST_Response(
             array(
                 'ok'      => false,
-                'message' => 'Te veel verzoeken. Probeer het later opnieuw.'
+                'message' => 'Te veel verzoeken. Probeer het later opnieuw.',
             ),
             429
         );
@@ -317,7 +320,7 @@ function sfp_page_config_tool_rest_mail( WP_REST_Request $verzoek ) {
         return new WP_REST_Response(
             array(
                 'ok'      => false,
-                'message' => sprintf( $t( 'tool_ontbreekt' ), count( $r['ontbreekt'] ) )
+                'message' => sprintf( $t( 'tool_ontbreekt' ), count( $r['ontbreekt'] ) ),
             ),
             400
         );
@@ -337,7 +340,7 @@ function sfp_page_config_tool_rest_mail( WP_REST_Request $verzoek ) {
         return new WP_REST_Response(
             array(
                 'ok'      => false,
-                'message' => $t( 'tool_mail_fout' )
+                'message' => $t( 'tool_mail_fout' ),
             ),
             500
         );
@@ -365,7 +368,7 @@ function sfp_page_config_generator_rest_mail( $post, array $b, $email, array $an
             return new WP_REST_Response(
                 array(
                     'ok'      => false,
-                    'message' => sprintf( $t( 'tool_vul_in' ), $stap['titel'] )
+                    'message' => sprintf( $t( 'tool_vul_in' ), $stap['titel'] ),
                 ),
                 400
             );
@@ -375,7 +378,7 @@ function sfp_page_config_generator_rest_mail( $post, array $b, $email, array $an
         return new WP_REST_Response(
             array(
                 'ok'      => false,
-                'message' => 'Te veel verzoeken. Probeer het later opnieuw.'
+                'message' => 'Te veel verzoeken. Probeer het later opnieuw.',
             ),
             429
         );
@@ -396,7 +399,7 @@ function sfp_page_config_generator_rest_mail( $post, array $b, $email, array $an
         return new WP_REST_Response(
             array(
                 'ok'      => false,
-                'message' => $t( 'tool_mail_fout' )
+                'message' => $t( 'tool_mail_fout' ),
             ),
             500
         );
@@ -404,9 +407,9 @@ function sfp_page_config_generator_rest_mail( $post, array $b, $email, array $an
     return new WP_REST_Response( array( 'ok' => true ), 200 );
 }
 
-/* =========================================================================
+/*
  * Duimpjes
- * ====================================================================== */
+ */
 
 /**
  * De tellingen, met de oude tellingen uit de snippets erbij als de plugin
@@ -433,7 +436,7 @@ function sfp_page_config_tool_feedback_tellingen() {
             if ( ! isset( $tellingen[ $slug ] ) ) {
                 $tellingen[ $slug ] = array(
                     'omhoog' => 0,
-                    'omlaag' => 0
+                    'omlaag' => 0,
                 );
             }
             $tellingen[ $slug ]['omhoog'] += isset( $stand['omhoog'] ) ? (int) $stand['omhoog'] : 0;
@@ -445,6 +448,8 @@ function sfp_page_config_tool_feedback_tellingen() {
 }
 
 /**
+ * Verwerk de beoordeling van de bezoeker.
+ *
  * @param  WP_REST_Request $verzoek Verzoek.
  * @return WP_REST_Response
  */
@@ -462,7 +467,7 @@ function sfp_page_config_tool_rest_duim( WP_REST_Request $verzoek ) {
         return new WP_REST_Response(
             array(
                 'ok'      => false,
-                'message' => 'Te veel verzoeken. Probeer het later opnieuw.'
+                'message' => 'Te veel verzoeken. Probeer het later opnieuw.',
             ),
             429
         );
@@ -479,7 +484,7 @@ function sfp_page_config_tool_rest_duim( WP_REST_Request $verzoek ) {
         return new WP_REST_Response(
             array(
                 'ok'      => false,
-                'message' => 'Ongeldige aanvraag.'
+                'message' => 'Ongeldige aanvraag.',
             ),
             400
         );
@@ -492,7 +497,7 @@ function sfp_page_config_tool_rest_duim( WP_REST_Request $verzoek ) {
         return new WP_REST_Response(
             array(
                 'ok'      => false,
-                'message' => 'Onbekende tool.'
+                'message' => 'Onbekende tool.',
             ),
             404
         );
@@ -526,7 +531,7 @@ function sfp_page_config_tool_rest_duim( WP_REST_Request $verzoek ) {
     if ( ! isset( $tellingen[ $slug ] ) || ! is_array( $tellingen[ $slug ] ) ) {
         $tellingen[ $slug ] = array(
             'omhoog' => 0,
-            'omlaag' => 0
+            'omlaag' => 0,
         );
     }
     $tellingen[ $slug ][ $stem ] = (int) $tellingen[ $slug ][ $stem ] + 1;
@@ -541,7 +546,7 @@ function sfp_page_config_tool_rest_duim( WP_REST_Request $verzoek ) {
     return new WP_REST_Response(
         array(
             'ok'     => true,
-            'bewijs' => sfp_page_config_tool_duim_bewijs( $slug, $stem )
+            'bewijs' => sfp_page_config_tool_duim_bewijs( $slug, $stem ),
         ),
         200
     );
@@ -604,11 +609,13 @@ function sfp_page_config_tool_rest_feedback() {
     );
 }
 
-/* =========================================================================
+/*
  * Controle voor het paneel
- * ====================================================================== */
+ */
 
 /**
+ * Controleer de toolbeschrijving voor het beheerpaneel.
+ *
  * @param  WP_REST_Request $verzoek Verzoek met `tekst` (JSON).
  * @return WP_REST_Response
  */
@@ -620,9 +627,9 @@ function sfp_page_config_tool_rest_controle_route( WP_REST_Request $verzoek ) {
     return new WP_REST_Response( $uitkomst, 200 );
 }
 
-/* =========================================================================
+/*
  * Privacy: tekstfeedback met e-mailadres
- * ====================================================================== */
+ */
 
 add_filter( 'wp_privacy_personal_data_erasers', 'sfp_page_config_tool_privacy_wisser' );
 add_filter( 'wp_privacy_personal_data_exporters', 'sfp_page_config_tool_privacy_exporteur' );
@@ -650,6 +657,8 @@ function sfp_page_config_tool_feedback_van( $email ) {
 }
 
 /**
+ * Wis persoonlijke gegevens uit de tekstfeedback.
+ *
  * @param  array $wissers Wissers.
  * @return array
  */
@@ -666,7 +675,7 @@ function sfp_page_config_tool_privacy_wisser( $wissers ) {
                 'items_removed'  => (bool) $weg,
                 'items_retained' => false,
                 'messages'       => array(),
-                'done'           => true
+                'done'           => true,
             );
         },
     );
@@ -674,6 +683,8 @@ function sfp_page_config_tool_privacy_wisser( $wissers ) {
 }
 
 /**
+ * Exporteer persoonlijke gegevens uit de tekstfeedback.
+ *
  * @param  array $exporteurs Exporteurs.
  * @return array
  */
@@ -690,26 +701,26 @@ function sfp_page_config_tool_privacy_exporteur( $exporteurs ) {
                     'data'        => array(
                         array(
                             'name'  => 'Tijd',
-                            'value' => (string) ( $regel['tijd'] ?? '' )
+                            'value' => (string) ( $regel['tijd'] ?? '' ),
                         ),
                         array(
                             'name'  => 'Tool',
-                            'value' => (string) ( $regel['tool'] ?? '' )
+                            'value' => (string) ( $regel['tool'] ?? '' ),
                         ),
                         array(
                             'name'  => 'Feedback',
-                            'value' => (string) ( $regel['tekst'] ?? '' )
+                            'value' => (string) ( $regel['tekst'] ?? '' ),
                         ),
                         array(
                             'name'  => 'E-mailadres',
-                            'value' => (string) ( $regel['email'] ?? '' )
+                            'value' => (string) ( $regel['email'] ?? '' ),
                         ),
                     ),
                 );
             }
             return array(
                 'data' => $data,
-                'done' => true
+                'done' => true,
             );
         },
     );

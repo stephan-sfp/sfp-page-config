@@ -25,12 +25,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! class_exists( 'SFP_Content_MCP', false ) && function_exists( 'sfp_page_config_onderdeel_aan' ) && sfp_page_config_onderdeel_aan( 'paginabeheer' ) ) {
+    /**
+     * Expose versioned page content operations as WordPress abilities.
+     */
     final class SFP_Content_MCP {
         const VERSION           = '1.3.0';
         const POST_TYPES        = array( 'page', 'post', 'begrippen', 'tool' );
         const MAX_CONTENT_BYTES = 1048576;
         const LOCK_SECONDS      = 180;
 
+        /**
+         * Connect registration to the WordPress hooks.
+         */
         public static function boot() {
             add_action( 'wp_abilities_api_categories_init', array( __CLASS__, 'register_category' ) );
             add_action( 'wp_abilities_api_init', array( __CLASS__, 'register_abilities' ) );
@@ -49,6 +55,9 @@ if ( ! class_exists( 'SFP_Content_MCP', false ) && function_exists( 'sfp_page_co
             }
         }
 
+        /**
+         * Register the page content category.
+         */
         public static function register_category() {
             if ( function_exists( 'wp_register_ability_category' ) ) {
                 wp_register_ability_category(
@@ -61,24 +70,27 @@ if ( ! class_exists( 'SFP_Content_MCP', false ) && function_exists( 'sfp_page_co
             }
         }
 
+        /**
+         * Register the available page content operations.
+         */
         public static function register_abilities() {
             if ( ! function_exists( 'wp_register_ability' ) ) {
                 return;
             }
             $id    = array(
                 'type'    => 'integer',
-                'minimum' => 1
+                'minimum' => 1,
             );
             $write = array(
                 'page_id'           => $id,
                 'expected_site_url' => array(
                     'type'        => 'string',
-                    'description' => 'Exacte site_url uit get-status of get-page.'
+                    'description' => 'Exacte site_url uit get-status of get-page.',
                 ),
                 'expected_hash'     => array(
                     'type'        => 'string',
                     'pattern'     => '^[a-f0-9]{64}$',
-                    'description' => 'Huidige version_hash uit get-page. Lees opnieuw na een conflict.'
+                    'description' => 'Huidige version_hash uit get-page. Lees opnieuw na een conflict.',
                 ),
             );
             self::register( 'get-status', 'Status paginabeheer', 'Lees de site, de versie van deze uitbreiding en de beschikbare rechten.', 'status', array() );
@@ -91,35 +103,35 @@ if ( ! class_exists( 'SFP_Content_MCP', false ) && function_exists( 'sfp_page_co
                     'post_type' => array(
                         'type'    => 'string',
                         'enum'    => self::POST_TYPES,
-                        'default' => 'page'
+                        'default' => 'page',
                     ),
                     'search'    => array(
                         'type'      => 'string',
-                        'maxLength' => 200
+                        'maxLength' => 200,
                     ),
                     'slug'      => array(
                         'type'      => 'string',
-                        'maxLength' => 200
+                        'maxLength' => 200,
                     ),
                     'parent'    => array(
                         'type'    => 'integer',
-                        'minimum' => 0
+                        'minimum' => 0,
                     ),
                     'status'    => array(
                         'type'    => 'string',
                         'enum'    => array( 'publish', 'private', 'draft', 'pending', 'future' ),
-                        'default' => 'publish'
+                        'default' => 'publish',
                     ),
                     'page'      => array(
                         'type'    => 'integer',
                         'minimum' => 1,
-                        'default' => 1
+                        'default' => 1,
                     ),
                     'per_page'  => array(
                         'type'    => 'integer',
                         'minimum' => 1,
                         'maximum' => 100,
-                        'default' => 50
+                        'default' => 50,
                     ),
                 )
             );
@@ -135,7 +147,7 @@ if ( ! class_exists( 'SFP_Content_MCP', false ) && function_exists( 'sfp_page_co
                         'type'    => 'integer',
                         'minimum' => 1,
                         'maximum' => 100,
-                        'default' => 20
+                        'default' => 20,
                     ),
                 ),
                 array( 'page_id' )
@@ -152,7 +164,7 @@ if ( ! class_exists( 'SFP_Content_MCP', false ) && function_exists( 'sfp_page_co
                             'type'        => 'string',
                             'minLength'   => 1,
                             'maxLength'   => self::MAX_CONTENT_BYTES,
-                            'description' => 'Volledige nieuwe Gutenberg-inhoud, maximaal 1 MiB UTF-8.'
+                            'description' => 'Volledige nieuwe Gutenberg-inhoud, maximaal 1 MiB UTF-8.',
                         ),
                     )
                 ),
@@ -162,10 +174,21 @@ if ( ! class_exists( 'SFP_Content_MCP', false ) && function_exists( 'sfp_page_co
             self::register( 'restore-page', 'Inhoud herstellen', 'Herstel uitsluitend post_content uit een revisie van hetzelfde item. Controleert site en versie en bewaart eerst de huidige inhoud als revisie.', 'restore_page', array_merge( $write, array( 'revision_id' => $id ) ), array( 'page_id', 'expected_site_url', 'expected_hash', 'revision_id' ), false );
         }
 
-        private static function register( $name, $label, $description, $callback, $properties, $required = array(), $readonly = true ) {
+        /**
+         * Register one operation and its input schema.
+         *
+         * @param string $name Ability slug.
+         * @param string $label Display name.
+         * @param string $description Operation description.
+         * @param string $callback Callback method.
+         * @param array  $properties Schema properties.
+         * @param array  $required Required argument names.
+         * @param bool   $read_only Whether the operation leaves content intact.
+         */
+        private static function register( $name, $label, $description, $callback, $properties, $required = array(), $read_only = true ) {
             $schema = array(
                 'type'                 => 'object',
-                'additionalProperties' => false
+                'additionalProperties' => false,
             );
             if ( $properties ) {
                 $schema['properties'] = $properties;
@@ -185,23 +208,31 @@ if ( ! class_exists( 'SFP_Content_MCP', false ) && function_exists( 'sfp_page_co
                     'meta'                => array(
                         'mcp'         => array(
                             'public' => true,
-                            'type'   => 'tool'
+                            'type'   => 'tool',
                         ),
                         'annotations' => array(
-                            'readonly'      => $readonly,
-                            'destructive'   => ! $readonly,
-                            'idempotent'    => $readonly,
-                            'openWorldHint' => false
+                            'readonly'      => $read_only,
+                            'destructive'   => ! $read_only,
+                            'idempotent'    => $read_only,
+                            'openWorldHint' => false,
                         ),
                     ),
                 )
             );
         }
 
-        public static function permission( $input = null ) {
+        /**
+         * Check page management permissions.
+         *
+         * @param array|null $input Ability arguments.
+         */
+        public static function permission( $input = null ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Behoud de invoerparameter van de WordPress Ability-callback.
             return is_user_logged_in() && current_user_can( 'manage_options' ) && current_user_can( 'edit_pages' );
         }
 
+        /**
+         * Build the access denied response.
+         */
         private static function denied() {
             return new WP_Error( 'sfp_content_forbidden', 'Een aangemelde beheerder met paginabewerkingsrechten is vereist.', array( 'status' => 403 ) );
         }
@@ -215,6 +246,11 @@ if ( ! class_exists( 'SFP_Content_MCP', false ) && function_exists( 'sfp_page_co
             return array_values( array_filter( $types, 'post_type_exists' ) );
         }
 
+        /**
+         * Load an allowed page by ID.
+         *
+         * @param int $id Post ID.
+         */
         private static function page( $id ) {
             if ( ! self::permission() ) {
                 return self::denied();
@@ -229,21 +265,41 @@ if ( ! class_exists( 'SFP_Content_MCP', false ) && function_exists( 'sfp_page_co
             return $post;
         }
 
+        /**
+         * Get the site URL for request validation.
+         */
         private static function site_url() {
             return untrailingslashit( home_url( '/' ) );
         }
 
+        /**
+         * Calculate a version identifier for the post.
+         *
+         * @param WP_Post $post Post to inspect.
+         */
         private static function fingerprint( $post ) {
             return hash( 'sha256', wp_json_encode( array( self::site_url(), $post->ID, $post->post_content, $post->post_title, $post->post_excerpt, $post->post_status, $post->post_name, $post->post_parent, $post->post_modified_gmt ) ) );
         }
 
+        /**
+         * Check whether an editor holds the page lock.
+         *
+         * @param int $id Post ID.
+         */
         private static function editor_locked( $id ) {
-            $lock   = explode( ':', (string) get_post_meta( $id, '_edit_lock', true ) );
+            $lock = explode( ':', (string) get_post_meta( $id, '_edit_lock', true ) );
+            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress-kernfilter voor de geldigheid van een bewerkingsslot.
             $window = (int) apply_filters( 'wp_check_post_lock_window', 150 );
             // Also respect another editor using the same administrator account.
             return count( $lock ) >= 2 && (int) $lock[1] > 0 && (int) $lock[0] > time() - $window;
         }
 
+        /**
+         * Collect page metadata and optional content.
+         *
+         * @param WP_Post $post Post to inspect.
+         * @param bool    $content Include the content and parsed blocks.
+         */
         private static function describe( $post, $content = false ) {
             $data = array(
                 'site_url'     => self::site_url(),
@@ -266,7 +322,12 @@ if ( ! class_exists( 'SFP_Content_MCP', false ) && function_exists( 'sfp_page_co
             return $data;
         }
 
-        public static function status( $input = array() ) {
+        /**
+         * Report supported post types and revision settings.
+         *
+         * @param array $input Ability arguments.
+         */
+        public static function status( $input = array() ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Behoud de invoerparameter van de WordPress Ability-callback.
             if ( ! self::permission() ) {
                 return self::denied();
             }
@@ -280,10 +341,15 @@ if ( ! class_exists( 'SFP_Content_MCP', false ) && function_exists( 'sfp_page_co
                 'wordpress_version'        => get_bloginfo( 'version' ),
                 'page_revisions_supported' => post_type_supports( 'page', 'revisions' ),
                 'post_types'               => $types,
-                'can_edit_pages'           => true
+                'can_edit_pages'           => true,
             );
         }
 
+        /**
+         * List the requested page summaries.
+         *
+         * @param array $input Ability arguments.
+         */
         public static function list_pages( $input = array() ) {
             if ( ! self::permission() ) {
                 return self::denied();
@@ -323,15 +389,25 @@ if ( ! class_exists( 'SFP_Content_MCP', false ) && function_exists( 'sfp_page_co
                 'items'       => $items,
                 'page'        => $args['paged'],
                 'total'       => (int) $query->found_posts,
-                'total_pages' => (int) $query->max_num_pages
+                'total_pages' => (int) $query->max_num_pages,
             );
         }
 
+        /**
+         * Read a single page with its current content.
+         *
+         * @param array $input Ability arguments.
+         */
         public static function get_page( $input ) {
             $post = self::page( $input['page_id'] );
             return is_wp_error( $post ) ? $post : self::describe( $post, true );
         }
 
+        /**
+         * List revisions for the requested page.
+         *
+         * @param array $input Ability arguments.
+         */
         public static function list_revisions( $input ) {
             $post = self::page( $input['page_id'] );
             if ( is_wp_error( $post ) ) {
@@ -345,25 +421,32 @@ if ( ! class_exists( 'SFP_Content_MCP', false ) && function_exists( 'sfp_page_co
                         'revision_id' => (int) $revision->ID,
                         'page_id'     => (int) $revision->post_parent,
                         'date_gmt'    => $revision->post_date_gmt,
-                        'content'     => $revision->post_content
+                        'content'     => $revision->post_content,
                     );
                 }
             }
             return array(
                 'site_url' => self::site_url(),
                 'page_id'  => (int) $post->ID,
-                'items'    => $items
+                'items'    => $items,
             );
         }
 
+        /**
+         * Release the lock only when its value matches.
+         *
+         * @param string $key Lock option name.
+         * @param string $value Expected lock value.
+         */
         private static function release_lock( $key, $value ) {
             global $wpdb;
             // Compare both columns so an expired request cannot release a newer lock.
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Verwijder het slot alleen als zowel naam als waarde nog overeenkomen.
             $deleted = $wpdb->delete(
                 $wpdb->options,
                 array(
                     'option_name'  => $key,
-                    'option_value' => $value
+                    'option_value' => $value,
                 ),
                 array( '%s', '%s' )
             );
@@ -372,6 +455,11 @@ if ( ! class_exists( 'SFP_Content_MCP', false ) && function_exists( 'sfp_page_co
             }
         }
 
+        /**
+         * Acquire an exclusive lock for this post.
+         *
+         * @param int $id Post ID.
+         */
         private static function acquire_lock( $id ) {
             $key      = 'sfp_content_mcp_lock_' . (int) $id;
             $existing = get_option( $key, '' );
@@ -385,6 +473,12 @@ if ( ! class_exists( 'SFP_Content_MCP', false ) && function_exists( 'sfp_page_co
             return array( $key, $value );
         }
 
+        /**
+         * Validate the requested site and content version.
+         *
+         * @param array   $input Ability arguments.
+         * @param WP_Post $post Post to inspect.
+         */
         private static function validate_write( $input, $post ) {
             if ( self::site_url() !== untrailingslashit( (string) ( $input['expected_site_url'] ?? '' ) ) ) {
                 return new WP_Error( 'sfp_content_wrong_site', 'De opgegeven site komt niet overeen met deze WordPress-site.', array( 'status' => 409 ) );
@@ -402,14 +496,31 @@ if ( ! class_exists( 'SFP_Content_MCP', false ) && function_exists( 'sfp_page_co
             return true;
         }
 
+        /**
+         * Save the submitted page content.
+         *
+         * @param array $input Ability arguments.
+         */
         public static function update_page( $input ) {
             return self::write( $input, false );
         }
 
+        /**
+         * Restore content from a revision of the same post.
+         *
+         * @param array $input Ability arguments.
+         */
         public static function restore_page( $input ) {
             return self::write( $input, true );
         }
 
+        /**
+         * Write page content with a version check and revision backup.
+         *
+         * @param array $input Ability arguments.
+         * @param bool  $restore Read content from a revision.
+         * @param bool  $compact Return a compact response.
+         */
         private static function write( $input, $restore, $compact = false ) {
             $post = self::page( $input['page_id'] );
             if ( is_wp_error( $post ) ) {
@@ -458,7 +569,7 @@ if ( ! class_exists( 'SFP_Content_MCP', false ) && function_exists( 'sfp_page_co
                         'changed'            => false,
                         'exact_match'        => true,
                         'backup_revision_id' => null,
-                        'page'               => self::describe( $post, ! $compact )
+                        'page'               => self::describe( $post, ! $compact ),
                     );
                 }
                 // Force an exact snapshot. wp_save_post_revision may skip whitespace-only differences.
@@ -479,7 +590,7 @@ if ( ! class_exists( 'SFP_Content_MCP', false ) && function_exists( 'sfp_page_co
                     wp_slash(
                         array(
                             'ID'           => $post->ID,
-                            'post_content' => $content
+                            'post_content' => $content,
                         )
                     ),
                     true
@@ -490,7 +601,7 @@ if ( ! class_exists( 'SFP_Content_MCP', false ) && function_exists( 'sfp_page_co
                         'WordPress meldt een opslagfout. Lees het item opnieuw; herhaal de schrijfactie niet blind.',
                         array(
                             'status'             => 500,
-                            'backup_revision_id' => (int) $backup_id
+                            'backup_revision_id' => (int) $backup_id,
                         )
                     );
                 }
@@ -504,7 +615,7 @@ if ( ! class_exists( 'SFP_Content_MCP', false ) && function_exists( 'sfp_page_co
                         array(
                             'status'             => 500,
                             'changed'            => true,
-                            'backup_revision_id' => (int) $backup_id
+                            'backup_revision_id' => (int) $backup_id,
                         )
                     );
                 }

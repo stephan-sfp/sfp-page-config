@@ -43,9 +43,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 define( 'SFP_PAGE_CONFIG_DEELBEELD_ONTWERP', 6 );
 require_once __DIR__ . '/deelkaart.php';
 
-/* =========================================================================
+/*
  * Wat de server kan
- * ====================================================================== */
+ */
 
 /**
  * Kan deze server tekenen? GD met FreeType en JPEG.
@@ -93,16 +93,16 @@ function sfp_page_config_deelbeeld_fout( $reden = null ) {
         'sfp_deelbeeld_fout',
         array(
             'reden' => $reden,
-            'tijd'  => time()
+            'tijd'  => time(),
         ),
         false
     );
     return $reden;
 }
 
-/* =========================================================================
+/*
  * Fonts
- * ====================================================================== */
+ */
 
 /**
  * De eerste familienaam uit een Astra-fontwaarde ("'Naam', sans-serif").
@@ -126,7 +126,7 @@ function sfp_page_config_deelbeeld_familie( $waarde ) {
  *
  * @param  string $familie Familienaam.
  * @param  int    $gewicht Gewicht (400, 700, 900).
- * @param  bool   $ophalen Mag de plugin het bestand ophalen?
+ * @param  bool   $ophalen Of de plugin het bestand ophalen mag.
  * @return string          Pad, of '' als het bestand er niet is.
  */
 function sfp_page_config_deelbeeld_font( $familie, $gewicht, $ophalen = false ) {
@@ -202,7 +202,7 @@ function sfp_page_config_deelbeeld_font_ophalen( $familie, $gewicht ) {
 /**
  * De drie fonts van een deelbeeld: kop, tekst en vette tekst.
  *
- * @param  bool $ophalen Mag de plugin ontbrekende bestanden ophalen?
+ * @param  bool $ophalen Of de plugin ontbrekende bestanden ophalen mag.
  * @return array{kop: string, tekst: string, vet: string}|null Null als er een ontbreekt.
  */
 function sfp_page_config_deelbeeld_fonts( $ophalen = false ) {
@@ -223,9 +223,9 @@ function sfp_page_config_deelbeeld_fonts( $ophalen = false ) {
     return in_array( '', $fonts, true ) ? null : $fonts;
 }
 
-/* =========================================================================
+/*
  * Kleuren
- * ====================================================================== */
+ */
 
 /**
  * De hexwaarde van een Astra-paletslot.
@@ -290,8 +290,8 @@ function sfp_page_config_deelbeeld_schema( array $kleuren, $achter ) {
     if ( 3 === strlen( $hex ) ) {
         $hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
     }
-    $rgb = array( hexdec( substr( $hex, 0, 2 ) ), hexdec( substr( $hex, 2, 2 ) ), hexdec( substr( $hex, 4, 2 ) ) );
-    $lin = array_map(
+    $rgb   = array( hexdec( substr( $hex, 0, 2 ) ), hexdec( substr( $hex, 2, 2 ) ), hexdec( substr( $hex, 4, 2 ) ) );
+    $lin   = array_map(
         static function ( $v ) {
             $v = $v / 255;
             return $v <= 0.03928 ? $v / 12.92 : pow( ( $v + 0.055 ) / 1.055, 2.4 );
@@ -320,6 +320,7 @@ function sfp_page_config_deelbeeld_schema( array $kleuren, $achter ) {
 /**
  * De kleuren van de deelkaart in HTML als CSS-variabelen, gelijk aan het beeld.
  *
+ * @param array|null $k Kleuren van de deelkaart.
  * @return string Inhoud voor een style-attribuut, of leeg.
  */
 function sfp_page_config_deelkaart_stijl( $k = null ) {
@@ -330,15 +331,15 @@ function sfp_page_config_deelkaart_stijl( $k = null ) {
     return '--sfp-dk-achter:' . $k['achter'] . ';--sfp-dk-voor:' . $k['voor'] . ';--sfp-dk-accent:' . $k['accent'] . ';--sfp-dk-baan:' . $k['baan'];
 }
 
-/* =========================================================================
+/*
  * Portret
- * ====================================================================== */
+ */
 
 /**
  * De foto van de auteur als lokaal bestand. Een maand bewaard.
  *
  * @param  int  $user_id Auteur.
- * @param  bool $ophalen Mag de plugin de foto ophalen?
+ * @param  bool $ophalen Of de plugin de foto ophalen mag.
  * @return string        Pad, of '' zonder foto.
  */
 function sfp_page_config_deelbeeld_portret( $user_id, $ophalen = false ) {
@@ -346,7 +347,7 @@ function sfp_page_config_deelbeeld_portret( $user_id, $ophalen = false ) {
         $user_id,
         array(
             'size'    => 192,
-            'default' => '404'
+            'default' => '404',
         )
     );
     $map = sfp_page_config_deelbeeld_map( 'portret' );
@@ -373,9 +374,9 @@ function sfp_page_config_deelbeeld_portret( $user_id, $ophalen = false ) {
     return false === file_put_contents( $pad, $inhoud ) ? '' : $pad;
 }
 
-/* =========================================================================
+/*
  * De blokken van een bericht
- * ====================================================================== */
+ */
 
 /**
  * Controlewaarde van een tekst: gelijk bij het opslaan en bij het tonen,
@@ -412,7 +413,7 @@ function sfp_page_config_deelbeeld_slots( $post ) {
     $slots  = array();
     $teller = array(
         'inzicht'      => 0,
-        'samenvatting' => 0
+        'samenvatting' => 0,
     );
     $loop   = function ( array $blokken ) use ( &$loop, &$slots, &$teller, $post ) {
         foreach ( $blokken as $blok ) {
@@ -438,7 +439,8 @@ function sfp_page_config_deelbeeld_slots( $post ) {
                 if ( $punten ) {
                     $titel = sfp_page_config_deelkaart_titel( $post );
                     // Eén kaart per achtergrond; de bezoeker kiest in het deelvenster.
-                    foreach ( array_keys( sfp_page_config_deelkaart_varianten() ) ?: array( 'donker' ) as $variant ) {
+                    $varianten = array_keys( sfp_page_config_deelkaart_varianten() );
+                    foreach ( $varianten ? $varianten : array( 'donker' ) as $variant ) {
                         $slots[ sfp_page_config_deelkaart_sleutel( $nr, $variant ) ] = array(
                             'soort'      => 'samenvatting',
                             'variant'    => $variant,
@@ -464,9 +466,9 @@ function sfp_page_config_deelbeeld_slots( $post ) {
     return $slots;
 }
 
-/* =========================================================================
+/*
  * Maken
- * ====================================================================== */
+ */
 
 /**
  * Maak of ververs de deelbeelden van een bericht.
@@ -481,7 +483,7 @@ function sfp_page_config_deelbeeld_maak( $post_id, $forceer = false ) {
         'gemaakt'     => array(),
         'ongewijzigd' => array(),
         'mislukt'     => array(),
-        'reden'       => ''
+        'reden'       => '',
     );
     if ( ! $post ) {
         $verslag['reden'] = 'Bericht niet gevonden.';
@@ -501,9 +503,9 @@ function sfp_page_config_deelbeeld_maak( $post_id, $forceer = false ) {
         }
     }
 
-    $soorten = array_column( $slots, 'soort' );
+    $soorten       = array_column( $slots, 'soort' );
     $inzicht_nodig = in_array( 'inzicht', $soorten, true );
-    $kan = $slots ? sfp_page_config_deelbeeld_voorwaarden( $inzicht_nodig ) : array( 'reden' => '' );
+    $kan           = $slots ? sfp_page_config_deelbeeld_voorwaarden( $inzicht_nodig ) : array( 'reden' => '' );
     // Per achtergrond de kleuren en de merkbestanden van de vierkante kaart.
     $vierkant = array();
     if ( ! empty( $kan['kleuren'] ) && in_array( 'samenvatting', $soorten, true ) ) {
@@ -545,23 +547,23 @@ function sfp_page_config_deelbeeld_maak( $post_id, $forceer = false ) {
     foreach ( $slots as $sleutel => $slot ) {
         $samenvatting = 'samenvatting' === $slot['soort'];
         // Lukt een nieuwe kaart niet, dan blijft de bestaande staan zolang ze bij de inhoud past.
-        $past         = isset( $bewaard[ $sleutel ] ) && $samenvatting && sfp_page_config_deelbeeld_past( $bewaard[ $sleutel ], $slot );
+        $past = isset( $bewaard[ $sleutel ] ) && $samenvatting && sfp_page_config_deelbeeld_past( $bewaard[ $sleutel ], $slot );
         unset( $slot['vorige'], $slot['punten_ruw'] );
-        $gegevens     = array_merge( $basis, $slot );
-        $ontwerp      = SFP_PAGE_CONFIG_DEELBEELD_ONTWERP;
+        $gegevens = array_merge( $basis, $slot );
+        $ontwerp  = SFP_PAGE_CONFIG_DEELBEELD_ONTWERP;
         if ( $samenvatting ) {
             $ontwerp = SFP_PAGE_CONFIG_SAMENVATTING_ONTWERP;
             if ( isset( $vierkant[ $slot['variant'] ] ) ) {
                 $gegevens = array_merge( $gegevens, $vierkant[ $slot['variant'] ] );
             }
         }
-        $hash = md5( wp_json_encode( array( $ontwerp, $gegevens, '' !== $portret ? filemtime( $portret ) : 0 ) ) );
-        $oud      = isset( $bewaard[ $sleutel ] ) ? $bewaard[ $sleutel ] : array();
-        $bestaat  = ! empty( $oud['id'] ) && 'attachment' === get_post_type( (int) $oud['id'] ) && is_readable( (string) get_attached_file( (int) $oud['id'] ) );
+        $hash    = md5( wp_json_encode( array( $ontwerp, $gegevens, '' !== $portret ? filemtime( $portret ) : 0 ) ) );
+        $oud     = isset( $bewaard[ $sleutel ] ) ? $bewaard[ $sleutel ] : array();
+        $bestaat = ! empty( $oud['id'] ) && 'attachment' === get_post_type( (int) $oud['id'] ) && is_readable( (string) get_attached_file( (int) $oud['id'] ) );
 
         // Een ontbrekende bron voor één formaat blokkeert het andere formaat niet.
         if ( ( $samenvatting && ! isset( $vierkant[ $slot['variant'] ] ) ) || ( ! $samenvatting && ! $kan['fonts'] ) ) {
-            $verslag['reden'] = $samenvatting ? 'Het merk of het bronpakket van de samenvatting ontbreekt.' : $kan['reden'];
+            $verslag['reden']     = $samenvatting ? 'Het merk of het bronpakket van de samenvatting ontbreekt.' : $kan['reden'];
             $verslag['mislukt'][] = $sleutel;
             if ( $oud ) {
                 $bewaard[ $sleutel ]['actueel'] = $past && ! empty( $oud['actueel'] );
@@ -596,7 +598,7 @@ function sfp_page_config_deelbeeld_maak( $post_id, $forceer = false ) {
     }
 
     if ( $verslag['mislukt'] ) {
-        $verslag['reden'] = sfp_page_config_deelbeeld_fout( $verslag['reden'] ?: 'Het deelbeeld past niet, een beeldbron ontbreekt of het bestand kon niet worden geschreven.' );
+        $verslag['reden'] = sfp_page_config_deelbeeld_fout( $verslag['reden'] ? $verslag['reden'] : 'Het deelbeeld past niet, een beeldbron ontbreekt of het bestand kon niet worden geschreven.' );
     } elseif ( $verslag['gemaakt'] ) {
         sfp_page_config_deelbeeld_fout( '' );
     }
@@ -621,6 +623,7 @@ function sfp_page_config_deelbeeld_past( $bewaard, $slot ) {
 /**
  * Is alles aanwezig om te tekenen? Haalt ontbrekende fonts op.
  *
+ * @param bool $inzicht_nodig Of ook de bronnen voor de inzichtkaart nodig zijn.
  * @return array{reden: string, kleuren?: array, fonts?: array}
  */
 function sfp_page_config_deelbeeld_voorwaarden( $inzicht_nodig = true ) {
@@ -635,7 +638,7 @@ function sfp_page_config_deelbeeld_voorwaarden( $inzicht_nodig = true ) {
     return array(
         'reden'   => $inzicht_nodig && ! $fonts ? 'De fonts uit Astra konden niet als TTF worden opgehaald bij Google Fonts.' : '',
         'kleuren' => $kleuren,
-        'fonts'   => $fonts
+        'fonts'   => $fonts,
     );
 }
 
@@ -809,9 +812,9 @@ function sfp_page_config_deelbeeld_bij_opslaan( $post_id, $post ) {
     }
 }
 
-/* =========================================================================
+/*
  * Gebruiken
- * ====================================================================== */
+ */
 
 /**
  * Het deelbeeld van een blok, als het bestaat en bij de tekst van het blok hoort.

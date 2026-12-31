@@ -15,6 +15,7 @@
  *
  * @package SFP_Page_Config
  */
+
 if ( 'cli' !== PHP_SAPI ) {
     exit( 1 );
 }
@@ -39,10 +40,10 @@ $json = (string) file_get_contents( $pad );
 $ruw  = json_decode( $json, true );
 $check( 'voorbeeld gelezen', is_array( $ruw ) );
 
-$bewaard                  = get_option( 'sfp_settings', array() );
-$s                        = is_array( $bewaard ) ? $bewaard : array();
-$s['onderdelen']['tools'] = '1';
-update_option( 'sfp_settings', $s );
+$bewaard                       = get_option( 'sfp_settings', array() );
+$test_s                        = is_array( $bewaard ) ? $bewaard : array();
+$test_s['onderdelen']['tools'] = '1';
+update_option( 'sfp_settings', $test_s );
 if ( ! post_type_exists( 'tool' ) ) {
     sfp_page_config_berichttypes_registreer();
     sfp_page_config_tool_meta();
@@ -103,17 +104,17 @@ $maak    = function ( $json, $status = 'publish' ) {
         )
     );
 };
-$id      = $maak( $json );
+$test_id = $maak( $json );
 $id_oud  = $maak( wp_json_encode( $zonder ) );
 $concept = $maak( $json, 'draft' );
-$check( 'tools aangemaakt', $id && $id_oud && $concept );
+$check( 'tools aangemaakt', $test_id && $id_oud && $concept );
 
-$html = sfp_page_config_tool_html( $id );
+$html = sfp_page_config_tool_html( $test_id );
 $check( 'klasse kaart', false !== strpos( $html, 'sfp-tool--kaart' ) );
 $check( 'weergave gaat mee naar de browser', false !== strpos( $html, '"modus":"kaart"' ) );
 $check( 'tool zonder kaart: geen klasse', false === strpos( sfp_page_config_tool_html( $id_oud ), 'sfp-tool--kaart' ) );
 
-$held = do_blocks( '<!-- wp:sfp/held --><!-- wp:heading {"level":1} --><h1 class="wp-block-heading">Kop</h1><!-- /wp:heading --><!-- wp:paragraph --><p>Intro.</p><!-- /wp:paragraph --><!-- wp:sfp/tool {"tool":' . $id . '} /--><!-- /wp:sfp/held -->' );
+$held = do_blocks( '<!-- wp:sfp/held --><!-- wp:heading {"level":1} --><h1 class="wp-block-heading">Kop</h1><!-- /wp:heading --><!-- wp:paragraph --><p>Intro.</p><!-- /wp:paragraph --><!-- wp:sfp/tool {"tool":' . $test_id . '} /--><!-- /wp:sfp/held -->' );
 $check( 'held met tool: klasse', false !== strpos( $held, 'sfp-held--tool' ) );
 $held_zonder = do_blocks( '<!-- wp:sfp/held --><!-- wp:heading {"level":1} --><h1 class="wp-block-heading">Kop</h1><!-- /wp:heading --><!-- /wp:sfp/held -->' );
 $check( 'held zonder tool: geen klasse', false === strpos( $held_zonder, 'sfp-held--tool' ) );
@@ -126,7 +127,7 @@ wp_set_current_user( 1 );
 $check( 'concept: zichtbaar voor de beheerder', false !== strpos( sfp_page_config_render_tool_blok( array( 'tool' => $concept ) ), 'sfp-tool__app' ) );
 wp_set_current_user( 0 );
 $check( 'concept: leeg voor een bezoeker', '' === sfp_page_config_render_tool_blok( array( 'tool' => $concept ) ) );
-$check( 'gepubliceerd: zichtbaar voor een bezoeker', false !== strpos( sfp_page_config_render_tool_blok( array( 'tool' => $id ) ), 'sfp-tool__app' ) );
+$check( 'gepubliceerd: zichtbaar voor een bezoeker', false !== strpos( sfp_page_config_render_tool_blok( array( 'tool' => $test_id ) ), 'sfp-tool__app' ) );
 wp_set_current_user( $oude_gebruiker );
 
 /* Vaste teksten in drie talen met dezelfde plaatshouders. */
@@ -145,7 +146,7 @@ $kaart = (string) file_get_contents( SFP_PAGE_CONFIG_DIR . 'assets/tool/tool-kaa
 $check( 'kaartopmaak zonder merkkleur', ! preg_match( '/#[0-9a-fA-F]{3,6}\b(?!\))/', str_replace( array( '#fff', '#000' ), '', $kaart ) ) );
 $check( 'kaartopmaak zonder fontnaam', ! preg_match( '/font-family:\s*["\']?[A-Z]/', $kaart ) );
 
-foreach ( array( $id, $id_oud, $concept ) as $x ) {
+foreach ( array( $test_id, $id_oud, $concept ) as $x ) {
     wp_delete_post( $x, true );
 }
 update_option( 'sfp_settings', $bewaard );

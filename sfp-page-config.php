@@ -10,22 +10,24 @@
  * Text Domain: sfp-page-config
  * Requires at least: 6.4
  * Requires PHP: 8.0
+ *
+ * @package SFP_Page_Config
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-/* =========================================================================
+/*
  * Constants
- * ====================================================================== */
+ */
 
 define( 'SFP_PAGE_CONFIG_VERSION', '3.98.7' );
 define( 'SFP_PAGE_CONFIG_FILE', __FILE__ );
 define( 'SFP_PAGE_CONFIG_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SFP_PAGE_CONFIG_URL', plugin_dir_url( __FILE__ ) );
 
-/* =========================================================================
+/*
  * Brand configuration per site
  *
  * Since v2.9.0 the plugin carries no brand values of its own. Every colour
@@ -50,7 +52,7 @@ define( 'SFP_PAGE_CONFIG_URL', plugin_dir_url( __FILE__ ) );
  * Longread norm (vastgesteld 2026-09-21): the chapter bar carries the
  * button colour, the table of contents carries the primary colour.
  * FL uses its secondary colour for readable TOC text on a light background.
- * ====================================================================== */
+ */
 
 /**
  * Read one Astra setting as a trimmed string.
@@ -106,7 +108,7 @@ function sfp_page_config_sanitize_css_color( $value ) {
 /**
  * Validate a font-family value for use in raw inline CSS.
  *
- * wp_add_inline_style() outputs raw CSS, so esc_attr() is wrong here (it
+ * The function wp_add_inline_style() outputs raw CSS, so esc_attr() is wrong here (it
  * turns quotes into entities). Strip everything that could leave the
  * value context instead. 'inherit' and '' fall through to the caller.
  *
@@ -257,9 +259,9 @@ function sfp_page_config_get_brand() {
     return $resolved;
 }
 
-/* =========================================================================
+/*
  * Supported post types
- * ====================================================================== */
+ */
 
 /**
  * The post types that support page-config fields.
@@ -275,12 +277,12 @@ function sfp_page_config_post_types() {
     return $types;
 }
 
-/* =========================================================================
+/*
  * Shared utility function for Dutch date formatting
  *
  * Defined BEFORE includes so that modules (shortcodes, date-injector)
  * can call it safely during require_once.
- * ====================================================================== */
+ */
 
 /**
  * Format a date string to Dutch.
@@ -316,7 +318,7 @@ function sfp_page_config_format_date_nl( $date_string, $format = 'short' ) {
         'sep',
         'okt',
         'nov',
-        'dec'
+        'dec',
     );
     $months_long  = array(
         1 => 'januari',
@@ -330,7 +332,7 @@ function sfp_page_config_format_date_nl( $date_string, $format = 'short' ) {
         'september',
         'oktober',
         'november',
-        'december'
+        'december',
     );
     $days_short   = array(
         'Monday'    => 'ma',
@@ -339,7 +341,7 @@ function sfp_page_config_format_date_nl( $date_string, $format = 'short' ) {
         'Thursday'  => 'do',
         'Friday'    => 'vr',
         'Saturday'  => 'za',
-        'Sunday'    => 'zo'
+        'Sunday'    => 'zo',
     );
     $days_long    = array(
         'Monday'    => 'maandag',
@@ -348,7 +350,7 @@ function sfp_page_config_format_date_nl( $date_string, $format = 'short' ) {
         'Thursday'  => 'donderdag',
         'Friday'    => 'vrijdag',
         'Saturday'  => 'zaterdag',
-        'Sunday'    => 'zondag'
+        'Sunday'    => 'zondag',
     );
 
     $ts = strtotime( $date_string );
@@ -437,13 +439,13 @@ function sfp_page_config_format_date_nl( $date_string, $format = 'short' ) {
     return strtr( $formatted, $map );
 }
 
-/* =========================================================================
+/*
  * Time helpers for cursus lestijden
  *
  * Defined BEFORE includes so shortcodes.php and dashboard.php can call
  * them during require_once. Times are stored per startmoment in the
  * sfp_cursusdata JSON as 'start' and 'eind' keys (24h "HH:MM").
- * ====================================================================== */
+ */
 
 /**
  * Sanitize a time string to a strict 24-hour "HH:MM" value.
@@ -483,20 +485,20 @@ function sfp_page_config_sanitize_time( $value ) {
     return sprintf( '%02d:%02d', $hours, $minutes );
 }
 
-/* =========================================================================
+/*
  * WP Rocket delay-JS exclusions
  *
  * dropdown.js must load before SureForms/Tom Select to populate options.
  * sticky-cta.js must load immediately to observe the hero section.
  * These scripts are small and timing-critical, so excluding them from
  * delay-JS has no measurable impact on page load performance.
- * ====================================================================== */
+ */
 
-/* =========================================================================
+/*
  * Include modules
  *
  * Each file is self-contained: it registers its own hooks on inclusion.
- * ====================================================================== */
+ */
 
 $sfp_includes = array(
     'includes/instellingen.php',
@@ -650,17 +652,17 @@ function sfp_page_config_tool_motor() {
     }
 }
 
-/* =========================================================================
+/*
  * GitHub auto-updater
- * ====================================================================== */
+ */
 
 if ( class_exists( 'SFP_Page_Config_Updater' ) ) {
     new SFP_Page_Config_Updater( SFP_PAGE_CONFIG_FILE, SFP_PAGE_CONFIG_VERSION );
 }
 
-/* =========================================================================
+/*
  * Settings link in plugin overview
- * ====================================================================== */
+ */
 
 add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), 'sfp_page_config_action_links' );
 
@@ -679,9 +681,9 @@ function sfp_page_config_action_links( $links ) {
     return $links;
 }
 
-/* =========================================================================
+/*
  * Activation / Deactivation
- * ====================================================================== */
+ */
 
 /**
  * Runs on plugin activation.

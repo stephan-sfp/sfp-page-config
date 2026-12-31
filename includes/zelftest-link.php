@@ -43,7 +43,7 @@ function sfp_zelftest_link_herken() {
             if ( $pad === $eigen ) {
                 return array(
                     'test' => $test,
-                    'taal' => (string) $taal
+                    'taal' => (string) $taal,
                 );
             }
         }
@@ -87,9 +87,9 @@ function sfp_zelftest_link_route() {
     exit;
 }
 
-/* =========================================================================
+/*
  * Pdf-link
- * ====================================================================== */
+ */
 
 /**
  * De pdf-link.
@@ -134,7 +134,7 @@ function sfp_zelftest_link_pdf( array $pakket ) {
                 (int) $rij['id'],
                 array(
                     'pdf_status'  => 'wacht',
-                    'pdf_bestand' => ''
+                    'pdf_bestand' => '',
                 )
             );
         }
@@ -190,7 +190,7 @@ function sfp_zelftest_pdf_bestandsnaam( array $pakket, $code ) {
     $ascii  = preg_replace( '/[^A-Za-z0-9 .\-]+/', '', $ascii ) . '.pdf';
     return array(
         'utf8'  => $utf8,
-        'ascii' => $ascii
+        'ascii' => $ascii,
     );
 }
 
@@ -245,6 +245,7 @@ function sfp_zelftest_kale_pagina( $titel, $inhoud, $status, $extra_kop = '' ) {
     $css   = (string) file_get_contents( SFP_PAGE_CONFIG_DIR . 'assets/zelftest/zelftest.css' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- eigen pluginbestand.
     $kop   = function_exists( 'sfp_page_config_sanitize_font_family' ) ? sfp_page_config_sanitize_font_family( sfp_page_config_astra_option( 'headings-font-family' ) ) : '';
     $tekst = function_exists( 'sfp_page_config_sanitize_font_family' ) ? sfp_page_config_sanitize_font_family( sfp_page_config_astra_option( 'body-font-family' ) ) : '';
+    // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- De afgeschermde resultaatpagina gebruikt bewust geen wp_head of externe scripts.
     $fonts = is_readable( trailingslashit( WP_CONTENT_DIR ) . 'astra-local-fonts/astra-local-fonts.css' ) ? '<link rel="stylesheet" href="' . esc_url( content_url( 'astra-local-fonts/astra-local-fonts.css' ) ) . '">' : '';
     $taal  = '' !== sfp_zelftest_taal_context() ? sfp_zelftest_taal_context() : ( function_exists( 'sfp_page_config_taal' ) ? sfp_page_config_taal() : 'nl' );
     $basis = ':root{' . $vars . '}' . sfp_zelftest_merk_css()
@@ -259,9 +260,9 @@ function sfp_zelftest_kale_pagina( $titel, $inhoud, $status, $extra_kop = '' ) {
     // phpcs:enable
 }
 
-/* =========================================================================
+/*
  * WP Rocket
- * ====================================================================== */
+ */
 
 add_filter( 'rocket_cache_reject_uri', 'sfp_zelftest_rocket_niet_cachen' );
 

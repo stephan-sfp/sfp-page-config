@@ -124,7 +124,7 @@ function sfp_page_config_keuzehulp_tellers( array $vragen ) {
         $rest[ $id ] = $max + 1;
         return $rest[ $id ];
     };
-    $uit = array();
+    $uit  = array();
     if ( ! $vragen ) {
         return $uit;
     }
@@ -171,7 +171,7 @@ function sfp_page_config_keuzehulp_adres( $naar ) {
 }
 
 /**
- * sfp/keuzehulp. Zonder vragen toont de site niets.
+ * Blok sfp/keuzehulp. Zonder vragen toont de site niets.
  *
  * @param  array $attrs Attributen.
  * @return string
@@ -181,10 +181,10 @@ function sfp_page_config_render_keuzehulp( $attrs ) {
     if ( ! $vragen ) {
         return '';
     }
-    $hulp   = is_array( $attrs['hulp'] ?? null ) ? $attrs['hulp'] : array();
+    $hulp       = is_array( $attrs['hulp'] ?? null ) ? $attrs['hulp'] : array();
     $heeft_hulp = '' !== trim( (string) ( $hulp['kop'] ?? '' ) ) || '' !== trim( (string) ( $hulp['knoplink'] ?? '' ) ) || ! empty( $hulp['formulier'] );
-    $tellers = sfp_page_config_keuzehulp_tellers( $vragen );
-    $t       = 'sfp_page_config_tekst';
+    $tellers    = sfp_page_config_keuzehulp_tellers( $vragen );
+    $t          = 'sfp_page_config_tekst';
 
     $stappen = '';
     foreach ( $vragen as $i => $v ) {

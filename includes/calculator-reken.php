@@ -66,6 +66,11 @@ function sfp_calculator_euros( $aantal, $centen ) {
 /**
  * Eén regel van de begroting.
  *
+ * @param string $code Regelcode.
+ * @param int    $aantal Aantal eenheden.
+ * @param int    $prijs Eenheidsprijs in centen.
+ * @param int    $btw Btw-tarief.
+ * @param bool   $gratis Of deze regel kosteloos is.
  * @return array
  */
 function sfp_calculator_regel( $code, $aantal, $prijs, $btw, $gratis ) {
@@ -107,6 +112,10 @@ function sfp_calculator_persoon_uren( $w, $pp, array $norm ) {
 /**
  * De berekening voor één aantal deelnemers.
  *
+ * @param array $k Keuzes voor de begroting.
+ * @param array $norm Rekenregels en tarieven.
+ * @param int   $deelnemers Aantal deelnemers.
+ * @param bool  $onbekend Of de groepsgrootte nog onbekend is.
  * @return array
  */
 function sfp_calculator_reken_voor( array $k, array $norm, $deelnemers, $onbekend ) {
@@ -182,7 +191,7 @@ function sfp_calculator_reken_voor( array $k, array $norm, $deelnemers, $onbeken
         if ( isset( $k['groepsvoordeel'] ) && 'coachuren' === $k['groepsvoordeel'] ) {
             $regels[] = sfp_calculator_regel( 'voordeel_coachuren', $extra_g, (int) $norm['blok_prijs'] * 100, $hoog, true );
         } else {
-            $regels[] = sfp_calculator_regel( 'voordeel_korting', $extra_g, -(int) $norm['voordeel_bedrag'] * 100, $hoog, false );
+            $regels[] = sfp_calculator_regel( 'voordeel_korting', $extra_g, - (int) $norm['voordeel_bedrag'] * 100, $hoog, false );
         }
     }
 
@@ -199,7 +208,7 @@ function sfp_calculator_reken_voor( array $k, array $norm, $deelnemers, $onbeken
     $excl       = 0;
     $per_tarief = array();
     foreach ( $regels as $r ) {
-        $excl += $r['bedrag'];
+        $excl                   += $r['bedrag'];
         $per_tarief[ $r['btw'] ] = ( isset( $per_tarief[ $r['btw'] ] ) ? $per_tarief[ $r['btw'] ] : 0 ) + $r['bedrag'];
     }
     ksort( $per_tarief );

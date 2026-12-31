@@ -39,7 +39,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-/* =========================================================================
+/*
  * Hook registration
  *
  * Two filters cover the same problem at different layers:
@@ -51,7 +51,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *     filter did not repair the output (for example, the block output
  *     was wrapped or transformed by another plugin before reaching the
  *     DOM, or the filter was short-circuited).
- * ====================================================================== */
+ */
 
 add_filter( 'render_block_uagb/faq', 'sfp_page_config_fix_faq_schema_block', 10, 2 );
 add_filter( 'the_content', 'sfp_page_config_fix_faq_schema_content', 99 );
@@ -63,7 +63,7 @@ add_filter( 'the_content', 'sfp_page_config_fix_faq_schema_content', 99 );
  * @param  array  $block         The parsed block data.
  * @return string                Fixed HTML.
  */
-function sfp_page_config_fix_faq_schema_block( $block_content, $block ) {
+function sfp_page_config_fix_faq_schema_block( $block_content, $block ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- De render_block-filter van WordPress geeft beide argumenten door.
 
     // Bail early if there is no FAQPage schema in this block's output.
     if ( false === strpos( $block_content, 'FAQPage' ) ) {
@@ -186,6 +186,7 @@ function sfp_page_config_repair_faq_json( $matches, $html ) {
 
     if ( empty( $qa_pairs ) ) {
         if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+            // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Alleen onder WP_DEBUG, zonder berichtinhoud.
             error_log(
                 'SFP Page Config: FAQ schema repair failed - could not extract Q&A pairs (DOM and regex both empty). '
                 . 'Post ID: ' . get_queried_object_id()
@@ -216,6 +217,7 @@ function sfp_page_config_repair_faq_json( $matches, $html ) {
 
     if ( ! $json ) {
         if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+            // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Alleen onder WP_DEBUG, zonder berichtinhoud.
             error_log(
                 'SFP Page Config: FAQ schema repair failed - wp_json_encode returned false. '
                 . 'Post ID: ' . get_queried_object_id()
@@ -257,9 +259,9 @@ function sfp_page_config_extract_faq_from_dom( $html ) {
     $xpath = new DOMXPath( $doc );
 
     // Spectra FAQ structure:
-    //   .wp-block-uagb-faq-child (or any class containing "uagb-faq-child")
-    //     .uagb-question    = question text
-    //     .uagb-faq-content = answer HTML
+    // .wp-block-uagb-faq-child (or any class containing "uagb-faq-child")
+    // .uagb-question    = question text
+    // .uagb-faq-content = answer HTML.
     $faq_items = $xpath->query( '//*[contains(@class, "uagb-faq-child")]' );
 
     if ( $faq_items instanceof DOMNodeList && $faq_items->length > 0 ) {
@@ -434,6 +436,7 @@ function sfp_page_config_get_schema_safe_text( $node, $doc ) {
     }
 
     $inner_html = '';
+    // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- Vaste naam van de eigenschap in de PHP DOM-API.
     foreach ( $node->childNodes as $child ) {
         $inner_html .= $doc->saveHTML( $child );
     }
@@ -441,6 +444,7 @@ function sfp_page_config_get_schema_safe_text( $node, $doc ) {
     if ( '' === $inner_html ) {
         // Some nodes (plain text elements) have no child nodes but do
         // have textContent. Fall back to that.
+        // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- Vaste naam van de eigenschap in de PHP DOM-API.
         $inner_html = $node->textContent;
     }
 

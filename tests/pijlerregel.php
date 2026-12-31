@@ -5,7 +5,10 @@
  * browser (375, 768 en 1280 px).
  *
  * Draaien: php tests/pijlerregel.php
+ *
+ * @package SFP_Page_Config
  */
+
 if ( 'cli' !== PHP_SAPI ) {
     exit( 1 );
 }
@@ -15,11 +18,18 @@ $php    = (string) file_get_contents( $basis . 'includes/artikel.php' );
 $tekst  = (string) file_get_contents( $basis . 'includes/artikel-teksten.php' );
 $fouten = 0;
 $checks = 0;
+
+/**
+ * Toetst de voorwaarde en meldt bij een fout welke controle faalt.
+ *
+ * @param bool   $v   Te toetsen voorwaarde.
+ * @param string $wat Omschrijving van de controle.
+ */
 function pr_is( $v, $wat ) {
     global $fouten, $checks;
-    $checks++;
+    ++$checks;
     if ( ! $v ) {
-        $fouten++;
+        ++$fouten;
         echo "FOUT: $wat\n";
     }
 }
@@ -38,7 +48,8 @@ foreach ( array( 'font-family:var(--sfp-b-kop)', 'font-weight:900', 'font-size:1
 }
 pr_is( ! preg_match( '/#[0-9a-fA-F]{3,8}\b|Roboto|Nunito|Archivo|Rubik/', $r ), 'geen kleur- of fontnaam in de regel' );
 pr_is( ! preg_match( '/#[0-9a-fA-F]{3,8}\b/', $a ), 'geen hexkleur' );
-foreach ( array( "'pijler_regel'           => 'Guide'", "'pijler_regel_in'        => 'Guide in %s'", "'pijler_regel'           => 'Gids'", "'pijler_regel_in'        => 'Gids in %s'", "'pijler_regel'           => 'Guia'", "'pijler_regel_in'        => 'Guia em %s'" ) as $t ) {
+$tekst = preg_replace( '/\s+=>\s+/', ' => ', $tekst );
+foreach ( array( "'pijler_regel' => 'Guide'", "'pijler_regel_in' => 'Guide in %s'", "'pijler_regel' => 'Gids'", "'pijler_regel_in' => 'Gids in %s'", "'pijler_regel' => 'Guia'", "'pijler_regel_in' => 'Guia em %s'" ) as $t ) {
     pr_is( false !== strpos( $tekst, $t ), "tekst $t" );
 }
 pr_is( false !== strpos( $php, "get_option( 'page_for_posts' )" ) && false !== strpos( $php, "sfp_page_config_artikel_tekst( 'pijler_regel_in' )" ), 'pijler: link naar de blogpagina' );

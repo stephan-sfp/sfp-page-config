@@ -49,7 +49,7 @@ function sfp_page_config_bewijs_blokken( $blokken ) {
         'attributes'   => array(
             'label'     => array(
                 'type'    => 'string',
-                'default' => ''
+                'default' => '',
             ),
             'logos'     => array(
                 'type'    => 'array',
@@ -59,7 +59,7 @@ function sfp_page_config_bewijs_blokken( $blokken ) {
             // Alleen voor het voorbeeld in de blokkenlijst (sinds 3.20.0).
             'voorbeeld' => array(
                 'type'    => 'boolean',
-                'default' => false
+                'default' => false,
             ),
         ),
         'render'       => 'sfp_page_config_render_logostrook',
@@ -74,25 +74,28 @@ function sfp_page_config_bewijs_blokken( $blokken ) {
         'attributes'   => array(
             'review'    => array(
                 'type'    => 'string',
-                'default' => ''
+                'default' => '',
             ),
             // Alleen voor het voorbeeld in de blokkenlijst (sinds 3.20.0).
             'voorbeeld' => array(
                 'type'    => 'boolean',
-                'default' => false
+                'default' => false,
             ),
         ),
         'render'       => 'sfp_page_config_render_review_kaart',
     );
     if ( in_array( sfp_page_config_functies_site(), array( 'sws', 'dps', 'cvd', 'dst', 'slb' ), true ) ) {
-        $blokken['sfp/review']['attributes']['fragment'] = array( 'type' => 'string', 'default' => '' );
+        $blokken['sfp/review']['attributes']['fragment'] = array(
+            'type'    => 'string',
+            'default' => '',
+        );
     }
     return $blokken;
 }
 
-/* =========================================================================
+/*
  * Logostrook
- * ====================================================================== */
+ */
 
 /**
  * De logo's die bestaan en een afbeelding zijn, in de bewaarde volgorde.
@@ -120,8 +123,8 @@ function sfp_page_config_logostrook_ids( $logos ) {
  * @return array{label: string, logos: array<int, array{id: int, en_id: int, en_alt: string}>}
  */
 function sfp_page_config_logostrook_schoon( $ruw ) {
-    $ruw   = is_array( $ruw ) ? $ruw : array();
-    $logos = array();
+    $ruw    = is_array( $ruw ) ? $ruw : array();
+    $logos  = array();
     $gezien = array();
     foreach ( isset( $ruw['logos'] ) && is_array( $ruw['logos'] ) ? $ruw['logos'] : array() as $l ) {
         $l  = is_array( $l ) ? $l : array( 'id' => $l );
@@ -208,7 +211,7 @@ function sfp_page_config_logostrook_overnemen() {
     if ( ! $post instanceof WP_Post ) {
         return false;
     }
-    $zoek = function ( $blokken ) use ( &$zoek ) {
+    $zoek  = function ( $blokken ) use ( &$zoek ) {
         foreach ( $blokken as $b ) {
             if ( 'sfp/logostrook' === $b['blockName'] && ! empty( $b['attrs']['logos'] ) ) {
                 return $b['attrs'];
@@ -254,8 +257,8 @@ function sfp_page_config_logostrook_maat( $id ) {
     if ( $w <= 0 || $h <= 0 ) {
         return null;
     }
-    $r      = $w / $h;
-    $hoogte = min( 56.0, 44.0 * sqrt( 2.5 / $r ) );
+    $r       = $w / $h;
+    $hoogte  = min( 56.0, 44.0 * sqrt( 2.5 / $r ) );
     $breedte = $hoogte * $r;
     if ( $breedte > 220.0 ) {
         $breedte = 220.0;
@@ -293,7 +296,7 @@ function sfp_page_config_logo_stijl( $html, $block ) {
 }
 
 /**
- * sfp/logostrook. Zonder logo's toont de site niets (ontwerpregel 14).
+ * Blok sfp/logostrook. Zonder logo's toont de site niets (ontwerpregel 14).
  *
  * @param  array $attrs Attributen.
  * @return string
@@ -302,7 +305,10 @@ function sfp_page_config_render_logostrook( $attrs ) {
     // Sinds 3.37.0 (punt 13, besluit Stephan 9-11-2026): de lijst en het label
     // uit SFP Beheer, Logostrook, gaan altijd voor. Is die lijst leeg, dan
     // geldt nog de lijst in het blok.
-    $inst  = function_exists( 'sfp_page_config_onderdeel_aan' ) && ! sfp_page_config_onderdeel_aan( 'logostrook' ) ? array( 'label' => '', 'logos' => array() ) : sfp_page_config_logostrook_instelling();
+    $inst  = function_exists( 'sfp_page_config_onderdeel_aan' ) && ! sfp_page_config_onderdeel_aan( 'logostrook' ) ? array(
+        'label' => '',
+        'logos' => array(),
+    ) : sfp_page_config_logostrook_instelling();
     $en    = sfp_page_config_logostrook_engels();
     $rijen = array();
     if ( $inst['logos'] ) {
@@ -392,7 +398,7 @@ function sfp_page_config_logostrook_direct() {
 }
 
 /**
- * sizes voor een logo uit zijn weergavemaat: computer de breedte uit
+ * Het attribuut sizes voor een logo uit zijn weergavemaat: computer de breedte uit
  * sfp_page_config_logostrook_maat(), telefoon (tot 600 px) 75 procent
  * daarvan, zoals in logostrook.css. Zonder maat de grenzen uit de CSS.
  *
@@ -433,9 +439,9 @@ function sfp_page_config_logostrook_js() {
     }
 }
 
-/* =========================================================================
+/*
  * Review
- * ====================================================================== */
+ */
 
 /**
  * De Google-reviews van de site uit de bewaarde ophaling, met een vast id
@@ -460,7 +466,7 @@ function sfp_page_config_review_google_lijst() {
         $r['id']         = 'google-' . substr( md5( (string) $r['author'] . '|' . (string) ( $r['text'] ?? '' ) ), 0, 10 );
         $r['vermelding'] = isset( $r['vermelding'] ) && '' !== (string) $r['vermelding'] ? (string) $r['vermelding'] : ( function_exists( 'sfp_page_config_tekst' ) ? sfp_page_config_tekst( 'review_google_bron' ) : 'Google' );
         // Sinds 3.47.0 (wens Stephan 11-11-2026): alleen de bron, geen datum.
-        $uit[]           = $r;
+        $uit[] = $r;
     }
     return $uit;
 }
@@ -584,7 +590,7 @@ function sfp_page_config_home_review_editor() {
 }
 
 /**
- * sfp/review. Geen review gekozen, review weg of onderdeel uit: de site
+ * Blok sfp/review. Geen review gekozen, review weg of onderdeel uit: de site
  * toont niets; de editor zegt waarom (ontwerpregel 14 en 15).
  *
  * @param  array $attrs Attributen.
@@ -599,7 +605,7 @@ function sfp_page_config_render_review_kaart( $attrs ) {
         return '';
     }
     $tekst = sfp_page_config_review_kaart_alineas( isset( $review['text'] ) ? $review['text'] : '' );
-    $naam       = isset( $review['author'] ) ? trim( (string) $review['author'] ) : '';
+    $naam  = isset( $review['author'] ) ? trim( (string) $review['author'] ) : '';
     // Sinds 3.31.0 ook zonder tekst (een Google-review met alleen sterren):
     // dan sterren, naam en bron. Zonder tekst en zonder naam: niets.
     if ( '' === $tekst && '' === $naam ) {
@@ -681,9 +687,9 @@ function sfp_page_config_review_kaart_js() {
     }
 }
 
-/* =========================================================================
+/*
  * Editor
- * ====================================================================== */
+ */
 
 add_action( 'enqueue_block_editor_assets', 'sfp_page_config_bewijs_editor_data' );
 

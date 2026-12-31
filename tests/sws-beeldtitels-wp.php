@@ -5,6 +5,10 @@
  * @package SFP_Page_Config
  */
 
+if ( 'cli' !== PHP_SAPI ) {
+    exit( 1 );
+}
+
 defined( 'ABSPATH' ) || exit;
 
 if ( 'home' !== sfp_page_config_sws_pagina() || 377 !== get_the_ID() ) {

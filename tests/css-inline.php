@@ -7,7 +7,10 @@
  * every selector, WP Rocket Remove Unused CSS leaves the inline styles alone,
  * no front-end file enqueues a stylesheet by URL, and review photos are asked
  * at 80 pixels.
+ *
+ * @package SFP_Page_Config
  */
+
 if ( 'cli' !== PHP_SAPI ) {
     exit( 1 );
 }
@@ -25,37 +28,94 @@ define( 'SFP_PAGE_CONFIG_VERSION', 'test' );
 
 $GLOBALS['filters'] = array();
 $GLOBALS['styles']  = array();
+
+/**
+ * Vervangt de registratie van een WordPress-filter.
+ *
+ * @param string   $hook Naam van de hook.
+ * @param callable $cb   Geregistreerde callback.
+ */
 function add_filter( $hook, $cb ) {
     $GLOBALS['filters'][ $hook ][] = $cb; }
+
+/**
+ * Vervangt de registratie van een WordPress-actie.
+ *
+ * @param string   $hook Naam van de hook.
+ * @param callable $cb   Geregistreerde callback.
+ */
 function add_action( $hook, $cb ) {
     add_filter( $hook, $cb ); }
+
+/**
+ * Bootst de verwerking van filterwaarden na.
+ *
+ * @param string $hook  Naam van de hook.
+ * @param mixed  $value Te filteren waarde.
+ */
 function apply_filters( $hook, $value ) {
     foreach ( $GLOBALS['filters'][ $hook ] ?? array() as $cb ) {
         $value = $cb( $value );
     }
     return $value;
 }
-function wp_style_is( $handle, $list ) {
+
+/**
+ * Bootst de controle op de status van een stijlbestand na.
+ *
+ * @param string $handle Naam van het stijlbestand.
+ * @param string $lijst  Lijst waarin het bestand wordt gezocht.
+ */
+function wp_style_is( $handle, $lijst ) {
     $s = $GLOBALS['styles'][ $handle ] ?? null;
-    if ( 'registered' === $list ) {
+    if ( 'registered' === $lijst ) {
         return null !== $s;
     }
-    return null !== $s && ! empty( $s[ $list ] );
+    return null !== $s && ! empty( $s[ $lijst ] );
 }
+
+/**
+ * Vervangt de registratie van een stijlbestand.
+ *
+ * @param string $handle Naam van het stijlbestand.
+ * @param string $src    Adres van het stijlbestand.
+ */
 function wp_register_style( $handle, $src ) {
     $GLOBALS['styles'][ $handle ] = array(
         'src'    => $src,
-        'inline' => array()
+        'inline' => array(),
     );
 }
+
+/**
+ * Vervangt het laden van een stijlbestand.
+ *
+ * @param string $handle Naam van het stijlbestand.
+ */
 function wp_enqueue_style( $handle ) {
     $GLOBALS['styles'][ $handle ]['enqueued'] = true; }
+
+/**
+ * Vervangt het toevoegen van inline stijlregels.
+ *
+ * @param string $handle Naam van het stijlbestand.
+ * @param string $css    Stijlregels voor de proef.
+ */
 function wp_add_inline_style( $handle, $css ) {
     $GLOBALS['styles'][ $handle ]['inline'][] = $css; }
 
 require SFP_PAGE_CONFIG_DIR . 'includes/wp-rocket.php';
 
 $checks = 0;
+
+/**
+ * Vergelijkt de werkelijke uitkomst met de verwachte waarde.
+ *
+ * @param mixed  $expected Verwachte uitkomst.
+ * @param mixed  $actual   Werkelijke uitkomst.
+ * @param string $message  Omschrijving van de controle.
+ * @throws RuntimeException Als de werkelijke waarde afwijkt van de verwachting.
+ */
 function same( $expected, $actual, $message ) {
     global $checks;
     ++$checks;
@@ -63,10 +123,16 @@ function same( $expected, $actual, $message ) {
         throw new RuntimeException( $message . ': expected ' . var_export( $expected, true ) . ', got ' . var_export( $actual, true ) );
     }
 }
+// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Roept de bestaande hook op onder de naam die de plugin verwacht.
 $delay = apply_filters( 'rocket_delay_js_exclusions', array() );
 same( true, in_array( 'sfpSws', $delay, true ), 'SwS logo controls need their settings before startup' );
 same( true, in_array( 'sfp-page-config/assets/blokken/', $delay, true ), 'SwS script starts without delay' );
 
+/**
+ * Verzamelt de selectors uit de stijlregels.
+ *
+ * @param string $css Stijlregels voor de proef.
+ */
 function selectors( $css ) {
     $css = preg_replace( '#/\*.*?\*/#s', '', $css );
     $css = preg_replace( '/\{[^{}]*\}/', '{}', $css );
@@ -114,6 +180,7 @@ sort( $verwacht );
 same( $verwacht, $handles, 'inline handles' );
 
 // Remove Unused CSS leaves every inline style alone, and keeps existing exclusions.
+// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Roept de bestaande hook op onder de naam die de plugin verwacht.
 $uit = apply_filters( 'rocket_rucss_inline_atts_exclusions', array( 'iets-anders' ) );
 same( 'iets-anders', $uit[0], 'existing exclusion kept' );
 foreach ( $verwacht as $h ) {
@@ -159,6 +226,7 @@ foreach ( glob( SFP_PAGE_CONFIG_DIR . 'includes/*.php' ) as $pad ) {
 $src   = file_get_contents( SFP_PAGE_CONFIG_DIR . 'includes/onderdeel-reviews.php' );
 $start = strpos( $src, 'function sfp_page_config_reviews_foto(' );
 $eind  = strpos( $src, "\n}\n", $start );
+// phpcs:ignore Squiz.PHP.Eval.Discouraged -- Laadt alleen de geteste code uit de lokale plugin zonder WordPress op te starten.
 eval( substr( $src, $start, $eind - $start + 2 ) );
 same( 'https://lh3.googleusercontent.com/a/X=s80-c0x00000000-cc-rp-mo-ba2', sfp_page_config_reviews_foto( 'https://lh3.googleusercontent.com/a/X=s128-c0x00000000-cc-rp-mo-ba2' ), 'photo with suffix' );
 same( 'https://lh3.googleusercontent.com/a-/Y=s80', sfp_page_config_reviews_foto( 'https://lh3.googleusercontent.com/a-/Y=s128' ), 'photo without suffix' );
@@ -171,12 +239,12 @@ same( 0, substr_count( $renderer, "esc_url( \$r['photo'] )" ), 'renderer always 
 // uitzonderingen mogen niet groeien; een nieuw bestand boven 10 KB faalt.
 $grens        = 10 * 1024;
 $uitzondering = array(
-    'tool/tool.css'         => 21000,
-    'artikel.css'           => 30000,
-    'zelftest/zelftest.css' => 26000,
-    'reviews/reviews.css'   => 15000,
+    'tool/tool.css'              => 21000,
+    'artikel.css'                => 30000,
+    'zelftest/zelftest.css'      => 26000,
+    'reviews/reviews.css'        => 15000,
     // Alleen op de calculatorpagina; zelftest-opbouw (besluit 10-11-2026).
-    'calculator/calculator.css' => 16000,
+    'calculator/calculator.css'  => 16000,
     // Alleen op de pagina van de kaartmaker; indeling voor telefoon en tablet (besluit 14-12-2026).
     'tool/tool-printkaarten.css' => 14000,
 );

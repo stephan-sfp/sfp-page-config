@@ -16,9 +16,9 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-/* =========================================================================
+/*
  * 1. Reading time calculation
- * ====================================================================== */
+ */
 
 /**
  * Calculate reading time from readable Gutenberg blocks only.
@@ -82,7 +82,7 @@ function sfp_page_config_calculate_reading_time( $content ) {
     };
 
     $text  = $collect( $blocks );
-    $words = count( preg_split( '/\s+/', strip_tags( $text ), -1, PREG_SPLIT_NO_EMPTY ) );
+    $words = count( preg_split( '/\s+/', wp_strip_all_tags( $text ), -1, PREG_SPLIT_NO_EMPTY ) );
     $mins  = max( 1, (int) ceil( $words / $words_per_minute ) );
 
     $label = sfp_page_config_tekst( 1 === $mins ? 'minuut' : 'minuten' );
@@ -90,9 +90,9 @@ function sfp_page_config_calculate_reading_time( $content ) {
     return esc_html( sfp_page_config_tekst( 'leestijd_label' ) ) . ': <span class="tijd-getal">' . $mins . '</span> ' . esc_html( $label );
 }
 
-/* =========================================================================
+/*
  * 2. Shortcode [mijn_leestijd]
- * ====================================================================== */
+ */
 
 if ( ! shortcode_exists( 'mijn_leestijd' ) ) {
     add_shortcode( 'mijn_leestijd', 'sfp_page_config_shortcode_reading_time' );

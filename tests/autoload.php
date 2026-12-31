@@ -1,5 +1,10 @@
 <?php
-/** Run with: php tests/autoload.php */
+/**
+ * Run with: php tests/autoload.php
+ *
+ * @package SFP_Page_Config
+ */
+
 if ( 'cli' !== PHP_SAPI ) {
     exit( 1 );
 }
@@ -19,40 +24,94 @@ $GLOBALS['active']     = array();
 $GLOBALS['transients'] = array();
 $GLOBALS['db']         = array();
 
+/** Vervangt de registratie van een WordPress-actie. */
 function add_action() {}
+
+/**
+ * Bootst de verwerking van filterwaarden na.
+ *
+ * @param string $hook  Naam van de hook.
+ * @param mixed  $value Te filteren waarde.
+ */
 function apply_filters( $hook, $value ) {
     return $value;
 }
+
+/**
+ * Leest een optie uit de testinstellingen.
+ *
+ * @param string $k Optienaam.
+ * @param mixed  $d Waarde bij een ontbrekende optie.
+ */
 function get_option( $k, $d = false ) {
     return 'active_plugins' === $k ? $GLOBALS['active'] : $d;
 }
+
+/**
+ * Verwijdert een optie uit de tijdelijke instellingen.
+ *
+ * @param string $k Op te vragen sleutel.
+ */
 function delete_option( $k ) {
     unset( $GLOBALS['db'][ $k ] );
     return true;
 }
+
+/** Geeft het actieve thema van de testsite. */
 function wp_get_theme() {
     return new class() {
+        /** Geeft de mapnaam van het actieve testthema. */
         public function get_stylesheet() {
             return 'astra';
         }
+
+        /** Geeft de mapnaam van het basisthema. */
         public function get_template() {
             return 'astra';
         }
     };
 }
+
+/**
+ * Bouwt een URL voor de testsite.
+ *
+ * @param string $p Pad.
+ */
 function home_url( $p = '' ) {
     return 'https://example.test' . $p;
 }
+
+/**
+ * Formatteert een datum in de testomgeving.
+ *
+ * @param string $f Gewenste datumnotatie.
+ */
 function wp_date( $f ) {
     return '2026-10-17T10:00:00+02:00';
 }
+
+/** Geeft het ID van de testgebruiker. */
 function get_current_user_id() {
     return 7;
 }
+
+/**
+ * Bewaart een tijdelijke waarde voor de test.
+ *
+ * @param string $k Naam van de tijdelijke waarde.
+ * @param mixed  $v Te bewaren waarde.
+ * @param int    $t Geldigheidsduur in seconden.
+ */
 function set_transient( $k, $v, $t = 0 ) {
     $GLOBALS['transients'][ $k ] = $v;
     return true;
 }
+
+/**
+ * Leest een tijdelijke testwaarde.
+ *
+ * @param string $k Op te vragen sleutel.
+ */
 function get_transient( $k ) {
     return $GLOBALS['transients'][ $k ] ?? false;
 }
@@ -61,32 +120,73 @@ function get_transient( $k ) {
  * Nepdatabase: begrijpt precies de queries uit autoloaded-options.php.
  */
 class Nep_WPDB {
+    /**
+     * Naam van de optietabel.
+     *
+     * @var string
+     */
     public $options = 'wp_options';
+
+    /**
+     * Bootst het escapen van tekens voor een LIKE-vergelijking na.
+     *
+     * @param string $s Te verwerken tekst.
+     */
     public function esc_like( $s ) {
         return $s;
     }
+
+    /**
+     * Bootst het invullen van parameters in een query na.
+     *
+     * @param string $sql  Query met invulplaatsen.
+     * @param mixed  $args Queryparameters.
+     */
     public function prepare( $sql, $args ) {
         return array( $sql, $args );
     }
+    /**
+     * Naam van de berichtentabel.
+     *
+     * @var string
+     */
     public $posts = 'wp_posts';
+
+    /**
+     * Geeft een kolom uit het nagebootste queryresultaat.
+     *
+     * @param string $q SQL-query.
+     */
     public function get_col( $q ) {
         return $GLOBALS['snippets'] ?? array();
     }
+
+    /**
+     * Geeft één rij van het gesimuleerde queryresultaat.
+     *
+     * @param string $q SQL-query.
+     */
     public function get_row( $q ) {
         $on = array( 'on', 'auto', 'yes' );
         $n  = 0;
         $b  = 0;
         foreach ( $GLOBALS['db'] as $naam => $o ) {
             if ( in_array( $o[1], $on, true ) ) {
-                $n++;
+                ++$n;
                 $b += strlen( $o[0] );
             }
         }
         return (object) array(
             'total_count' => $n,
-            'total_bytes' => $b
+            'total_bytes' => $b,
         );
     }
+
+    /**
+     * Geeft de rijen van de gesimuleerde query.
+     *
+     * @param string $q SQL-query.
+     */
     public function get_results( $q ) {
         list( $sql, $args ) = $q;
         $on                 = array( 'on', 'auto', 'yes' );
@@ -97,7 +197,7 @@ class Nep_WPDB {
                 'option_name'  => $naam,
                 'size'         => strlen( $o[0] ),
                 'autoload'     => $o[1],
-                'option_value' => $o[0]
+                'option_value' => $o[0],
             );
             if ( false !== strpos( $sql, 'option_name IN' ) ) {
                 if ( in_array( $naam, $args, true ) ) {
@@ -114,12 +214,14 @@ class Nep_WPDB {
         usort(
             $uit,
             function ( $a, $b ) {
-                return $b->size <=> $a->size ?: strcmp( $a->option_name, $b->option_name );
+                $volgorde = $b->size <=> $a->size;
+                return 0 !== $volgorde ? $volgorde : strcmp( $a->option_name, $b->option_name );
             }
         );
         return $uit;
     }
 }
+// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Laat de plugin uitsluitend de lokale databasestub aanspreken.
 $GLOBALS['wpdb'] = new Nep_WPDB();
 
 require dirname( __DIR__ ) . '/includes/autoloaded-options.php';
@@ -128,11 +230,19 @@ require dirname( __DIR__ ) . '/includes/autoloaded-options.php';
 
 $fouten = 0;
 $aantal = 0;
+
+/**
+ * Vergelijkt de werkelijke uitkomst met de verwachte waarde.
+ *
+ * @param mixed  $verwacht Verwachte uitkomst.
+ * @param mixed  $echt     Werkelijke uitkomst.
+ * @param string $wat      Omschrijving van de controle.
+ */
 function zelfde( $verwacht, $echt, $wat ) {
     global $fouten, $aantal;
-    $aantal++;
+    ++$aantal;
     if ( $verwacht !== $echt ) {
-        $fouten++;
+        ++$fouten;
         echo "FOUT: $wat\n  verwacht: " . var_export( $verwacht, true ) . "\n  kreeg:    " . var_export( $echt, true ) . "\n";
     }
 }
@@ -319,7 +429,7 @@ zelfde(
     array(
         'naam'     => 'acf_version',
         'autoload' => 'off',
-        'waarde'   => '6.0'
+        'waarde'   => '6.0',
     ),
     $exp['opties'][0],
     'back-up bevat ruwe waarde en autoload'

@@ -179,7 +179,7 @@ function sfp_calculator_srfm_na( $entry_id, $form_id, $data ) {
  * @return array
  */
 function sfp_calculator_srfm_contact( array $data ) {
-    $uit    = array(
+    $uit   = array(
         'voornaam'    => '',
         'achternaam'  => '',
         'email'       => '',
@@ -188,7 +188,7 @@ function sfp_calculator_srfm_contact( array $data ) {
         'functie'     => '',
         'nieuwsbrief' => false,
     );
-    $namen  = array(
+    $namen = array(
         'voornaam'    => array( 'voornaam', 'first name', 'firstname', 'naam', 'name' ),
         'achternaam'  => array( 'achternaam', 'last name', 'lastname', 'surname' ),
         'email'       => array( 'e-mail', 'email', 'e-mailadres', 'emailadres', 'email address', 'zakelijk e-mailadres' ),
@@ -199,7 +199,7 @@ function sfp_calculator_srfm_contact( array $data ) {
     );
     foreach ( $data as $sleutel => $waarde ) {
         $label = sfp_calculator_srfm_label( $sleutel );
-        if ( '' === $label || is_array( $waarde ) && 'nieuwsbrief' !== $label ) {
+        if ( '' === $label || ( is_array( $waarde ) && 'nieuwsbrief' !== $label ) ) {
             continue;
         }
         foreach ( $namen as $veld => $lijst ) {

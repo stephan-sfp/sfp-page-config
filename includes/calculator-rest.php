@@ -18,9 +18,9 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-/* =========================================================================
+/*
  * Keuzes
- * ====================================================================== */
+ */
 
 /**
  * Codes die de calculator kent.
@@ -100,8 +100,8 @@ function sfp_calculator_keuzes_schoon( array $in ) {
         'uitvraag'         => isset( $k['fase'] ) && 'procedure' === $k['fase'],
     );
 
-    $s        = isset( $in['situatie'] ) && is_array( $in['situatie'] ) ? $in['situatie'] : array();
-    $situatie = array(
+    $s                = isset( $in['situatie'] ) && is_array( $in['situatie'] ) ? $in['situatie'] : array();
+    $situatie         = array(
         'doel'     => sfp_calculator_tekst_schoon( isset( $s['doel'] ) ? $s['doel'] : '', 1500, true ),
         'waarom'   => array_values( array_intersect( $codes['waarom'], isset( $s['waarom'] ) && is_array( $s['waarom'] ) ? array_map( 'strval', $s['waarom'] ) : array() ) ),
         'criteria' => sfp_calculator_tekst_schoon( isset( $s['criteria'] ) ? $s['criteria'] : '', 2000, true ),
@@ -154,9 +154,9 @@ function sfp_calculator_uren_schoon( $w ) {
     ) : null;
 }
 
-/* =========================================================================
+/*
  * Een begroting maken
- * ====================================================================== */
+ */
 
 /**
  * De herkomst (pagina van voor de calculator) schoon: alleen een adres op
@@ -211,7 +211,12 @@ function sfp_calculator_maak_rij( array $keuzes, array $situatie, array $bron, $
         'taal'            => sfp_page_config_taal(),
         'route'           => $keuzes['route'],
         'keuzes'          => wp_json_encode( $keuzes ),
-        'berekening'      => wp_json_encode( array( 'norm' => $norm, 'uitkomst' => $berekening ) ),
+        'berekening'      => wp_json_encode(
+            array(
+                'norm'     => $norm,
+                'uitkomst' => $berekening,
+            )
+        ),
         'situatie'        => wp_json_encode( $situatie ),
         'lead_source_url' => esc_url_raw( mb_substr( isset( $bron['pagina_url'] ) ? (string) $bron['pagina_url'] : '', 0, 500 ) ),
         'utm'             => wp_json_encode(
@@ -251,9 +256,9 @@ function sfp_calculator_pdf_url( array $rij ) {
  * @return string Zonder slashes aan begin en eind.
  */
 function sfp_calculator_pdf_pad_adres() {
-    $id   = (int) sfp_calculator_instellingen()['calculatorpagina'];
-    $pad  = $id > 0 ? trim( (string) wp_parse_url( (string) get_permalink( $id ), PHP_URL_PATH ), '/' ) : '';
-    $pad  = '' !== $pad ? $pad : 'incompany/calculator';
+    $id  = (int) sfp_calculator_instellingen()['calculatorpagina'];
+    $pad = $id > 0 ? trim( (string) wp_parse_url( (string) get_permalink( $id ), PHP_URL_PATH ), '/' ) : '';
+    $pad = '' !== $pad ? $pad : 'incompany/calculator';
     return strtolower( $pad ) . '/begroting';
 }
 
@@ -265,14 +270,14 @@ function sfp_calculator_pdf_pad_adres() {
  * @return string
  */
 function sfp_calculator_bedrag( $bedrag, $valuta = 'EUR' ) {
-    $taal   = sfp_page_config_taal();
-    $teken  = array(
+    $taal  = sfp_page_config_taal();
+    $teken = array(
         'EUR' => '€',
         'GBP' => '£',
         'USD' => '$',
     );
-    $t      = isset( $teken[ $valuta ] ) ? $teken[ $valuta ] : $valuta;
-    $getal  = 'nl' === $taal || 'pt' === $taal ? number_format( abs( (int) $bedrag ), 0, ',', '.' ) : number_format( abs( (int) $bedrag ), 0, '.', ',' );
+    $t     = isset( $teken[ $valuta ] ) ? $teken[ $valuta ] : $valuta;
+    $getal = 'nl' === $taal || 'pt' === $taal ? number_format( abs( (int) $bedrag ), 0, ',', '.' ) : number_format( abs( (int) $bedrag ), 0, '.', ',' );
     return ( (int) $bedrag < 0 ? '- ' : '' ) . $t . ' ' . $getal;
 }
 
@@ -286,7 +291,7 @@ function sfp_calculator_bedrag( $bedrag, $valuta = 'EUR' ) {
  */
 function sfp_calculator_t( $sleutel, array $vervang = array(), $taal = '' ) {
     static $cache = array();
-    $taal = '' !== $taal ? $taal : sfp_page_config_taal();
+    $taal         = '' !== $taal ? $taal : sfp_page_config_taal();
     if ( ! isset( $cache[ $taal ] ) ) {
         $cache[ $taal ] = sfp_calculator_teksten( $taal );
     }
@@ -305,13 +310,13 @@ function sfp_calculator_t( $sleutel, array $vervang = array(), $taal = '' ) {
  * @return string
  */
 function sfp_calculator_notitie( array $rij ) {
-    $taal   = (string) $rij['taal'];
-    $keuzes = sfp_calculator_json( $rij, 'keuzes' );
-    $sit    = sfp_calculator_json( $rij, 'situatie' );
-    $ber    = sfp_calculator_json( $rij, 'berekening' );
-    $u      = isset( $ber['uitkomst'] ) ? $ber['uitkomst'] : array();
-    $valuta = isset( $ber['norm']['valuta'] ) ? $ber['norm']['valuta'] : 'EUR';
-    $t      = function ( $s, $v = array() ) use ( $taal ) {
+    $taal     = (string) $rij['taal'];
+    $keuzes   = sfp_calculator_json( $rij, 'keuzes' );
+    $sit      = sfp_calculator_json( $rij, 'situatie' );
+    $ber      = sfp_calculator_json( $rij, 'berekening' );
+    $u        = isset( $ber['uitkomst'] ) ? $ber['uitkomst'] : array();
+    $valuta   = isset( $ber['norm']['valuta'] ) ? $ber['norm']['valuta'] : 'EUR';
+    $t        = function ( $s, $v = array() ) use ( $taal ) {
         return sfp_calculator_t( $s, $v, $taal );
     };
     $regels   = array();
@@ -335,7 +340,14 @@ function sfp_calculator_notitie( array $rij ) {
         }
         $regels[] = ( ! empty( $u['richtprijs'] ) ? $t( 'richtprijs' ) : $t( 'totaal' ) ) . ': ' . sfp_calculator_bedrag( (int) $o['totaal_excl'], $valuta ) . ' ' . $t( 'excl' );
         if ( ! empty( $u['bandbreedte'] ) ) {
-            $regels[] = $t( 'bandbreedte', array( 'van' => $m['van'], 'tot' => $m['tot'], 'prijs' => sfp_calculator_bedrag( $u['bandbreedte']['van'], $valuta ) . ' - ' . sfp_calculator_bedrag( $u['bandbreedte']['tot'], $valuta ) ) );
+            $regels[] = $t(
+                'bandbreedte',
+                array(
+                    'van'   => $m['van'],
+                    'tot'   => $m['tot'],
+                    'prijs' => sfp_calculator_bedrag( $u['bandbreedte']['van'], $valuta ) . ' - ' . sfp_calculator_bedrag( $u['bandbreedte']['tot'], $valuta ),
+                )
+            );
         }
     } elseif ( 'B' === $rij['route'] ) {
         $regels[] = $t( 'sprekers_vraag' ) . ' ' . (int) $keuzes['sprekers'] . ( $keuzes['soort'] ? ', ' . $t( 'soort_' . $keuzes['soort'] ) : '' );
@@ -351,7 +363,15 @@ function sfp_calculator_notitie( array $rij ) {
         $regels[] = $t( 'doelgroep_vraag' ) . ' ' . $t( 'doelgroep_' . $keuzes['doelgroep'] ) . ( 'anders' === $keuzes['doelgroep'] && '' !== $keuzes['doelgroep_anders'] ? ' ' . $keuzes['doelgroep_anders'] : '' );
     }
     if ( ! empty( $keuzes['locatie'] ) ) {
-        $regels[] = $t( 'pdf_locatie' ) . ': ' . implode( ', ', array_map( function ( $l ) use ( $t ) { return $t( 'locatie_' . $l ); }, $keuzes['locatie'] ) ) . ' (' . $t( 'op_aanvraag' ) . ')';
+        $regels[] = $t( 'pdf_locatie' ) . ': ' . implode(
+            ', ',
+            array_map(
+                function ( $l ) use ( $t ) {
+                    return $t( 'locatie_' . $l );
+                },
+                $keuzes['locatie']
+            )
+        ) . ' (' . $t( 'op_aanvraag' ) . ')';
     }
     if ( '' !== ( $sit['doel'] ?? '' ) ) {
         $regels[] = $t( 'pdf_doel' ) . ': ' . $sit['doel'];
@@ -387,13 +407,27 @@ function sfp_calculator_intern_regels( array $keuzes, $taal, $valuta = 'EUR' ) {
     $i   = isset( $keuzes['intern'] ) && is_array( $keuzes['intern'] ) ? $keuzes['intern'] : array();
     $uit = array();
     if ( ! empty( $i['beslist'] ) && is_array( $i['beslist'] ) ) {
-        $uit[ $t( 'pdf_beslist' ) ] = implode( ', ', array_map( function ( $w ) use ( $t ) { return $t( 'beslist_' . $w ); }, $i['beslist'] ) );
+        $uit[ $t( 'pdf_beslist' ) ] = implode(
+            ', ',
+            array_map(
+                function ( $w ) use ( $t ) {
+                    return $t( 'beslist_' . $w );
+                },
+                $i['beslist']
+            )
+        );
     }
     if ( ! empty( $i['budget'] ) && is_string( $i['budget'] ) ) {
-        $b   = array(
+        $b                         = array(
             'tot5'  => array( 'prijs' => sfp_calculator_bedrag( 5000, $valuta ) ),
-            '5_10'  => array( 'van' => sfp_calculator_bedrag( 5000, $valuta ), 'tot' => sfp_calculator_bedrag( 10000, $valuta ) ),
-            '10_25' => array( 'van' => sfp_calculator_bedrag( 10000, $valuta ), 'tot' => sfp_calculator_bedrag( 25000, $valuta ) ),
+            '5_10'  => array(
+                'van' => sfp_calculator_bedrag( 5000, $valuta ),
+                'tot' => sfp_calculator_bedrag( 10000, $valuta ),
+            ),
+            '10_25' => array(
+                'van' => sfp_calculator_bedrag( 10000, $valuta ),
+                'tot' => sfp_calculator_bedrag( 25000, $valuta ),
+            ),
             'meer'  => array( 'prijs' => sfp_calculator_bedrag( 25000, $valuta ) ),
         );
         $uit[ $t( 'pdf_budget' ) ] = $t( 'budget_' . $i['budget'], isset( $b[ $i['budget'] ] ) ? $b[ $i['budget'] ] : array() );
@@ -496,9 +530,9 @@ function sfp_calculator_geldig_tot( array $rij ) {
     return wp_date( 'Y-m-d', strtotime( $basis . ' UTC' ) + (int) sfp_calculator_norm()['geldig_dagen'] * DAY_IN_SECONDS );
 }
 
-/* =========================================================================
+/*
  * Routes
- * ====================================================================== */
+ */
 
 add_action( 'rest_api_init', 'sfp_calculator_rest' );
 
@@ -636,8 +670,8 @@ function sfp_calculator_rest_begroting( WP_REST_Request $verzoek ) {
  * @return WP_REST_Response|WP_Error
  */
 function sfp_calculator_rest_proef( WP_REST_Request $verzoek ) {
-    $in = $verzoek->get_json_params();
-    $in = is_array( $in ) && ! empty( $in['keuzes'] ) ? $in : array(
+    $in     = $verzoek->get_json_params();
+    $in     = is_array( $in ) && ! empty( $in['keuzes'] ) ? $in : array(
         'keuzes'   => array(
             'route'          => 'A',
             'mensen'         => array(
@@ -650,14 +684,17 @@ function sfp_calculator_rest_proef( WP_REST_Request $verzoek ) {
             'extras'         => array(
                 'clinic'    => true,
                 'boek'      => true,
-                'coachuren' => array( 'deelnemers' => 4, 'uren' => 4 ),
+                'coachuren' => array(
+                    'deelnemers' => 4,
+                    'uren'       => 4,
+                ),
             ),
             'fase'           => 'procedure',
             'groepsvoordeel' => 'korting',
             'locatie'        => array( 'lunch' ),
         ),
         'situatie' => array(
-            'doel'   => 'Proefbegroting uit SFP Beheer.',
+            'doel'     => 'Proefbegroting uit SFP Beheer.',
             'waarom'   => array( 'groei' ),
             'criteria' => 'Proef: prijs en ervaring.',
         ),

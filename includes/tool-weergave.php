@@ -47,7 +47,7 @@ function sfp_page_config_tool_config() {
  * De bestanden van de motor, één keer per pagina.
  *
  * @param string $soort   Soort tool (bepaalt welk soortscript meegaat).
- * @param bool   $kaart   Staat de tool in de kaartweergave?
+ * @param bool   $kaart   Of de tool in de kaartweergave staat.
  * @param string $variant Variant van de generator met een eigen scherm (3.87.0), of ''.
  */
 function sfp_page_config_tool_bestanden( $soort = 'test', $kaart = false, $variant = '' ) {
@@ -191,7 +191,7 @@ function sfp_page_config_tool_html( $post, $weergave = 'volledig' ) {
     // Een concept, privé-tool of tool met wachtwoord alleen voor wie hem mag
     // bewerken of wie de voorbeeldlink van dat concept volgt (3.28.0), en
     // nooit voor het wachtwoordformulier uit.
-    $voorbeeld = function_exists( 'sfp_page_config_voorbeeld_geldig' ) && (int) $post->ID === sfp_page_config_voorbeeld_geldig() && in_array( $post->post_status, array( 'draft', 'pending', 'future' ), true );
+    $voorbeeld = function_exists( 'sfp_page_config_voorbeeld_geldig' ) && sfp_page_config_voorbeeld_geldig() === (int) $post->ID && in_array( $post->post_status, array( 'draft', 'pending', 'future' ), true );
     if ( post_password_required( $post ) || ( 'publish' !== $post->post_status && ! $voorbeeld && ! current_user_can( 'edit_post', $post->ID ) ) ) {
         return '';
     }
@@ -215,11 +215,11 @@ function sfp_page_config_tool_html( $post, $weergave = 'volledig' ) {
     $id                  = 'sfp-tool-' . (int) $post->ID . ( $geteld[ $post->ID ] > 1 ? '-' . $geteld[ $post->ID ] : '' );
     $titel               = sfp_page_config_tool_platte_titel( $post );
 
-    $kaart = isset( $b['weergave']['modus'] ) && 'kaart' === $b['weergave']['modus'] ? ' sfp-tool--kaart' : '';
+    $kaart  = isset( $b['weergave']['modus'] ) && 'kaart' === $b['weergave']['modus'] ? ' sfp-tool--kaart' : '';
     $kaart .= '' !== $variant ? ' sfp-tool--' . sanitize_html_class( $variant ) : '';
     $html   = '<div class="sfp-tool sfp-tool--' . esc_attr( $b['soort'] ) . ' sfp-tool--' . $weergave . $kaart . '" id=""' . esc_attr( $id ) . '" data-tool="' . (int) $post->ID . '" data-slug="' . esc_attr( $post->post_name ) . '" data-titel="' . esc_attr( $titel ) . '" data-weergave="' . $weergave . '">';
-    $html .= '<script type="application/json" class="sfp-tool__data">' . wp_json_encode( sfp_page_config_tool_voor_browser( $b ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP ) . '</script>';
-    $html .= '<noscript><p class="sfp-tool__noscript">' . esc_html( $t( 'printkaarten' === $variant ? 'tool_pk_geen_script' : 'tool_geen_script' ) ) . '</p></noscript>';
+    $html  .= '<script type="application/json" class="sfp-tool__data">' . wp_json_encode( sfp_page_config_tool_voor_browser( $b ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP ) . '</script>';
+    $html  .= '<noscript><p class="sfp-tool__noscript">' . esc_html( $t( 'printkaarten' === $variant ? 'tool_pk_geen_script' : 'tool_geen_script' ) ) . '</p></noscript>';
     // Het eerste scherm staat al in de HTML (3.22.0), zodat er niets
     // verspringt als de motor de tool bouwt. Kan dat voor deze vorm niet,
     // dan blijft de app leeg en verborgen tot de motor er is.
@@ -267,7 +267,7 @@ add_filter( 'pre_do_shortcode_tag', 'sfp_page_config_tool_oude_koppeling', 10, 3
  * @param  array|string $atts Attributen.
  * @return false|string
  */
-function sfp_page_config_tool_oude_koppeling( $uit, $tag, $atts ) {
+function sfp_page_config_tool_oude_koppeling( $uit, $tag, $atts ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- De shortcodefilter ontvangt ook de shortcodeattributen.
     if ( false !== $uit || ! preg_match( '/^[a-z]{2,4}_tool_auto$/', (string) $tag ) || ! is_singular( 'tool' ) || ! sfp_page_config_tool_aan() ) {
         return $uit;
     }
@@ -295,9 +295,9 @@ function sfp_page_config_tool_voor_browser( array $b ) {
     return $b;
 }
 
-/* =========================================================================
+/*
  * Shortcode en blok
- * ====================================================================== */
+ */
 
 add_action( 'init', 'sfp_page_config_tool_shortcode', 20 );
 
@@ -311,6 +311,8 @@ function sfp_page_config_tool_shortcode() {
 }
 
 /**
+ * Geef de weergave van de toolshortcode terug.
+ *
  * @param  array|string $atts Attributen.
  * @return string
  */
@@ -318,7 +320,7 @@ function sfp_page_config_tool_shortcode_render( $atts ) {
     $atts = shortcode_atts(
         array(
             'id'       => 0,
-            'weergave' => 'volledig'
+            'weergave' => 'volledig',
         ),
         (array) $atts,
         'sfp_tool'
@@ -396,7 +398,7 @@ function sfp_page_config_tool_blokken( $blokken ) {
 }
 
 /**
- * sfp/tool.
+ * Blok sfp/tool.
  *
  * @param  array $attrs Attributen.
  * @return string
@@ -438,7 +440,7 @@ function sfp_page_config_tool_editor_lijst() {
         'window.sfpTools=' . wp_json_encode(
             array(
                 'tools' => $lijst,
-                'aan'   => sfp_page_config_tool_aan()
+                'aan'   => sfp_page_config_tool_aan(),
             )
         ) . ';',
         'before'

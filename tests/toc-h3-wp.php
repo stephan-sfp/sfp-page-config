@@ -11,6 +11,7 @@
  *
  * @package SFP_Page_Config
  */
+
 if ( 'cli' !== PHP_SAPI ) {
     exit( 1 );
 }
@@ -61,7 +62,7 @@ $check( 'subkoppen bij hoofdstuk 2 (aan) en 3 (standaard), niet 1 (uit)', array(
 $check( 'zonder instelling telt de H3 mee', isset( $sub[2] ) && array( 'mee-zonder-instelling' ) === $sub[2], wp_json_encode( $sub ) );
 $check( 'twee losse H3s, niet die in het kader', isset( $sub[1] ) && 2 === count( $sub[1] ), wp_json_encode( $sub ) );
 
-$html = do_blocks( $inhoud );
+$html              = do_blocks( $inhoud );
 list( $html2, $h ) = sfp_page_config_artikel_hoofdstukken( $html, sfp_page_config_artikel_hoofdstuktitels( $inhoud ), $sub );
 $check( 'drie hoofdstukken', 3 === count( $h ), wp_json_encode( $h ) );
 $check( 'eerste hoofdstuk zonder sub', empty( $h[0]['sub'] ) );
@@ -78,9 +79,19 @@ $check( 'H3 bij instelling uit krijgt geen anker', false !== strpos( $html2, '<h
 list( , $h0 ) = sfp_page_config_artikel_hoofdstukken( $html, sfp_page_config_artikel_hoofdstuktitels( $inhoud ) );
 $check( 'zonder subkoppen geen sub', empty( $h0[1]['sub'] ) );
 
-$post = get_posts( array( 'numberposts' => 1, 'post_type' => 'post', 'post_status' => 'any' ) );
-$post = $post ? $post[0] : (object) array( 'ID' => 0, 'post_content' => $inhoud, 'post_author' => 1 );
-$zij  = sfp_page_config_artikel_zijkolom( $post, $h );
+$test_post = get_posts(
+    array(
+        'numberposts' => 1,
+        'post_type'   => 'post',
+        'post_status' => 'any',
+    )
+);
+$test_post = $test_post ? $test_post[0] : (object) array(
+    'ID'           => 0,
+    'post_content' => $inhoud,
+    'post_author'  => 1,
+);
+$zij       = sfp_page_config_artikel_zijkolom( $test_post, $h );
 $check( 'zijkolom: ingesprongen lijst bij twee hoofdstukken', 2 === substr_count( $zij, '<ol class="sfp-art-toc__sub">' ) );
 $check( 'zijkolom: link naar de H3', false !== strpos( $zij, 'href="#1-presentatiekaartjes"' ) );
 $check( 'zijkolom: sub staat in het li van het hoofdstuk', false !== strpos( $zij, 'spreekkaartjes</a><ol class="sfp-art-toc__sub">' ) );
@@ -90,8 +101,8 @@ $check( 'balk: lijst start verborgen', false !== strpos( $balk, '<ol class="sfp-
 $check( 'balk: knop heeft een label', (bool) preg_match( '/aria-label="[^"]+8 tips voor je spreekkaartjes"/', $balk ), $balk );
 $check( 'balk: klapknop alleen bij hoofdstukken met sub', 2 === substr_count( $balk, 'class="sfp-art-balk__klap"' ), $balk );
 
-$type = WP_Block_Type_Registry::get_instance()->get_registered( 'core/heading' );
-$check( 'attribuut geregistreerd, standaard aan', $type && isset( $type->attributes['sfpTocH3'] ) && true === $type->attributes['sfpTocH3']['default'] );
+$test_type = WP_Block_Type_Registry::get_instance()->get_registered( 'core/heading' );
+$check( 'attribuut geregistreerd, standaard aan', $test_type && isset( $test_type->attributes['sfpTocH3'] ) && true === $test_type->attributes['sfpTocH3']['default'] );
 
 echo "Goed: $goed, fout: $fouten\n";
 exit( $fouten ? 1 : 0 );

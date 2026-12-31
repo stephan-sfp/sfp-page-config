@@ -95,9 +95,9 @@ function sfp_page_config_begrip_meta() {
     );
 }
 
-/* =========================================================================
+/*
  * De definitie
- * ====================================================================== */
+ */
 
 /**
  * Het blok Definitie van een begrip.
@@ -159,9 +159,9 @@ function sfp_page_config_begrip_samenvatting( $samenvatting, $post = null ) {
     return '' !== $zin ? $zin : $samenvatting;
 }
 
-/* =========================================================================
+/*
  * Sjabloon voor een nieuw begrip (sinds 3.19.0)
- * ====================================================================== */
+ */
 
 add_action( 'init', 'sfp_page_config_begrip_sjabloon', 20 );
 
@@ -202,9 +202,9 @@ function sfp_page_config_begrip_sjabloon_blokken() {
     );
 }
 
-/* =========================================================================
+/*
  * Blokken
- * ====================================================================== */
+ */
 
 add_filter( 'sfp_page_config_blokken_extra', 'sfp_page_config_begrip_blokken' );
 
@@ -288,7 +288,7 @@ function sfp_page_config_begrip_blokken( $blokken ) {
 }
 
 /**
- * sfp/begrip-vraag: één vraag. Zonder vraag, minstens twee antwoorden of een
+ * Blok sfp/begrip-vraag: één vraag. Zonder vraag, minstens twee antwoorden of een
  * gekozen juist antwoord verschijnt hij niet.
  *
  * @param  array $attrs Attributen.
@@ -324,7 +324,7 @@ function sfp_page_config_render_begrip_vraag( $attrs ) {
 }
 
 /**
- * sfp/begrip-check: de kaart om de vragen heen, hoogstens drie.
+ * Blok sfp/begrip-check: de kaart om de vragen heen, hoogstens drie.
  *
  * @param  array  $attrs   Attributen.
  * @param  string $content Getekende vragen.
@@ -363,13 +363,13 @@ function sfp_page_config_begrip_kses() {
 }
 
 /**
- * sfp/definitie.
+ * Blok sfp/definitie.
  *
  * @param  array  $attrs   Attributen.
  * @param  string $content Niet gebruikt.
  * @return string
  */
-function sfp_page_config_render_definitie( $attrs, $content ) {
+function sfp_page_config_render_definitie( $attrs, $content ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Behoud de openbare rendercallback met de inhoud van het blok.
     $t      = 'sfp_page_config_artikel_tekst';
     $k      = sfp_page_config_begrip_kses();
     $zin    = wp_kses( sfp_page_config_blok_attr( $attrs, 'zin' ), $k );
@@ -382,7 +382,7 @@ function sfp_page_config_render_definitie( $attrs, $content ) {
         'ook'      => 'ook_wel',
         'herkomst' => 'herkomst',
         'eerst'    => 'eerst_beschreven',
-        'deel'     => 'deel_van'
+        'deel'     => 'deel_van',
     ) as $sleutel => $label ) {
         $hoofd = wp_kses( sfp_page_config_blok_attr( $attrs, $sleutel ), $k );
         if ( '' === trim( wp_strip_all_tags( $hoofd ) ) ) {
@@ -405,13 +405,13 @@ function sfp_page_config_render_definitie( $attrs, $content ) {
 }
 
 /**
- * sfp/in-een-talk.
+ * Blok sfp/in-een-talk.
  *
  * @param  array  $attrs   Attributen.
  * @param  string $content Niet gebruikt.
  * @return string
  */
-function sfp_page_config_render_in_een_talk( $attrs, $content ) {
+function sfp_page_config_render_in_een_talk( $attrs, $content ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Behoud de openbare rendercallback met de inhoud van het blok.
     $k   = sfp_page_config_begrip_kses();
     $zin = wp_kses( sfp_page_config_blok_attr( $attrs, 'zin' ), $k );
     if ( '' === trim( wp_strip_all_tags( $zin ) ) ) {
@@ -427,9 +427,9 @@ function sfp_page_config_render_in_een_talk( $attrs, $content ) {
         . '</aside>';
 }
 
-/* =========================================================================
+/*
  * Makersregel
- * ====================================================================== */
+ */
 
 /**
  * De makersregel: maker, wijzigingsdatum, leestijd, Fact-checked en de
@@ -452,7 +452,7 @@ function sfp_page_config_begrip_makersregel( $post ) {
             $naam,
             array(
                 'class'   => 'sfp-art-maker__foto',
-                'loading' => 'eager'
+                'loading' => 'eager',
             )
         );
         $delen[] = '<span class="sfp-art-maker__wie">' . $foto . sprintf( esc_html( $t( 'door' ) ), '<a href="' . esc_url( sfp_page_config_artikel_auteur_url( $auteur ) ) . '">' . esc_html( $naam ) . '</a>' ) . ( '' !== $rol ? ', ' . esc_html( $rol ) : '' ) . '</span>';
@@ -474,9 +474,9 @@ function sfp_page_config_begrip_makersregel( $post ) {
     return '<p class="sfp-art-maker">' . implode( '', $delen ) . '</p>' . $paneel;
 }
 
-/* =========================================================================
+/*
  * Onder de tekst: verwant, Used in, vorige en volgende
- * ====================================================================== */
+ */
 
 /**
  * De pijler van een begrip of tool.
@@ -530,11 +530,10 @@ function sfp_page_config_begrip_verwant( $post ) {
  */
 function sfp_page_config_begrip_gebruikt_in( $post ) {
     global $wpdb;
-    $types = array( 'post' );
-    $link  = wp_make_link_relative( get_permalink( $post ) );
-    $ids   = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- per weergave één query, kleine set.
+    $link = wp_make_link_relative( get_permalink( $post ) );
+    $ids  = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- per weergave één query, kleine set.
         $wpdb->prepare(
-            "SELECT ID FROM {$wpdb->posts} WHERE post_status = 'publish' AND post_type IN ('" . implode( "','", array_map( 'esc_sql', $types ) ) . "') AND ( post_content LIKE %s OR post_content LIKE %s ) ORDER BY post_date DESC LIMIT 6",
+            "SELECT ID FROM {$wpdb->posts} WHERE post_status = 'publish' AND post_type = 'post' AND ( post_content LIKE %s OR post_content LIKE %s ) ORDER BY post_date DESC LIMIT 6",
             '%' . $wpdb->esc_like( 'data-sfp-begrip="' . (int) $post->ID . '"' ) . '%',
             '%' . $wpdb->esc_like( 'href="' ) . '%' . $wpdb->esc_like( $link ) . '"%'
         )
@@ -553,6 +552,7 @@ function sfp_page_config_begrip_buren( $post ) {
         array(
             'post_type'        => 'begrippen',
             'post_status'      => 'publish',
+            // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- Alleen de ID’s voor de volledige begrippenlijst, zonder telling.
             'posts_per_page'   => 1000,
             'orderby'          => 'title',
             'order'            => 'ASC',
@@ -635,9 +635,9 @@ function sfp_page_config_begrip_pijlerregel( $post ) {
     return '<p class="sfp-art-pijler">' . $woord . '</p>';
 }
 
-/* =========================================================================
+/*
  * Tooltip met de definitie in artikelen
- * ====================================================================== */
+ */
 
 add_filter( 'the_content', 'sfp_page_config_begrip_tooltips', 8 );
 
@@ -677,9 +677,9 @@ function sfp_page_config_begrip_tooltips( $html ) {
     );
 }
 
-/* =========================================================================
+/*
  * Gegevens voor Google
- * ====================================================================== */
+ */
 
 add_action( 'wp_head', 'sfp_page_config_begrip_schema', 30 );
 
@@ -745,9 +745,9 @@ function sfp_page_config_maker_id( $auteur ) {
     return ( isset( $delen['scheme'] ) ? $delen['scheme'] : 'https' ) . '://' . $delen['host'] . '/#person';
 }
 
-/* =========================================================================
+/*
  * Controle
- * ====================================================================== */
+ */
 
 /**
  * De meldingen voor een begrip.

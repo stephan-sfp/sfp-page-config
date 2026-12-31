@@ -7,7 +7,10 @@
  * onthoudt per post_id wat hij al las.
  *
  * Draaien: php tests/wachtlijst.php
+ *
+ * @package SFP_Page_Config
  */
+
 if ( 'cli' !== PHP_SAPI ) {
     exit( 1 );
 }
@@ -21,110 +24,263 @@ define( 'ABSPATH', __DIR__ . '/' );
 
 /* ---------- Stubs ---------- */
 
-$GLOBALS['options'] = array( 'sfp_settings' => array() );
-$GLOBALS['meta']    = array();
-$GLOBALS['types']   = array(
+$GLOBALS['options']     = array( 'sfp_settings' => array() );
+$GLOBALS['meta']        = array();
+$GLOBALS['types']       = array(
     501 => 'sureforms_form',
     502 => 'sureforms_form',
-    503 => 'page'
+    503 => 'page',
 );
-$GLOBALS['status']  = array(
+$GLOBALS['test_status'] = array(
     501 => 'publish',
     502 => 'publish',
-    503 => 'publish'
+    503 => 'publish',
 );
-$GLOBALS['vandaag'] = '2026-10-28';
-$GLOBALS['pagina']  = 0;
-$GLOBALS['admin']   = false;
+$GLOBALS['vandaag']     = '2026-10-28';
+$GLOBALS['pagina']      = 0;
+$GLOBALS['admin']       = false;
 
+/**
+ * Leest een optie uit de testinstellingen.
+ *
+ * @param string $k Optienaam.
+ * @param mixed  $d Waarde bij een ontbrekende optie.
+ */
 function get_option( $k, $d = false ) {
     return $GLOBALS['options'][ $k ] ?? $d;
 }
+
+/**
+ * Bewaart een optie in de testinstellingen.
+ *
+ * @param string $k Optienaam.
+ * @param mixed  $v Nieuwe waarde.
+ */
 function update_option( $k, $v ) {
     $GLOBALS['options'][ $k ] = $v;
     return true;
 }
+
+/** Leest een tijdelijke testwaarde. */
 function get_transient() {
     return false;
 }
+
+/** Bewaart een tijdelijke waarde voor de test. */
 function set_transient() {
     return true;
 }
+
+/** Verwijdert de tijdelijke testwaarde. */
 function delete_transient() {
     return true;
 }
+
+/** Vervangt de registratie van een WordPress-actie. */
 function add_action() {}
+
+/** Vervangt de registratie van een WordPress-filter. */
 function add_filter() {}
+
+/** Vervangt de registratie van een shortcode. */
 function add_shortcode() {}
+
+/** Bootst de controle op een geregistreerde shortcode na. */
 function shortcode_exists() {
     return false;
 }
+
+/**
+ * Bootst de verwerking van filterwaarden na.
+ *
+ * @param string $hook  Naam van de hook.
+ * @param mixed  $value Te filteren waarde.
+ */
 function apply_filters( $hook, $value ) {
     return $value;
 }
+
+/** Geeft aan of de proef in de beheeromgeving draait. */
 function is_admin() {
     return $GLOBALS['admin'];
 }
+
+/** Geeft aan of de proef een enkel bericht betreft. */
 function is_singular() {
     return (bool) $GLOBALS['pagina'];
 }
+
+/** Geeft het ID van het huidige testobject. */
 function get_queried_object_id() {
     return $GLOBALS['pagina'];
 }
-function get_the_ID() {
+
+/** Geeft het ID van het huidige testobject. */
+function get_the_id() {
     return $GLOBALS['pagina'];
 }
+
+/** Geeft de taalcode van de testomgeving. */
 function get_locale() {
     return 'nl_NL';
 }
+
+/**
+ * Vervangt de opschoning van een tekstveld.
+ *
+ * @param string $s Te verwerken tekst.
+ */
 function sanitize_text_field( $s ) {
     return trim( strip_tags( (string) $s ) );
 }
+
+/**
+ * Vervangt de opschoning van een tekst met regeleinden.
+ *
+ * @param string $s Te verwerken tekst.
+ */
 function sanitize_textarea_field( $s ) {
     return trim( strip_tags( (string) $s ) );
 }
+
+/**
+ * Vervangt de opschoning van een e-mailadres.
+ *
+ * @param string $s Te controleren e-mailadres.
+ */
 function sanitize_email( $s ) {
     return (string) $s;
 }
+
+/**
+ * Vervangt de opschoning van een sleutel.
+ *
+ * @param string $s Te verwerken tekst.
+ */
 function sanitize_key( $s ) {
     return strtolower( preg_replace( '/[^a-z0-9_\-]/i', '', (string) $s ) );
 }
+
+/**
+ * Zet een testwaarde om in een geheel getal zonder teken.
+ *
+ * @param mixed $n Te verwerken getal.
+ */
 function absint( $n ) {
     return abs( (int) $n );
 }
+
+/**
+ * Vervangt de controle op toegestane HTML.
+ *
+ * @param string $s Te verwerken inhoud.
+ */
 function wp_kses( $s ) {
     return strip_tags( (string) $s );
 }
+
+/**
+ * Vervangt de escaping van tekst in HTML in de test.
+ *
+ * @param string $s Te verwerken tekst.
+ */
 function esc_html( $s ) {
     return htmlspecialchars( (string) $s, ENT_QUOTES, 'UTF-8' );
 }
+
+/**
+ * Vervangt de escaping van een HTML-attribuut in de test.
+ *
+ * @param string $s Te verwerken tekst.
+ */
 function esc_attr( $s ) {
     return htmlspecialchars( (string) $s, ENT_QUOTES, 'UTF-8' );
 }
+
+/**
+ * Formatteert een datum in de testomgeving.
+ *
+ * @param string $format Gewenste datumnotatie.
+ * @param int    $ts     Unix-tijdstempel.
+ */
 function wp_date( $format, $ts = null ) {
     return 'Y-m-d' === $format && null === $ts ? $GLOBALS['vandaag'] : gmdate( $format, null === $ts ? time() : $ts );
 }
+
+/**
+ * Formatteert een datum in de testomgeving.
+ *
+ * @param string $format Gewenste datumnotatie.
+ * @param int    $ts     Unix-tijdstempel.
+ */
 function date_i18n( $format, $ts = false ) {
     return gmdate( $format, $ts ? $ts : time() );
 }
+
+/**
+ * Geeft het berichttype uit de testgegevens.
+ *
+ * @param int $id ID van het testobject.
+ */
 function get_post_type( $id ) {
     return $GLOBALS['types'][ $id ] ?? false;
 }
+
+/**
+ * Geeft de status van een testbericht.
+ *
+ * @param int $id ID van het testobject.
+ */
 function get_post_status( $id ) {
-    return $GLOBALS['status'][ $id ] ?? false;
+    return $GLOBALS['test_status'][ $id ] ?? false;
 }
+
+/**
+ * Vervangt het opvragen van berichtmetadata.
+ *
+ * @param int    $id     ID van het testobject.
+ * @param string $key    Op te vragen sleutel.
+ * @param bool   $single Of één waarde wordt opgevraagd.
+ */
 function get_post_meta( $id, $key = '', $single = false ) {
     return $GLOBALS['meta'][ $id ][ $key ] ?? '';
 }
+
+/**
+ * Codeert de testgegevens als JSON.
+ *
+ * @param mixed $v     Te coderen waarde.
+ * @param int   $flags Opties voor de codering.
+ */
 function wp_json_encode( $v, $flags = 0 ) {
     return json_encode( $v, $flags );
 }
+
+/**
+ * Geeft een veld van het testbericht.
+ *
+ * @param string $field Veldnaam.
+ * @param int    $id    ID van het testobject.
+ */
 function get_post_field( $field, $id ) {
     return 'post_content' === $field ? ( $GLOBALS['inhoud'][ $id ] ?? '' ) : '';
 }
+
+/**
+ * Geeft het adres van een testbericht.
+ *
+ * @param mixed $id Bericht of bericht-ID.
+ */
 function get_permalink( $id ) {
     return 'https://voorbeeld.test/pagina-' . (int) $id . '/';
 }
+
+/**
+ * Combineert opgegeven en standaardattributen voor de test.
+ *
+ * @param array $pairs Standaardwaarden voor de attributen.
+ * @param mixed $atts  Opgegeven attributen.
+ */
 function shortcode_atts( $pairs, $atts ) {
     $atts = (array) $atts;
     $out  = array();
@@ -133,34 +289,79 @@ function shortcode_atts( $pairs, $atts ) {
     }
     return $out;
 }
+
+/** Geeft de berichttypen uit de testinstellingen. */
 function sfp_page_config_post_types() {
     return array( 'page' );
 }
+
+/**
+ * Vervangt de opschoning van een anker.
+ *
+ * @param string $a Anker van de testpagina.
+ */
 function sfp_page_config_anker_schoon( $a ) {
     return sanitize_key( ltrim( (string) $a, '#' ) );
 }
+
+/**
+ * Formatteert een testdatum voor de Nederlandse weergave.
+ *
+ * @param mixed  $date   Te verwerken datum.
+ * @param string $format Gewenste datumnotatie.
+ */
 function sfp_page_config_format_date_nl( $date, $format = 'short' ) {
     return (string) $date;
 }
+
+/**
+ * Vervangt de opschoning van een tijdstip.
+ *
+ * @param string $t Te controleren tijd.
+ */
 function sfp_page_config_sanitize_time( $t ) {
     return preg_match( '/^\d{2}:\d{2}$/', (string) $t ) ? (string) $t : '';
 }
 
 $fouten = 0;
 $tests  = 0;
+
+/**
+ * Vergelijkt de werkelijke uitkomst met de verwachte waarde.
+ *
+ * @param mixed  $verwacht Verwachte uitkomst.
+ * @param mixed  $echt     Werkelijke uitkomst.
+ * @param string $wat      Omschrijving van de controle.
+ */
 function same( $verwacht, $echt, $wat ) {
     global $fouten, $tests;
-    $tests++;
+    ++$tests;
     if ( $verwacht !== $echt ) {
-        $fouten++;
+        ++$fouten;
         echo "FOUT: $wat\n  verwacht: " . var_export( $verwacht, true ) . "\n  kreeg:    " . var_export( $echt, true ) . "\n";
     }
 }
+
+/**
+ * Controleert of een tekstfragment voorkomt.
+ *
+ * @param string $naald Gezocht fragment.
+ * @param string $hooi  Te doorzoeken tekst.
+ * @param string $wat   Melding bij een afwijking.
+ */
 function bevat( $naald, $hooi, $wat ) {
-    same( true, false !== strpos( (string) $hooi, $naald ), $wat );
+    same( true, str_contains( (string) $hooi, $naald ), $wat );
 }
+
+/**
+ * Controleert of een tekstfragment ontbreekt.
+ *
+ * @param string $naald Gezocht fragment.
+ * @param string $hooi  Te doorzoeken tekst.
+ * @param string $wat   Melding bij een afwijking.
+ */
 function bevat_niet( $naald, $hooi, $wat ) {
-    same( false, false !== strpos( (string) $hooi, $naald ), $wat );
+    same( false, str_contains( (string) $hooi, $naald ), $wat );
 }
 
 require dirname( __DIR__ ) . '/includes/instellingen.php';
@@ -169,10 +370,17 @@ require dirname( __DIR__ ) . '/includes/wachtlijst.php';
 require dirname( __DIR__ ) . '/includes/shortcodes.php';
 require dirname( __DIR__ ) . '/includes/nlvorm.php';
 
+/**
+ * Maakt een training met de opgegeven testgegevens.
+ *
+ * @param int   $id      ID van het testobject.
+ * @param array $groepen Groepen van de training.
+ * @param mixed $extra   Aanvullende instellingen.
+ */
 function training( $id, $groepen, $extra = array() ) {
-    $GLOBALS['types'][ $id ]  = 'page';
-    $GLOBALS['status'][ $id ] = 'publish';
-    $GLOBALS['meta'][ $id ]   = array_merge(
+    $GLOBALS['types'][ $id ]       = 'page';
+    $GLOBALS['test_status'][ $id ] = 'publish';
+    $GLOBALS['meta'][ $id ]        = array_merge(
         array(
             'sfp_page_type'  => 'training',
             'sfp_cursusdata' => null === $groepen ? '' : json_encode( $groepen ),
@@ -181,6 +389,12 @@ function training( $id, $groepen, $extra = array() ) {
     );
     return $id;
 }
+
+/**
+ * Past de testinstellingen aan.
+ *
+ * @param array $wijzigingen Gewijzigde instellingen.
+ */
 function instel( $wijzigingen ) {
     sfp_page_config_instellingen_bewaar( $wijzigingen );
 }
@@ -196,9 +410,9 @@ $p = training(
         array(
             'data'  => array( '2026-11-03', '2026-11-17' ),
             'start' => '09:00',
-            'eind'  => '17:00'
+            'eind'  => '17:00',
         ),
-        array( 'data' => array( '2026-10-28' ) )
+        array( 'data' => array( '2026-10-28' ) ),
     )
 );
 $t = sfp_page_config_cursusdata_toekomst( $p );
@@ -245,7 +459,7 @@ bevat( 'Neem contact op', $uit, 'Zonder wachtlijstformulier: oude tekst geen sta
 instel(
     array(
         'inschrijf_formulier'  => '501',
-        'wachtlijst_formulier' => '502'
+        'wachtlijst_formulier' => '502',
     )
 );
 same( 501, sfp_page_config_wachtlijst_formulier_id( 'inschrijf_formulier' ), 'Inschrijfformulier bewaard' );
@@ -278,14 +492,14 @@ $GLOBALS['pagina'] = 11;
 $blok              = sfp_page_config_wachtlijst_formulier_wissel(
     array(
         'blockName' => 'srfm/form',
-        'attrs'     => array( 'id' => 501 )
+        'attrs'     => array( 'id' => 501 ),
     )
 );
 same( 502, $blok['attrs']['id'], 'Zonder toekomstige groep: wachtlijstformulier' );
 $blok = sfp_page_config_wachtlijst_formulier_wissel(
     array(
         'blockName' => 'srfm/form',
-        'attrs'     => array( 'id' => 777 )
+        'attrs'     => array( 'id' => 777 ),
     )
 );
 same( 777, $blok['attrs']['id'], 'Ander formulier blijft' );
@@ -293,7 +507,7 @@ $GLOBALS['pagina'] = 10;
 $blok              = sfp_page_config_wachtlijst_formulier_wissel(
     array(
         'blockName' => 'srfm/form',
-        'attrs'     => array( 'id' => 501 )
+        'attrs'     => array( 'id' => 501 ),
     )
 );
 same( 501, $blok['attrs']['id'], 'Met toekomstige groep: inschrijfformulier blijft' );
@@ -302,40 +516,95 @@ $GLOBALS['admin']  = true;
 $blok              = sfp_page_config_wachtlijst_formulier_wissel(
     array(
         'blockName' => 'srfm/form',
-        'attrs'     => array( 'id' => 501 )
+        'attrs'     => array( 'id' => 501 ),
     )
 );
 same( 501, $blok['attrs']['id'], 'In het beheer: niets wisselen' );
-$GLOBALS['admin']       = false;
-$GLOBALS['status'][502] = 'draft';
-$blok                   = sfp_page_config_wachtlijst_formulier_wissel(
+$GLOBALS['admin']            = false;
+$GLOBALS['test_status'][502] = 'draft';
+$blok                        = sfp_page_config_wachtlijst_formulier_wissel(
     array(
         'blockName' => 'srfm/form',
-        'attrs'     => array( 'id' => 501 )
+        'attrs'     => array( 'id' => 501 ),
     )
 );
 same( 501, $blok['attrs']['id'], 'Wachtlijstformulier niet gepubliceerd: niets wisselen' );
-$GLOBALS['status'][502] = 'publish';
+$GLOBALS['test_status'][502] = 'publish';
 
 /* ---------- Groepskaarten zonder groep (3.32.0) ---------- */
 
 $GLOBALS['pagina']     = 11;
 $GLOBALS['inhoud'][11] = '<!-- wp:sfp/groepskaarten /--><!-- wp:srfm/form {"id":501} /-->';
-$blok                  = sfp_page_config_wachtlijst_formulier_wissel( array( 'blockName' => 'srfm/form', 'attrs' => array( 'id' => 501 ) ) );
+$blok                  = sfp_page_config_wachtlijst_formulier_wissel(
+    array(
+        'blockName' => 'srfm/form',
+        'attrs'     => array( 'id' => 501 ),
+    )
+);
 same( 502, $blok['attrs']['id'], 'Groepskaarten zonder groep: toch het wachtlijstformulier' );
 same( true, sfp_page_config_wachtlijst_wisselt( 11 ), 'Groepskaarten zonder groep: wisselt' );
 $knop = '<form><div class="srfm-submit-wrap">Inschrijven<div class="srfm-loader"></div></div></form>';
-same( $knop, sfp_page_config_nlvorm_wachtlijstknop( $knop, array( 'blockName' => 'srfm/form', 'attrs' => array( 'id' => 502 ) ) ), 'Met wisselen: knop van het wachtlijstformulier blijft' );
-same( $knop, sfp_page_config_nlvorm_wachtlijstknop( $knop, array( 'blockName' => 'srfm/form', 'attrs' => array( 'id' => 777 ) ) ), 'Met wisselen: knop van de leadmagnet blijft' );
-$GLOBALS['status'][502] = 'draft';
+same(
+    $knop,
+    sfp_page_config_nlvorm_wachtlijstknop(
+        $knop,
+        array(
+            'blockName' => 'srfm/form',
+            'attrs'     => array( 'id' => 502 ),
+        )
+    ),
+    'Met wisselen: knop van het wachtlijstformulier blijft'
+);
+same(
+    $knop,
+    sfp_page_config_nlvorm_wachtlijstknop(
+        $knop,
+        array(
+            'blockName' => 'srfm/form',
+            'attrs'     => array( 'id' => 777 ),
+        )
+    ),
+    'Met wisselen: knop van de leadmagnet blijft'
+);
+$GLOBALS['test_status'][502] = 'draft';
 same( false, sfp_page_config_wachtlijst_wisselt( 11 ), 'Zonder wachtlijstformulier: geen wissel' );
-bevat( 'Zet mij op de wachtlijst', sfp_page_config_nlvorm_wachtlijstknop( $knop, array( 'blockName' => 'srfm/form', 'attrs' => array( 'id' => 501 ) ) ), 'Zonder wachtlijstformulier: knop van het inschrijfformulier wordt de wachtlijstknop' );
-same( $knop, sfp_page_config_nlvorm_wachtlijstknop( $knop, array( 'blockName' => 'srfm/form', 'attrs' => array( 'id' => 777 ) ) ), 'Zonder wachtlijstformulier: knop van de leadmagnet blijft' );
-$GLOBALS['status'][502] = 'publish';
-$GLOBALS['pagina']      = 10;
-$GLOBALS['inhoud'][10]  = $GLOBALS['inhoud'][11];
+bevat(
+    'Zet mij op de wachtlijst',
+    sfp_page_config_nlvorm_wachtlijstknop(
+        $knop,
+        array(
+            'blockName' => 'srfm/form',
+            'attrs'     => array( 'id' => 501 ),
+        )
+    ),
+    'Zonder wachtlijstformulier: knop van het inschrijfformulier wordt de wachtlijstknop'
+);
+same(
+    $knop,
+    sfp_page_config_nlvorm_wachtlijstknop(
+        $knop,
+        array(
+            'blockName' => 'srfm/form',
+            'attrs'     => array( 'id' => 777 ),
+        )
+    ),
+    'Zonder wachtlijstformulier: knop van de leadmagnet blijft'
+);
+$GLOBALS['test_status'][502] = 'publish';
+$GLOBALS['pagina']           = 10;
+$GLOBALS['inhoud'][10]       = $GLOBALS['inhoud'][11];
 same( false, sfp_page_config_wachtlijst_wisselt( 10 ), 'Met toekomstige groep: geen wissel' );
-same( $knop, sfp_page_config_nlvorm_wachtlijstknop( $knop, array( 'blockName' => 'srfm/form', 'attrs' => array( 'id' => 501 ) ) ), 'Met toekomstige groep: knop blijft' );
+same(
+    $knop,
+    sfp_page_config_nlvorm_wachtlijstknop(
+        $knop,
+        array(
+            'blockName' => 'srfm/form',
+            'attrs'     => array( 'id' => 501 ),
+        )
+    ),
+    'Met toekomstige groep: knop blijft'
+);
 
 /* ---------- Klassen ---------- */
 

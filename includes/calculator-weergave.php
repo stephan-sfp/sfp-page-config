@@ -94,32 +94,32 @@ function sfp_calculator_shortcode( $atts ) {
     }
     $al = true;
 
-    $inst  = sfp_calculator_instellingen();
-    $norm  = sfp_calculator_site_norm( $inst );
-    $taal  = sfp_page_config_taal();
-    $form  = (int) $inst['formulier'];
-    $html  = '';
+    $inst = sfp_calculator_instellingen();
+    $norm = sfp_calculator_site_norm( $inst );
+    $taal = sfp_page_config_taal();
+    $form = (int) $inst['formulier'];
+    $html = '';
     if ( ! $ingebed && $form > 0 && 'publish' === get_post_status( $form ) && shortcode_exists( 'sureforms' ) ) {
         $html = do_shortcode( '[sureforms id="' . $form . '"]' );
     }
     $config = array(
-        'taal'       => $taal,
-        'rest'       => esc_url_raw( rest_url( 'sfp/v1/calculator/' ) ),
+        'taal'      => $taal,
+        'rest'      => esc_url_raw( rest_url( 'sfp/v1/calculator/' ) ),
         // Alleen ingelogd een nonce: een bewaarde pagina voor bezoekers heeft er geen nodig.
-        'nonce'      => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',
-        'ingebed'    => $ingebed,
-        'norm'       => $norm,
-        't'          => sfp_calculator_teksten( $taal ),
-        'uitleg'     => $inst['uitleg'],
-        'pagina'     => sfp_calculator_url( 'calculatorpagina' ),
-        'boek'       => sfp_calculator_url( 'boekpagina' ),
-        'coaching'   => sfp_calculator_url( 'coaching_pagina' ),
-        'open'       => sfp_calculator_url( 'open_pagina' ),
-        'formulier'  => '' !== $html ? $form : 0,
-        'proef'      => sfp_calculator_proef(),
-        'beheerder'  => current_user_can( 'manage_options' ),
-        'privacy'    => (string) get_privacy_policy_url(),
-        'contact'    => sfp_calculator_contact_config( $inst ),
+        'nonce'     => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',
+        'ingebed'   => $ingebed,
+        'norm'      => $norm,
+        't'         => sfp_calculator_teksten( $taal ),
+        'uitleg'    => $inst['uitleg'],
+        'pagina'    => sfp_calculator_url( 'calculatorpagina' ),
+        'boek'      => sfp_calculator_url( 'boekpagina' ),
+        'coaching'  => sfp_calculator_url( 'coaching_pagina' ),
+        'open'      => sfp_calculator_url( 'open_pagina' ),
+        'formulier' => '' !== $html ? $form : 0,
+        'proef'     => sfp_calculator_proef(),
+        'beheerder' => current_user_can( 'manage_options' ),
+        'privacy'   => (string) get_privacy_policy_url(),
+        'contact'   => sfp_calculator_contact_config( $inst ),
     );
 
     sfp_page_config_css_inline( 'sfp-calculator', 'calculator/calculator.css' );
@@ -138,9 +138,9 @@ function sfp_calculator_shortcode( $atts ) {
         . '</div>';
 }
 
-/* =========================================================================
+/*
  * Calculatorpagina
- * ====================================================================== */
+ */
 
 /**
  * Is dit de calculatorpagina?

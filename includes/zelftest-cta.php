@@ -140,7 +140,7 @@ function sfp_zelftest_cta_html( array $g, $extra = '', $icoon = false ) {
     $id    = wp_unique_id( 'sfp-zt-cta-' );
     $attr  = '' !== $extra ? $extra : 'class="sfp-zt-cta' . ( $icoon ? ' sfp-zt-cta--icoon' : '' ) . '"';
     $teken = $icoon && function_exists( 'sfp_page_config_artikel_icoon' ) ? sfp_page_config_artikel_icoon( 'test' ) : '';
-    $kop = '<p class="sfp-zt-cta__kop" id="' . esc_attr( $id ) . '">' . esc_html( $g['kop'] ) . '</p>';
+    $kop   = '<p class="sfp-zt-cta__kop" id="' . esc_attr( $id ) . '">' . esc_html( $g['kop'] ) . '</p>';
     if ( function_exists( 'sfp_page_config_home_merk' ) && 'dps' === sfp_page_config_home_merk() ) {
         $kop = render_block(
             array(
@@ -167,9 +167,9 @@ function sfp_zelftest_cta_html( array $g, $extra = '', $icoon = false ) {
         . '</aside>';
 }
 
-/* =========================================================================
+/*
  * Blok en code
- * ====================================================================== */
+ */
 
 add_filter( 'sfp_page_config_blokken_extra', 'sfp_zelftest_cta_blok' );
 
@@ -230,13 +230,13 @@ function sfp_zelftest_cta_standaard_bron() {
 }
 
 /**
- * sfp/zelftest-cta.
+ * Blok sfp/zelftest-cta.
  *
  * @param  array  $attrs   Attributen.
  * @param  string $content Niet gebruikt.
  * @return string
  */
-function sfp_zelftest_cta_render( $attrs, $content = '' ) {
+function sfp_zelftest_cta_render( $attrs, $content = '' ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- De openbare Gutenberg-rendercallback accepteert ook blokinhoud.
     if ( sfp_zelftest_cta_op_tool() ) {
         return '';
     }

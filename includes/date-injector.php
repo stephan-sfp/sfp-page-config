@@ -20,9 +20,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 
-/* =========================================================================
+/*
  * Inject data in wp_footer
- * ====================================================================== */
+ */
 
 // Only register if ASE snippet hasn't already hooked a similar function.
 if ( ! has_action( 'wp_footer', 'sfp_page_config_inject_course_data' ) && ! has_action( 'wp_footer', 'sfp_inject_course_data' ) ) {
@@ -46,12 +46,10 @@ function sfp_page_config_inject_course_data() {
         return;
     }
 
-    $output = '';
-
-    /* -----------------------------------------------------------------
+    /*
      * 1. sfpCourseData: all startmomenten for THIS page.
      *    Used by the dropdown populator script.
-     * --------------------------------------------------------------- */
+     */
 
     // Alleen groepen waarvan de eerste dag vandaag of later is, genummerd
     // zoals [cursus_datum] ze toont (includes/wachtlijst.php).
@@ -77,7 +75,7 @@ function sfp_page_config_inject_course_data() {
             if ( ! empty( $dates_formatted ) ) {
                 // De lestijd van dit startmoment, als die is ingevuld. De
                 // standaardtijd van de site komt hier niet: die staat al op de pagina.
-                $tijd            = sfp_page_config_format_lestijd(
+                $tijd  = sfp_page_config_format_lestijd(
                     isset( $sm['start'] ) ? $sm['start'] : '',
                     isset( $sm['eind'] ) ? $sm['eind'] : ''
                 );
@@ -110,9 +108,9 @@ function sfp_page_config_inject_course_data() {
     );
 
     if ( ! empty( $startmomenten ) ) {
-        $output .= sprintf(
-            'window.sfpCourseData=%s;',
-            wp_json_encode( $startmomenten )
+        printf(
+            '<script>window.sfpCourseData=%s;</script>',
+            wp_json_encode( $startmomenten, JSON_HEX_TAG | JSON_HEX_AMP )
         );
     }
 
@@ -120,17 +118,13 @@ function sfp_page_config_inject_course_data() {
     // Sinds 3.32.0 niet als het formulier naar het wachtlijstformulier wisselt.
     if ( empty( $startmomenten ) && function_exists( 'sfp_page_config_nlvorm_alleen_wachtlijst' ) && sfp_page_config_nlvorm_alleen_wachtlijst( $post_id )
         && ! ( function_exists( 'sfp_page_config_wachtlijst_wisselt' ) && sfp_page_config_wachtlijst_wisselt( $post_id ) ) ) {
-        $output .= 'window.sfpAlleenWachtlijst=true;';
-    }
-
-    if ( $output ) {
-        printf( '<script>%s</script>', $output );
+        echo '<script>window.sfpAlleenWachtlijst=true;</script>';
     }
 }
 
-/* =========================================================================
+/*
  * Enqueue the dropdown populator script on training pages
- * ====================================================================== */
+ */
 
 add_action( 'wp_enqueue_scripts', 'sfp_page_config_enqueue_dropdown_script' );
 
@@ -165,11 +159,11 @@ function sfp_page_config_enqueue_dropdown_script() {
         'sfp-page-config-dropdown',
         'sfpDropdownConfig',
         array(
-            'ctaColor'  => $brand['cta_bg'],
+            'ctaColor'   => $brand['cta_bg'],
             // Teksten in de taal van de site (includes/teksten.php).
-            'kiesGroep' => sfp_page_config_tekst( 'kies_groep' ),
-            'geenData'  => sfp_page_config_tekst( 'geen_data' ),
-            'groep'     => sfp_page_config_tekst( 'groep' ),
+            'kiesGroep'  => sfp_page_config_tekst( 'kies_groep' ),
+            'geenData'   => sfp_page_config_tekst( 'geen_data' ),
+            'groep'      => sfp_page_config_tekst( 'groep' ),
             // Sinds 3.30.0: de laatste keuze naast de groepen (alleen met Groepskaarten op de pagina).
             'wachtlijst' => sfp_page_config_tekst( 'groep_wachtlijst_optie' ),
         )
@@ -188,7 +182,10 @@ function sfp_page_config_variant_data_tekst( array $data ) {
     $en      = ' ' . sfp_page_config_tekst( 'lijst_en' ) . ' ';
     $maanden = array();
     foreach ( $data as $d ) {
-        $deel = function_exists( 'sfp_page_config_nlvorm_datum' ) ? sfp_page_config_nlvorm_datum( (string) $d ) : array( 'nr' => '', 'maand' => '' );
+        $deel = function_exists( 'sfp_page_config_nlvorm_datum' ) ? sfp_page_config_nlvorm_datum( (string) $d ) : array(
+            'nr'    => '',
+            'maand' => '',
+        );
         if ( '' === $deel['nr'] ) {
             continue;
         }

@@ -1,30 +1,78 @@
 <?php
-/** Lokale controles voor de uitvoer van het SureForms-blok op SwS 377. */
+/**
+ * Lokale controles voor de uitvoer van het SureForms-blok op SwS 377.
+ *
+ * @package SFP_Page_Config
+ */
+
 if ( 'cli' !== PHP_SAPI || defined( 'ABSPATH' ) ) {
     exit( 1 );
 }
 define( 'ABSPATH', __DIR__ . '/' );
+
+/**
+ * Vervangt de registratie van een WordPress-filter.
+ *
+ * @param string   $hook     Naam van de hook.
+ * @param callable $callback Geregistreerde callback.
+ * @param int      $priority Prioriteit van de callback.
+ * @param int      $args     Aantal doorgegeven argumenten.
+ * @throws RuntimeException Als de hook met verkeerde argumenten wordt geregistreerd.
+ */
 function add_filter( $hook, $callback, $priority, $args ) {
     if ( ! in_array( $hook, array( 'render_block_srfm/form', 'render_block_sfp/sectie' ), true ) || 2 !== $args || $priority < 20 ) {
         throw new RuntimeException( 'Onverwachte blokhook.' );
     }
     $GLOBALS['sfp_test_filters'][ $hook ] = $callback;
 }
+
+/** Geeft aan of de proef een JSON-verzoek simuleert. */
 function wp_is_json_request() {
     return $GLOBALS['sfp_test_json'];
 }
+
+/** Geeft aan of de testpagina bij Speak with Steve hoort. */
 function sfp_page_config_sws_pagina() {
     return $GLOBALS['sfp_test_pagina'];
 }
+
+/**
+ * Geeft de tekst voor de opgegeven sleutel.
+ *
+ * @param string $key Op te vragen sleutel.
+ */
 function sfp_page_config_tekst( $key ) {
-    return array( 'sws_telefoon' => 'Phone number (optional)', 'sws_verzend' => 'Send message' )[ $key ];
+    return array(
+        'sws_telefoon' => 'Phone number (optional)',
+        'sws_verzend'  => 'Send message',
+    )[ $key ];
 }
+
+/**
+ * Vervangt de escaping van een HTML-attribuut in de test.
+ *
+ * @param string $input Te verwerken tekst.
+ */
 function esc_attr( $input ) {
     return htmlspecialchars( $input, ENT_QUOTES, 'UTF-8' );
 }
+
+/**
+ * Vervangt de escaping van tekst in HTML in de test.
+ *
+ * @param string $input Te verwerken tekst.
+ */
 function esc_html( $input ) {
     return esc_attr( $input );
 }
+
+/**
+ * Toetst de voorwaarde en meldt bij een fout welke controle faalt.
+ *
+ * @param bool   $ok      Te toetsen voorwaarde.
+ * @param string $bericht Omschrijving van de controle.
+ * @throws RuntimeException Als de controle mislukt.
+ */
 function sfp_test_eis( $ok, $bericht ) {
     if ( ! $ok ) {
         throw new RuntimeException( $bericht );
@@ -44,10 +92,10 @@ $velden          = array(
     'bericht'    => 'Message *',
 );
 foreach ( $velden as $slug => $tekst ) {
-    $type  = 'bericht' === $slug ? 'textarea' : 'input';
-    $extra = 'telefoon' === $slug ? ' type="tel" data-required="false" data-default-country="nl"' : '';
-    $bron .= '<div class="srfm-block-wrap"><' . $type . ' class="srfm-input-common test" name="srfm-code-' . $slug . '" id="srfm-' . $slug . '-2389" placeholder="' . $tekst . '"' . $extra . '>';
-    $bron .= 'textarea' === $type ? '</textarea></div>' : '</div>';
+    $test_type = 'bericht' === $slug ? 'textarea' : 'input';
+    $extra     = 'telefoon' === $slug ? ' type="tel" data-required="false" data-default-country="nl"' : '';
+    $bron     .= '<div class="srfm-block-wrap"><' . $test_type . ' class="srfm-input-common test" name="srfm-code-' . $slug . '" id="srfm-' . $slug . '-2389" placeholder="' . $tekst . '"' . $extra . '>';
+    $bron     .= 'textarea' === $test_type ? '</textarea></div>' : '</div>';
 }
 $bron .= '<button id="srfm-submit-btn"><div class="srfm-submit-wrap"> Old text <div class="srfm-loader"></div></div></button><span class="srfm-error-content">error</span></form>';
 $bron .= '<p class="sfp-form-fallback">Call <a href="tel:+31850601355">085 060 1355</a> or email <a href="mailto:test@example.org">test@example.org</a></p>';

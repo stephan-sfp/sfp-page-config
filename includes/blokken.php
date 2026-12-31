@@ -51,9 +51,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 require_once __DIR__ . '/bestanden.php';
 
-/* =========================================================================
+/*
  * Definities
- * ====================================================================== */
+ */
 
 /**
  * Alle blokken met hun instellingen.
@@ -69,7 +69,7 @@ function sfp_page_config_blokken() {
     }
     $tekst = array(
         'type'    => 'string',
-        'default' => ''
+        'default' => '',
     );
 
     $alle = array(
@@ -83,7 +83,7 @@ function sfp_page_config_blokken() {
                 'achtergrond' => array(
                     'type'    => 'string',
                     'default' => 'wit',
-                    'enum'    => array( 'wit', 'tint' )
+                    'enum'    => array( 'wit', 'tint' ),
                 ),
                 'anker'       => $tekst,
             ),
@@ -98,47 +98,47 @@ function sfp_page_config_blokken() {
                 'variant'       => array(
                     'type'    => 'string',
                     'default' => 'recht',
-                    'enum'    => array( 'recht', 'breed', 'wit', 'foto', 'gesplitst' )
+                    'enum'    => array( 'recht', 'breed', 'wit', 'foto', 'gesplitst' ),
                 ),
                 'anker'         => $tekst,
                 // Held recht en breed (3.58.0): bewijsregel tonen (standaard uit).
                 'bewijs'        => array(
                     'type'    => 'boolean',
-                    'default' => false
+                    'default' => false,
                 ),
                 // Held foto (3.34.0, home): aparte foto voor de telefoon.
                 'mobielId'      => array(
                     'type'    => 'number',
-                    'default' => 0
+                    'default' => 0,
                 ),
                 'focusMobiel'   => array(
                     'type'    => 'string',
-                    'default' => '60% 20%'
+                    'default' => '60% 20%',
                 ),
                 // Held wit (3.34.0, O4): feitenkaart tonen.
                 'feitenkaart'   => array(
                     'type'    => 'boolean',
-                    'default' => true
+                    'default' => true,
                 ),
                 // Held wit (3.30.0): feitenkaart en bewijsregel.
                 'volgendeStart' => array(
                     'type'    => 'boolean',
-                    'default' => true
+                    'default' => true,
                 ),
                 'feiten'        => array(
                     'type'    => 'array',
-                    'default' => array()
+                    'default' => array(),
                 ),
                 'deelnemers'    => $tekst,
                 'initialen'     => $tekst,
                 // Sinds 3.31.0: focuspunt van de foto en feiten die mogen afbreken.
                 'focus'         => array(
                     'type'    => 'string',
-                    'default' => '50% 30%'
+                    'default' => '50% 30%',
                 ),
                 'afbreken'      => array(
                     'type'    => 'boolean',
-                    'default' => false
+                    'default' => false,
                 ),
             ),
             'render'      => 'sfp_page_config_render_held',
@@ -152,18 +152,18 @@ function sfp_page_config_blokken() {
                 'indeling'   => array(
                     'type'    => 'string',
                     'default' => 'twee',
-                    'enum'    => array( 'twee', 'drie', 'tekst-beeld', 'tekst-boek', 'boeking', 'breed-smal', 'situaties', 'reviews', 'boek', 'inschrijven', 'pakketten', 'slot', 'kort' )
+                    'enum'    => array( 'twee', 'drie', 'tekst-beeld', 'tekst-boek', 'boeking', 'breed-smal', 'situaties', 'reviews', 'boek', 'inschrijven', 'pakketten', 'slot', 'kort' ),
                 ),
                 // Reviews als carrousel op een telefoon (3.34.0, H6).
                 'carrousel'  => array(
                     'type'    => 'boolean',
-                    'default' => false
+                    'default' => false,
                 ),
                 // Verticale uitlijning (3.22.0). Leeg: zoals de indeling het doet.
                 'uitlijning' => array(
                     'type'    => 'string',
                     'default' => '',
-                    'enum'    => array( '', 'boven', 'midden', 'onder', 'rekken' )
+                    'enum'    => array( '', 'boven', 'midden', 'onder', 'rekken' ),
                 ),
                 // Verhaalvorm (3.58.0): eigen tekst van de uitklaplink; leeg = tekst van de site.
                 'meerTekst'  => $tekst,
@@ -188,20 +188,20 @@ function sfp_page_config_blokken() {
                 'variant' => array(
                     'type'    => 'string',
                     'default' => 'standaard',
-                    'enum'    => array( 'standaard', 'vlak', 'donker' )
+                    'enum'    => array( 'standaard', 'vlak', 'donker' ),
                 ),
                 'ruim'    => array(
                     'type'    => 'boolean',
-                    'default' => false
+                    'default' => false,
                 ),
                 'smal'    => array(
                     'type'    => 'boolean',
-                    'default' => false
+                    'default' => false,
                 ),
                 // Beeld boven over de volle breedte (3.34.0, H3).
                 'beeld'   => array(
                     'type'    => 'boolean',
-                    'default' => false
+                    'default' => false,
                 ),
                 'link'    => $tekst,
             ),
@@ -216,7 +216,7 @@ function sfp_page_config_blokken() {
                 'vorm' => array(
                     'type'    => 'string',
                     'default' => 'stappen',
-                    'enum'    => array( 'stappen', 'uitkomsten' )
+                    'enum'    => array( 'stappen', 'uitkomsten' ),
                 ),
             ),
             'render'      => 'sfp_page_config_render_stappen',
@@ -239,11 +239,11 @@ function sfp_page_config_blokken() {
                 'variant'     => array(
                     'type'    => 'string',
                     'default' => 'groot',
-                    'enum'    => array( 'groot', 'compact', 'kaart', 'verhaal', 'programma', 'vergelijk' )
+                    'enum'    => array( 'groot', 'compact', 'kaart', 'verhaal', 'programma', 'vergelijk' ),
                 ),
                 'eenTegelijk' => array(
                     'type'    => 'boolean',
-                    'default' => false
+                    'default' => false,
                 ),
             ),
             'render'      => 'sfp_page_config_render_uitklap',
@@ -268,19 +268,19 @@ function sfp_page_config_blokken() {
             'icon'        => 'index-card',
             'css'         => 'tabs',
             'attributes'  => array(
-                'label' => $tekst,
+                'label'      => $tekst,
                 // Als kaart (3.34.0, O1): links uitgelijnd, icoon rechts.
-                'vorm'    => array(
+                'vorm'       => array(
                     'type'    => 'string',
                     'default' => '',
-                    'enum'    => array( '', 'kaart', 'portfolio' )
+                    'enum'    => array( '', 'kaart', 'portfolio' ),
                 ),
                 // Portfolio (3.53.0, I1): één tekstlink onder elk paneel.
                 'actieTekst' => $tekst,
                 'actieDoel'  => $tekst,
                 // Sinds 3.43.0: volgt de variantkeuze van de groepskaarten
                 // (een tab per variant, het aantal dagen staat in de titel).
-                'variant' => array(
+                'variant'    => array(
                     'type'    => 'boolean',
                     'default' => false,
                 ),
@@ -298,7 +298,7 @@ function sfp_page_config_blokken() {
                 // Icoon rechts in Tabs als kaart (3.34.0): een SVG uit de media.
                 'icoonId' => array(
                     'type'    => 'number',
-                    'default' => 0
+                    'default' => 0,
                 ),
                 // Of een icoon uit de vaste set (3.37.0, assets/iconen/). Een SVG uit de media gaat voor.
                 'icoon'   => array(
@@ -308,7 +308,7 @@ function sfp_page_config_blokken() {
                 // Logo van de opdrachtgever in Tabs als portfolio (3.53.0, I1).
                 'logoId'  => array(
                     'type'    => 'number',
-                    'default' => 0
+                    'default' => 0,
                 ),
                 // Anker (3.73.0): een link of de knop onderaan naar #anker opent deze tab.
                 'anker'   => $tekst,
@@ -327,12 +327,12 @@ function sfp_page_config_blokken() {
                 'stijl' => array(
                     'type'    => 'string',
                     'default' => 'vink',
-                    'enum'    => array( 'regels', 'letters', 'vink', 'kruis', 'nummers' )
+                    'enum'    => array( 'regels', 'letters', 'vink', 'kruis', 'nummers' ),
                 ),
                 // Vakjes naast elkaar, even hoog (3.30.0, Inbegrepen).
                 'rij'   => array(
                     'type'    => 'boolean',
-                    'default' => false
+                    'default' => false,
                 ),
             ),
             'render'      => 'sfp_page_config_render_lijst',
@@ -431,9 +431,9 @@ function sfp_page_config_blokstijlen() {
     );
 }
 
-/* =========================================================================
+/*
  * Registratie
- * ====================================================================== */
+ */
 
 add_action( 'init', 'sfp_page_config_blokken_registreer' );
 
@@ -463,9 +463,9 @@ function sfp_page_config_blokken_registreer() {
             'sfp-blokken-editor',
             'window.sfpBlokken=' . wp_json_encode(
                 array(
-                    'teksten' => $labels,
+                    'teksten'     => $labels,
                     // De waarschuwingen in de editor (ritme, uitgelichte afbeelding) horen bij de artikelopmaak.
-                    'artikel' => function_exists( 'sfp_page_config_artikel_aan' ) && sfp_page_config_artikel_aan(),
+                    'artikel'     => function_exists( 'sfp_page_config_artikel_aan' ) && sfp_page_config_artikel_aan(),
                     // De uitklaplink van de verhaalvorm, zoals de site hem toont (sinds 3.57.0).
                     'verhaalMeer' => sfp_page_config_tekst( 'verhaal_meer' ),
                 )
@@ -531,7 +531,7 @@ function sfp_page_config_blokken_registreer() {
                     $blok,
                     array(
                         'name'  => $naam,
-                        'label' => $label
+                        'label' => $label,
                     )
                 );
             }
@@ -580,7 +580,7 @@ function sfp_page_config_blok_voorbeeld( $naam ) {
         }
         return array(
             'name'       => 'core/paragraph',
-            'attributes' => $a
+            'attributes' => $a,
         );
     };
     $kop    = function ( $tekst, $niveau = 2 ) {
@@ -588,8 +588,8 @@ function sfp_page_config_blok_voorbeeld( $naam ) {
             'name'       => 'core/heading',
             'attributes' => array(
                 'content' => $tekst,
-                'level'   => $niveau
-            )
+                'level'   => $niveau,
+            ),
         );
     };
     $lijst  = function ( array $items ) {
@@ -599,7 +599,7 @@ function sfp_page_config_blok_voorbeeld( $naam ) {
                 function ( $item ) {
                     return array(
                         'name'       => 'core/list-item',
-                        'attributes' => array( 'content' => $item )
+                        'attributes' => array( 'content' => $item ),
                     );
                 },
                 $items
@@ -621,11 +621,11 @@ function sfp_page_config_blok_voorbeeld( $naam ) {
             'innerBlocks' => array(
                 array(
                     'name'        => 'sfp/kolom',
-                    'innerBlocks' => array( $alinea( $t( 'Eerste kolom met tekst.', 'First column with text.', 'Primeira coluna com texto.' ) ) )
+                    'innerBlocks' => array( $alinea( $t( 'Eerste kolom met tekst.', 'First column with text.', 'Primeira coluna com texto.' ) ) ),
                 ),
                 array(
                     'name'        => 'sfp/kolom',
-                    'innerBlocks' => array( $alinea( $t( 'Tweede kolom met tekst.', 'Second column with text.', 'Segunda coluna com texto.' ) ) )
+                    'innerBlocks' => array( $alinea( $t( 'Tweede kolom met tekst.', 'Second column with text.', 'Segunda coluna com texto.' ) ) ),
                 ),
             ),
         ),
@@ -634,11 +634,11 @@ function sfp_page_config_blok_voorbeeld( $naam ) {
             'innerBlocks' => array(
                 array(
                     'name'        => 'sfp/stap',
-                    'innerBlocks' => array( $kop( $t( 'Kennismaken', 'Getting to know you', 'Conversa inicial' ), 3 ), $alinea( $t( 'We bespreken je doel.', 'We discuss your goal.', 'Conversamos sobre o seu objetivo.' ) ) )
+                    'innerBlocks' => array( $kop( $t( 'Kennismaken', 'Getting to know you', 'Conversa inicial' ), 3 ), $alinea( $t( 'We bespreken je doel.', 'We discuss your goal.', 'Conversamos sobre o seu objetivo.' ) ) ),
                 ),
                 array(
                     'name'        => 'sfp/stap',
-                    'innerBlocks' => array( $kop( $t( 'Oefenen', 'Practice', 'Prática' ), 3 ), $alinea( $t( 'Met je eigen materiaal.', 'With your own material.', 'Com o seu próprio material.' ) ) )
+                    'innerBlocks' => array( $kop( $t( 'Oefenen', 'Practice', 'Prática' ), 3 ), $alinea( $t( 'Met je eigen materiaal.', 'With your own material.', 'Com o seu próprio material.' ) ) ),
                 ),
             ),
         ),
@@ -647,12 +647,12 @@ function sfp_page_config_blok_voorbeeld( $naam ) {
                 array(
                     'name'        => 'sfp/uitklap-regel',
                     'attributes'  => array( 'titel' => $t( 'Hoe lang duurt de training?', 'How long is the training?', 'Quanto tempo dura o treinamento?' ) ),
-                    'innerBlocks' => array( $alinea( $t( 'Twee dagen.', 'Two days.', 'Dois dias.' ) ) )
+                    'innerBlocks' => array( $alinea( $t( 'Twee dagen.', 'Two days.', 'Dois dias.' ) ) ),
                 ),
                 array(
                     'name'        => 'sfp/uitklap-regel',
                     'attributes'  => array( 'titel' => $t( 'Waar vindt hij plaats?', 'Where does it take place?', 'Onde acontece?' ) ),
-                    'innerBlocks' => array( $alinea( $t( 'Op locatie of online.', 'On location or online.', 'Presencial ou online.' ) ) )
+                    'innerBlocks' => array( $alinea( $t( 'Op locatie of online.', 'On location or online.', 'Presencial ou online.' ) ) ),
                 ),
             ),
         ),
@@ -661,12 +661,12 @@ function sfp_page_config_blok_voorbeeld( $naam ) {
                 array(
                     'name'        => 'sfp/tab',
                     'attributes'  => array( 'titel' => $t( 'Inhoud', 'Content', 'Conteúdo' ) ),
-                    'innerBlocks' => array( $alinea( $t( 'Wat je leert.', 'What you learn.', 'O que você aprende.' ) ) )
+                    'innerBlocks' => array( $alinea( $t( 'Wat je leert.', 'What you learn.', 'O que você aprende.' ) ) ),
                 ),
                 array(
                     'name'        => 'sfp/tab',
                     'attributes'  => array( 'titel' => $t( 'Vorm', 'Format', 'Formato' ) ),
-                    'innerBlocks' => array( $alinea( $t( 'Hoe het gaat.', 'How it works.', 'Como funciona.' ) ) )
+                    'innerBlocks' => array( $alinea( $t( 'Hoe het gaat.', 'How it works.', 'Como funciona.' ) ) ),
                 ),
             ),
         ),
@@ -676,21 +676,21 @@ function sfp_page_config_blok_voorbeeld( $naam ) {
                 array(
                     'name'        => 'sfp/faq-vraag',
                     'attributes'  => array( 'vraag' => $t( 'Voor wie is dit bedoeld?', 'Who is this for?', 'Para quem é?' ) ),
-                    'innerBlocks' => array( $alinea( $t( 'Voor iedereen die er in het werk mee te maken heeft.', 'For anyone who deals with it at work.', 'Para quem lida com isso no trabalho.' ) ) )
+                    'innerBlocks' => array( $alinea( $t( 'Voor iedereen die er in het werk mee te maken heeft.', 'For anyone who deals with it at work.', 'Para quem lida com isso no trabalho.' ) ) ),
                 ),
             ),
         ),
         'sfp/samenvatting' => array( 'innerBlocks' => array( $lijst( array( $t( 'Begin met de kern.', 'Start with the core.', 'Comece pelo essencial.' ), $t( 'Eén punt per alinea.', 'One point per paragraph.', 'Um ponto por parágrafo.' ), $t( 'Sluit af met een vervolgstap.', 'End with a next step.', 'Termine com um próximo passo.' ) ) ) ) ),
         'sfp/kader'        => array(
             'attributes'  => array( 'soort' => 'wist-je-dat' ),
-            'innerBlocks' => array( $alinea( $t( 'De meeste lezers onthouden vooral het begin en het einde.', 'Most readers mainly remember the beginning and the end.', 'A maioria dos leitores lembra sobretudo do início e do fim.' ) ) )
+            'innerBlocks' => array( $alinea( $t( 'De meeste lezers onthouden vooral het begin en het einde.', 'Most readers mainly remember the beginning and the end.', 'A maioria dos leitores lembra sobretudo do início e do fim.' ) ) ),
         ),
         'sfp/citaat'       => array(
             'attributes'  => array(
                 'bijschrift' => $t( 'Een deelnemer over de eerste sessie', 'A participant about the first session', 'Um participante sobre a primeira sessão' ),
-                'portret'    => false
+                'portret'    => false,
             ),
-            'innerBlocks' => array( $alinea( $t( 'Na twee sessies pakte ik het anders aan.', 'After two sessions I approached it differently.', 'Depois de duas sessões, passei a fazer diferente.' ) ) )
+            'innerBlocks' => array( $alinea( $t( 'Na twee sessies pakte ik het anders aan.', 'After two sessions I approached it differently.', 'Depois de duas sessões, passei a fazer diferente.' ) ) ),
         ),
         'sfp/inzicht'      => array( 'attributes' => array( 'tekst' => $t( 'Een kleine fout valt <em>minder</em> op dan je denkt.', 'A small mistake stands out <em>less</em> than you think.', 'Um pequeno erro chama <em>menos</em> atenção do que você pensa.' ) ) ),
         'sfp/lees-ook'     => array( 'attributes' => array( 'titel' => $t( 'Zo begin je sterk', 'How to start strong', 'Como começar bem' ) ) ),
@@ -699,7 +699,7 @@ function sfp_page_config_blok_voorbeeld( $naam ) {
                 array(
                     'name'        => 'sfp/vervolg-vlak',
                     'attributes'  => array( 'label' => $t( 'Begeleiding', 'Guidance', 'Acompanhamento' ) ),
-                    'innerBlocks' => array( $kop( $t( 'Klaar voor de volgende stap?', 'Ready for the next step?', 'Pronto para o próximo passo?' ), 3 ), $alinea( $t( 'Werk er een op een aan.', 'Work on it one to one.', 'Trabalhe nisso individualmente.' ) ) )
+                    'innerBlocks' => array( $kop( $t( 'Klaar voor de volgende stap?', 'Ready for the next step?', 'Pronto para o próximo passo?' ), 3 ), $alinea( $t( 'Werk er een op een aan.', 'Work on it one to one.', 'Trabalhe nisso individualmente.' ) ) ),
                 ),
             ),
         ),
@@ -711,8 +711,8 @@ function sfp_page_config_blok_voorbeeld( $naam ) {
                         'vraag'  => $t( 'Hoeveel mensen zien een kleine fout?', 'How many people notice a small mistake?', 'Quantas pessoas percebem um pequeno erro?' ),
                         'optie1' => $t( 'Bijna iedereen', 'Almost everyone', 'Quase todos' ),
                         'optie2' => $t( 'De helft', 'Half', 'Metade' ),
-                        'optie3' => $t( 'Heel weinig', 'Very few', 'Muito poucas' )
-                    )
+                        'optie3' => $t( 'Heel weinig', 'Very few', 'Muito poucas' ),
+                    ),
                 ),
             ),
         ),
@@ -731,11 +731,11 @@ function sfp_page_config_blok_voorbeeld( $naam ) {
             'innerBlocks' => array(
                 array(
                     'name'       => 'sfp/thermometer-stelling',
-                    'attributes' => array( 'tekst' => $t( 'Ik zie er de dag ervoor al tegen op.', 'I dread it the day before.', 'Já fico apreensivo no dia anterior.' ) )
+                    'attributes' => array( 'tekst' => $t( 'Ik zie er de dag ervoor al tegen op.', 'I dread it the day before.', 'Já fico apreensivo no dia anterior.' ) ),
                 ),
                 array(
                     'name'       => 'sfp/thermometer-stelling',
-                    'attributes' => array( 'tekst' => $t( 'Ik zie op tegen onverwachte vragen.', 'I dread unexpected questions.', 'Tenho receio de perguntas inesperadas.' ) )
+                    'attributes' => array( 'tekst' => $t( 'Ik zie op tegen onverwachte vragen.', 'I dread unexpected questions.', 'Tenho receio de perguntas inesperadas.' ) ),
                 ),
             ),
         ),
@@ -769,8 +769,8 @@ function sfp_page_config_blok_voorbeeld( $naam ) {
                         'optie1' => $t( 'Altijd', 'Always', 'Sempre' ),
                         'optie2' => $t( 'Als je erdoor gaat vermijden', 'When it makes you avoid things', 'Quando faz você evitar coisas' ),
                         'optie3' => $t( 'Nooit', 'Never', 'Nunca' ),
-                        'juist'  => 2
-                    )
+                        'juist'  => 2,
+                    ),
                 ),
             ),
         ),
@@ -805,9 +805,9 @@ function sfp_page_config_blok_voorbeeld_binnen( array $blokken ) {
     return $blokken;
 }
 
-/* =========================================================================
+/*
  * CSS
- * ====================================================================== */
+ */
 
 /**
  * Lees één CSS-bestand uit assets/blokken/.
@@ -1117,9 +1117,9 @@ function sfp_page_config_editor_merk_css() {
     return '' === $css ? '' : ':root{' . $css . '}';
 }
 
-/* =========================================================================
+/*
  * Script (tabs en FAQ-ankers)
- * ====================================================================== */
+ */
 
 /**
  * Markeer dat het script nodig is.
@@ -1191,9 +1191,9 @@ function sfp_page_config_blokken_js() {
     echo '<script id="sfp-blokken-js" nowprocket>' . $js . "</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- vaste JS uit dit bestand.
 }
 
-/* =========================================================================
+/*
  * Hulpfuncties voor de weergave
- * ====================================================================== */
+ */
 
 /**
  * Attribuut als string.
@@ -1234,12 +1234,12 @@ function sfp_page_config_blok_omhulling( array $klassen, $anker = '' ) {
     return get_block_wrapper_attributes( $extra );
 }
 
-/* =========================================================================
+/*
  * Weergave per blok
- * ====================================================================== */
+ */
 
 /**
- * sfp/sectie.
+ * Blok sfp/sectie.
  *
  * @param  array  $attrs   Attributen.
  * @param  string $content Binnenblokken.
@@ -1253,10 +1253,11 @@ function sfp_page_config_render_sectie( $attrs, $content ) {
 }
 
 /**
- * sfp/held.
+ * Blok sfp/held.
  *
- * @param  array  $attrs   Attributen.
- * @param  string $content Binnenblokken.
+ * @param  array         $attrs   Attributen.
+ * @param  string        $content Binnenblokken.
+ * @param WP_Block|null $blok Gutenberg-blok met de onderliggende blokken.
  * @return string
  */
 function sfp_page_config_render_held( $attrs, $content, $blok = null ) {
@@ -1319,22 +1320,23 @@ function sfp_page_config_render_held( $attrs, $content, $blok = null ) {
 }
 
 /**
- * sfp/kolommen.
+ * Blok sfp/kolommen.
  *
- * @param  array  $attrs   Attributen.
- * @param  string $content Binnenblokken.
+ * @param  array         $attrs   Attributen.
+ * @param  string        $content Binnenblokken.
+ * @param WP_Block|null $blok Gutenberg-blok met de onderliggende blokken.
  * @return string
  */
 function sfp_page_config_render_kolommen( $attrs, $content, $blok = null ) {
-    $indeling   = sfp_page_config_blok_kies( sfp_page_config_blok_attr( $attrs, 'indeling', 'twee' ), array( 'twee', 'drie', 'tekst-beeld', 'tekst-boek', 'boeking', 'breed-smal', 'situaties', 'reviews', 'boek', 'inschrijven', 'pakketten', 'slot', 'kort' ) );
-    $carrousel  = 'reviews' === $indeling && ! empty( $attrs['carrousel'] );
+    $indeling  = sfp_page_config_blok_kies( sfp_page_config_blok_attr( $attrs, 'indeling', 'twee' ), array( 'twee', 'drie', 'tekst-beeld', 'tekst-boek', 'boeking', 'breed-smal', 'situaties', 'reviews', 'boek', 'inschrijven', 'pakketten', 'slot', 'kort' ) );
+    $carrousel = 'reviews' === $indeling && ! empty( $attrs['carrousel'] );
     // De indelingen van de NL-vorm (3.30.0) hebben nlvorm.css nodig.
-    $nlvorm     = in_array( $indeling, array( 'situaties', 'reviews' ), true ) ? sfp_page_config_blokken_css_vangnet_bestand( 'nlvorm-inhoud' ) : '';
-    $nlvorm    .= in_array( $indeling, array( 'boek', 'inschrijven', 'boeking' ), true ) ? sfp_page_config_blokken_css_vangnet_bestand( 'nlvorm-inschrijven' ) : '';
-    $nlvorm    .= 'pakketten' === $indeling ? sfp_page_config_blokken_css_vangnet_bestand( 'nlvorm-coach' ) : '';
-    $nlvorm    .= 'slot' === $indeling || $carrousel ? sfp_page_config_blokken_css_vangnet_bestand( 'nlvorm-home' ) : '';
-    $nlvorm    .= 'slot' === $indeling ? sfp_page_config_blokken_css_vangnet_bestand( 'nlvorm-slot' ) : '';
-    $nlvorm    .= 'boeking' === $indeling ? sfp_page_config_blokken_css_vangnet_bestand( 'nlvorm-boeking' ) : '';
+    $nlvorm  = in_array( $indeling, array( 'situaties', 'reviews' ), true ) ? sfp_page_config_blokken_css_vangnet_bestand( 'nlvorm-inhoud' ) : '';
+    $nlvorm .= in_array( $indeling, array( 'boek', 'inschrijven', 'boeking' ), true ) ? sfp_page_config_blokken_css_vangnet_bestand( 'nlvorm-inschrijven' ) : '';
+    $nlvorm .= 'pakketten' === $indeling ? sfp_page_config_blokken_css_vangnet_bestand( 'nlvorm-coach' ) : '';
+    $nlvorm .= 'slot' === $indeling || $carrousel ? sfp_page_config_blokken_css_vangnet_bestand( 'nlvorm-home' ) : '';
+    $nlvorm .= 'slot' === $indeling ? sfp_page_config_blokken_css_vangnet_bestand( 'nlvorm-slot' ) : '';
+    $nlvorm .= 'boeking' === $indeling ? sfp_page_config_blokken_css_vangnet_bestand( 'nlvorm-boeking' ) : '';
     // Slot kort (3.53.0, I3): tekst links, review of boekformulier rechts.
     $nlvorm    .= 'kort' === $indeling ? sfp_page_config_blokken_css_vangnet_bestand( 'review-kaart' ) . sfp_page_config_blokken_css_vangnet_bestand( 'incompany' ) : '';
     $uitlijning = sfp_page_config_blok_attr( $attrs, 'uitlijning' );
@@ -1415,8 +1417,8 @@ function sfp_page_config_kolommen_verhaal( $blok ) {
         }
         $klasse = isset( $kind->attributes['className'] ) ? (string) $kind->attributes['className'] : '';
         if ( 'core/paragraph' === $kind->name && false === strpos( $klasse, 'is-style-sfp-label' ) ) {
-            $lead  = true;
-            $html  = preg_replace( '/^(\s*<p\b[^>]*?)(\sclass="([^"]*)")/', '$1 class="$3 sfp-verhaal__lead"', $html, 1, $gedaan );
+            $lead = true;
+            $html = preg_replace( '/^(\s*<p\b[^>]*?)(\sclass="([^"]*)")/', '$1 class="$3 sfp-verhaal__lead"', $html, 1, $gedaan );
             if ( ! $gedaan ) {
                 $html = preg_replace( '/^(\s*<p)\b/', '$1 class="sfp-verhaal__lead"', $html, 1 );
             }
@@ -1425,7 +1427,7 @@ function sfp_page_config_kolommen_verhaal( $blok ) {
     }
     static $n = 0;
     ++$n;
-    $id     = 'sfp-verhaal-' . $n;
+    $id = 'sfp-verhaal-' . $n;
     // Sinds 3.58.0 kan het blok een eigen tekst hebben (wens SLB: geen 'ons' op een persoonlijke site).
     $eigen  = isset( $blok->attributes['meerTekst'] ) ? trim( wp_strip_all_tags( (string) $blok->attributes['meerTekst'] ) ) : '';
     $open   = '' !== $eigen ? $eigen : sfp_page_config_tekst( 'verhaal_meer' );
@@ -1439,7 +1441,7 @@ function sfp_page_config_kolommen_verhaal( $blok ) {
 }
 
 /**
- * sfp/kolom.
+ * Blok sfp/kolom.
  *
  * @param  array  $attrs   Attributen.
  * @param  string $content Binnenblokken.
@@ -1469,14 +1471,15 @@ function sfp_page_config_kaart_naar_bericht( $link ) {
 }
 
 /**
- * sfp/kaart.
+ * Blok sfp/kaart.
  *
  * Met een link wordt de hele kaart klikbaar via een onzichtbare laag;
  * links in de kaart zelf blijven werken en blijven bereikbaar met het
  * toetsenbord.
  *
- * @param  array  $attrs   Attributen.
- * @param  string $content Binnenblokken.
+ * @param  array         $attrs   Attributen.
+ * @param  string        $content Binnenblokken.
+ * @param WP_Block|null $blok Gutenberg-blok met de onderliggende blokken.
  * @return string
  */
 function sfp_page_config_render_kaart( $attrs, $content, $blok = null ) {
@@ -1518,7 +1521,7 @@ function sfp_page_config_render_kaart( $attrs, $content, $blok = null ) {
 }
 
 /**
- * sfp/stappen.
+ * Blok sfp/stappen.
  *
  * @param  array  $attrs   Attributen.
  * @param  string $content Binnenblokken.
@@ -1535,7 +1538,7 @@ function sfp_page_config_render_stappen( $attrs, $content ) {
 }
 
 /**
- * sfp/stap.
+ * Blok sfp/stap.
  *
  * @param  array  $attrs   Attributen.
  * @param  string $content Binnenblokken.
@@ -1563,14 +1566,14 @@ function sfp_page_config_blok_titel_kses() {
 }
 
 /**
- * sfp/uitklap.
+ * Blok sfp/uitklap.
  *
  * @param  array    $attrs   Attributen.
  * @param  string   $content Binnenblokken.
  * @param  WP_Block $block   Blokinstantie.
  * @return string
  */
-function sfp_page_config_render_uitklap( $attrs, $content, $block = null ) {
+function sfp_page_config_render_uitklap( $attrs, $content, $block = null ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Behoud ook het optionele blokobject van de Gutenberg-rendercallback.
     $variant = sfp_page_config_blok_kies( sfp_page_config_blok_attr( $attrs, 'variant', 'groot' ), array( 'groot', 'compact', 'kaart', 'verhaal', 'programma', 'vergelijk' ) );
     // Vergelijk (3.31.0, NL-vorm coach): uitklap als kaart met een vergelijktabel.
     if ( 'vergelijk' === $variant ) {
@@ -1601,7 +1604,7 @@ function sfp_page_config_render_uitklap( $attrs, $content, $block = null ) {
 }
 
 /**
- * sfp/uitklap-regel.
+ * Blok sfp/uitklap-regel.
  *
  * @param  array  $attrs   Attributen.
  * @param  string $content Binnenblokken.
@@ -1626,7 +1629,7 @@ function sfp_page_config_render_uitklap_regel( $attrs, $content ) {
 }
 
 /**
- * sfp/tabs. Bouwt de tablijst uit de titels van de tabbladen; het eerste
+ * Blok sfp/tabs. Bouwt de tablijst uit de titels van de tabbladen; het eerste
  * tabblad staat open, de andere zijn verborgen tot het script wisselt.
  *
  * @param  array    $attrs   Attributen.
@@ -1650,9 +1653,9 @@ function sfp_page_config_render_tabs( $attrs, $content, $block = null ) {
     $nr      = 0;
     // Sinds 3.43.0: Tabs die de variantkeuze volgen. Elke tab krijgt het
     // aantal dagen uit zijn titel; de tab van de standaardvariant staat open.
-    $dagen  = array();
-    $open   = 0;
-    $volgt  = ! empty( $attrs['variant'] ) && function_exists( 'sfp_page_config_cursus_varianten' );
+    $dagen = array();
+    $open  = 0;
+    $volgt = ! empty( $attrs['variant'] ) && function_exists( 'sfp_page_config_cursus_varianten' );
     if ( $volgt ) {
         $v     = sfp_page_config_cursus_varianten( (int) get_the_ID() );
         $volgt = $v['aan'];
@@ -1670,19 +1673,24 @@ function sfp_page_config_render_tabs( $attrs, $content, $block = null ) {
             ++$i;
         }
     }
-    sfp_page_config_boeking_tabkop( array( 'kop' => '', 'kernzin' => '' ) );
+    sfp_page_config_boeking_tabkop(
+        array(
+            'kop'     => '',
+            'kernzin' => '',
+        )
+    );
     foreach ( $block->inner_blocks as $tab ) {
         if ( 'sfp/tab' !== $tab->name ) {
             continue;
         }
         // Sinds 3.73.0: een tab met een anker houdt dat anker als id, zodat een
         // link naar #anker (of de knop onderaan) die tab opent.
-        $anker    = sanitize_title( sfp_page_config_blok_attr( $tab->attributes, 'anker' ) );
-        $id       = '' !== $anker ? $anker : wp_unique_id( 'sfp-tab-' );
-        $titel   = wp_kses( sfp_page_config_blok_attr( $tab->attributes, 'titel' ), sfp_page_config_blok_titel_kses() );
-        $eerste   = $open === $nr;
+        $anker  = sanitize_title( sfp_page_config_blok_attr( $tab->attributes, 'anker' ) );
+        $id     = '' !== $anker ? $anker : wp_unique_id( 'sfp-tab-' );
+        $titel  = wp_kses( sfp_page_config_blok_attr( $tab->attributes, 'titel' ), sfp_page_config_blok_titel_kses() );
+        $eerste = $open === $nr;
         // Sinds 3.92.0: kop en kernzin voor de boekingskaart (zie sfp_page_config_boeking_tabkop).
-        $tabkop   = sfp_page_config_tab_boekingtekst( $tab->attributes, $anker );
+        $tabkop = sfp_page_config_tab_boekingtekst( $tab->attributes, $anker );
         if ( $eerste ) {
             sfp_page_config_boeking_tabkop( $tabkop );
         }
@@ -1792,13 +1800,6 @@ function sfp_page_config_icoon_data( $naam ) {
 }
 
 /**
- * sfp/tab. De omhulling maakt sfp/tabs.
- *
- * @param  array  $attrs   Attributen.
- * @param  string $content Binnenblokken.
- * @return string
- */
-/**
  * Kop en kernzin van een tab voor de boekingskaart (3.92.0, besluit Stephan
  * 15-12-2026). Eigen velden van de tab gaan voor; leeg bij het anker offerte
  * of adviesgesprek: de tekst uit SFP Beheer, Teksten. Anders leeg: dan blijft
@@ -1813,8 +1814,11 @@ function sfp_page_config_tab_boekingtekst( $attrs, $anker ) {
         'offerte'       => array( 'boeking_offerte_kop', 'boeking_offerte_kernzin' ),
         'adviesgesprek' => array( 'boeking_gesprek_kop', 'boeking_gesprek_kernzin' ),
     );
-    $uit = array();
-    foreach ( array( 'kop' => 0, 'kernzin' => 1 ) as $veld => $i ) {
+    $uit  = array();
+    foreach ( array(
+        'kop'     => 0,
+        'kernzin' => 1,
+    ) as $veld => $i ) {
         $eigen = trim( wp_strip_all_tags( sfp_page_config_blok_attr( $attrs, $veld ) ) );
         if ( '' === $eigen && isset( $vast[ $anker ] ) && function_exists( 'sfp_page_config_tekst' ) ) {
             $eigen = trim( wp_strip_all_tags( sfp_page_config_tekst( $vast[ $anker ][ $i ] ) ) );
@@ -1833,7 +1837,10 @@ function sfp_page_config_tab_boekingtekst( $attrs, $anker ) {
  * @return array{kop:string,kernzin:string}
  */
 function sfp_page_config_boeking_tabkop( $zet = null ) {
-    static $waarde = array( 'kop' => '', 'kernzin' => '' );
+    static $waarde = array(
+        'kop'     => '',
+        'kernzin' => '',
+    );
     if ( is_array( $zet ) ) {
         $waarde = $zet;
     }
@@ -1854,28 +1861,40 @@ function sfp_page_config_boeking_kop_volgt_tab( $content ) {
         return $content;
     }
     $open = sfp_page_config_boeking_tabkop();
-    sfp_page_config_boeking_tabkop( array( 'kop' => '', 'kernzin' => '' ) );
+    sfp_page_config_boeking_tabkop(
+        array(
+            'kop'     => '',
+            'kernzin' => '',
+        )
+    );
     if ( ! preg_match( '/<h2\b([^>]*)>(.*?)<\/h2>(\s*)(<p\b[^>]*class="[^"]*is-style-sfp-kernzin[^"]*"[^>]*>(.*?)<\/p>)?/s', $content, $m, PREG_OFFSET_CAPTURE ) ) {
         return $content;
     }
-    $kop_attr  = $m[1][0];
-    $kop_oud   = trim( wp_strip_all_tags( $m[2][0] ) );
-    $heeft_kz  = isset( $m[4] ) && '' !== $m[4][0] && -1 !== $m[4][1];
-    $kz_oud    = $heeft_kz ? trim( wp_strip_all_tags( $m[5][0] ) ) : '';
-    $kop       = '' !== $open['kop'] ? $open['kop'] : $kop_oud;
-    $kernzin   = '' !== $open['kernzin'] ? $open['kernzin'] : $kz_oud;
-    $nieuw     = '<h2' . $kop_attr . ' data-sfp-tabkop="' . esc_attr( $kop_oud ) . '">' . ( '' !== $open['kop'] ? esc_html( $kop ) : $m[2][0] ) . '</h2>' . $m[3][0]
+    $kop_attr = $m[1][0];
+    $kop_oud  = trim( wp_strip_all_tags( $m[2][0] ) );
+    $heeft_kz = isset( $m[4] ) && '' !== $m[4][0] && -1 !== $m[4][1];
+    $kz_oud   = $heeft_kz ? trim( wp_strip_all_tags( $m[5][0] ) ) : '';
+    $kop      = '' !== $open['kop'] ? $open['kop'] : $kop_oud;
+    $kernzin  = '' !== $open['kernzin'] ? $open['kernzin'] : $kz_oud;
+    $nieuw    = '<h2' . $kop_attr . ' data-sfp-tabkop="' . esc_attr( $kop_oud ) . '">' . ( '' !== $open['kop'] ? esc_html( $kop ) : $m[2][0] ) . '</h2>' . $m[3][0]
         . '<p class="is-style-sfp-kernzin wp-block-paragraph" data-sfp-tabkernzin="' . esc_attr( $kz_oud ) . '"' . ( '' === $kernzin ? ' hidden' : '' ) . '>'
         . ( '' !== $open['kernzin'] ? esc_html( $kernzin ) : ( $heeft_kz ? $m[5][0] : '' ) ) . '</p>';
     return substr( $content, 0, $m[0][1] ) . $nieuw . substr( $content, $m[0][1] + strlen( $m[0][0] ) );
 }
 
+/**
+ * Blok sfp/tab. De omhulling maakt sfp/tabs.
+ *
+ * @param  array  $attrs   Attributen.
+ * @param  string $content Binnenblokken.
+ * @return string
+ */
 function sfp_page_config_render_tab( $attrs, $content ) {
     return $content;
 }
 
 /**
- * sfp/lijst.
+ * Blok sfp/lijst.
  *
  * @param  array  $attrs   Attributen.
  * @param  string $content Binnenblokken.
@@ -1888,9 +1907,9 @@ function sfp_page_config_render_lijst( $attrs, $content ) {
         . '<div ' . sfp_page_config_blok_omhulling( array( 'sfp-lijst', 'sfp-lijst--' . $stijl, $rij ? 'sfp-lijst--rij' : '' ) ) . '>' . $content . '</div>';
 }
 
-/* =========================================================================
+/*
  * FAQ en schema
- * ====================================================================== */
+ */
 
 /**
  * Verzamel vragen en antwoorden voor het FAQPage-schema.
@@ -1907,7 +1926,7 @@ function sfp_page_config_faq_verzamel( $paar = null ) {
 }
 
 /**
- * sfp/faq.
+ * Blok sfp/faq.
  *
  * @param  array  $attrs   Attributen.
  * @param  string $content Binnenblokken.
@@ -1948,7 +1967,7 @@ function sfp_page_config_faq_prijzen( $html ) {
 }
 
 /**
- * sfp/faq-vraag. Registreert het paar voor het schema.
+ * Blok sfp/faq-vraag. Registreert het paar voor het schema.
  *
  * @param  array  $attrs   Attributen.
  * @param  string $content Binnenblokken (het antwoord).
@@ -1983,7 +2002,7 @@ function sfp_page_config_render_faq_vraag( $attrs, $content ) {
         sfp_page_config_faq_verzamel(
             array(
                 'vraag'    => html_entity_decode( sfp_page_config_faq_prijzen( $tekst ), ENT_QUOTES, 'UTF-8' ),
-                'antwoord' => $antwoord
+                'antwoord' => $antwoord,
             )
         );
     }

@@ -6,7 +6,14 @@
  * beelden van de weergave maakt bouw/infographic-proef.php.
  *
  * Gebruik: php tests/infographic.php
+ *
+ * @package SFP_Page_Config
  */
+
+if ( 'cli' !== PHP_SAPI ) {
+    exit( 1 );
+}
+
 require __DIR__ . '/hulp/infographic-stubs.php';
 $root = dirname( __DIR__ );
 require $root . '/includes/teksten.php';
@@ -16,49 +23,101 @@ require $root . '/includes/infographic-download.php';
 
 $ok   = 0;
 $fout = 0;
+
+/**
+ * Toetst de voorwaarde en meldt bij een fout welke controle faalt.
+ *
+ * @param bool   $v   Te toetsen voorwaarde.
+ * @param string $wat Omschrijving van de controle.
+ */
 function ig_check( $v, $wat ) {
-	global $ok, $fout;
-	if ( $v ) {
-		++$ok;
-	} else {
-		++$fout;
-		echo "FOUT: $wat\n";
-	}
+    global $ok, $fout;
+    if ( $v ) {
+        ++$ok;
+    } else {
+        ++$fout;
+        echo "FOUT: $wat\n";
+    }
 }
+
+/**
+ * Telt de overeenkomsten van het gezochte fragment.
+ *
+ * @param string $naald Gezocht fragment.
+ * @param string $hooi  Te doorzoeken tekst.
+ */
 function ig_tel( $naald, $hooi ) {
-	return substr_count( $hooi, $naald );
+    return substr_count( $hooi, $naald );
 }
 
 // ---------- Gegevens: het DGA-voorbeeld uit de briefing ----------
 $GLOBALS['ig_test']['naam']  = 'De Gespreksacademie';
 $GLOBALS['ig_test']['home']  = 'https://degespreksacademie.nl';
 $GLOBALS['ig_test']['media'] = array(
-	31264 => array( 'soort' => 'image', 'url' => 'https://degespreksacademie.nl/wp-content/uploads/2026/12/scene.png', 'b' => 1536, 'h' => 1024, 'alt' => '' ),
-	31265 => array( 'soort' => 'image', 'url' => 'https://degespreksacademie.nl/wp-content/uploads/2026/12/infographic-v39.png', 'b' => 1680, 'h' => 6860, 'alt' => 'Een collega loopt vast door wisselende prioriteiten.' ),
-	500   => array( 'soort' => 'pdf', 'url' => 'https://degespreksacademie.nl/wp-content/uploads/2026/12/los.pdf', 'b' => 0, 'h' => 0 ),
+    31264 => array(
+        'soort' => 'image',
+        'url'   => 'https://degespreksacademie.nl/wp-content/uploads/2026/12/scene.png',
+        'b'     => 1536,
+        'h'     => 1024,
+        'alt'   => '',
+    ),
+    31265 => array(
+        'soort' => 'image',
+        'url'   => 'https://degespreksacademie.nl/wp-content/uploads/2026/12/infographic-v39.png',
+        'b'     => 1680,
+        'h'     => 6860,
+        'alt'   => 'Een collega loopt vast door wisselende prioriteiten.',
+    ),
+    500   => array(
+        'soort' => 'pdf',
+        'url'   => 'https://degespreksacademie.nl/wp-content/uploads/2026/12/los.pdf',
+        'b'     => 0,
+        'h'     => 0,
+    ),
 );
-ig_test_post( array( 'ID' => 1436, 'post_type' => 'post', 'post_name' => 'lsd-techniek-luisteren-samenvatten-doorvragen', 'post_title' => 'LSD-techniek' ) );
-ig_test_post( array( 'ID' => 1500, 'post_type' => 'post', 'post_status' => 'draft', 'post_name' => 'concept', 'post_title' => 'Conceptartikel' ) );
-$tekst = '<!-- wp:heading --><h2 class="wp-block-heading">1 Luisteren</h2><!-- /wp:heading -->'
-	. '<p>Laat de ander uitspreken.</p>'
-	. '<blockquote class="wp-block-quote"><p>‘Ik loop vast met dit project.’</p><cite>Je collega</cite></blockquote>';
-$lsd   = ig_test_post(
-	array( 'ID' => 10, 'post_name' => 'lsd-techniek', 'post_title' => 'De LSD-techniek toepassen in gesprekken', 'post_excerpt' => 'Je collega loopt vast. Hoe ontdek je wat er speelt voordat je advies geeft?', 'post_content' => $tekst ),
-	array(
-		'_thumbnail_id'        => 31264,
-		'sfp_ig_uitspraak'     => '‘Ik loop vast met dit project.’',
-		'sfp_ig_punt'          => '33',
-		'sfp_ig_pijl'          => 'Bekijk het gesprek in drie stappen',
-		'sfp_ig_h1'            => 'Wat zeg je als je collega vastloopt?',
-		'sfp_ig_intro'         => 'Luister, vat samen en vraag door. Zo ontdek je samen waar het werk vastloopt.',
-		'sfp_ig_beeld'         => 31265,
-		'sfp_ig_onderschrift'  => 'Vraag naar het laatste voorval om het gesprek concreet te maken.',
-		'sfp_ig_artikel'       => 1436,
-		'sfp_ig_artikel_vraag' => 'Wanneer helpt de LSD-techniek?',
-	)
+ig_test_post(
+    array(
+        'ID'         => 1436,
+        'post_type'  => 'post',
+        'post_name'  => 'lsd-techniek-luisteren-samenvatten-doorvragen',
+        'post_title' => 'LSD-techniek',
+    )
+);
+ig_test_post(
+    array(
+        'ID'          => 1500,
+        'post_type'   => 'post',
+        'post_status' => 'draft',
+        'post_name'   => 'concept',
+        'post_title'  => 'Conceptartikel',
+    )
+);
+$tekst        = '<!-- wp:heading --><h2 class="wp-block-heading">1 Luisteren</h2><!-- /wp:heading -->'
+    . '<p>Laat de ander uitspreken.</p>'
+    . '<blockquote class="wp-block-quote"><p>‘Ik loop vast met dit project.’</p><cite>Je collega</cite></blockquote>';
+$lsd          = ig_test_post(
+    array(
+        'ID'           => 10,
+        'post_name'    => 'lsd-techniek',
+        'post_title'   => 'De LSD-techniek toepassen in gesprekken',
+        'post_excerpt' => 'Je collega loopt vast. Hoe ontdek je wat er speelt voordat je advies geeft?',
+        'post_content' => $tekst,
+    ),
+    array(
+        '_thumbnail_id'        => 31264,
+        'sfp_ig_uitspraak'     => '‘Ik loop vast met dit project.’',
+        'sfp_ig_punt'          => '33',
+        'sfp_ig_pijl'          => 'Bekijk het gesprek in drie stappen',
+        'sfp_ig_h1'            => 'Wat zeg je als je collega vastloopt?',
+        'sfp_ig_intro'         => 'Luister, vat samen en vraag door. Zo ontdek je samen waar het werk vastloopt.',
+        'sfp_ig_beeld'         => 31265,
+        'sfp_ig_onderschrift'  => 'Vraag naar het laatste voorval om het gesprek concreet te maken.',
+        'sfp_ig_artikel'       => 1436,
+        'sfp_ig_artikel_vraag' => 'Wanneer helpt de LSD-techniek?',
+    )
 );
 $kluisbestand = ig_test_kluis_bestand( 10, 'klikbaar', 'lsd-techniek.pdf' );
-$ig    = sfp_page_config_infographic_gegevens( $lsd );
+$ig           = sfp_page_config_infographic_gegevens( $lsd );
 ig_check( 'https://degespreksacademie.nl/infographics/lsd-techniek/' === $ig['url'], 'vast adres van de pagina' );
 ig_check( 'https://degespreksacademie.nl/infographics/' === $ig['archief'], 'adres van het archief in de taal van de site' );
 ig_check( 'https://degespreksacademie.nl/infographics/lsd-techniek/beeld/' === $ig['beeld']['vast'], 'stabiel beeldadres per publicatie' );
@@ -76,16 +135,31 @@ ig_check( 0 === sfp_page_config_infographic_veld_schoon( 'sfp_ig_beeld', '-4' ),
 ig_check( 'Kop' === sfp_page_config_infographic_veld_schoon( 'sfp_ig_h1', '<b>Kop</b> ' ), 'tekstveld zonder HTML' );
 
 // ---------- Archief: 0, 1, 2, 3 (oneven) en 6 kaarten ----------
+
+/**
+ * Maakt een reeks testitems voor de infographic.
+ *
+ * @param int $n Aantal items.
+ */
 function ig_items( $n ) {
-	$items = array();
-	for ( $i = 1; $i <= $n; $i++ ) {
-		$post    = ig_test_post(
-			array( 'ID' => 100 + $i, 'post_name' => 'kaart-' . $i, 'post_title' => 'Titel ' . $i, 'post_excerpt' => 'Toelichting ' . $i ),
-			array( '_thumbnail_id' => 31264, 'sfp_ig_uitspraak' => '‘Zin ' . $i . '.’', 'sfp_ig_beeld' => $i > 1 ? 31265 : 0 )
-		);
-		$items[] = sfp_page_config_infographic_gegevens( $post );
-	}
-	return $items;
+    $items = array();
+    for ( $i = 1; $i <= $n; $i++ ) {
+        $post    = ig_test_post(
+            array(
+                'ID'           => 100 + $i,
+                'post_name'    => 'kaart-' . $i,
+                'post_title'   => 'Titel ' . $i,
+                'post_excerpt' => 'Toelichting ' . $i,
+            ),
+            array(
+                '_thumbnail_id'    => 31264,
+                'sfp_ig_uitspraak' => '‘Zin ' . $i . '.’',
+                'sfp_ig_beeld'     => $i > 1 ? 31265 : 0,
+            )
+        );
+        $items[] = sfp_page_config_infographic_gegevens( $post );
+    }
+    return $items;
 }
 $leeg = sfp_page_config_infographic_render_archief( array(), 'nl' );
 ig_check( false !== strpos( $leeg, 'sfp-ig--leeg' ) && false !== strpos( $leeg, 'Hier verschijnen binnenkort' ), 'leeg archief: korte melding' );
@@ -99,22 +173,22 @@ ig_check( 0 === ig_tel( '#delen-insluitcode', $een ), 'geen voorbeeldlink zonder
 ig_check( 1 === ig_tel( 'sfp-ig-hergebruik', $een ), 'de vraag over hergebruik blijft' );
 
 foreach ( array( 2, 3, 6 ) as $n ) {
-	$html = sfp_page_config_infographic_render_archief( ig_items( $n ), 'nl' );
-	ig_check( false !== strpos( $html, 'sfp-ig--meer' ), "$n publicaties: twee kolommen" );
-	ig_check( $n === ig_tel( 'class="sfp-ig-kaart"', $html ), "$n kaarten, elk precies één keer" );
-	ig_check( $n === ig_tel( '<h2 class="sfp-ig-kaart__titel"', $html ), "$n kaartkoppen als H2" );
-	ig_check( 1 === ig_tel( '<h1', $html ), "$n publicaties: één H1" );
-	for ( $i = 1; $i <= $n; $i++ ) {
-		ig_check( 1 === ig_tel( 'id="ig-kaart-' . $i . '"', $html ), "kaart $i heeft een eigen anker" );
-	}
-	ig_check( 1 === ig_tel( 'https://degespreksacademie.nl/infographics/kaart-2/#delen-insluitcode', $html ), "$n publicaties: voorbeeldlink naar de eerste met een volledig beeld" );
-	// Het hele vlak is één link: binnen een kaart staat geen tweede link.
-	preg_match_all( '#<a class="sfp-ig-kaart".*?</a>#s', $html, $kaarten );
-	$genest = false;
-	foreach ( $kaarten[0] as $kaart ) {
-		$genest = $genest || ig_tel( '<a ', $kaart ) > 1;
-	}
-	ig_check( $n === count( $kaarten[0] ) && ! $genest, "$n kaarten: één link en één tabstop per kaart" );
+    $html = sfp_page_config_infographic_render_archief( ig_items( $n ), 'nl' );
+    ig_check( false !== strpos( $html, 'sfp-ig--meer' ), "$n publicaties: twee kolommen" );
+    ig_check( ig_tel( 'class="sfp-ig-kaart"', $html ) === $n, "$n kaarten, elk precies één keer" );
+    ig_check( ig_tel( '<h2 class="sfp-ig-kaart__titel"', $html ) === $n, "$n kaartkoppen als H2" );
+    ig_check( 1 === ig_tel( '<h1', $html ), "$n publicaties: één H1" );
+    for ( $i = 1; $i <= $n; $i++ ) {
+        ig_check( 1 === ig_tel( 'id="ig-kaart-' . $i . '"', $html ), "kaart $i heeft een eigen anker" );
+    }
+    ig_check( 1 === ig_tel( 'https://degespreksacademie.nl/infographics/kaart-2/#delen-insluitcode', $html ), "$n publicaties: voorbeeldlink naar de eerste met een volledig beeld" );
+    // Het hele vlak is één link: binnen een kaart staat geen tweede link.
+    preg_match_all( '#<a class="sfp-ig-kaart".*?</a>#s', $html, $kaarten );
+    $genest = false;
+    foreach ( $kaarten[0] as $kaart ) {
+        $genest = $genest || ig_tel( '<a ', $kaart ) > 1;
+    }
+    ig_check( count( $kaarten[0] ) === $n && ! $genest, "$n kaarten: één link en één tabstop per kaart" );
 }
 $html = sfp_page_config_infographic_render_archief( ig_items( 2 ), 'nl' );
 ig_check( false === strpos( $html, 'datum' ) && false === strpos( $html, '<time' ) && false === strpos( $html, '<form' ), 'archief zonder datums, filters en formulieren' );
@@ -122,7 +196,16 @@ ig_check( false !== strpos( $html, 'loading="lazy"' ), 'kaartbeelden laden lui' 
 ig_check( false === strpos( $html, 'infographic-v39.png' ), 'het archief laadt alleen de kleine kaartbeelden' );
 
 // Een kaart zonder ballon, en een titel met een afbreekplek.
-$kaal = sfp_page_config_infographic_gegevens( ig_test_post( array( 'ID' => 200, 'post_name' => 'kaal', 'post_title' => 'Een functionerings|gesprek voeren' ), array( '_thumbnail_id' => 31264 ) ) );
+$kaal = sfp_page_config_infographic_gegevens(
+    ig_test_post(
+        array(
+            'ID'         => 200,
+            'post_name'  => 'kaal',
+            'post_title' => 'Een functionerings|gesprek voeren',
+        ),
+        array( '_thumbnail_id' => 31264 )
+    )
+);
 $html = sfp_page_config_infographic_kaart( $kaal );
 ig_check( false === strpos( $html, 'sfp-ig-kaart__ballon' ), 'zonder uitspraak geen ballon' );
 ig_check( false !== strpos( $html, 'functionerings&shy;gesprek' ), 'afbreekplek in een lange titel' );
@@ -132,7 +215,7 @@ ig_check( false !== strpos( sfp_page_config_infographic_kaart( $ig ), 'class="sf
 $css_ig = file_get_contents( dirname( __DIR__ ) . '/assets/infographic.css' );
 ig_check( false === strpos( $css_ig, '--sfp-ig-punt' ), 'de oude punt per ballon is weg uit de opmaak' );
 ig_check( 4 === substr_count( $css_ig, '.sfp-ig--meer .sfp-ig__binnen{--ig-scene:' ) && 4 === substr_count( $css_ig, '.sfp-ig--een .sfp-ig__binnen{--ig-scene:' ), 'breedte van de illustratie per weergave en schermbreedte vastgelegd' );
-ig_check( false !== strpos( $css_ig, 'repeat(2,minmax(0,1fr))' ) && false !== strpos( $css_ig, ".sfp-ig--meer .sfp-ig-rek{grid-template-columns:minmax(0,1fr)}" ), 'twee kolommen op een computer, één op een telefoon' );
+ig_check( false !== strpos( $css_ig, 'repeat(2,minmax(0,1fr))' ) && false !== strpos( $css_ig, '.sfp-ig--meer .sfp-ig-rek{grid-template-columns:minmax(0,1fr)}' ), 'twee kolommen op een computer, één op een telefoon' );
 
 // ---------- De zelfstandige pagina ----------
 $pagina = sfp_page_config_infographic_render_pagina( $ig );
@@ -184,7 +267,17 @@ ig_check( false !== strpos( $twee, '<li>Klikbare pdf</li><li>Printversie (A4)</l
 unset( $GLOBALS['ig_test']['meta'][10]['_sfp_ig_dl']['print'] );
 
 // Ontbrekende onderdelen: geen lege knoppen en geen kapotte links.
-$arm  = ig_test_post( array( 'ID' => 300, 'post_name' => 'arm', 'post_title' => 'Alleen een titel' ), array( 'sfp_ig_artikel' => 1500, 'sfp_ig_beeld' => 500 ) );
+$arm  = ig_test_post(
+    array(
+        'ID'         => 300,
+        'post_name'  => 'arm',
+        'post_title' => 'Alleen een titel',
+    ),
+    array(
+        'sfp_ig_artikel' => 1500,
+        'sfp_ig_beeld'   => 500,
+    )
+);
 $armg = sfp_page_config_infographic_gegevens( $arm );
 $html = sfp_page_config_infographic_render_pagina( $armg );
 ig_check( array() === $armg['pdf'], 'geen downloadbestanden' );
@@ -198,7 +291,18 @@ ig_check( 2 === ig_tel( 'class="sfp-ig-deel__regel"', $html ), 'zonder beeld gee
 ig_check( false !== strpos( $html, '<h1 class="sfp-ig__h1 sfp-ig__h1--pagina">Alleen een titel</h1>' ), 'zonder eigen kop de titel als H1' );
 ig_check( ! preg_match( '#href=""|src=""#', $html ), 'geen lege adressen' );
 ig_check( count( sfp_page_config_infographic_ontbreekt( $armg ) ) >= 6, 'de redactie ziet wat er ontbreekt' );
-$zonder = sfp_page_config_infographic_render_pagina( sfp_page_config_infographic_gegevens( ig_test_post( array( 'ID' => 301, 'post_name' => 'tekst', 'post_title' => 'Alleen tekst', 'post_content' => '<p>Tekst.</p>' ) ) ) );
+$zonder = sfp_page_config_infographic_render_pagina(
+    sfp_page_config_infographic_gegevens(
+        ig_test_post(
+            array(
+                'ID'           => 301,
+                'post_name'    => 'tekst',
+                'post_title'   => 'Alleen tekst',
+                'post_content' => '<p>Tekst.</p>',
+            )
+        )
+    )
+);
 ig_check( false !== strpos( $zonder, 'id="sfp-ig-tekst" open' ), 'zonder beeld staat de tekstversie open' );
 
 // ---------- Het blok in een artikel ----------
@@ -211,7 +315,18 @@ ig_check( false !== strpos( $blok, '<span class="sfp-ig-art__regel">‘Ik loop v
 ig_check( false !== strpos( $blok, 'Bekijk het gesprek in drie stappen<svg' ), 'blok: actie met icoon voor openen' );
 // Het venster van publicatie 10 staat al op deze "pagina" (de test hierboven): geen tweede.
 ig_check( 0 === ig_tel( '<dialog', $blok ), 'dezelfde infographic twee keer: geen dubbel venster' );
-$ander = ig_test_post( array( 'ID' => 11, 'post_name' => 'tweede', 'post_title' => 'Tweede infographic', 'post_content' => '<p>Tekst twee.</p>' ), array( '_thumbnail_id' => 31264, 'sfp_ig_beeld' => 31265 ) );
+$ander = ig_test_post(
+    array(
+        'ID'           => 11,
+        'post_name'    => 'tweede',
+        'post_title'   => 'Tweede infographic',
+        'post_content' => '<p>Tekst twee.</p>',
+    ),
+    array(
+        '_thumbnail_id' => 31264,
+        'sfp_ig_beeld'  => 31265,
+    )
+);
 $blok2 = sfp_page_config_render_infographic_blok( array( 'infographic' => 11 ) );
 ig_check( 1 === ig_tel( '<dialog class="sfp-ig-venster" id="sfp-ig-venster-11"', $blok2 ), 'een tweede infographic krijgt een eigen venster' );
 ig_check( false !== strpos( $blok2, 'sfp-ig-venster__wissel' ) && false !== strpos( $blok2, 'Tekst twee.' ), 'venster in een artikel: met de tekstversie' );
@@ -270,6 +385,7 @@ ig_check( sfp_page_config_infographic_download_geldig( $sleutel, 10 ), 'de sleut
 ig_check( ! sfp_page_config_infographic_download_geldig( $sleutel, 11 ), 'de sleutel geldt niet voor een andere infographic' );
 ig_check( ! sfp_page_config_infographic_download_geldig( str_repeat( 'a', 40 ), 10 ) && ! sfp_page_config_infographic_download_geldig( '../' . $sleutel, 10 ) && ! sfp_page_config_infographic_download_geldig( '', 10 ), 'een verzonnen of misvormde sleutel geldt niet' );
 // Niets van het adres blijft achter: geen optie, geen veld, geen tijdelijke waarde met het adres.
+// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- Controleert de volledige opslag inclusief waardetypen.
 $bewaard = serialize( array( $GLOBALS['ig_test']['opties'], $GLOBALS['ig_test']['tijdelijk'], $GLOBALS['ig_test']['meta'] ) );
 ig_check( false === stripos( $bewaard, 'lezer' ) && false === stripos( $bewaard, 'example.org' ), 'het e-mailadres wordt nergens bewaard' );
 ig_check( false === strpos( $bewaard, $sleutel ), 'de sleutel zelf staat nergens, alleen een afgeleide naam' );
@@ -283,11 +399,11 @@ unset( $GLOBALS['ig_test']['meta'][10]['_sfp_ig_dl']['print'] );
 // 3.91.5: de sleutel staat als optie (niet automatisch geladen), niet in de objectcache.
 $naam_sl = sfp_page_config_infographic_download_opslagnaam( $sleutel );
 ig_check( isset( $GLOBALS['ig_test']['opties'][ $naam_sl ] ) && false === $GLOBALS['ig_test']['autoload'][ $naam_sl ] && ! isset( $GLOBALS['ig_test']['tijdelijk'][ $naam_sl ] ), 'sleutel: als optie bewaard, niet automatisch geladen, geen transient' );
-$tot_sl = (int) $GLOBALS['ig_test']['opties'][ $naam_sl ]['tot'];
+$tot_sl                          = (int) $GLOBALS['ig_test']['opties'][ $naam_sl ]['tot'];
 $GLOBALS['ig_test']['tijdelijk'] = array();
 ig_check( sfp_page_config_infographic_download_geldig( $sleutel, 10 ), 'sleutel: overleeft het legen van de objectcache (alle transients weg)' );
 for ( $k = 0; $k < 5; $k++ ) {
-	sfp_page_config_infographic_download_geldig( $sleutel, 10 );
+    sfp_page_config_infographic_download_geldig( $sleutel, 10 );
 }
 ig_check( sfp_page_config_infographic_download_geldig( $sleutel, 10 ), 'sleutel: klikken telt niet af, ook na zes keer nog geldig' );
 $GLOBALS['ig_test']['nu'] = $tot_sl - 1 - time();
@@ -297,11 +413,21 @@ ig_check( ! sfp_page_config_infographic_download_geldig( $sleutel, 10 ), 'testkl
 $GLOBALS['ig_test']['nu'] = 0;
 // Een link van voor 3.91.5 (transient) blijft werken zolang die transient er is.
 $oud = str_repeat( 'b', 40 );
-set_transient( sfp_page_config_infographic_download_opslagnaam( $oud ), array( 'id' => 10, 'tot' => time() + 3600 ), 3600 );
+set_transient(
+    sfp_page_config_infographic_download_opslagnaam( $oud ),
+    array(
+        'id'  => 10,
+        'tot' => time() + 3600,
+    ),
+    3600
+);
 ig_check( sfp_page_config_infographic_download_geldig( $oud, 10 ), 'overgang: een oude link uit een transient geldt nog' );
 // Opruimen: een nieuwe sleutel ruimt verlopen sleutels op, geldige blijven.
-$verlopen = 'sfp_ig_dl_' . str_repeat( 'c', 40 );
-$GLOBALS['ig_test']['opties'][ $verlopen ] = array( 'id' => 10, 'tot' => time() - 10 );
+$verlopen                                  = 'sfp_ig_dl_' . str_repeat( 'c', 40 );
+$GLOBALS['ig_test']['opties'][ $verlopen ] = array(
+    'id'  => 10,
+    'tot' => time() - 10,
+);
 sfp_page_config_infographic_download_opruimen_sleutels();
 ig_check( ! isset( $GLOBALS['ig_test']['opties'][ $verlopen ] ) && isset( $GLOBALS['ig_test']['opties'][ $naam_sl ] ), 'opruimen: verlopen sleutel weg, geldige sleutel blijft' );
 $GLOBALS['ig_test']['opties']['sfp_ig_dl_anders'] = array( 'tot' => 0 );
@@ -317,11 +443,11 @@ $GLOBALS['ig_test']['nu'] = 0;
 // Fouten.
 $n = count( $GLOBALS['ig_test']['mails'] );
 foreach ( array( '', 'geen-adres', 'a@b', 'naam@' ) as $slecht ) {
-	$r = sfp_page_config_infographic_download_aanvraag( 10, $slecht );
-	ig_check( false === $r['ok'] && 'ongeldig' === $r['code'] && 400 === $r['status'], "ongeldig adres geweigerd: '$slecht'" );
+    $r = sfp_page_config_infographic_download_aanvraag( 10, $slecht );
+    ig_check( false === $r['ok'] && 'ongeldig' === $r['code'] && 400 === $r['status'], "ongeldig adres geweigerd: '$slecht'" );
 }
 $r = sfp_page_config_infographic_download_aanvraag( 10, 'lezer@example.org', 'http://spam.example' );
-ig_check( true === $r['ok'] && $n === count( $GLOBALS['ig_test']['mails'] ), 'lokveld ingevuld: geen mail, geen foutmelding voor de robot' );
+ig_check( true === $r['ok'] && count( $GLOBALS['ig_test']['mails'] ) === $n, 'lokveld ingevuld: geen mail, geen foutmelding voor de robot' );
 $r = sfp_page_config_infographic_download_aanvraag( 300, 'lezer@example.org' );
 ig_check( 'onbekend' === $r['code'], 'een infographic zonder downloadbestanden: geen aanvraag' );
 $r = sfp_page_config_infographic_download_aanvraag( 1436, 'lezer@example.org' );
@@ -330,11 +456,11 @@ $lsd->post_status = 'draft';
 $r                = sfp_page_config_infographic_download_aanvraag( 10, 'lezer@example.org' );
 ig_check( 'onbekend' === $r['code'], 'een ingetrokken infographic: geen aanvraag' );
 $lsd->post_status = 'publish';
-ig_check( $n === count( $GLOBALS['ig_test']['mails'] ), 'bij een geweigerde aanvraag gaat er geen mail uit' );
+ig_check( count( $GLOBALS['ig_test']['mails'] ) === $n, 'bij een geweigerde aanvraag gaat er geen mail uit' );
 $GLOBALS['ig_test']['mail_ok'] = false;
-$voor = count( $GLOBALS['ig_test']['tijdelijk'] );
-$sl_voor = count( preg_grep( '/^sfp_ig_dl_[0-9a-f]{40}$/', array_keys( $GLOBALS['ig_test']['opties'] ) ) );
-$r    = sfp_page_config_infographic_download_aanvraag( 10, 'ander@example.org' );
+$voor                          = count( $GLOBALS['ig_test']['tijdelijk'] );
+$sl_voor                       = count( preg_grep( '/^sfp_ig_dl_[0-9a-f]{40}$/', array_keys( $GLOBALS['ig_test']['opties'] ) ) );
+$r                             = sfp_page_config_infographic_download_aanvraag( 10, 'ander@example.org' );
 ig_check( false === $r['ok'] && 'fout' === $r['code'] && 500 === $r['status'], 'mislukte verzending: foutmelding' );
 ig_check( 0 === count( preg_grep( '/^sfp_ig_dl_[0-9a-f]{40}$/', array_keys( $GLOBALS['ig_test']['opties'] ) ) ) - $sl_voor, 'mislukte verzending: geen sleutel achtergebleven' );
 $GLOBALS['ig_test']['mail_ok'] = true;
@@ -345,15 +471,15 @@ $GLOBALS['ig_test']['tijdelijk'] = array();
 $GLOBALS['ig_test']['ip']        = '192.0.2.50';
 $uitkomsten                      = array();
 for ( $i = 0; $i < 7; $i++ ) {
-	$r            = sfp_page_config_infographic_download_aanvraag( 10, 'veel+' . $i . '@example.org' );
-	$uitkomsten[] = $r['code'];
+    $r            = sfp_page_config_infographic_download_aanvraag( 10, 'veel+' . $i . '@example.org' );
+    $uitkomsten[] = $r['code'];
 }
 ig_check( array( 'ok', 'ok', 'ok', 'ok', 'ok', 'teveel', 'teveel' ) === $uitkomsten, 'hooguit vijf aanvragen per adres per dag' );
 $GLOBALS['ig_test']['tijdelijk'] = array();
 $uitkomsten                      = array();
 for ( $i = 0; $i < 12; $i++ ) {
-	$r            = sfp_page_config_infographic_download_aanvraag( 10, 'persoon' . $i . '@example.org' );
-	$uitkomsten[] = $r['code'];
+    $r            = sfp_page_config_infographic_download_aanvraag( 10, 'persoon' . $i . '@example.org' );
+    $uitkomsten[] = $r['code'];
 }
 ig_check( 10 === count( array_keys( $uitkomsten, 'ok', true ) ) && 'teveel' === $uitkomsten[11], 'hooguit tien aanvragen per IP per uur' );
 $GLOBALS['ig_test']['tijdelijk'] = array();
@@ -363,7 +489,7 @@ $uit                          = sfp_page_config_infographic_gegevens( $lsd );
 $n                            = count( $GLOBALS['ig_test']['mails'] );
 $r                            = sfp_page_config_infographic_download_aanvraag( 10, 'lezer@example.org' );
 ig_check( array() === $uit['pdf'] && false === strpos( sfp_page_config_infographic_render_pagina( $uit ), 'sfp-ig-pdf' ), 'downloads uit: geen knop Pdf en geen formulier' );
-ig_check( 'uit' === $r['code'] && $n === count( $GLOBALS['ig_test']['mails'] ), 'downloads uit: geen mail' );
+ig_check( 'uit' === $r['code'] && count( $GLOBALS['ig_test']['mails'] ) === $n, 'downloads uit: geen mail' );
 ig_check( false !== strpos( implode( ' ', sfp_page_config_infographic_ontbreekt( $uit ) ), 'Downloads per e-mail staan uit' ), 'de redactie ziet dat de downloads uit staan' );
 $GLOBALS['ig_test']['dl_aan'] = true;
 
@@ -379,10 +505,10 @@ ig_check( array() === $test['pdf'] && false === strpos( $blad, 'sfp-ig-pdf' ) &&
 ig_check( false === strpos( sfp_page_config_infographic_render_archief( array( $test ), 'nl' ), 'sfp-ig-pdf' ), 'testmodus: ook het archief biedt geen download aan' );
 $n = count( $GLOBALS['ig_test']['mails'] );
 $r = sfp_page_config_infographic_download_aanvraag( 10, 'lezer@example.org' );
-ig_check( false === $r['ok'] && 'onbekend' === $r['code'] && 404 === $r['status'] && $n === count( $GLOBALS['ig_test']['mails'] ), 'testmodus: een aanvraag van een bezoeker wordt geweigerd en er gaat geen mail uit' );
+ig_check( false === $r['ok'] && 'onbekend' === $r['code'] && 404 === $r['status'] && count( $GLOBALS['ig_test']['mails'] ) === $n, 'testmodus: een aanvraag van een bezoeker wordt geweigerd en er gaat geen mail uit' );
 ig_check( false !== strpos( implode( ' ', sfp_page_config_infographic_ontbreekt( $test ) ), 'Downloads staan in de testmodus' ), 'testmodus: de redactie ziet dat de downloads nog niet zijn vrijgegeven' );
 $r = sfp_page_config_infographic_download_proefmail( 10, 'beheer@degespreksacademie.nl', 7 );
-ig_check( true === $r['ok'] && 'ok' === $r['code'] && $n + 1 === count( $GLOBALS['ig_test']['mails'] ), 'testmodus: de proefmail van een beheerder is één mail' );
+ig_check( true === $r['ok'] && 'ok' === $r['code'] && count( $GLOBALS['ig_test']['mails'] ) === $n + 1, 'testmodus: de proefmail van een beheerder is één mail' );
 $pm = $GLOBALS['ig_test']['mails'][ $n ];
 ig_check( 'beheer@degespreksacademie.nl' === $pm['aan'] && 'Proef: Je download: De LSD-techniek toepassen in gesprekken' === $pm['onderwerp'], 'proefmail: naar het adres van het account, herkenbaar als proef' );
 preg_match_all( '#https://degespreksacademie\.nl/infographics/lsd-techniek/download/\?d=(klikbaar|print)-([a-z0-9]{40})#', $pm['tekst'], $pl );
@@ -407,8 +533,8 @@ ig_check( 'ongeldig' === $r['code'], 'proefmail: niet zonder geldig adres op het
 $GLOBALS['ig_test']['tijdelijk'] = array();
 $codes                           = array();
 for ( $i = 0; $i < 6; $i++ ) {
-	$r       = sfp_page_config_infographic_download_proefmail( 10, 'beheer@degespreksacademie.nl', 7 );
-	$codes[] = $r['code'];
+    $r       = sfp_page_config_infographic_download_proefmail( 10, 'beheer@degespreksacademie.nl', 7 );
+    $codes[] = $r['code'];
 }
 ig_check( array( 'ok', 'ok', 'ok', 'ok', 'ok', 'teveel' ) === $codes, 'proefmail: hooguit vijf per uur per beheerder' );
 $GLOBALS['ig_test']['tijdelijk'] = array();
@@ -433,7 +559,7 @@ $vak_leeg = (string) preg_replace( '#<script>.*?</script>#s', '', (string) ob_ge
 ig_check( false === strpos( $vak_leeg, 'sfp-ig-proefmail' ) && false === strpos( $vak_leeg, 'sfp_ig_dl_vrij' ) && false !== strpos( $vak_leeg, 'Sla eerst een downloadbestand op.' ), 'beheer: zonder bestand geen proefknop en geen vrijgave' );
 // 3.91.4: het vak ververst na opslaan in de blokeditor en de proefknop werkt daarna nog.
 ig_check( 0 === strpos( $vak, '<div id="sfp-ig-dl-vak" data-id="10" data-route="' ) && false !== strpos( $vak, 'sfp/v1/infographic/vak' ), 'beheer: het deel Downloadbestanden staat in een eigen houder met de route om te verversen' );
-ig_check( false !== strpos( $vak, "isSavingMetaBoxes()" ) && false !== strpos( $vak, 'vak.innerHTML = d.html' ), 'beheer: na het opslaan van de vakken haalt het script de verse stand op' );
+ig_check( false !== strpos( $vak, 'isSavingMetaBoxes()' ) && false !== strpos( $vak, 'vak.innerHTML = d.html' ), 'beheer: na het opslaan van de vakken haalt het script de verse stand op' );
 ig_check( false !== strpos( $vak, "closest( '#sfp-ig-proefmail' )" ) && false !== strpos( $vak, 'window.sfpIgDlVak' ), 'beheer: de proefknop werkt via de pagina, ook na verversen, en het script draait maar een keer' );
 ob_start();
 sfp_page_config_infographic_download_velden_binnen( $lsd );
@@ -462,7 +588,13 @@ ig_check( false !== strpos( $dl_bron, "return \$id > 0 && current_user_can( 'edi
 ig_check( ! isset( sfp_page_config_infographic_velden()['_sfp_ig_dl_vrij'] ), 'de vrijgave is geen openbaar veld' );
 unset( $GLOBALS['ig_test']['meta'][10]['_sfp_ig_dl']['print'] );
 // Alleen een eigen bestandsnaam uit de kluis telt: geen pad naar een andere map.
-$GLOBALS['ig_test']['meta'][11]['_sfp_ig_dl'] = array( 'klikbaar' => array( 'bestand' => '../../wp-config.php', 'naam' => 'x.pdf', 'grootte' => 1 ) );
+$GLOBALS['ig_test']['meta'][11]['_sfp_ig_dl'] = array(
+    'klikbaar' => array(
+        'bestand' => '../../wp-config.php',
+        'naam'    => 'x.pdf',
+        'grootte' => 1,
+    ),
+);
 ig_check( array() === sfp_page_config_infographic_download_bestanden( 11 ), 'een pad buiten de kluis wordt genegeerd' );
 unset( $GLOBALS['ig_test']['meta'][11]['_sfp_ig_dl'] );
 // Nergens anders een download: archief, kaart in een artikel, insluitcode en deelvenster.
@@ -471,7 +603,7 @@ ig_check( false === stripos( $overal, '.pdf' ) && false === strpos( $overal, '.s
 // De verwijzing naar de bestanden staat in een afgeschermd veld, niet in de velden die de REST-API toont.
 ig_check( ! isset( sfp_page_config_infographic_velden()['_sfp_ig_dl'] ) && 0 === strpos( '_sfp_ig_dl', '_' ), 'het bestandsveld is afgeschermd en staat niet in de openbare velden' );
 foreach ( array_keys( sfp_page_config_infographic_velden() ) as $veld ) {
-	ig_check( false === strpos( $veld, 'pdf' ), "geen openbaar pdf-veld: $veld" );
+    ig_check( false === strpos( $veld, 'pdf' ), "geen openbaar pdf-veld: $veld" );
 }
 // De melding na een verlopen link, en na het formulier zonder script.
 $verlopen = sfp_page_config_infographic_render_pagina( $ig, 'verlopen' );
@@ -485,7 +617,18 @@ $js = file_get_contents( $root . '/assets/infographic.js' );
 ig_check( false !== strpos( $js, "credentials: 'omit'" ) && false === strpos( $js, 'email=' ) && false === strpos( $js, 'dataLayer' ), 'het script zet het adres alleen in het verzoek, niet in een adres of meting' );
 
 // ---------- Taal: een Engelse publicatie op een Nederlandse site (SFP) ----------
-$en  = ig_test_post( array( 'ID' => 400, 'post_name' => 'listening', 'post_title' => 'Listening first', 'post_content' => '<p>Text.</p>' ), array( 'sfp_ig_taal' => 'en', 'sfp_ig_beeld' => 31265 ) );
+$en  = ig_test_post(
+    array(
+        'ID'           => 400,
+        'post_name'    => 'listening',
+        'post_title'   => 'Listening first',
+        'post_content' => '<p>Text.</p>',
+    ),
+    array(
+        'sfp_ig_taal'  => 'en',
+        'sfp_ig_beeld' => 31265,
+    )
+);
 $eng = sfp_page_config_infographic_gegevens( $en );
 ig_check( 'en' === $eng['taal'], 'eigen taal van de publicatie' );
 ig_check( 'https://degespreksacademie.nl/en/infographics/' === $eng['archief'], 'het archief van de tweede taal heeft een eigen adres' );
@@ -516,12 +659,12 @@ $GLOBALS['ig_test']['locale'] = 'nl_NL';
 
 // ---------- Opmaak en script: geen merkwaarden, geen externe bronnen ----------
 foreach ( array( 'assets/infographic.css', 'assets/blokken/infographic-kaart.css' ) as $bestand ) {
-	$css = preg_replace( '#/\*.*?\*/#s', '', file_get_contents( $root . '/' . $bestand ) );
-	preg_match_all( '/#[0-9a-fA-F]{3,8}\b/', $css, $hex );
-	ig_check( array() === array_diff( array_unique( $hex[0] ), array( '#000' ) ), "$bestand: geen kleurcodes (alleen de rollen)" );
-	ig_check( ! preg_match( '/(Rubik|Roboto|Nunito|Archivo)/i', $css ), "$bestand: geen fontnaam" );
-	ig_check( false === strpos( $css, 'url(' ) && false === strpos( $css, '@import' ), "$bestand: geen externe bronnen" );
-	ig_check( false === strpos( $css, 'ast-global-color' ), "$bestand: kleuren via de rollen, niet rechtstreeks uit het palet" );
+    $css = preg_replace( '#/\*.*?\*/#s', '', file_get_contents( $root . '/' . $bestand ) );
+    preg_match_all( '/#[0-9a-fA-F]{3,8}\b/', $css, $hex );
+    ig_check( array() === array_diff( array_unique( $hex[0] ), array( '#000' ) ), "$bestand: geen kleurcodes (alleen de rollen)" );
+    ig_check( ! preg_match( '/(Rubik|Roboto|Nunito|Archivo)/i', $css ), "$bestand: geen fontnaam" );
+    ig_check( false === strpos( $css, 'url(' ) && false === strpos( $css, '@import' ), "$bestand: geen externe bronnen" );
+    ig_check( false === strpos( $css, 'ast-global-color' ), "$bestand: kleuren via de rollen, niet rechtstreeks uit het palet" );
 }
 $css = file_get_contents( $root . '/assets/infographic.css' );
 ig_check( false !== strpos( $css, 'outline:2px solid var(--ig-h);outline-offset:2px' ), 'focus: één lijn van 2 px met 2 px tussenruimte' );
@@ -538,7 +681,7 @@ ig_check( false === strpos( $js, 'http' ) && 1 === substr_count( $js, 'fetch(' )
 ig_check( false === strpos( $js, 'alert(' ) && false === strpos( $js, 'confirm(' ), 'script zonder dialogen van de browser' );
 ig_check( false !== strpos( $js, "meld(venster.getAttribute('data-gekopieerd')" ) && strpos( $js, '.then(function () {' ) < strpos( $js, "meld(venster.getAttribute('data-gekopieerd')" ), 'kopiëren pas bevestigen na succes' );
 foreach ( array( 'includes/infographic.php', 'includes/infographic-download.php', 'includes/infographic-weergave.php', 'includes/infographic-sjabloon.php', 'assets/infographic.css', 'assets/infographic.js', 'assets/blokken/infographic-kaart.css' ) as $bestand ) {
-	ig_check( false === strpos( file_get_contents( $root . '/' . $bestand ), "\xE2\x80\x94" ), "$bestand: geen gedachtestreepje" );
+    ig_check( false === strpos( file_get_contents( $root . '/' . $bestand ), "\xE2\x80\x94" ), "$bestand: geen gedachtestreepje" );
 }
 // Standaard uit: een site krijgt niets tot iemand het onderdeel aanzet.
 $inst = file_get_contents( $root . '/includes/instellingen.php' );

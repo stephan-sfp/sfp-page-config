@@ -16,9 +16,9 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-/* =========================================================================
+/*
  * Blad
- * ====================================================================== */
+ */
 
 /**
  * Een lijst uit een tekst met regels.
@@ -60,8 +60,8 @@ function sfp_calculator_blad_blok( $kop, $inhoud, $klasse = '' ) {
 /**
  * De tabel met bedragen.
  *
- * @param  array  $rij Rij.
- * @param  bool   $volledig Met btw en totaal incl. (pdf), anders alleen excl.
+ * @param  array $rij Rij.
+ * @param  bool  $volledig Met btw en totaal incl. (pdf), anders alleen excl.
  * @return string HTML.
  */
 function sfp_calculator_blad_tabel( array $rij, $volledig = true ) {
@@ -96,7 +96,16 @@ function sfp_calculator_blad_tabel( array $rij, $volledig = true ) {
     }
     $html .= '</tfoot></table>';
     if ( ! empty( $u['bandbreedte'] ) && isset( $u['mensen']['van'] ) ) {
-        $html .= '<p class="klein">' . esc_html( $t( 'bandbreedte', array( 'van' => $u['mensen']['van'], 'tot' => $u['mensen']['tot'], 'prijs' => sfp_calculator_bedrag( $u['bandbreedte']['van'], $valuta ) . ' - ' . sfp_calculator_bedrag( $u['bandbreedte']['tot'], $valuta ) ) ) . ' ' . $t( 'excl' ) ) . '</p>';
+        $html .= '<p class="klein">' . esc_html(
+            $t(
+                'bandbreedte',
+                array(
+                    'van'   => $u['mensen']['van'],
+                    'tot'   => $u['mensen']['tot'],
+                    'prijs' => sfp_calculator_bedrag( $u['bandbreedte']['van'], $valuta ) . ' - ' . sfp_calculator_bedrag( $u['bandbreedte']['tot'], $valuta ),
+                )
+            ) . ' ' . $t( 'excl' )
+        ) . '</p>';
     }
     return $html;
 }
@@ -120,9 +129,9 @@ function sfp_calculator_blad_voet( array $rij ) {
         . '<span>' . esc_html( sfp_calculator_t( 'pdf_pagina', array(), $taal ) ) . ' <span class="pageNumber"></span> ' . esc_html( sfp_calculator_t( 'pdf_van', array(), $taal ) ) . ' <span class="totalPages"></span></span></div>';
 }
 
-/* =========================================================================
+/*
  * Pdf per rij
- * ====================================================================== */
+ */
 
 /**
  * Het pad van de pdf van een rij, als die er is.
@@ -189,14 +198,26 @@ function sfp_calculator_pdf_verwerk( $id, $forceer = false, $mag_wachten = true 
     }
     $code = $pdf->get_error_code();
     if ( 'sfp_zelftest_cf_geen' === $code ) {
-        sfp_calculator_rij_bij( (int) $rij['id'], array( 'pdf_status' => 'uitgesteld', 'pdf_volgende' => null ) );
+        sfp_calculator_rij_bij(
+            (int) $rij['id'],
+            array(
+                'pdf_status'   => 'uitgesteld',
+                'pdf_volgende' => null,
+            )
+        );
         sfp_calculator_log( 'fout', 'Pdf uitgesteld: Cloudflare is niet ingesteld (Onderhoud, Zelftest).' );
         return $pdf;
     }
     if ( 'sfp_zelftest_cf_pauze' === $code ) {
         $data = $pdf->get_error_data();
         $tot  = is_array( $data ) && ! empty( $data['tot'] ) ? (int) $data['tot'] : time() + 60;
-        sfp_calculator_rij_bij( (int) $rij['id'], array( 'pdf_status' => 'wacht', 'pdf_volgende' => gmdate( 'Y-m-d H:i:s', $tot ) ) );
+        sfp_calculator_rij_bij(
+            (int) $rij['id'],
+            array(
+                'pdf_status'   => 'wacht',
+                'pdf_volgende' => gmdate( 'Y-m-d H:i:s', $tot ),
+            )
+        );
         sfp_calculator_wachtrij_plannen();
         return $pdf;
     }
@@ -204,10 +225,24 @@ function sfp_calculator_pdf_verwerk( $id, $forceer = false, $mag_wachten = true 
     $wacht  = function_exists( 'sfp_zelftest_wachttijd' ) ? sfp_zelftest_wachttijd( $poging ) : null;
     if ( null === $wacht ) {
         sfp_calculator_log( 'fout', 'Pdf mislukt na 5 pogingen (' . $rij['kenmerk'] . '): ' . $pdf->get_error_message() );
-        sfp_calculator_rij_bij( (int) $rij['id'], array( 'pdf_status' => 'mislukt', 'pdf_pogingen' => 0, 'pdf_volgende' => null ) );
+        sfp_calculator_rij_bij(
+            (int) $rij['id'],
+            array(
+                'pdf_status'   => 'mislukt',
+                'pdf_pogingen' => 0,
+                'pdf_volgende' => null,
+            )
+        );
     } else {
         sfp_calculator_log( 'fout', 'Pdf mislukt, poging ' . $poging . ' (' . $rij['kenmerk'] . '): ' . $pdf->get_error_message() );
-        sfp_calculator_rij_bij( (int) $rij['id'], array( 'pdf_status' => 'wacht', 'pdf_pogingen' => $poging, 'pdf_volgende' => gmdate( 'Y-m-d H:i:s', time() + (int) $wacht ) ) );
+        sfp_calculator_rij_bij(
+            (int) $rij['id'],
+            array(
+                'pdf_status'   => 'wacht',
+                'pdf_pogingen' => $poging,
+                'pdf_volgende' => gmdate( 'Y-m-d H:i:s', time() + (int) $wacht ),
+            )
+        );
         sfp_calculator_wachtrij_plannen();
     }
     return $pdf;
@@ -256,9 +291,9 @@ function sfp_calculator_wachtrij() {
     }
 }
 
-/* =========================================================================
+/*
  * Link
- * ====================================================================== */
+ */
 
 add_action( 'template_redirect', 'sfp_calculator_link_route', 0 );
 
@@ -301,7 +336,13 @@ function sfp_calculator_link_route() {
     $pdf = sfp_calculator_pdf_pad( $rij );
     if ( '' === $pdf ) {
         if ( 'klaar' === $rij['pdf_status'] ) {
-            sfp_calculator_rij_bij( (int) $rij['id'], array( 'pdf_status' => 'wacht', 'pdf_bestand' => '' ) );
+            sfp_calculator_rij_bij(
+                (int) $rij['id'],
+                array(
+                    'pdf_status'  => 'wacht',
+                    'pdf_bestand' => '',
+                )
+            );
         }
         sfp_calculator_pdf_verwerk( (int) $rij['id'], true, false );
         $rij = sfp_calculator_rij_op( 'id', (int) $rij['id'] );

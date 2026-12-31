@@ -5,23 +5,46 @@
  * Bodytekst is overal 16 px (3.86.0, besluit Stephan 12-12-2026, branding.md
  * Typografie). Controleert de regels die daarvoor zijn aangepast en dat de
  * reviews in een tab hun eigen maat houden.
+ *
+ * @package SFP_Page_Config
  */
+
 if ( 'cli' !== PHP_SAPI ) {
     exit( 1 );
 }
-$map  = dirname( __DIR__ ) . '/assets/';
-$goed = 0;
-$fout = 0;
+$test_map = dirname( __DIR__ ) . '/assets/';
+$goed     = 0;
+$fout     = 0;
+
+/**
+ * Leest de stijlregels voor de controle.
+ *
+ * @param string $bestand Bestandspad.
+ */
 function bt_css( $bestand ) {
-    global $map;
-    return preg_replace( '~/\*.*?\*/~s', '', (string) file_get_contents( $map . $bestand ) );
+    global $test_map;
+    return preg_replace( '~/\*.*?\*/~s', '', (string) file_get_contents( $test_map . $bestand ) );
 }
+
+/**
+ * Leest de maat bij een CSS-selector.
+ *
+ * @param string $css      Stijlregels voor de proef.
+ * @param string $selector Te onderzoeken selector.
+ */
 function bt_maat( $css, $selector ) {
     if ( preg_match( '~(?:^|\})\s*' . preg_quote( $selector, '~' ) . '\{([^}]*)\}~', $css, $m ) && preg_match( '~font-size:([^;}]+)~', $m[1], $f ) ) {
         return trim( $f[1] );
     }
     return null;
 }
+
+/**
+ * Toetst de voorwaarde en meldt bij een fout welke controle faalt.
+ *
+ * @param bool   $ok   Te toetsen voorwaarde.
+ * @param string $naam Omschrijving van de controle.
+ */
 function bt_check( $ok, $naam ) {
     global $goed, $fout;
     if ( $ok ) {

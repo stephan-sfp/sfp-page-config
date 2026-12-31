@@ -67,7 +67,14 @@ function sfp_page_config_upgrade() {
         $opts = sfp_page_config_reviews_opties();
         $data = '' !== (string) $opts['place_id'] ? get_transient( 'sfp_reviews_' . md5( (string) $opts['place_id'] ) ) : false;
         if ( is_array( $data ) && ! get_option( 'sfp_reviews_laatste' ) ) {
-            update_option( 'sfp_reviews_laatste', array( 'place' => md5( (string) $opts['place_id'] ), 'data' => $data ), false );
+            update_option(
+                'sfp_reviews_laatste',
+                array(
+                    'place' => md5( (string) $opts['place_id'] ),
+                    'data'  => $data,
+                ),
+                false
+            );
         }
     }
     update_option( 'sfp_page_config_version', SFP_PAGE_CONFIG_VERSION, true );

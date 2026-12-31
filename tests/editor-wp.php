@@ -5,7 +5,10 @@
  * Draaien: wp eval-file wp-content/plugins/sfp-page-config/tests/editor-wp.php
  * in een proefinstallatie met SFP Page Config aan. Maakt eigen berichten en
  * een eigen gebruiker aan en ruimt ze aan het eind op.
+ *
+ * @package SFP_Page_Config
  */
+
 if ( 'cli' !== PHP_SAPI ) {
     exit( 1 );
 }
@@ -31,7 +34,7 @@ $opruimen = array();
 $admin    = get_users(
     array(
         'role'   => 'administrator',
-        'number' => 1
+        'number' => 1,
     )
 )[0];
 wp_set_current_user( $admin->ID );
@@ -53,7 +56,7 @@ $pagina     = wp_insert_post(
         'post_type'    => 'page',
         'post_status'  => 'publish',
         'post_title'   => 'Proef knop',
-        'post_content' => '<!-- wp:paragraph --><p>x</p><!-- /wp:paragraph -->'
+        'post_content' => '<!-- wp:paragraph --><p>x</p><!-- /wp:paragraph -->',
     )
 );
 $opruimen[] = $pagina;
@@ -77,7 +80,7 @@ $artikel    = wp_insert_post(
     array(
         'post_status'  => 'publish',
         'post_title'   => 'Proef affiliate',
-        'post_content' => '<!-- wp:paragraph --><p><a href="https://www.managementboek.nl/boek/1?affiliate=2">boek</a></p><!-- /wp:paragraph -->'
+        'post_content' => '<!-- wp:paragraph --><p><a href="https://www.managementboek.nl/boek/1?affiliate=2">boek</a></p><!-- /wp:paragraph -->',
     )
 );
 $opruimen[] = $artikel;
@@ -118,8 +121,8 @@ $verzoek->set_body_params(
             'sfp_cta_href'     => '',
             'sfp_hero_focal_y' => 50,
             'sfp_cta_pagina'   => 0,
-            'sfp_longread'     => ''
-        )
+            'sfp_longread'     => '',
+        ),
     )
 );
 rest_do_request( $verzoek );
@@ -138,7 +141,7 @@ $gast = wp_insert_user(
     array(
         'user_login' => 'sfp-proef-' . wp_rand(),
         'user_pass'  => wp_generate_password(),
-        'role'       => 'contributor'
+        'role'       => 'contributor',
     )
 );
 wp_set_current_user( $gast );
@@ -162,18 +165,18 @@ update_post_meta(
             array(
                 'data'  => array( '2020-01-06', '2020-01-13' ),
                 'start' => '09:30',
-                'eind'  => '16:30'
-            )
+                'eind'  => '16:30',
+            ),
         )
     )
 );
 $antwoord = rest_do_request( new WP_REST_Request( 'GET', '/sfp/v1/editor/' . $pagina ) );
-$s        = $antwoord->get_data();
+$test_s   = $antwoord->get_data();
 $same( 200, $antwoord->get_status(), 'Stand van de editor' );
-$same( 1, count( $s['cursusdata']['groepen'] ), 'Eén groep' );
-$same( true, $s['cursusdata']['verlopen'], 'Verlopen data herkend' );
-$waar( false !== strpos( $s['cursusdata']['groepen'][0]['tijd'], '09:30' ), 'Lestijd in de stand' );
-$same( true, $s['focus'], 'Uitsnede: er is een gekozen punt' );
+$same( 1, count( $test_s['cursusdata']['groepen'] ), 'Eén groep' );
+$same( true, $test_s['cursusdata']['verlopen'], 'Verlopen data herkend' );
+$waar( false !== strpos( $test_s['cursusdata']['groepen'][0]['tijd'], '09:30' ), 'Lestijd in de stand' );
+$same( true, $test_s['focus'], 'Uitsnede: er is een gekozen punt' );
 
 /* ---------- Gegevens als blok ---------- */
 
@@ -188,12 +191,13 @@ update_post_meta(
             array(
                 'data'  => array( $jaar . '-01-06', $jaar . '-01-13' ),
                 'start' => '09:30',
-                'eind'  => '16:30'
-            )
+                'eind'  => '16:30',
+            ),
         )
     )
 );
 
+// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Selecteert het testbericht voor de WordPress-loop.
 $GLOBALS['post'] = get_post( $pagina );
 setup_postdata( $GLOBALS['post'] );
 $html = do_blocks( '<!-- wp:sfp/cursusdatum {"toon":"eerste"} /-->' );
@@ -207,31 +211,35 @@ wp_reset_postdata();
 
 /* ---------- Leestijd: geen eindeloze herhaling ---------- */
 
-$zelf            = wp_insert_post(
+$zelf       = wp_insert_post(
     array(
         'post_status'  => 'publish',
         'post_title'   => 'Proef leestijd',
-        'post_content' => 'Tekst [mijn_leestijd] tekst'
+        'post_content' => 'Tekst [mijn_leestijd] tekst',
     )
 );
-$opruimen[]      = $zelf;
+$opruimen[] = $zelf;
+// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Selecteert het testbericht voor de WordPress-loop.
 $GLOBALS['post'] = get_post( $zelf );
 $waar( false !== strpos( do_shortcode( '[mijn_leestijd]' ), 'custom-read-meter' ), 'Leestijd werkt' );
 $waar( false !== strpos( do_shortcode( '[mijn_leestijd]' ), 'custom-read-meter' ), 'Leestijd werkt een tweede keer' );
 
 /* ---------- Uitsnede zonder de tag pijler ---------- */
 
-$this_post           = get_post( $pagina );
+$this_post = get_post( $pagina );
+// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Stelt de hoofdquery voor deze WordPress-proef in.
 $GLOBALS['wp_query'] = new WP_Query( array( 'page_id' => $pagina ) );
 $GLOBALS['wp_query']->the_post();
 ob_start();
 sfp_page_config_hero_focal_css();
 $css = ob_get_clean();
 $waar( false !== strpos( $css, '100% 50%' ), 'Uitsnede werkt zonder de tag pijler' );
+// phpcs:ignore WordPress.WP.DiscouragedFunctions.wp_reset_query_wp_reset_query -- Herstelt de hoofdquery na vervanging in deze proef.
 wp_reset_query();
 
 /* ---------- Groep in de keuzelijst met lestijd ---------- */
 
+// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Stelt de hoofdquery voor deze WordPress-proef in.
 $GLOBALS['wp_query'] = new WP_Query( array( 'page_id' => $pagina ) );
 $GLOBALS['wp_query']->the_post();
 $GLOBALS['wp_query']->is_singular       = true;
@@ -244,6 +252,7 @@ ob_start();
 sfp_page_config_inject_course_data();
 $js = ob_get_clean();
 $waar( false !== strpos( $js, '09:30' ), 'Keuzelijst toont de lestijd van de groep' );
+// phpcs:ignore WordPress.WP.DiscouragedFunctions.wp_reset_query_wp_reset_query -- Herstelt de hoofdquery na vervanging in deze proef.
 wp_reset_query();
 
 /* ---------- Mail over cursusdata met links ---------- */
@@ -257,8 +266,8 @@ update_post_meta(
             array(
                 'data'  => array( '2020-01-06', '2020-01-13' ),
                 'start' => '09:30',
-                'eind'  => '16:30'
-            )
+                'eind'  => '16:30',
+            ),
         )
     )
 );
@@ -285,12 +294,13 @@ $same( 'sfp-bouwstenen', $register->get_registered( 'sfp/kaart' )->category, 'Ei
 $waar( ! empty( $register->get_registered( 'sfp/samenvatting' )->example ), 'Samenvatting heeft een voorbeeld' );
 $same( null, $register->get_registered( 'sfp/stap' )->example, 'Een binnenblok heeft geen eigen voorbeeld' );
 $groepen = apply_filters(
+    // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Roept de bestaande hook op onder de naam die de plugin verwacht.
     'block_categories_all',
     array(
         array(
             'slug'  => 'text',
-            'title' => 'Tekst'
-        )
+            'title' => 'Tekst',
+        ),
     ),
     null
 );
@@ -298,8 +308,8 @@ $same( 'sfp-bouwstenen', $groepen[0]['slug'], 'Groep bovenaan' );
 
 /* ---------- Opruimen ---------- */
 
-foreach ( $opruimen as $id ) {
-    wp_delete_post( $id, true );
+foreach ( $opruimen as $test_id ) {
+    wp_delete_post( $test_id, true );
 }
 require_once ABSPATH . 'wp-admin/includes/user.php';
 wp_delete_user( $gast );

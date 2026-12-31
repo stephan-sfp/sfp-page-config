@@ -5,14 +5,24 @@
  * Editor gelijk aan de site (3.16.0): controles op de bronbestanden, zonder
  * WordPress. De doorloop in een echte editor (alle voorbeeldtools, typen en
  * opslaan, uitklap en tabs) gebeurt in een lokale testinstallatie.
+ *
+ * @package SFP_Page_Config
  */
+
 if ( 'cli' !== PHP_SAPI ) {
     exit( 1 );
 }
 error_reporting( E_ALL );
-$map    = dirname( __DIR__ ) . '/';
-$fouten = 0;
-$checks = 0;
+$test_map = dirname( __DIR__ ) . '/';
+$fouten   = 0;
+$checks   = 0;
+
+/**
+ * Toetst de voorwaarde en meldt bij een fout welke controle faalt.
+ *
+ * @param bool   $ok  Te toetsen voorwaarde.
+ * @param string $wat Omschrijving van de controle.
+ */
 function check( $ok, $wat ) {
     global $fouten, $checks;
     ++$checks;
@@ -21,8 +31,8 @@ function check( $ok, $wat ) {
         echo "FOUT: $wat\n";
     }
 }
-$lees = function ( $pad ) use ( $map ) {
-    return (string) file_get_contents( $map . $pad );
+$lees = function ( $pad ) use ( $test_map ) {
+    return (string) file_get_contents( $test_map . $pad );
 };
 
 /* De editor laadt de opmaak van de begripsblokken. */
@@ -42,12 +52,12 @@ $terug = str_replace( array( ':is(summary,:where(.sfp-uitklap__kop))', ':is([ope
 check( false === strpos( $terug, 'sfp-uitklap__kop' ) && false === strpos( $terug, 'is-open' ), 'editorklassen alleen binnen :where()' );
 
 /* Tabs: onderlijn over de volle breedte, ruimte links en rechts in de knop. */
-$tabs = $lees( 'assets/blokken/tabs.css' );
-check( (bool) preg_match( '/\.sfp-tablijst\{[^}]*width:100%/', $tabs ), 'tablijst over de volle breedte' );
-check( false === strpos( $tabs, 'width:max-content' ), 'geen max-content meer op de tablijst' );
-check( (bool) preg_match( '/\[role=tab\]\{[^}]*padding:18px 12px 14px/', $tabs ), 'tabknop 12 px links en rechts' );
-check( (bool) preg_match( '/@media \(max-width:600px\)\{\.sfp-tablijst\{gap:0\}/', $tabs ), 'telefoon zonder ruimte tussen de tabs' );
-check( ! preg_match( '/#[0-9a-f]{3,6}\b/i', $tabs ), 'geen vaste kleur in tabs.css' );
+$test_tabs = $lees( 'assets/blokken/tabs.css' );
+check( (bool) preg_match( '/\.sfp-tablijst\{[^}]*width:100%/', $test_tabs ), 'tablijst over de volle breedte' );
+check( false === strpos( $test_tabs, 'width:max-content' ), 'geen max-content meer op de tablijst' );
+check( (bool) preg_match( '/\[role=tab\]\{[^}]*padding:18px 12px 14px/', $test_tabs ), 'tabknop 12 px links en rechts' );
+check( (bool) preg_match( '/@media \(max-width:600px\)\{\.sfp-tablijst\{gap:0\}/', $test_tabs ), 'telefoon zonder ruimte tussen de tabs' );
+check( ! preg_match( '/#[0-9a-f]{3,6}\b/i', $test_tabs ), 'geen vaste kleur in tabs.css' );
 
 /* Editor: tabs en uitklap zoals op de site. */
 $editor = $lees( 'assets/blokken/editor.js' );
@@ -68,26 +78,28 @@ check( false !== strpos( $ep, "'promo'     =>" ), 'stand geeft de promokaart' );
 $tc = $lees( 'assets/editor/tool-canvas.js' );
 check( '' !== $tc, 'tool-canvas.js bestaat' );
 check( ! preg_match( '/\.innerText\b(?!:)/', preg_replace( '#/\*.*?\*/#s', '', $tc ) ), 'tool-canvas leest geen innerText (hoofdletters van de opmaak)' );
-check( false !== strpos( $tc, "editPost( { meta: { sfp_tool: tekstNu } } )" ), 'schrijft alleen het metaveld sfp_tool' );
+check( false !== strpos( $tc, 'editPost( { meta: { sfp_tool: tekstNu } } )' ), 'schrijft alleen het metaveld sfp_tool' );
 check( false !== strpos( $tc, "'string' !== typeof x[ laatste ]" ), 'vervangt alleen een bestaande tekst' );
 check( false !== strpos( $tc, 'Vangnet' ), 'vangnet per scherm' );
 $tw = $lees( 'includes/editor.php' );
 check( (bool) preg_match( "/function sfp_page_config_tool_canvas_editor\(\).*?'tool' !== \\\$scherm->post_type/s", $tw ), 'canvas alleen op een toolpagina' );
-check( (bool) preg_match( "/function sfp_page_config_tool_canvas_css\(\).*?is_admin\(\)/s", $tw ), 'canvasopmaak alleen in het beheer' );
+check( (bool) preg_match( '/function sfp_page_config_tool_canvas_css\(\).*?is_admin\(\)/s', $tw ), 'canvasopmaak alleen in het beheer' );
 $dp = $lees( 'assets/editor/deze-pagina.js' );
 check( false === strpos( $dp, 'claude/tools-motor-ontwerp' ), 'geen verwijzing naar een projectbestand in het paneel' );
 check( false !== strpos( $dp, "'Geavanceerd'" ), 'beschrijving onder Geavanceerd' );
 
-/* Restpunten 3.18.0. */
+/*
+Restpunten 3.18.0.
+ */
 // Elk CSS-bestand van de blokken staat in de editorlijst (zelftest-cta ontbrak).
-preg_match( "/function sfp_page_config_blokken_editor_bestanden\(\).*?return array\(([^)]*)\)/s", $blokken, $lijst );
+preg_match( '/function sfp_page_config_blokken_editor_bestanden\(\).*?return array\(([^)]*)\)/s', $blokken, $lijst );
 $in_lijst = isset( $lijst[1] ) ? array_map(
     function ( $x ) {
         return trim( $x, " '\t\n" );
     },
     explode( ',', $lijst[1] )
 ) : array();
-foreach ( glob( $map . 'assets/blokken/*.css' ) as $bestand ) {
+foreach ( glob( $test_map . 'assets/blokken/*.css' ) as $bestand ) {
     $naam = basename( $bestand, '.css' );
     check( in_array( $naam, $in_lijst, true ), "editor laadt $naam.css" );
 }
@@ -103,7 +115,7 @@ check( false !== strpos( $tc, "className: 'sfp-tool__balk sfp-tc-voortgangsbalk'
 check( false !== strpos( $tc, "'alles' === W.modus ) { return -1; }" ), 'canvas: geen balk bij alles op één pagina' );
 check( false !== strpos( $tc, "el( 'details', { className: 'sfp-tool__hoe' }" ) && false === strpos( $tc, "'details', { className: 'sfp-tool__hoe', open" ), 'canvas: Hoe deze test rekent, dicht' );
 check( false !== strpos( $tc, "'test' === ( b.soort || 'test' ) ? el( Hoe ) : null" ), 'canvas: Hoe deze test rekent alleen bij een test' );
-check( false !== strpos( $tc, "editPost( { excerpt: nieuw } )" ), 'ondertitel schrijft naar de samenvatting' );
+check( false !== strpos( $tc, 'editPost( { excerpt: nieuw } )' ), 'ondertitel schrijft naar de samenvatting' );
 check( false !== strpos( $tc, 'S.ondertitel ? el( Ondertitel ) : null' ), 'ondertitel in het canvas' );
 $tcc = $lees( 'assets/editor/tool-canvas.css' );
 check( false !== strpos( $tcc, '.sfp-met-tool-ondertitel #sfp-vanzelf-kop .sfp-tool-lead{display:none}' ), 'ondertitel niet dubbel in Komt vanzelf' );

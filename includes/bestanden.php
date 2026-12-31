@@ -62,7 +62,13 @@ function sfp_page_config_asset_url( $bestand ) {
     return SFP_PAGE_CONFIG_URL . 'assets/' . $bestand;
 }
 
-function sfp_page_config_get_setting( $key, $default = '' ) {
+/**
+ * Lees een instelling en gebruik de terugvalwaarde als die ontbreekt of leeg is.
+ *
+ * @param string $key Sleutel van de instelling.
+ * @param mixed  $fallback Terugvalwaarde.
+ */
+function sfp_page_config_get_setting( $key, $fallback = '' ) {
     $settings = sfp_page_config_instellingen();
-    return isset( $settings[ $key ] ) && '' !== $settings[ $key ] ? $settings[ $key ] : $default;
+    return isset( $settings[ $key ] ) && '' !== $settings[ $key ] ? $settings[ $key ] : $fallback;
 }

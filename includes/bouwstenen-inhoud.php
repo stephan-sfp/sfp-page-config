@@ -61,9 +61,9 @@ function sfp_page_config_inhoud_aan( $id ) {
     return function_exists( 'sfp_page_config_onderdeel_aan' ) && sfp_page_config_onderdeel_aan( $id );
 }
 
-/* =========================================================================
+/*
  * CSS en script op de voorkant
- * ====================================================================== */
+ */
 
 /**
  * Houd bij wat al op de pagina staat en wat er nog nodig is.
@@ -168,9 +168,9 @@ function sfp_page_config_inhoud_js() {
     sfp_page_config_script_tag( 'sfp-inhoud-js', 'blokken/inhoud.js' );
 }
 
-/* =========================================================================
+/*
  * Kopieerblok (sfp/copy)
- * ====================================================================== */
+ */
 
 /**
  * Is het blok van de plugin? Ja als het onderdeel aan staat, of als er
@@ -198,15 +198,15 @@ function sfp_page_config_kopieer_attributen() {
     $attrs   = array(
         'lang'      => array(
             'type'    => 'string',
-            'default' => ''
+            'default' => '',
         ),
         'collapsed' => array(
             'type'    => 'boolean',
-            'default' => false
+            'default' => false,
         ),
         'voorbeeld' => array(
             'type'    => 'boolean',
-            'default' => false
+            'default' => false,
         ),
     );
     $kleuren = array(
@@ -266,13 +266,13 @@ function sfp_page_config_kopieer_registreer() {
             'example'         => array(
                 'attributes'  => array(
                     'lang'      => sfp_page_config_bouwsteen_t( 'Kopieer deze prompt', 'Copy this prompt', 'Copie este prompt' ),
-                    'voorbeeld' => true
+                    'voorbeeld' => true,
                 ),
                 'innerBlocks' => array(
                     array(
                         'name'        => 'core/paragraph',
                         'attributes'  => array( 'content' => sfp_page_config_bouwsteen_t( 'Jij bent een ervaren redacteur. Geef drie concrete tips voor een sterke opening.', 'You are an experienced editor. Give three concrete tips for a strong opening.', 'Você é um editor experiente. Dê três dicas concretas para uma abertura forte.' ) ),
-                        'innerBlocks' => array()
+                        'innerBlocks' => array(),
                     ),
                 ),
             ),
@@ -345,7 +345,7 @@ function sfp_page_config_kopieer_lang( $html ) {
 }
 
 /**
- * sfp/copy op de site.
+ * Blok sfp/copy op de site.
  *
  * @param  array  $attrs   Attributen.
  * @param  string $content Opgeslagen binnenkant.
@@ -388,9 +388,9 @@ function sfp_page_config_kopieer_render( $attrs, $content ) {
     return $html;
 }
 
-/* =========================================================================
+/*
  * Bronnenlijst (sfp/bronnenlijst en [bronnenlijst])
- * ====================================================================== */
+ */
 
 /**
  * Is de bronnenlijst van de plugin? Ja als het onderdeel aan staat, of als
@@ -473,7 +473,7 @@ function sfp_page_config_bronnen_blok( $blokken ) {
         'attributes'   => array(
             'voorbeeld' => array(
                 'type'    => 'boolean',
-                'default' => false
+                'default' => false,
             ),
         ),
         'render'       => 'sfp_page_config_bronnen_render',
@@ -544,7 +544,7 @@ function sfp_page_config_bronnen_uit_tooltip( $tooltip ) {
                 'a'      => array(
                     'href'   => true,
                     'target' => true,
-                    'rel'    => true
+                    'rel'    => true,
                 ),
                 'em'     => array(),
                 'strong' => array(),
@@ -671,7 +671,7 @@ function sfp_page_config_bronnen_verzamel( $berichten = null ) {
             if ( ! $al ) {
                 $bronnen[ $sleutel ]['posts'][] = array(
                     'url'   => $url,
-                    'title' => $titel
+                    'title' => $titel,
                 );
             }
         }
@@ -731,7 +731,7 @@ function sfp_page_config_bronnen_render( $attrs ) {
         sprintf( $intro, esc_html( $site ), (int) $totaal ),
         array(
             'strong' => array(),
-            'em'     => array()
+            'em'     => array(),
         )
     );
     $zoek  = 'sfp-bronnen-zoek';
@@ -835,9 +835,9 @@ function sfp_page_config_bronnen_schema() {
     return sfp_page_config_json_ld( $schema );
 }
 
-/* =========================================================================
+/*
  * Praktijkblok
- * ====================================================================== */
+ */
 
 add_action( 'init', 'sfp_page_config_praktijkblok_registreer', 20 );
 
@@ -853,7 +853,7 @@ function sfp_page_config_praktijkblok_registreer() {
             'core/quote',
             array(
                 'name'  => 'praktijkblok',
-                'label' => 'Uit de trainingspraktijk'
+                'label' => 'Uit de trainingspraktijk',
             )
         );
     }
@@ -878,9 +878,9 @@ function sfp_page_config_praktijkblok_registreer() {
     }
 }
 
-/* =========================================================================
+/*
  * Auteursbio
- * ====================================================================== */
+ */
 
 add_action( 'init', 'sfp_page_config_auteursbio_registreer', 20 );
 
@@ -946,9 +946,9 @@ function sfp_page_config_auteursbio_vinkjes( $html ) {
     return $nieuw;
 }
 
-/* =========================================================================
+/*
  * Oude codes, als het snippet er niet meer is
- * ====================================================================== */
+ */
 
 add_action( 'init', 'sfp_page_config_oude_codes', 20 );
 
@@ -1016,6 +1016,7 @@ function sfp_page_config_code_dynamisch( $atts, $content = null, $tag = '' ) {
         }
     }
     ob_start();
+    // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- Uitsluitend de drie hierboven toegestane bestaande Astra-acties.
     do_action( $tag );
     return (string) ob_get_clean();
 }

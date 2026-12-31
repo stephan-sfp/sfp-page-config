@@ -4,7 +4,10 @@
  * de berichttypes begrippen en tool. Met kleine WordPress-stubs.
  *
  * Draaien: php tests/fundament.php
+ *
+ * @package SFP_Page_Config
  */
+
 if ( 'cli' !== PHP_SAPI ) {
     exit( 1 );
 }
@@ -18,63 +21,143 @@ define( 'ABSPATH', __DIR__ . '/' );
 
 /* ---------- Stubs ---------- */
 
-$GLOBALS['options'] = array();
-$GLOBALS['astra']   = array();
-$GLOBALS['locale']  = 'nl_NL';
-$GLOBALS['types']   = array();
-$GLOBALS['flushes'] = 0;
-$GLOBALS['filters'] = array();
+$GLOBALS['options']     = array();
+$GLOBALS['astra']       = array();
+$GLOBALS['test_locale'] = 'nl_NL';
+$GLOBALS['types']       = array();
+$GLOBALS['flushes']     = 0;
+$GLOBALS['filters']     = array();
 
+/**
+ * Leest een optie uit de testinstellingen.
+ *
+ * @param string $k Optienaam.
+ * @param mixed  $d Waarde bij een ontbrekende optie.
+ */
 function get_option( $k, $d = false ) {
     if ( 'astra-settings' === $k ) {
         return $GLOBALS['astra'];
     }
     return $GLOBALS['options'][ $k ] ?? $d;
 }
+
+/**
+ * Bewaart een optie in de testinstellingen.
+ *
+ * @param string $k Optienaam.
+ * @param mixed  $v Nieuwe waarde.
+ */
 function update_option( $k, $v ) {
     $GLOBALS['options'][ $k ] = $v;
     return true;
 }
+
+/** Leest een tijdelijke testwaarde. */
 function get_transient() {
     return false;
 }
+
+/** Bewaart een tijdelijke waarde voor de test. */
 function set_transient() {
     return true;
 }
+
+/** Verwijdert de tijdelijke testwaarde. */
 function delete_transient() {
     return true;
 }
+
+/** Vervangt de registratie van een WordPress-actie. */
 function add_action() {}
+
+/**
+ * Vervangt de registratie van een WordPress-filter.
+ *
+ * @param string   $hook Naam van de hook.
+ * @param callable $cb   Geregistreerde callback.
+ * @param int      $prio Prioriteit van de callback.
+ * @param int      $n    Aantal doorgegeven argumenten.
+ */
 function add_filter( $hook, $cb, $prio = 10, $n = 1 ) {
     $GLOBALS['filters'][ $hook ][] = $cb;
 }
+
+/**
+ * Bootst de verwerking van filterwaarden na.
+ *
+ * @param string $hook  Naam van de hook.
+ * @param mixed  $value Te filteren waarde.
+ */
 function apply_filters( $hook, $value ) {
     return $value;
 }
+
+/** Geeft aan of de proef in de beheeromgeving draait. */
 function is_admin() {
     return false;
 }
+
+/** Geeft de taalcode van de testomgeving. */
 function get_locale() {
-    return $GLOBALS['locale'];
+    return $GLOBALS['test_locale'];
 }
+
+/** Bootst de selectie van berichten na. */
 function get_posts() {
     return array();
 }
+
+/**
+ * Vervangt de opschoning van een tekstveld.
+ *
+ * @param string $s Te verwerken tekst.
+ */
 function sanitize_text_field( $s ) {
     return trim( strip_tags( (string) $s ) );
 }
+
+/**
+ * Vervangt de opschoning van een sleutel.
+ *
+ * @param string $s Te verwerken tekst.
+ */
 function sanitize_key( $s ) {
     return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $s ) );
 }
+
+/**
+ * Vervangt de omzetting van een titel naar een slug.
+ *
+ * @param string $s Te verwerken tekst.
+ */
 function sanitize_title( $s ) {
     return preg_replace( '/[^a-z0-9\-]/', '', strtolower( (string) $s ) );
 }
+
+/**
+ * Vervangt het verwijderen van HTML-tags.
+ *
+ * @param string $s Te verwerken inhoud.
+ */
 function wp_strip_all_tags( $s ) {
     return strip_tags( (string) $s );
 }
+
+/**
+ * Controleert of het berichttype in de test bekend is.
+ *
+ * @param mixed $t Berichttype.
+ */
 function post_type_exists( $t ) {
     return isset( $GLOBALS['types'][ $t ] );
 }
+
+/**
+ * Vervangt de registratie van een berichttype.
+ *
+ * @param mixed $t    Berichttype.
+ * @param mixed $args Argumenten voor de aanroep.
+ */
 function register_post_type( $t, $args ) {
     $obj                    = (object) $args;
     $obj->name              = $t;
@@ -82,9 +165,21 @@ function register_post_type( $t, $args ) {
     $GLOBALS['types'][ $t ] = $obj;
     return $obj;
 }
+
+/**
+ * Geeft het testobject voor een berichttype.
+ *
+ * @param mixed $t Berichttype.
+ */
 function get_post_type_object( $t ) {
     return $GLOBALS['types'][ $t ] ?? null;
 }
+
+/**
+ * Geeft de labels van een testberichttype.
+ *
+ * @param object $obj Berichttype van de proef.
+ */
 function get_post_type_labels( $obj ) {
     return (object) array(
         'name'          => 'Posts',
@@ -93,17 +188,36 @@ function get_post_type_labels( $obj ) {
         'edit_item'     => 'Edit Post',
     );
 }
+
+/**
+ * Geeft de archief-URL van het testberichttype.
+ *
+ * @param mixed $t Berichttype.
+ */
 function get_post_type_archive_link( $t ) {
     return 'https://example.test/' . $GLOBALS['types'][ $t ]->rewrite['slug'] . '/';
 }
+
+/** Vervangt het vernieuwen van de WordPress-routeregels. */
 function flush_rewrite_rules() {
     ++$GLOBALS['flushes'];
 }
 
+/**
+ * Geeft een Astra-optie uit de testomgeving.
+ *
+ * @param string $k Op te vragen sleutel.
+ */
 function sfp_page_config_astra_option( $k ) {
     $v = $GLOBALS['astra'][ $k ] ?? '';
     return is_string( $v ) || is_numeric( $v ) ? trim( (string) $v ) : '';
 }
+
+/**
+ * Vervangt de controle van de lettertypen.
+ *
+ * @param mixed $value Te verwerken waarde.
+ */
 function sfp_page_config_sanitize_font_family( $value ) {
     $value = trim( preg_replace( '/[^a-zA-Z0-9\s\'",\-]/', '', (string) $value ) );
     if ( '' === $value || 0 === strcasecmp( $value, 'inherit' ) ) {
@@ -111,6 +225,12 @@ function sfp_page_config_sanitize_font_family( $value ) {
     }
     return $value;
 }
+
+/**
+ * Vervangt de opschoning van een kleurwaarde.
+ *
+ * @param string $v Te controleren kleur.
+ */
 function sfp_page_config_sanitize_css_color( $v ) {
     return preg_match( '/^#[0-9a-f]{3,8}$/i', (string) $v ) ? $v : '';
 }
@@ -122,6 +242,14 @@ require dirname( __DIR__ ) . '/includes/wp-rocket.php';
 
 $checks = 0;
 $fouten = 0;
+
+/**
+ * Vergelijkt de werkelijke uitkomst met de verwachte waarde.
+ *
+ * @param mixed  $verwacht Verwachte uitkomst.
+ * @param mixed  $echt     Werkelijke uitkomst.
+ * @param string $wat      Omschrijving van de controle.
+ */
 function same( $verwacht, $echt, $wat ) {
     global $checks, $fouten;
     ++$checks;
@@ -130,10 +258,23 @@ function same( $verwacht, $echt, $wat ) {
         echo 'FOUT: ' . $wat . "\n  verwacht: " . var_export( $verwacht, true ) . "\n  kreeg:    " . var_export( $echt, true ) . "\n";
     }
 }
+
+/**
+ * Sorteert de invoer voor vergelijking.
+ *
+ * @param array $a Te sorteren waarden.
+ */
 function gesorteerd( $a ) {
     ksort( $a );
     return $a;
 }
+
+/**
+ * Stelt de gekozen functie voor deze proef in.
+ *
+ * @param string $id  Naam van de functie.
+ * @param bool   $aan Gewenste status.
+ */
 function zet( $id, $aan ) {
     $alle                      = get_option( 'sfp_settings', array() );
     $alle['onderdelen'][ $id ] = $aan ? '1' : '0';
@@ -142,9 +283,9 @@ function zet( $id, $aan ) {
 
 /* ---------- Onderdelen staan standaard uit ---------- */
 
-foreach ( array( 'kleurrollen', 'kopfont', 'berichttypes', 'paginabeheer' ) as $id ) {
-    same( true, array_key_exists( $id, sfp_page_config_onderdelen() ), "Onderdeel $id bestaat" );
-    same( false, sfp_page_config_onderdeel_aan( $id ), "Onderdeel $id staat standaard uit" );
+foreach ( array( 'kleurrollen', 'kopfont', 'berichttypes', 'paginabeheer' ) as $test_id ) {
+    same( true, array_key_exists( $test_id, sfp_page_config_onderdelen() ), "Onderdeel $test_id bestaat" );
+    same( false, sfp_page_config_onderdeel_aan( $test_id ), "Onderdeel $test_id staat standaard uit" );
 }
 
 /* ---------- Kleurrollen: schoonmaken ---------- */
@@ -153,7 +294,7 @@ same(
     array(
         'primair' => 2,
         'tint-3'  => 8,
-        'wit'     => 5
+        'wit'     => 5,
     ),
     sfp_page_config_kleurrollen_schoon(
         array(
@@ -164,7 +305,7 @@ same(
             'hover'   => '',
             'links'   => 9,
             'body'    => -1,
-            'pijl'    => 'x'
+            'pijl'    => 'x',
         )
     ),
     'Schoon: alleen bekende rollen, slot 0-8, leeg valt weg'
@@ -179,7 +320,8 @@ same( '', sfp_page_config_kleurrollen_declaraties(), 'Geen declaraties zonder ro
 /* ---------- Kleurrollen: snippet aan, onderdeel uit ---------- */
 
 // Binnen een if: PHP maakt een functie op het hoogste niveau al bij het laden aan.
-if ( true ) {
+if ( ! function_exists( 'sfp_kleurrollen_slots' ) ) {
+    /** Koppelt de kleurrollen van de proef aan de themakleuren. */
     function sfp_kleurrollen_slots() {
         return $GLOBALS['snippet_slots'];
     }
@@ -194,7 +336,7 @@ $GLOBALS['snippet_slots'] = array(
     'tint-2'    => 6,
     'hover'     => 7,
     'tint-3'    => 8,
-    'pijl'      => 0
+    'pijl'      => 0,
 );
 
 same( gesorteerd( $GLOBALS['snippet_slots'] ), gesorteerd( sfp_page_config_kleurrollen_slots() ), 'Uit: volgt het snippet' );
@@ -236,15 +378,15 @@ $bewaard = sfp_page_config_instellingen_bewaar(
         'kleurrollen' => array(
             'primair' => '3',
             'hover'   => 12,
-            'wit'     => 5
-        )
+            'wit'     => 5,
+        ),
     )
 );
 same( array( 'kleurrollen' ), $bewaard, 'Opslaan kleurrollen' );
 same(
     array(
         'primair' => 3,
-        'wit'     => 5
+        'wit'     => 5,
     ),
     sfp_page_config_kleurrollen_slots(),
     'Opslaan: slot buiten het palet valt weg'
@@ -270,7 +412,7 @@ $GLOBALS['astra'] = array(
 same(
     array(
         'display' => '"Rubik Mono One", sans-serif',
-        'kop'     => 'Rubik, sans-serif'
+        'kop'     => 'Rubik, sans-serif',
     ),
     sfp_page_config_kopfont_ux(),
     'UX: H1 en koppen uit Astra'
@@ -285,22 +427,37 @@ same( false, strpos( sfp_page_config_kopfont_ux_declaraties(), '<' ), 'UX: geen 
 zet( 'kopfont', true );
 $GLOBALS['astra'] = array(
     'headings-font-family' => "'Nunito', sans-serif",
-    'font-family-h1'       => "'Nunito', sans-serif"
+    'font-family-h1'       => "'Nunito', sans-serif",
 );
 same( '--ux-display-font:Nunito, sans-serif;--ux-heading-font:Nunito, sans-serif;', sfp_page_config_kopfont_ux_declaraties(), 'UX aan: declaraties voor het blok sfp-kopfont' );
 same( false, function_exists( 'sfp_page_config_kopfont_ux_head' ), 'UX: geen eigen blok meer in de head' );
 
 /* ---------- H1-gewicht uit Astra (3.26.1) ---------- */
 
-$GLOBALS['astra'] = array( 'font-weight-h1' => '400', 'headings-font-weight' => '900' );
+$GLOBALS['astra'] = array(
+    'font-weight-h1'       => '400',
+    'headings-font-weight' => '900',
+);
 same( '400', sfp_page_config_h1_gewicht(), 'H1: eigen gewicht uit Astra (SwS, SLB, SFP)' );
-$GLOBALS['astra'] = array( 'font-weight-h1' => '900', 'headings-font-weight' => '900' );
+$GLOBALS['astra'] = array(
+    'font-weight-h1'       => '900',
+    'headings-font-weight' => '900',
+);
 same( '900', sfp_page_config_h1_gewicht(), 'H1: 900 (DPS, CVD)' );
-$GLOBALS['astra'] = array( 'font-weight-h1' => 'inherit', 'headings-font-weight' => '900' );
+$GLOBALS['astra'] = array(
+    'font-weight-h1'       => 'inherit',
+    'headings-font-weight' => '900',
+);
 same( '900', sfp_page_config_h1_gewicht(), 'H1: volgt de koppen bij inherit' );
-$GLOBALS['astra'] = array( 'font-weight-h1' => 'inherit', 'headings-font-weight' => 'inherit' );
+$GLOBALS['astra'] = array(
+    'font-weight-h1'       => 'inherit',
+    'headings-font-weight' => 'inherit',
+);
 same( '', sfp_page_config_h1_gewicht(), 'H1: geen vast gewicht, geen variabele' );
-$GLOBALS['astra'] = array( 'font-weight-h1' => '400;}</style><script>', 'headings-font-weight' => '700' );
+$GLOBALS['astra'] = array(
+    'font-weight-h1'       => '400;}</style><script>',
+    'headings-font-weight' => '700',
+);
 same( '700', sfp_page_config_h1_gewicht(), 'H1: kapotte waarde valt weg' );
 $css = file_get_contents( dirname( __DIR__ ) . '/assets/artikel.css' );
 same( 1, preg_match( '/\.sfp-art-titel\{[^}]*font-weight:var\(--sfp-h1-gewicht,inherit\)/', $css ), 'H1 van de vormen volgt --sfp-h1-gewicht' );
@@ -312,28 +469,28 @@ same( true, in_array( 'sfp-infographic', sfp_page_config_rocket_rucss_ids(), tru
 // Elk eigen stijlblok met een id staat op de lijst (3.91.3).
 $rucss_bron = '';
 foreach ( glob( dirname( __DIR__ ) . '/includes/*.php' ) as $rucss_bestand ) {
-	$rucss_bron .= file_get_contents( $rucss_bestand );
+    $rucss_bron .= file_get_contents( $rucss_bestand );
 }
 preg_match_all( '/<style id="(sfp-[a-z0-9-]+)"/', $rucss_bron, $rucss_ids );
 same( array(), array_values( array_diff( array_unique( $rucss_ids[1] ), sfp_page_config_rocket_rucss_ids() ) ), 'RUCSS: elk eigen stijlblok staat op de lijst' );
 
 /* ---------- Berichttypes: standaard per taal ---------- */
 
-$GLOBALS['locale'] = 'nl_NL';
+$GLOBALS['test_locale'] = 'nl_NL';
 same( 'begrippen', sfp_page_config_berichttype_standaard( 'begrippen' )['slug'], 'NL: /begrippen/' );
 same( 'Begrip', sfp_page_config_berichttype_standaard( 'begrippen' )['labels']['singular_name'], 'NL: Begrip' );
 same( 'tools', sfp_page_config_berichttype_standaard( 'tool' )['slug'], 'NL: /tools/' );
-$GLOBALS['locale'] = 'en_US';
+$GLOBALS['test_locale'] = 'en_US';
 same( 'glossary', sfp_page_config_berichttype_standaard( 'begrippen' )['slug'], 'EN: /glossary/' );
 same( 'Term', sfp_page_config_berichttype_standaard( 'begrippen' )['labels']['singular_name'], 'EN: Term' );
-$GLOBALS['locale'] = 'pt_BR';
+$GLOBALS['test_locale'] = 'pt_BR';
 same( 'glossario', sfp_page_config_berichttype_standaard( 'begrippen' )['slug'], 'PT: /glossario/' );
 same( 'ferramentas', sfp_page_config_berichttype_standaard( 'tool' )['slug'], 'PT: /ferramentas/' );
 same( 'Ferramenta', sfp_page_config_berichttype_standaard( 'tool' )['labels']['singular_name'], 'PT: Ferramenta' );
 
 /* ---------- Berichttypes: niets met het onderdeel uit ---------- */
 
-$GLOBALS['locale'] = 'pt_BR';
+$GLOBALS['test_locale'] = 'pt_BR';
 sfp_page_config_berichttypes_registreer();
 same( array(), array_keys( $GLOBALS['types'] ), 'Uit: geen berichttypes' );
 
@@ -354,7 +511,7 @@ $GLOBALS['types'] = array();
 
 /* ---------- Berichttypes: snippet registreert, onderdeel aan neemt over ---------- */
 
-$GLOBALS['locale'] = 'pt_BR';
+$GLOBALS['test_locale'] = 'pt_BR';
 register_post_type(
     'begrippen',
     array(
@@ -362,11 +519,11 @@ register_post_type(
             'name'          => 'Glossario',
             'singular_name' => 'Termo',
             'add_new'       => 'Add New Post',
-            'edit_item'     => 'Editar termo'
+            'edit_item'     => 'Editar termo',
         ),
         'rewrite'   => array(
             'slug'       => 'glossario',
-            'with_front' => true
+            'with_front' => true,
         ),
         'rest_base' => false,
     )
@@ -381,7 +538,7 @@ same(
     array(
         'name'          => 'Glossario',
         'singular_name' => 'Termo',
-        'edit_item'     => 'Editar termo'
+        'edit_item'     => 'Editar termo',
     ),
     $over['labels'],
     'Overname: alleen eigen labels, geen WordPress-standaard'
@@ -391,7 +548,7 @@ same( 'ferramentas', $GLOBALS['types']['tool']->rewrite['slug'], 'Tool zonder sn
 
 // Snippet uit: de plugin registreert begrippen met wat hij overnam.
 unset( $GLOBALS['types']['begrippen'] );
-$GLOBALS['locale'] = 'en_US';
+$GLOBALS['test_locale'] = 'en_US';
 sfp_page_config_berichttypes_registreer();
 same( 'glossario', $GLOBALS['types']['begrippen']->rewrite['slug'], 'Snippet uit: zelfde adres als overgenomen, ook als de taal verschilt' );
 same( true, $GLOBALS['types']['begrippen']->rewrite['with_front'], 'Snippet uit: with_front blijft' );
@@ -415,15 +572,15 @@ same( 'dashicons-admin-tools', sfp_page_config_berichttypes_iconen( array( 'menu
 same( null, sfp_page_config_berichttype_schoon( array( 'slug' => '' ) ), 'Schoon: zonder slug niets' );
 same(
     'tools',
-    sfp_page_config_berichttype_schoon(
+    'toolsscript' === sfp_page_config_berichttype_schoon(
         array(
             'slug'   => 'Tools<script>',
             'labels' => array(
                 'name'         => '<b>Tools</b>',
-                'Rare Sleutel' => 'x'
-            )
+                'Rare Sleutel' => 'x',
+            ),
         )
-    )['slug'] === 'toolsscript' ? 'tools' : 'fout',
+    )['slug'] ? 'tools' : 'fout',
     'Schoon: slug zonder tekens'
 );
 same(
@@ -433,8 +590,8 @@ same(
             'slug'   => 'tools',
             'labels' => array(
                 'name'         => '<b>Tools</b>',
-                'Rare Sleutel' => 'x'
-            )
+                'Rare Sleutel' => 'x',
+            ),
         )
     )['labels'],
     'Schoon: labels zonder HTML en rare sleutels'

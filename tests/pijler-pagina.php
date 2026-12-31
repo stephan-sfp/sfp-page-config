@@ -9,6 +9,7 @@
  *
  * @package SFP_Page_Config
  */
+
 if ( 'cli' !== PHP_SAPI ) {
     exit( 1 );
 }
@@ -17,6 +18,13 @@ define( 'HOUR_IN_SECONDS', 3600 );
 
 $fouten = 0;
 $checks = 0;
+
+/**
+ * Toetst de voorwaarde en meldt bij een fout welke controle faalt.
+ *
+ * @param bool   $v   Te toetsen voorwaarde.
+ * @param string $wat Omschrijving van de controle.
+ */
 function pp_is( $v, $wat ) {
     global $fouten, $checks;
     ++$checks;
@@ -27,50 +35,143 @@ function pp_is( $v, $wat ) {
 }
 
 /* ---------- Stubs ---------- */
+/** Stelt een WordPress-bericht voor. */
 class WP_Post {
+    /**
+     * Bericht-ID.
+     *
+     * @var int
+     */
     public $ID;
+    /**
+     * Berichttype.
+     *
+     * @var string
+     */
     public $post_type;
+    /**
+     * Publicatiestatus.
+     *
+     * @var string
+     */
     public $post_status;
+    /**
+     * Berichtinhoud.
+     *
+     * @var string
+     */
     public $post_content = '';
-    public $post_author  = 1;
+    /**
+     * ID van de auteur.
+     *
+     * @var int
+     */
+    public $post_author = 1;
+
+    /**
+     * Initialiseert het testobject.
+     *
+     * @param array $a Velden van het object.
+     */
     public function __construct( $a ) {
         foreach ( $a as $k => $v ) {
             $this->$k = $v;
         }
     }
 }
+/** Stelt een WordPress-term voor. */
 class WP_Term {
+    /**
+     * Term-ID.
+     *
+     * @var int
+     */
     public $term_id;
+    /**
+     * Slug van de term.
+     *
+     * @var string
+     */
     public $slug;
+    /**
+     * Termnaam.
+     *
+     * @var string
+     */
     public $name;
+    /**
+     * ID van de bovenliggende term.
+     *
+     * @var int
+     */
     public $parent = 0;
+
+    /**
+     * Initialiseert het testobject.
+     *
+     * @param array $a Velden van het object.
+     */
     public function __construct( $a ) {
         foreach ( $a as $k => $v ) {
             $this->$k = $v;
         }
     }
 }
+/** Stelt een WordPress-fout voor. */
 class WP_Error {}
 
-$GLOBALS['pp_posts']   = array();
-$GLOBALS['pp_meta']    = array();
-$GLOBALS['pp_terms']   = array();
-$GLOBALS['pp_filters'] = array();
-$GLOBALS['pp_actions'] = array();
-$GLOBALS['pp_trans']   = array();
+$GLOBALS['pp_posts']    = array();
+$GLOBALS['pp_meta']     = array();
+$GLOBALS['pp_terms']    = array();
+$GLOBALS['pp_filters']  = array();
+$GLOBALS['pp_actions']  = array();
+$GLOBALS['pp_trans']    = array();
 $GLOBALS['pp_meta_reg'] = array();
 
+/**
+ * Vervangt de registratie van een WordPress-actie.
+ *
+ * @param string   $hook Naam van de hook.
+ * @param callable $cb   Geregistreerde callback.
+ * @param int      $prio Prioriteit van de callback.
+ * @param int      $n    Aantal doorgegeven argumenten.
+ */
 function add_action( $hook, $cb, $prio = 10, $n = 1 ) {
     $GLOBALS['pp_actions'][ $hook ][] = $cb;
 }
+
+/**
+ * Vervangt de registratie van een WordPress-filter.
+ *
+ * @param string   $hook Naam van de hook.
+ * @param callable $cb   Geregistreerde callback.
+ * @param int      $prio Prioriteit van de callback.
+ * @param int      $n    Aantal doorgegeven argumenten.
+ */
 function add_filter( $hook, $cb, $prio = 10, $n = 1 ) {
     $GLOBALS['pp_filters'][ $hook ][ $prio ][ is_string( $cb ) ? $cb : spl_object_hash( (object) $cb ) ] = array( $cb, $n );
     return true;
 }
+
+/**
+ * Vervangt het loskoppelen van een filter.
+ *
+ * @param string   $hook Naam van de hook.
+ * @param callable $cb   Callback voor de hook.
+ * @param int      $prio Prioriteit van de callback.
+ */
 function remove_filter( $hook, $cb, $prio = 10 ) {
     unset( $GLOBALS['pp_filters'][ $hook ][ $prio ][ $cb ] );
     return true;
 }
+
+/**
+ * Bootst de verwerking van filterwaarden na.
+ *
+ * @param string $hook    Naam van de hook.
+ * @param mixed  $waarde  Te filteren waarde.
+ * @param mixed  ...$args Extra argumenten.
+ */
 function apply_filters( $hook, $waarde, ...$args ) {
     if ( empty( $GLOBALS['pp_filters'][ $hook ] ) ) {
         return $waarde;
@@ -83,64 +184,159 @@ function apply_filters( $hook, $waarde, ...$args ) {
     }
     return $waarde;
 }
+
+/**
+ * Vervangt de registratie van berichtmetadata.
+ *
+ * @param string $type    Gewenst type.
+ * @param string $sleutel Op te vragen sleutel.
+ * @param mixed  $args    Argumenten voor de aanroep.
+ */
 function register_post_meta( $type, $sleutel, $args ) {
     $GLOBALS['pp_meta_reg'][ $type ][] = $sleutel;
 }
+
+/**
+ * Haalt een bericht uit de testgegevens.
+ *
+ * @param mixed $p Bericht of bericht-ID.
+ */
 function get_post( $p ) {
     if ( $p instanceof WP_Post ) {
         return $p;
     }
     return isset( $GLOBALS['pp_posts'][ (int) $p ] ) ? $GLOBALS['pp_posts'][ (int) $p ] : null;
 }
+
+/**
+ * Vervangt het opvragen van berichtmetadata.
+ *
+ * @param int    $id     ID van het testobject.
+ * @param string $k      Op te vragen sleutel.
+ * @param bool   $single Of één waarde wordt opgevraagd.
+ */
 function get_post_meta( $id, $k, $single = false ) {
     return isset( $GLOBALS['pp_meta'][ $id ][ $k ] ) ? $GLOBALS['pp_meta'][ $id ][ $k ] : '';
 }
+
+/**
+ * Geeft de status van een testbericht.
+ *
+ * @param int $id ID van het testobject.
+ */
 function get_post_status( $id ) {
     $p = get_post( $id );
     return $p ? $p->post_status : false;
 }
+
+/**
+ * Bootst het opvragen van een term na.
+ *
+ * @param int    $id  ID van het testobject.
+ * @param string $tax Naam van de taxonomie.
+ */
 function get_term( $id, $tax = '' ) {
     return isset( $GLOBALS['pp_terms'][ (int) $id ] ) ? $GLOBALS['pp_terms'][ (int) $id ] : null;
 }
+
+/**
+ * Controleert of de waarde een WordPress-fout voorstelt.
+ *
+ * @param mixed $x Te verwerken waarde.
+ */
 function is_wp_error( $x ) {
     return $x instanceof WP_Error;
 }
+
+/**
+ * Leest een tijdelijke testwaarde.
+ *
+ * @param string $k Op te vragen sleutel.
+ */
 function get_transient( $k ) {
     return isset( $GLOBALS['pp_trans'][ $k ] ) ? $GLOBALS['pp_trans'][ $k ] : false;
 }
+
+/**
+ * Bewaart een tijdelijke waarde voor de test.
+ *
+ * @param string $k Naam van de tijdelijke waarde.
+ * @param mixed  $v Te bewaren waarde.
+ * @param int    $t Geldigheidsduur in seconden.
+ */
 function set_transient( $k, $v, $t = 0 ) {
     $GLOBALS['pp_trans'][ $k ] = $v;
 }
+
+/**
+ * Verwijdert de tijdelijke testwaarde.
+ *
+ * @param string $k Op te vragen sleutel.
+ */
 function delete_transient( $k ) {
     unset( $GLOBALS['pp_trans'][ $k ] );
 }
+
+/**
+ * Bootst de selectie van berichten na.
+ *
+ * @param array $q Selectiecriteria.
+ */
 function get_posts( $q ) {
     $uit = array();
     foreach ( $GLOBALS['pp_posts'] as $p ) {
         if ( $q['post_type'] !== $p->post_type || ( isset( $q['post_status'] ) && $q['post_status'] !== $p->post_status ) ) {
             continue;
         }
-        if ( isset( $q['meta_key'] ) && get_post_meta( $p->ID, $q['meta_key'] ) !== $q['meta_value'] ) {
+        if ( isset( $q['meta_key'] ) && get_post_meta( $p->ID, $q['meta_key'], true ) !== $q['meta_value'] ) {
             continue;
         }
         $uit[] = ( isset( $q['fields'] ) && 'ids' === $q['fields'] ) ? $p->ID : $p;
     }
     return $uit;
 }
+
+/**
+ * Geeft het adres van een testbericht.
+ *
+ * @param mixed $p Bericht of bericht-ID.
+ */
 function get_permalink( $p ) {
     $p = get_post( $p );
     return $p ? 'https://voorbeeld.test/' . $p->slug . '/' : false;
 }
+
+/**
+ * Bouwt een URL voor de testsite.
+ *
+ * @param string $pad Pad.
+ */
 function home_url( $pad = '' ) {
     return 'https://voorbeeld.test' . $pad;
 }
+
+/**
+ * Geeft de URL van de testterm.
+ *
+ * @param mixed  $term Gevraagde term.
+ * @param string $tax  Naam van de taxonomie.
+ */
 function get_term_link( $term, $tax = 'category' ) {
     $term = is_object( $term ) ? $term : get_term( $term );
+    // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Roept de bestaande hook op onder de naam die de plugin verwacht.
     return apply_filters( 'term_link', 'https://voorbeeld.test/c/' . $term->slug . '/', $term, 'category' );
 }
+
+/**
+ * Geeft aan of het onderdeel in de test actief is.
+ *
+ * @param string $id Naam van het onderdeel.
+ */
 function sfp_page_config_onderdeel_aan( $id ) {
     return ! empty( $GLOBALS['pp_aan'] );
 }
+
+/** Geeft aan of de artikelfunctie in de test aanstaat. */
 function sfp_page_config_artikel_aan() {
     return ! empty( $GLOBALS['pp_aan'] );
 }
@@ -148,19 +344,68 @@ function sfp_page_config_artikel_aan() {
 /* ---------- Gegevens ---------- */
 $GLOBALS['pp_aan']   = true;
 $GLOBALS['pp_terms'] = array(
-    76 => new WP_Term( array( 'term_id' => 76, 'slug' => 'spreekangst', 'name' => 'Spreekangst' ) ),
-    80 => new WP_Term( array( 'term_id' => 80, 'slug' => 'storytelling', 'name' => 'Storytelling' ) ),
+    76 => new WP_Term(
+        array(
+            'term_id' => 76,
+            'slug'    => 'spreekangst',
+            'name'    => 'Spreekangst',
+        )
+    ),
+    80 => new WP_Term(
+        array(
+            'term_id' => 80,
+            'slug'    => 'storytelling',
+            'name'    => 'Storytelling',
+        )
+    ),
 );
 $GLOBALS['pp_posts'] = array(
-    22138 => new WP_Post( array( 'ID' => 22138, 'post_type' => 'page', 'post_status' => 'publish', 'slug' => 'spreekangst' ) ),
-    33036 => new WP_Post( array( 'ID' => 33036, 'post_type' => 'post', 'post_status' => 'draft', 'slug' => 'spreekangst-2' ) ),
-    500   => new WP_Post( array( 'ID' => 500, 'post_type' => 'page', 'post_status' => 'publish', 'slug' => 'contact' ) ),
-    600   => new WP_Post( array( 'ID' => 600, 'post_type' => 'page', 'post_status' => 'draft', 'slug' => 'storytelling' ) ),
+    22138 => new WP_Post(
+        array(
+            'ID'          => 22138,
+            'post_type'   => 'page',
+            'post_status' => 'publish',
+            'slug'        => 'spreekangst',
+        )
+    ),
+    33036 => new WP_Post(
+        array(
+            'ID'          => 33036,
+            'post_type'   => 'post',
+            'post_status' => 'draft',
+            'slug'        => 'spreekangst-2',
+        )
+    ),
+    500   => new WP_Post(
+        array(
+            'ID'          => 500,
+            'post_type'   => 'page',
+            'post_status' => 'publish',
+            'slug'        => 'contact',
+        )
+    ),
+    600   => new WP_Post(
+        array(
+            'ID'          => 600,
+            'post_type'   => 'page',
+            'post_status' => 'draft',
+            'slug'        => 'storytelling',
+        )
+    ),
 );
-$GLOBALS['pp_meta'] = array(
-    22138 => array( 'sfp_vorm' => 'pijler', 'sfp_gids_van' => 76 ),
-    33036 => array( 'sfp_vorm' => 'pijler', 'sfp_gids_van' => 76 ),
-    600   => array( 'sfp_vorm' => 'pijler', 'sfp_gids_van' => 80 ),
+$GLOBALS['pp_meta']  = array(
+    22138 => array(
+        'sfp_vorm'     => 'pijler',
+        'sfp_gids_van' => 76,
+    ),
+    33036 => array(
+        'sfp_vorm'     => 'pijler',
+        'sfp_gids_van' => 76,
+    ),
+    600   => array(
+        'sfp_vorm'     => 'pijler',
+        'sfp_gids_van' => 80,
+    ),
 );
 
 require dirname( __DIR__ ) . '/includes/vormen.php';

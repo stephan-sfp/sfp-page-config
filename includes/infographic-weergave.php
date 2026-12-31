@@ -70,9 +70,9 @@ function sfp_page_config_infographic_lang_attr( $taal ) {
     return ' lang="' . esc_attr( $codes[ $taal ] ) . '"';
 }
 
-/* =========================================================================
+/*
  * Het archief
- * ====================================================================== */
+ */
 
 /**
  * Eén kaart in het archief: het hele vlak is één link naar de vaste pagina.
@@ -172,9 +172,9 @@ function sfp_page_config_infographic_render_archief( array $items, $taal = '' ) 
     return $html . '</div></div>';
 }
 
-/* =========================================================================
+/*
  * De zelfstandige pagina
- * ====================================================================== */
+ */
 
 /**
  * De bronvermelding: "Merknaam • Titel".
@@ -214,12 +214,12 @@ function sfp_page_config_infographic_insluitcode( array $ig ) {
  * @return string
  */
 function sfp_page_config_infographic_deelvenster( array $ig ) {
-    $t    = function ( $sleutel ) use ( $ig ) {
+    $t     = function ( $sleutel ) use ( $ig ) {
         return sfp_page_config_infographic_tekst( $sleutel, $ig['taal'] );
     };
-    $bron = sfp_page_config_infographic_bron( $ig );
-    $code = sfp_page_config_infographic_insluitcode( $ig );
-    $knop = function ( $soort ) use ( $t ) {
+    $bron  = sfp_page_config_infographic_bron( $ig );
+    $code  = sfp_page_config_infographic_insluitcode( $ig );
+    $knop  = function ( $soort ) use ( $t ) {
         return '<button type="button" class="sfp-ig-knop sfp-ig-kopieer" data-kopieer="' . esc_attr( $soort ) . '">' . sfp_page_config_infographic_icoon( 'kopieer' ) . '<span>' . esc_html( $t( 'kopieer' ) ) . '</span></button>';
     };
     $regel = function ( $soort, $icoon, $label, $inhoud ) use ( $knop ) {
@@ -336,9 +336,9 @@ function sfp_page_config_infographic_render_pagina( array $ig, $uitkomst = '' ) 
     return $html . '</div>';
 }
 
-/* =========================================================================
+/*
  * Het venster met de volledige infographic
- * ====================================================================== */
+ */
 
 /**
  * Houdt bij welke vensters al op de pagina staan. Geeft true als dit het
@@ -377,11 +377,11 @@ function sfp_page_config_infographic_venster( array $ig, $met_tekst = true ) {
     if ( '' === $ig['beeld']['url'] || ! sfp_page_config_infographic_venster_nieuw( (int) $ig['id'] ) ) {
         return '';
     }
-    $t                      = function ( $sleutel ) use ( $ig ) {
+    $t         = function ( $sleutel ) use ( $ig ) {
         return sfp_page_config_infographic_tekst( $sleutel, $ig['taal'] );
     };
-    $met_tekst              = $met_tekst && '' !== $ig['tekstversie'];
-    $maat                   = $ig['beeld']['breedte'] && $ig['beeld']['hoogte'] ? ' width="' . (int) $ig['beeld']['breedte'] . '" height="' . (int) $ig['beeld']['hoogte'] . '"' : '';
+    $met_tekst = $met_tekst && '' !== $ig['tekstversie'];
+    $maat      = $ig['beeld']['breedte'] && $ig['beeld']['hoogte'] ? ' width="' . (int) $ig['beeld']['breedte'] . '" height="' . (int) $ig['beeld']['hoogte'] . '"' : '';
 
     return '<dialog class="sfp-ig-venster' . ( $met_tekst ? '' : ' sfp-ig-venster--groot' ) . '" id="sfp-ig-venster-' . (int) $ig['id'] . '" aria-label="' . esc_attr( $ig['titel'] ) . '" data-beeld="' . esc_url( $ig['beeld']['url'] ) . '"' . sfp_page_config_infographic_lang_attr( $ig['taal'] ) . '>'
         . '<div class="sfp-ig-venster__balk">'
@@ -396,9 +396,9 @@ function sfp_page_config_infographic_venster( array $ig, $met_tekst = true ) {
         . '</div></dialog>';
 }
 
-/* =========================================================================
+/*
  * Het blok Infographic in een artikel
- * ====================================================================== */
+ */
 
 add_filter( 'sfp_page_config_blokken_extra', 'sfp_page_config_infographic_blok' );
 
@@ -462,13 +462,13 @@ function sfp_page_config_render_infographic_blok( $attrs ) {
  * @return string
  */
 function sfp_page_config_infographic_blokkaart( array $ig, $omhulling = 'class="sfp-ig-art"' ) {
-    $t        = function ( $sleutel ) use ( $ig ) {
+    $t       = function ( $sleutel ) use ( $ig ) {
         return sfp_page_config_infographic_tekst( $sleutel, $ig['taal'] );
     };
-    $pijl     = '' !== $ig['pijl'] ? $ig['pijl'] : $t( 'bekijk' );
-    $regel    = '' !== $ig['uitspraak'] ? $ig['uitspraak'] : $ig['titel'];
-    $venster  = sfp_page_config_infographic_venster( $ig, true );
-    $doel     = '' !== $ig['beeld']['url'] ? ' data-sfp-ig-venster="sfp-ig-venster-' . (int) $ig['id'] . '" aria-haspopup="dialog"' : '';
+    $pijl    = '' !== $ig['pijl'] ? $ig['pijl'] : $t( 'bekijk' );
+    $regel   = '' !== $ig['uitspraak'] ? $ig['uitspraak'] : $ig['titel'];
+    $venster = sfp_page_config_infographic_venster( $ig, true );
+    $doel    = '' !== $ig['beeld']['url'] ? ' data-sfp-ig-venster="sfp-ig-venster-' . (int) $ig['id'] . '" aria-haspopup="dialog"' : '';
 
     return '<div ' . $omhulling . sfp_page_config_infographic_lang_attr( $ig['taal'] ) . '>'
         . '<a class="sfp-ig-art__kaart' . ( '' === $ig['kaartbeeld'] ? ' sfp-ig-art__kaart--zonder-beeld' : '' ) . '" href="' . esc_url( $ig['url'] ) . '"' . $doel . '>'
@@ -482,9 +482,9 @@ function sfp_page_config_infographic_blokkaart( array $ig, $omhulling = 'class="
         . '</div>';
 }
 
-/* =========================================================================
+/*
  * Het blok in de editor
- * ====================================================================== */
+ */
 
 add_action( 'enqueue_block_editor_assets', 'sfp_page_config_infographic_editor_data', 20 );
 

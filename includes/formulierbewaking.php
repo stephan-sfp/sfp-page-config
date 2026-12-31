@@ -84,9 +84,9 @@ function sfp_page_config_formulierbewaking_stand() {
     );
 }
 
-/* =========================================================================
+/*
  * Logroute
- * ====================================================================== */
+ */
 
 // Prioriteit 20: het snippet registreert op 10. Bestaat zijn functie, dan
 // heeft het de route en slaat de plugin hem over.
@@ -236,9 +236,9 @@ function sfp_page_config_formulierbewaking_sureforms( $regels ) {
     return $data;
 }
 
-/* =========================================================================
+/*
  * Dagelijkse controle: de testinzending en de foutmail
- * ====================================================================== */
+ */
 
 add_action( 'srfm_form_submit', 'sfp_page_config_formulierbewaking_afschermen', 1 );
 add_action( 'srfm_form_submit', 'sfp_page_config_formulierbewaking_opruimen', 99 );

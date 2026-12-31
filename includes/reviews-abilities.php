@@ -204,7 +204,7 @@ function sfp_page_config_reviews_ability_vorm( array $r ) {
 }
 
 /**
- * sfp-reviews/list
+ * Actie sfp-reviews/list
  *
  * @return array|WP_Error
  */
@@ -221,7 +221,7 @@ function sfp_page_config_reviews_ability_lijst() {
 }
 
 /**
- * sfp-reviews/update
+ * Actie sfp-reviews/update
  *
  * @param  array $invoer Invoer.
  * @return array|WP_Error
@@ -235,7 +235,7 @@ function sfp_page_config_reviews_ability_bijwerken( $invoer = array() ) {
 }
 
 /**
- * sfp-reviews/add
+ * Actie sfp-reviews/add
  *
  * @param  array $invoer Invoer.
  * @return array|WP_Error
@@ -251,7 +251,7 @@ function sfp_page_config_reviews_ability_toevoegen( $invoer = array() ) {
 }
 
 /**
- * sfp-reviews/delete
+ * Actie sfp-reviews/delete
  *
  * @param  array $invoer Invoer.
  * @return array|WP_Error

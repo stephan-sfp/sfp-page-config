@@ -27,9 +27,9 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-/* =========================================================================
+/*
  * De vorm van een bericht
- * ====================================================================== */
+ */
 
 /**
  * Staat de pijler aan op deze site?
@@ -84,7 +84,7 @@ add_action( 'init', 'sfp_page_config_vormen_meta', 12 );
  * Registreer de gegevens per bericht voor het paneel Deze pagina en REST.
  */
 function sfp_page_config_vormen_meta() {
-    $mag  = function ( $toegestaan, $sleutel, $post_id ) {
+    $mag = function ( $toegestaan, $sleutel, $post_id ) {
         return current_user_can( 'edit_post', $post_id );
     };
 
@@ -145,9 +145,9 @@ function sfp_page_config_vormen_meta() {
     }
 }
 
-/* =========================================================================
+/*
  * Welke categorie welke gids heeft
- * ====================================================================== */
+ */
 
 /**
  * De categorie waarvan een pijler de gids is: de gekozen categorie. Een
@@ -198,6 +198,7 @@ function sfp_page_config_gidsen( $vers = false ) {
         array(
             'post_type'        => 'page',
             'post_status'      => 'publish',
+            // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- Alleen de ID’s voor het gecachete overzicht van pijlers.
             'posts_per_page'   => 200,
             'fields'           => 'ids',
             'orderby'          => 'date',
@@ -289,9 +290,9 @@ function sfp_page_config_gidsen_meta_wis( $meta_id, $post_id, $sleutel ) {
     }
 }
 
-/* =========================================================================
+/*
  * Het adres van de pijler
- * ====================================================================== */
+ */
 
 add_filter( 'term_link', 'sfp_page_config_gids_categorie_link', 20, 3 );
 
@@ -336,9 +337,9 @@ function sfp_page_config_categorie_archief_url( $term ) {
     return is_wp_error( $url ) ? '' : $url;
 }
 
-/* =========================================================================
+/*
  * Wat bij een pijler hoort
- * ====================================================================== */
+ */
 
 /**
  * De artikelen van een categorie, in de volgorde van de
@@ -356,6 +357,7 @@ function sfp_page_config_pijler_artikelen( $term, $gids = null, $diep = false ) 
         array(
             'post_type'        => 'post',
             'post_status'      => 'publish',
+            // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- Eén categorie voor de volledige artikellijst van de pijler, zonder telling.
             'posts_per_page'   => 300,
             'orderby'          => 'date',
             'order'            => 'DESC',
@@ -463,6 +465,7 @@ function sfp_page_config_pijler_begrippen( $term_id ) {
         array(
             'post_type'        => 'begrippen',
             'post_status'      => 'publish',
+            // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- Alleen de gekoppelde begrippen voor één pijler, zonder telling.
             'posts_per_page'   => 500,
             'orderby'          => 'title',
             'order'            => 'ASC',
@@ -528,9 +531,9 @@ function sfp_page_config_pijler_zelftest( $post, $bron = 'pijler' ) {
     return sfp_zelftest_cta_gegevens( $keuze, $bron );
 }
 
-/* =========================================================================
+/*
  * De kaart In this guide
- * ====================================================================== */
+ */
 
 /**
  * Eén artikel in de kaart.
@@ -731,9 +734,9 @@ function sfp_page_config_gids_na_lead( $html, $kaart ) {
     return $kaart . $html;
 }
 
-/* =========================================================================
+/*
  * De promokaart per vorm
- * ====================================================================== */
+ */
 
 /**
  * Welke kaart een vorm toont: '' (de kaart van de site), 'tweede' of 'geen'.
@@ -798,9 +801,9 @@ function sfp_page_config_promo_zelftest( array $g, $variant ) {
         . '</div></aside>';
 }
 
-/* =========================================================================
+/*
  * Gegevens voor Google
- * ====================================================================== */
+ */
 
 add_action( 'wp_head', 'sfp_page_config_gids_schema', 30 );
 
@@ -838,13 +841,13 @@ function sfp_page_config_gids_schema() {
     }
     // Bronnen als CreativeWork (sinds 3.25.0); niet als het snippet
     // "Bronvermeldingen in structured data" ze al levert.
-    $bronnen = ( function_exists( 'sfp_page_config_citation_door_snippet' ) && sfp_page_config_citation_door_snippet() )
+    $bronnen      = ( function_exists( 'sfp_page_config_citation_door_snippet' ) && sfp_page_config_citation_door_snippet() )
         ? array()
         : ( function_exists( 'sfp_page_config_citation_werken' ) ? sfp_page_config_citation_werken( $gids->post_content ) : array() );
-    $adres    = get_permalink( $gids );
-    $home     = trailingslashit( home_url( '/' ) );
-    $auteur   = (int) $gids->post_author;
-    $gegevens = array(
+    $adres        = get_permalink( $gids );
+    $home         = trailingslashit( home_url( '/' ) );
+    $auteur       = (int) $gids->post_author;
+    $gegevens     = array(
         '@context'         => 'https://schema.org',
         '@type'            => 'Article',
         '@id'              => $adres . '#article',
@@ -891,9 +894,9 @@ function sfp_page_config_gids_schema() {
     echo sfp_page_config_json_ld( $gegevens, 'sfp-pijler-schema' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON met JSON_HEX_TAG.
 }
 
-/* =========================================================================
+/*
  * Controle
- * ====================================================================== */
+ */
 
 /**
  * Tel de woorden van de lead: het eerste stuk lopende tekst.
@@ -1000,9 +1003,9 @@ function sfp_page_config_pijler_controle( $post ) {
     return $meldingen;
 }
 
-/* =========================================================================
+/*
  * Inhoudelijk herzien (3.40.0)
- * ====================================================================== */
+ */
 
 add_action( 'init', 'sfp_page_config_herzien_meta', 12 );
 
@@ -1058,7 +1061,7 @@ function sfp_page_config_herzien( $post ) {
 add_filter( 'surerank_schema_data', 'sfp_page_config_herzien_schema' );
 
 /**
- * dateModified in het schema van SureRank volgt het veld.
+ * Het veld dateModified in het schema van SureRank volgt het veld.
  *
  * @param  array $data Gegevens voor het schema.
  * @return array

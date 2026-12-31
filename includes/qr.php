@@ -52,7 +52,7 @@ if ( ! function_exists( 'sfp_qr_svg' ) ) {
      */
     function sfp_qr_matrix( $tekst ) {
         // Versie => array( ec-codewoorden per blok, datalengtes per blok ), niveau M.
-        $tabel = array(
+        $tabel   = array(
             1 => array( 10, array( 16 ) ),
             2 => array( 16, array( 28 ) ),
             3 => array( 26, array( 44 ) ),
@@ -74,8 +74,9 @@ if ( ! function_exists( 'sfp_qr_svg' ) ) {
             8 => array( 6, 24, 42 ),
             9 => array( 6, 26, 46 ),
         );
-        $bytes  = array_values( unpack( 'C*', $tekst ) ?: array() );
-        $versie = 0;
+        $bytes   = unpack( 'C*', $tekst );
+        $bytes   = array_values( $bytes ? $bytes : array() );
+        $versie  = 0;
         foreach ( $tabel as $v => $rij ) {
             if ( 4 + 8 + 8 * count( $bytes ) <= 8 * array_sum( $rij[1] ) ) {
                 $versie = $v;
@@ -99,7 +100,8 @@ if ( ! function_exists( 'sfp_qr_svg' ) ) {
         foreach ( str_split( $bits, 8 ) as $byte ) {
             $data[] = bindec( $byte );
         }
-        for ( $i = 0; count( $data ) < $capaciteit; $i++ ) {
+        $opvulling = $capaciteit - count( $data );
+        for ( $i = 0; $i < $opvulling; $i++ ) {
             $data[] = $i % 2 ? 0x11 : 0xEC;
         }
 
@@ -109,13 +111,14 @@ if ( ! function_exists( 'sfp_qr_svg' ) ) {
         $eblok = array();
         $pos   = 0;
         foreach ( $blokken as $lengte ) {
-            $stuk     = array_slice( $data, $pos, $lengte );
-            $pos     += $lengte;
-            $dblok[]  = $stuk;
-            $eblok[]  = sfp_qr_rs_rest( $stuk, $deler );
+            $stuk    = array_slice( $data, $pos, $lengte );
+            $pos    += $lengte;
+            $dblok[] = $stuk;
+            $eblok[] = sfp_qr_rs_rest( $stuk, $deler );
         }
-        $woorden = array();
-        for ( $i = 0; $i < max( $blokken ); $i++ ) {
+        $woorden  = array();
+        $grootste = max( $blokken );
+        for ( $i = 0; $i < $grootste; $i++ ) {
             foreach ( $dblok as $stuk ) {
                 if ( $i < count( $stuk ) ) {
                     $woorden[] = $stuk[ $i ];
@@ -164,7 +167,8 @@ if ( ! function_exists( 'sfp_qr_svg' ) ) {
                 }
                 for ( $dy = -2; $dy <= 2; $dy++ ) {
                     for ( $dx = -2; $dx <= 2; $dx++ ) {
-                        $zet( $al[ $i ] + $dx, $al[ $j ] + $dy, 1 !== max( abs( $dx ), abs( $dy ) ) );
+                        $d = max( abs( $dx ), abs( $dy ) );
+                        $zet( $al[ $i ] + $dx, $al[ $j ] + $dy, 1 !== $d );
                     }
                 }
             }
@@ -195,12 +199,12 @@ if ( ! function_exists( 'sfp_qr_svg' ) ) {
             }
             for ( $v = 0; $v < $n; $v++ ) {
                 for ( $j = 0; $j < 2; $j++ ) {
-                    $x   = $rechts - $j;
-                    $op  = 0 === ( ( $rechts + 1 ) & 2 );
-                    $y   = $op ? $n - 1 - $v : $v;
+                    $x  = $rechts - $j;
+                    $op = 0 === ( ( $rechts + 1 ) & 2 );
+                    $y  = $op ? $n - 1 - $v : $v;
                     if ( ! $func[ $y ][ $x ] && $i < $totaal ) {
                         $mod[ $y ][ $x ] = (bool) ( ( $woorden[ $i >> 3 ] >> ( 7 - ( $i & 7 ) ) ) & 1 );
-                        $i++;
+                        ++$i;
                     }
                 }
             }
@@ -303,8 +307,8 @@ if ( ! function_exists( 'sfp_qr_svg' ) ) {
      * @return int
      */
     function sfp_qr_straf( array $m ) {
-        $n     = count( $m );
-        $straf = 0;
+        $n      = count( $m );
+        $straf  = 0;
         $donker = 0;
         for ( $a = 0; $a < $n; $a++ ) {
             $rij_kleur = null;
@@ -314,11 +318,11 @@ if ( ! function_exists( 'sfp_qr_svg' ) ) {
             for ( $b = 0; $b < $n; $b++ ) {
                 foreach ( array( array( $m[ $a ][ $b ], &$rij_kleur, &$rij_run ), array( $m[ $b ][ $a ], &$kol_kleur, &$kol_run ) ) as $r ) {
                     if ( $r[0] === $r[1] ) {
-                        $r[2]++;
+                        ++$r[2];
                         if ( 5 === $r[2] ) {
                             $straf += 3;
                         } elseif ( $r[2] > 5 ) {
-                            $straf++;
+                            ++$straf;
                         }
                     } else {
                         $r[1] = $r[0];
@@ -326,7 +330,7 @@ if ( ! function_exists( 'sfp_qr_svg' ) ) {
                     }
                 }
                 if ( $m[ $a ][ $b ] ) {
-                    $donker++;
+                    ++$donker;
                 }
                 if ( $a < $n - 1 && $b < $n - 1 ) {
                     $c = $m[ $a ][ $b ];
@@ -363,9 +367,9 @@ if ( ! function_exists( 'sfp_qr_svg' ) ) {
      * @return int[]
      */
     function sfp_qr_rs_deler( $graad ) {
-        $uit      = array_fill( 0, $graad, 0 );
+        $uit               = array_fill( 0, $graad, 0 );
         $uit[ $graad - 1 ] = 1;
-        $wortel   = 1;
+        $wortel            = 1;
         for ( $i = 0; $i < $graad; $i++ ) {
             for ( $j = 0; $j < $graad; $j++ ) {
                 $uit[ $j ] = sfp_qr_gf( $uit[ $j ], $wortel );

@@ -10,11 +10,24 @@
  * - de verhaalvorm in de editor volgt dezelfde regel als de site.
  *
  * Draaien: php tests/editor-artikel.php
+ *
+ * @package SFP_Page_Config
  */
 
-$basis = dirname( __DIR__ );
+if ( 'cli' !== PHP_SAPI ) {
+    exit( 1 );
+}
+
+$basis  = dirname( __DIR__ );
 $fouten = 0;
 $aantal = 0;
+
+/**
+ * Toetst de voorwaarde en meldt bij een fout welke controle faalt.
+ *
+ * @param bool   $ok    Te toetsen voorwaarde.
+ * @param string $tekst Omschrijving van de controle.
+ */
 function controle( $ok, $tekst ) {
     global $fouten, $aantal;
     ++$aantal;
@@ -59,7 +72,7 @@ controle( false !== strpos( $dpcss, '.sfp-dp-ritme__lijst' ), 'opmaak van de lij
 // Stand van de editor.
 controle( false !== strpos( $php, "'zij'         => ''," ) && false !== strpos( $php, "\$stand['raster'] = true;" ), 'stand kent zij en raster' );
 controle( false !== strpos( $php, 'return array( $kop, $voet, $zij );' ), 'omlijsting geeft de zijkolom terug' );
-controle( false !== strpos( $php, "sfp_page_config_artikel_zijkolom( \$post, \$hoofdstukken )" ), 'zijkolom komt uit dezelfde functie als de site' );
+controle( false !== strpos( $php, 'sfp_page_config_artikel_zijkolom( $post, $hoofdstukken )' ), 'zijkolom komt uit dezelfde functie als de site' );
 controle( false !== strpos( $dp, "doc.body.classList.toggle( 'sfp-ed-raster'" ), 'canvas krijgt de klasse van de leeskolom' );
 controle( false !== strpos( $blok, "'verhaalMeer' => sfp_page_config_tekst( 'verhaal_meer' )" ), 'tekst van de uitklaplink uit teksten.php' );
 
@@ -67,7 +80,7 @@ controle( false !== strpos( $blok, "'verhaalMeer' => sfp_page_config_tekst( 'ver
 $start = strpos( $js, '		function klasseHeeft(' );
 $eind  = strpos( $js, '		// De rol van één blok' );
 controle( false !== $start && false !== $eind, 'verhaalregel gevonden in editor.js' );
-$code = substr( $js, $start, $eind - $start );
+$code     = substr( $js, $start, $eind - $start );
 $gevallen = <<<'JS'
 var id = 0;
 function b( name, cls, kids ) { return { clientId: 'b' + ( ++id ), name: name, attributes: cls ? { className: cls } : {}, innerBlocks: kids || [] }; }
@@ -86,8 +99,9 @@ r.direct = uit.direct ? [ uit.direct.boven.length, uit.direct.meer.length ] : nu
 r.twee = uit.twee; r.nietAfgerond = uit.nietAfgerond; r.tweeTeksten = uit.tweeTeksten; r.anderBlok = uit.anderBlok;
 console.log( JSON.stringify( r ) );
 JS;
-$bestand = tempnam( sys_get_temp_dir(), 'verhaal' ) . '.js';
+$bestand  = tempnam( sys_get_temp_dir(), 'verhaal' ) . '.js';
 file_put_contents( $bestand, $code . "\n" . $gevallen );
+// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_shell_exec -- Voert de lokale Node-controle met afgeschermde argumenten uit.
 $uitvoer = shell_exec( 'node ' . escapeshellarg( $bestand ) . ' 2>&1' );
 unlink( $bestand );
 $r = json_decode( trim( (string) $uitvoer ), true );
@@ -102,7 +116,7 @@ if ( is_array( $r ) ) {
 }
 
 // Dezelfde regel in PHP: drempel 3 alinea's en het label telt niet.
-controle( false !== strpos( $blok, "if ( \$alineas < 3 ) {" ) && false !== strpos( $js, 'if ( alineas.length < 3 ) { return null; }' ), 'drempel van drie alinea\'s gelijk in PHP en JS' );
+controle( false !== strpos( $blok, 'if ( $alineas < 3 ) {' ) && false !== strpos( $js, 'if ( alineas.length < 3 ) { return null; }' ), 'drempel van drie alinea\'s gelijk in PHP en JS' );
 
 echo $fouten ? "$fouten van $aantal controles fout\n" : "OK: $aantal checks\n";
 exit( $fouten ? 1 : 0 );

@@ -5,7 +5,10 @@
  * Het beeld zelf controleer je in een browser (desktop 1280, telefoon 375).
  *
  * Draaien: php tests/boekkaart.php
+ *
+ * @package SFP_Page_Config
  */
+
 if ( 'cli' !== PHP_SAPI ) {
     exit( 1 );
 }
@@ -16,11 +19,18 @@ $php    = (string) file_get_contents( $basis . 'includes/blokken.php' );
 $js     = (string) file_get_contents( $basis . 'assets/blokken/editor.js' );
 $fouten = 0;
 $checks = 0;
+
+/**
+ * Toetst de voorwaarde en meldt bij een fout welke controle faalt.
+ *
+ * @param bool   $v   Te toetsen voorwaarde.
+ * @param string $wat Omschrijving van de controle.
+ */
 function boek_is( $v, $wat ) {
     global $fouten, $checks;
-    $checks++;
+    ++$checks;
     if ( ! $v ) {
-        $fouten++;
+        ++$fouten;
         echo "FOUT: $wat\n";
     }
 }

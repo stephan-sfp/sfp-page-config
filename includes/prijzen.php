@@ -269,18 +269,18 @@ function sfp_prijs_euro( $sleutel, $terugval = 0 ) {
  * @return string
  */
 function sfp_prijs_tekst( $centen ) {
-    $taal   = function_exists( 'sfp_page_config_taal' ) ? (string) sfp_page_config_taal() : substr( (string) get_locale(), 0, 2 );
-    $heel   = 0 === $centen % 100;
-    $dec    = $heel ? 0 : 2;
+    $taal = function_exists( 'sfp_page_config_taal' ) ? (string) sfp_page_config_taal() : substr( (string) get_locale(), 0, 2 );
+    $heel = 0 === $centen % 100;
+    $dec  = $heel ? 0 : 2;
     if ( 'en' === $taal ) {
         return '€' . number_format( $centen / 100, $dec, '.', ',' );
     }
     return '€ ' . number_format( $centen / 100, $dec, ',', '.' );
 }
 
-/* =========================================================================
+/*
  * Opslaan op de bron, ophalen op de andere sites
- * ====================================================================== */
+ */
 
 /**
  * Bewaar de tabel op de bron en geef de andere sites een seintje.
@@ -381,9 +381,9 @@ function sfp_prijzen_plan() {
 add_action( 'init', 'sfp_prijzen_plan' );
 add_action( 'sfp_prijzen_uur', 'sfp_prijzen_ophalen' );
 
-/* =========================================================================
+/*
  * REST
- * ====================================================================== */
+ */
 
 /**
  * Routes: de tabel lezen (openbaar), verversen na een seintje (openbaar,
@@ -433,7 +433,12 @@ function sfp_prijzen_rest() {
             'permission_callback' => '__return_true',
             'callback'            => function () {
                 if ( get_transient( 'sfp_prijzen_ververs' ) ) {
-                    return rest_ensure_response( array( 'ok' => true, 'wacht' => true ) );
+                    return rest_ensure_response(
+                        array(
+                            'ok'    => true,
+                            'wacht' => true,
+                        )
+                    );
                 }
                 set_transient( 'sfp_prijzen_ververs', 1, MINUTE_IN_SECONDS );
                 $uit = sfp_prijzen_ophalen();
@@ -479,9 +484,9 @@ function sfp_prijzen_rest() {
 }
 add_action( 'rest_api_init', 'sfp_prijzen_rest' );
 
-/* =========================================================================
+/*
  * Korte code en SFP Beheer
- * ====================================================================== */
+ */
 
 /**
  * [sfp_prijs sleutel="sws_fast"]: het bedrag uit de tabel, in de kolom van
@@ -491,7 +496,7 @@ add_action( 'rest_api_init', 'sfp_prijzen_rest' );
  * @return string
  */
 function sfp_prijzen_shortcode( $atts ) {
-    $atts = shortcode_atts(
+    $atts  = shortcode_atts(
         array(
             'sleutel' => '',
             'kolom'   => '',
@@ -521,8 +526,10 @@ function sfp_prijzen_afwijkingen() {
         array(
             'post_type'      => 'page',
             'post_status'    => array( 'publish', 'draft', 'pending', 'future', 'private' ),
+            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Alleen in de prijscontrole, maximaal 200 trainingspagina-ID’s.
             'meta_key'       => 'sfp_cursusinfo',
             'fields'         => 'ids',
+            // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- Alleen de cursuspagina-ID’s voor de prijscontrole, zonder telling.
             'posts_per_page' => 200,
             'no_found_rows'  => true,
         )
@@ -552,22 +559,22 @@ function sfp_prijzen_afwijkingen() {
  * @return array
  */
 function sfp_prijzen_beheer() {
-    $s     = sfp_prijzen_stand();
-    $oud   = 'kopie' === $s['herkomst'] && $s['opgehaald'] && ( time() - $s['opgehaald'] ) > DAY_IN_SECONDS;
-    $tijd  = function ( $t ) {
+    $s    = sfp_prijzen_stand();
+    $oud  = 'kopie' === $s['herkomst'] && $s['opgehaald'] && ( time() - $s['opgehaald'] ) > DAY_IN_SECONDS;
+    $tijd = function ( $t ) {
         return $t ? wp_date( 'j-n-Y H:i', $t ) : '';
     };
     return array(
-        'regels'     => sfp_prijzen_regels(),
-        'waarden'    => $s['regels'],
-        'kolommen'   => sfp_prijzen_kolommen(),
-        'kolom'      => sfp_prijzen_kolom(),
-        'bron'       => sfp_prijzen_is_bron(),
-        'bron_host'  => sfp_prijzen_host( sfp_prijzen_bron_url() ),
-        'herkomst'   => $s['herkomst'],
-        'bijgewerkt' => $tijd( $s['bijgewerkt'] ),
-        'opgehaald'  => $tijd( $s['opgehaald'] ),
-        'oud'        => $oud || 'vangnet' === $s['herkomst'] && ! sfp_prijzen_is_bron(),
+        'regels'      => sfp_prijzen_regels(),
+        'waarden'     => $s['regels'],
+        'kolommen'    => sfp_prijzen_kolommen(),
+        'kolom'       => sfp_prijzen_kolom(),
+        'bron'        => sfp_prijzen_is_bron(),
+        'bron_host'   => sfp_prijzen_host( sfp_prijzen_bron_url() ),
+        'herkomst'    => $s['herkomst'],
+        'bijgewerkt'  => $tijd( $s['bijgewerkt'] ),
+        'opgehaald'   => $tijd( $s['opgehaald'] ),
+        'oud'         => $oud || ( 'vangnet' === $s['herkomst'] && ! sfp_prijzen_is_bron() ),
         'afwijkingen' => sfp_prijzen_afwijkingen(),
     );
 }

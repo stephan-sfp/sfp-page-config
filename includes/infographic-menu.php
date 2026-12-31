@@ -44,9 +44,9 @@ function sfp_page_config_infographic_menu( $items, $args ) {
     if ( ! function_exists( 'sfp_page_config_infographic_aan' ) || ! sfp_page_config_infographic_aan() ) {
         return $items;
     }
-    $taal  = sfp_page_config_infographic_sitetaal();
-    $doel  = sfp_page_config_infographic_archief_url( $taal );
-    $plek  = sfp_page_config_infographic_menu_plek( $items, $doel );
+    $taal = sfp_page_config_infographic_sitetaal();
+    $doel = sfp_page_config_infographic_archief_url( $taal );
+    $plek = sfp_page_config_infographic_menu_plek( $items, $doel );
     if ( null === $plek ) {
         return $items;
     }
@@ -152,23 +152,23 @@ function sfp_page_config_infographic_menu_gevuld( $taal ) {
  * @return object
  */
 function sfp_page_config_infographic_menu_item( $voorbeeld, $doel, $taal ) {
-    $item                   = clone $voorbeeld;
-    $item->ID               = -91001;
-    $item->db_id            = -91001;
-    $item->object_id        = 0;
-    $item->object           = 'infographic';
-    $item->type             = 'post_type_archive';
-    $item->type_label       = 'Infographics';
-    $item->title            = sfp_page_config_infographic_tekst( 'menu', $taal );
-    $item->url              = $doel;
-    $item->attr_title       = '';
-    $item->target           = '';
-    $item->xfn              = '';
-    $item->description      = '';
-    $item->current          = false;
+    $item                        = clone $voorbeeld;
+    $item->ID                    = -91001;
+    $item->db_id                 = -91001;
+    $item->object_id             = 0;
+    $item->object                = 'infographic';
+    $item->type                  = 'post_type_archive';
+    $item->type_label            = 'Infographics';
+    $item->title                 = sfp_page_config_infographic_tekst( 'menu', $taal );
+    $item->url                   = $doel;
+    $item->attr_title            = '';
+    $item->target                = '';
+    $item->xfn                   = '';
+    $item->description           = '';
+    $item->current               = false;
     $item->current_item_ancestor = false;
     $item->current_item_parent   = false;
-    $item->classes          = array( 'menu-item', 'menu-item-type-post_type_archive', 'menu-item-object-infographic', 'menu-item-sfp-infographics' );
+    $item->classes               = array( 'menu-item', 'menu-item-type-post_type_archive', 'menu-item-object-infographic', 'menu-item-sfp-infographics' );
     if ( is_post_type_archive( 'infographic' ) || is_singular( 'infographic' ) ) {
         $item->current   = is_post_type_archive( 'infographic' );
         $item->classes[] = is_post_type_archive( 'infographic' ) ? 'current-menu-item' : 'current-menu-ancestor';

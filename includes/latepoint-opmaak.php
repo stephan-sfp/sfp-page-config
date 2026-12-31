@@ -48,7 +48,7 @@ function sfp_page_config_latepoint_kale_pagina() {
     // phpcs:disable WordPress.Security.NonceVerification.Recommended -- alleen lezen om de pagina te herkennen.
     $actie = isset( $_GET['action'] ) ? sanitize_key( wp_unslash( $_GET['action'] ) ) : '';
     // phpcs:enable
-    return 'latepoint_route_call' === $actie && false !== strpos( (string) ( $_SERVER['SCRIPT_NAME'] ?? '' ), 'admin-post.php' );
+    return 'latepoint_route_call' === $actie && false !== strpos( sanitize_text_field( wp_unslash( $_SERVER['SCRIPT_NAME'] ?? '' ) ), 'admin-post.php' );
 }
 
 /**

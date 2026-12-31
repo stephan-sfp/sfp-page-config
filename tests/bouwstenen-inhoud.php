@@ -8,7 +8,10 @@
  * grouping per letter), the copy block (stored wrapper removed, long text
  * detected), the author bio checklist, and that old codes are only added
  * when no snippet registered them.
+ *
+ * @package SFP_Page_Config
  */
+
 if ( 'cli' !== PHP_SAPI ) {
     exit( 1 );
 }
@@ -23,41 +26,126 @@ define( 'ABSPATH', __DIR__ . '/' );
 define( 'SFP_PAGE_CONFIG_DIR', dirname( __DIR__ ) . '/' );
 define( 'DAY_IN_SECONDS', 86400 );
 
+// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Bootst het WordPress-register met shortcodes na.
 $GLOBALS['shortcode_tags'] = array();
+
+/** Vervangt de registratie van een WordPress-actie. */
 function add_action() {}
+
+/** Vervangt de registratie van een WordPress-filter. */
 function add_filter() {}
+
+/**
+ * Vervangt de registratie van een shortcode.
+ *
+ * @param string   $tag Naam van de shortcode.
+ * @param callable $cb  Geregistreerde callback.
+ */
 function add_shortcode( $tag, $cb ) {
+    // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Bootst het WordPress-register met shortcodes na.
     $GLOBALS['shortcode_tags'][ $tag ] = $cb; }
+
+/**
+ * Vervangt het afmelden van een shortcode.
+ *
+ * @param string $tag Naam van de tag.
+ */
 function remove_shortcode( $tag ) {
     unset( $GLOBALS['shortcode_tags'][ $tag ] ); }
+
+/**
+ * Bootst de controle op een geregistreerde shortcode na.
+ *
+ * @param string $tag Naam van de shortcode.
+ */
 function shortcode_exists( $tag ) {
     return isset( $GLOBALS['shortcode_tags'][ $tag ] ); }
+
+/**
+ * Vervangt het verwijderen van HTML-tags.
+ *
+ * @param string $s Te verwerken inhoud.
+ */
 function wp_strip_all_tags( $s ) {
     return trim( strip_tags( (string) $s ) ); }
+
+/**
+ * Vervangt de controle op toegestane HTML.
+ *
+ * @param string $s          Te verwerken inhoud.
+ * @param array  $toegestaan Toegestane HTML-elementen.
+ */
 function wp_kses( $s, $toegestaan ) {
     return strip_tags( (string) $s, '<' . implode( '><', array_keys( $toegestaan ) ) . '>' ); }
+
+/**
+ * Vervangt de escaping van een URL in de test.
+ *
+ * @param string $u Webadres.
+ */
 function esc_url( $u ) {
     return (string) $u; }
+
+/**
+ * Vervangt de escaping van tekst in HTML in de test.
+ *
+ * @param string $s Te verwerken tekst.
+ */
 function esc_html( $s ) {
     return htmlspecialchars( (string) $s, ENT_QUOTES ); }
+
+/**
+ * Vervangt de escaping van een HTML-attribuut in de test.
+ *
+ * @param string $s Te verwerken tekst.
+ */
 function esc_attr( $s ) {
     return htmlspecialchars( (string) $s, ENT_QUOTES ); }
+
+/** Geeft aan of de proef in de beheeromgeving draait. */
 function is_admin() {
     return false; }
+
+/** Geeft aan of een actie wordt uitgevoerd. */
 function doing_action() {
     return false; }
+
+/** Geeft aan of de proef een enkel bericht betreft. */
 function is_singular() {
     return false; }
+
+/** Geeft aan of de proef een JSON-verzoek simuleert. */
 function wp_is_json_request() {
     return false; }
+
+/**
+ * Geeft aan of het onderdeel in de test actief is.
+ *
+ * @param string $id Naam van het onderdeel.
+ */
 function sfp_page_config_onderdeel_aan( $id ) {
     return ! empty( $GLOBALS['aan'][ $id ] ); }
+
+/**
+ * Bepaalt het stijlbestand voor het blok in de testomgeving.
+ *
+ * @param string $naam Naam voor de aanroep.
+ */
 function sfp_page_config_blokken_css_bestand( $naam ) {
     return '/*' . $naam . '*/'; }
 
 require SFP_PAGE_CONFIG_DIR . 'includes/bouwstenen-inhoud.php';
 
 $checks = 0;
+
+/**
+ * Vergelijkt de werkelijke uitkomst met de verwachte waarde.
+ *
+ * @param mixed  $verwacht Verwachte uitkomst.
+ * @param mixed  $echt     Werkelijke uitkomst.
+ * @param string $wat      Omschrijving van de controle.
+ * @throws RuntimeException Als de werkelijke waarde afwijkt van de verwachting.
+ */
 function same( $verwacht, $echt, $wat ) {
     global $checks;
     ++$checks;
@@ -68,7 +156,7 @@ function same( $verwacht, $echt, $wat ) {
 
 /* ---------- Bronnen uit tooltips ---------- */
 
-$b = sfp_page_config_bronnen_uit_tooltip( "Angst neemt af door herhaling.<br>Bron: Barlow, D. H. (2002). Anxiety and its disorders, p. 45." );
+$b = sfp_page_config_bronnen_uit_tooltip( 'Angst neemt af door herhaling.<br>Bron: Barlow, D. H. (2002). Anxiety and its disorders, p. 45.' );
 same( 'Barlow, D. H. (2002). Anxiety and its disorders', $b['bron'], 'paginanummer weg uit de bron' );
 same( 'Barlow, D. H. (2002). Anxiety and its disorders.', $b['bron_display'], 'weergave eindigt op een punt' );
 same( 'Angst neemt af door herhaling.', $b['samenvatting'], 'samenvatting voor de bronregel' );
@@ -132,7 +220,8 @@ add_shortcode( 'bronnenlijst', 'sfp_render_bronnenlijst' );
 sfp_page_config_bronnen_registreer();
 same( 'sfp_render_bronnenlijst', $GLOBALS['shortcode_tags']['bronnenlijst'], 'onderdeel uit: snippet blijft' );
 $GLOBALS['aan']['bronnenlijst'] = true;
-$GLOBALS['wp_filter']           = array();
+// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Bootst het WordPress-register met hooks na.
+$GLOBALS['wp_filter'] = array();
 sfp_page_config_bronnen_registreer();
 same( 'sfp_page_config_bronnen_code', $GLOBALS['shortcode_tags']['bronnenlijst'], 'onderdeel aan: plugin neemt over' );
 remove_shortcode( 'bronnenlijst' );
@@ -143,30 +232,39 @@ same( 'sfp_page_config_bronnen_code', $GLOBALS['shortcode_tags']['bronnenlijst']
 /* ---------- Snippet-hooks in een closure van ASE ---------- */
 
 $GLOBALS['verwijderd'] = array();
+
+/**
+ * Vervangt het loskoppelen van een actie.
+ *
+ * @param string $hook Naam van de hook.
+ * @param string $naam Naam voor de aanroep.
+ * @param int    $prio Prioriteit van de callback.
+ */
 function remove_action( $hook, $naam, $prio ) {
     $GLOBALS['verwijderd'][] = $hook . ':' . $naam . '@' . $prio;
     return true; }
+// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Bootst het WordPress-register met hooks na.
 $GLOBALS['wp_filter'] = array(
     'wp_head' => (object) array(
         'callbacks' => array(
             10 => array(
                 'dps_bronnenlijst_css'    => array(
                     'function'      => function () {},
-                    'accepted_args' => 1
+                    'accepted_args' => 1,
                 ),
                 'dps_bibliografie_schema' => array(
                     'function'      => function () {},
-                    'accepted_args' => 1
+                    'accepted_args' => 1,
                 ),
                 'sfp_gtm_container'       => array(
                     'function'      => function () {},
-                    'accepted_args' => 1
+                    'accepted_args' => 1,
                 ),
             ),
             21 => array(
                 'sfp_page_config_inhoud_head' => array(
                     'function'      => 'sfp_page_config_inhoud_head',
-                    'accepted_args' => 1
+                    'accepted_args' => 1,
                 ),
             ),
         ),

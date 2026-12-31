@@ -16,11 +16,31 @@
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Haal reviews en scores van Google op.
+ */
 class SFP_Reviews_Fetcher {
 
+    /**
+     * Toegang tot de Places API.
+     *
+     * @var string
+     */
     private string $api_key;
+
+    /**
+     * Bewaartijd van de reviews in seconden.
+     *
+     * @var int
+     */
     private int $ttl;
 
+    /**
+     * Stel de toegang en bewaartijd in.
+     *
+     * @param string $api_key API-sleutel.
+     * @param int    $ttl Bewaartijd in seconden.
+     */
     public function __construct( string $api_key, int $ttl = DAY_IN_SECONDS ) {
         $this->api_key = $api_key;
         $this->ttl     = $ttl;
@@ -31,6 +51,8 @@ class SFP_Reviews_Fetcher {
      * Met $vers (3.22.0, de dagelijkse taak) zonder de bewaarde gegevens te
      * lezen; mislukt het, dan blijven de bewaarde gegevens staan.
      *
+     * @param string $place_id Google Place ID.
+     * @param bool   $vers Haal de gegevens opnieuw op.
      * @return array{reviews: array, meta: array}|WP_Error
      */
     public function get( string $place_id, bool $vers = false ): array|WP_Error {
@@ -120,12 +142,23 @@ class SFP_Reviews_Fetcher {
         delete_transient( $cache_key . '_fout' );
         // Sinds 3.41.2: ook een vaste kopie in de database (niet automatisch
         // geladen), die een geleegde objectcache overleeft.
-        update_option( 'sfp_reviews_laatste', array( 'place' => md5( $place_id ), 'data' => $data ), false );
+        update_option(
+            'sfp_reviews_laatste',
+            array(
+                'place' => md5( $place_id ),
+                'data'  => $data,
+            ),
+            false
+        );
 
         return $data;
     }
 
-    /** Verwijder de bewaarde gegevens van een Place ID. */
+    /**
+     * Verwijder de bewaarde gegevens van een Place ID.
+     *
+     * @param string $place_id Google Place ID.
+     */
     public function flush( string $place_id ): void {
         delete_transient( 'sfp_reviews_' . md5( $place_id ) );
         delete_transient( 'sfp_reviews_' . md5( $place_id ) . '_fout' );

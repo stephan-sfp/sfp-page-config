@@ -50,9 +50,9 @@ const SFP_PC_MW_LAATST = 'sfp_page_config_merkwaarden_laatst';
 /** Meldingen van dit onderdeel (de nieuwste achteraan, hooguit 30). */
 const SFP_PC_MW_LOG = 'sfp_page_config_merkwaarden_log';
 
-/* =========================================================================
+/*
  * Bron
- * ====================================================================== */
+ */
 
 /**
  * Waar de tekst per taal staat. Te wijzigen met het filter
@@ -151,7 +151,7 @@ function sfp_page_config_merkwaarden_deel( $tekst, $kop ) {
     $aantal = 0;
     foreach ( $regels as $i => $regel ) {
         if ( rtrim( $regel ) === $kop ) {
-            $aantal++;
+            ++$aantal;
             $start = $i;
         }
     }
@@ -317,9 +317,9 @@ function sfp_page_config_merkwaarden_lees( $markdown, $taal ) {
     return $uit;
 }
 
-/* =========================================================================
+/*
  * Ophalen, bewaren, terugvallen
- * ====================================================================== */
+ */
 
 /**
  * Schrijf een melding in het log van dit onderdeel.
@@ -505,9 +505,9 @@ function sfp_page_config_merkwaarden_ververs() {
     );
 }
 
-/* =========================================================================
+/*
  * Slot per taal
- * ====================================================================== */
+ */
 
 /**
  * Het slot van deze site in een taal.
@@ -563,9 +563,9 @@ function sfp_page_config_merkwaarden_slot_schoon( $ruw ) {
     return $uit;
 }
 
-/* =========================================================================
+/*
  * Stand voor SFP Beheer en de ability
- * ====================================================================== */
+ */
 
 /**
  * Wat het beheer over dit onderdeel toont.
@@ -606,9 +606,9 @@ function sfp_page_config_merkwaarden_stand() {
     );
 }
 
-/* =========================================================================
+/*
  * Weergave
- * ====================================================================== */
+ */
 
 /**
  * Inline opmaak uit de bron: vet. De rest is gewone tekst.
@@ -740,9 +740,9 @@ function sfp_page_config_merkwaarden_render( $attrs = array() ) {
     return $css . $h;
 }
 
-/* =========================================================================
+/*
  * Blok, code tussen haken, onderdeel
- * ====================================================================== */
+ */
 
 add_filter( 'sfp_page_config_blokken_extra', 'sfp_page_config_merkwaarden_blok' );
 
@@ -808,9 +808,9 @@ function sfp_page_config_merkwaarden_code() {
     );
 }
 
-/* =========================================================================
+/*
  * Ability voor de MCP-koppeling
- * ====================================================================== */
+ */
 
 add_action( 'wp_abilities_api_categories_init', 'sfp_page_config_merkwaarden_ability_groep' );
 add_action( 'wp_abilities_api_init', 'sfp_page_config_merkwaarden_abilities' );

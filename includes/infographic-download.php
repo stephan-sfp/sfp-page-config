@@ -37,9 +37,9 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-/* =========================================================================
+/*
  * Aan of uit, en de vaste maten
- * ====================================================================== */
+ */
 
 /**
  * Staan de downloads per e-mail aan op deze site?
@@ -81,9 +81,9 @@ function sfp_page_config_infographic_download_max() {
     return 40 * 1024 * 1024;
 }
 
-/* =========================================================================
+/*
  * De kluis: bestanden zonder openbaar adres
- * ====================================================================== */
+ */
 
 /**
  * De map van de kluis. Bij voorkeur buiten de webmap (naast de map van
@@ -103,10 +103,10 @@ function sfp_page_config_infographic_kluis( $maak = false ) {
     if ( ! $maak ) {
         return '';
     }
-    $naam     = 'sfp-kluis-' . strtolower( wp_generate_password( 20, false, false ) );
-    $buiten   = trailingslashit( dirname( untrailingslashit( ABSPATH ) ) ) . $naam;
-    $uploads  = wp_upload_dir( null, false );
-    $binnen   = trailingslashit( $uploads['basedir'] ) . $naam;
+    $naam      = 'sfp-kluis-' . strtolower( wp_generate_password( 20, false, false ) );
+    $buiten    = trailingslashit( dirname( untrailingslashit( ABSPATH ) ) ) . $naam;
+    $uploads   = wp_upload_dir( null, false );
+    $binnen    = trailingslashit( $uploads['basedir'] ) . $naam;
     $kandidaat = array(
         array( $buiten, true ),
         array( $binnen, false ),
@@ -274,9 +274,9 @@ function sfp_page_config_infographic_download_opruimen( $post_id ) {
     }
 }
 
-/* =========================================================================
+/*
  * De redactie: bestanden plaatsen in het vak Infographic
- * ====================================================================== */
+ */
 
 add_action( 'post_edit_form_tag', 'sfp_page_config_infographic_download_formtag' );
 
@@ -459,12 +459,12 @@ function sfp_page_config_infographic_download_vak_rest( WP_REST_Request $verzoek
  * @return string       Waarde voor Content-Disposition.
  */
 function sfp_page_config_infographic_download_kop( $naam ) {
-    $naam    = str_replace( array( '"', '\\', "\r", "\n" ), '', (string) $naam );
-    $gewoon  = str_replace( array( "\u{2022}", "\u{2013}", "\u{2014}" ), '-', $naam );
-    $gewoon  = remove_accents( $gewoon );
-    $gewoon  = preg_replace( '/[^\x20-\x7E]/', '', $gewoon );
-    $gewoon  = preg_replace( '/-{2,}/', '-', (string) $gewoon );
-    if ( '' === trim( (string) $gewoon, " .-" ) ) {
+    $naam   = str_replace( array( '"', '\\', "\r", "\n" ), '', (string) $naam );
+    $gewoon = str_replace( array( "\u{2022}", "\u{2013}", "\u{2014}" ), '-', $naam );
+    $gewoon = remove_accents( $gewoon );
+    $gewoon = preg_replace( '/[^\x20-\x7E]/', '', $gewoon );
+    $gewoon = preg_replace( '/-{2,}/', '-', (string) $gewoon );
+    if ( '' === trim( (string) $gewoon, ' .-' ) ) {
         $gewoon = 'download.pdf';
     }
     return 'attachment; filename="' . $gewoon . '"; filename*=UTF-8\'\'' . rawurlencode( $naam );
@@ -484,10 +484,10 @@ function sfp_page_config_infographic_download_bewaar( $post_id ) {
     if ( ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || wp_is_post_revision( $post_id ) || ! current_user_can( 'edit_post', $post_id ) || ! current_user_can( 'upload_files' ) ) {
         return;
     }
-    $ruw     = get_post_meta( $post_id, '_sfp_ig_dl', true );
-    $ruw     = is_array( $ruw ) ? $ruw : array();
-    $fouten  = array();
-    $anders  = false;
+    $ruw           = get_post_meta( $post_id, '_sfp_ig_dl', true );
+    $ruw           = is_array( $ruw ) ? $ruw : array();
+    $fouten        = array();
+    $anders        = false;
     $nieuw_bestand = false;
     foreach ( array_keys( sfp_page_config_infographic_download_soorten() ) as $soort ) {
         $veld = 'sfp_ig_dl_' . $soort;
@@ -538,9 +538,9 @@ function sfp_page_config_infographic_download_bewaar( $post_id ) {
     }
 }
 
-/* =========================================================================
+/*
  * De tijdelijke sleutel
- * ====================================================================== */
+ */
 
 /**
  * De naam waaronder een sleutel bewaard staat. De sleutel zelf staat nergens.
@@ -611,7 +611,7 @@ function sfp_page_config_infographic_download_opruimen_sleutels() {
             $wpdb->esc_like( 'sfp_ig_dl_' ) . '%'
         )
     );
-    $nu = sfp_page_config_infographic_download_nu();
+    $nu    = sfp_page_config_infographic_download_nu();
     foreach ( (array) $rijen as $rij ) {
         $stand = maybe_unserialize( $rij->option_value );
         if ( ! is_array( $stand ) || ! isset( $stand['tot'] ) || (int) $stand['tot'] <= $nu ) {
@@ -660,9 +660,9 @@ function sfp_page_config_infographic_download_link( $post, $soort, $sleutel ) {
     );
 }
 
-/* =========================================================================
+/*
  * De aanvraag
- * ====================================================================== */
+ */
 
 /**
  * De mail met de tijdelijke links: platte tekst, in de taal van de
@@ -954,9 +954,9 @@ function sfp_page_config_infographic_download_rest( WP_REST_Request $verzoek ) {
             413
         );
     }
-    $post_id = (int) $verzoek->get_param( 'infographic' );
-    $uit     = sfp_page_config_infographic_download_aanvraag( $post_id, (string) $verzoek->get_param( 'email' ), (string) $verzoek->get_param( 'website' ) );
-    $taal    = get_post( $post_id ) ? sfp_page_config_infographic_taal( $post_id ) : '';
+    $post_id  = (int) $verzoek->get_param( 'infographic' );
+    $uit      = sfp_page_config_infographic_download_aanvraag( $post_id, (string) $verzoek->get_param( 'email' ), (string) $verzoek->get_param( 'website' ) );
+    $taal     = get_post( $post_id ) ? sfp_page_config_infographic_taal( $post_id ) : '';
     $antwoord = new WP_REST_Response(
         array(
             'ok'      => $uit['ok'],
@@ -990,9 +990,9 @@ function sfp_page_config_infographic_download_zonder_script() {
     exit;
 }
 
-/* =========================================================================
+/*
  * De downloadroute
- * ====================================================================== */
+ */
 
 add_action( 'init', 'sfp_page_config_infographic_download_adres', 13 );
 
@@ -1070,9 +1070,9 @@ function sfp_page_config_infographic_download_lever() {
     exit;
 }
 
-/* =========================================================================
+/*
  * Het formulier op de pagina
- * ====================================================================== */
+ */
 
 /**
  * De uitkomst die het adres van de pagina meldt (?pdf=...), als die geldig is.

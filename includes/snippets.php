@@ -34,9 +34,9 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-/* =========================================================================
+/*
  * Toegang
- * ====================================================================== */
+ */
 
 /**
  * De gebruiker die de routes mag gebruiken.
@@ -71,9 +71,9 @@ function sfp_page_config_snippets_mag() {
     return true;
 }
 
-/* =========================================================================
+/*
  * ASE
- * ====================================================================== */
+ */
 
 /**
  * Zijn alle onderdelen van ASE er die de opslag nodig heeft?
@@ -147,9 +147,9 @@ function sfp_page_config_snippets_bestand( $id, $taal = 'php' ) {
     return '' === $map ? '' : trailingslashit( $map ) . (int) $id . '.' . preg_replace( '/[^a-z]/', '', (string) $taal );
 }
 
-/* =========================================================================
+/*
  * Lezen
- * ====================================================================== */
+ */
 
 /**
  * De opties van een snippet, met de standaard van ASE voor PHP.
@@ -269,7 +269,14 @@ function sfp_page_config_snippets_zet_groep( $id, $naam ) {
                 'fields'     => 'names',
             )
         );
-        return new WP_Error( 'sfp_snippets_groep_onbekend', 'Deze groep bestaat niet; er wordt geen nieuwe groep aangemaakt.', array( 'status' => 404, 'groepen' => is_array( $bestaand ) ? $bestaand : array() ) );
+        return new WP_Error(
+            'sfp_snippets_groep_onbekend',
+            'Deze groep bestaat niet; er wordt geen nieuwe groep aangemaakt.',
+            array(
+                'status'  => 404,
+                'groepen' => is_array( $bestaand ) ? $bestaand : array(),
+            )
+        );
     }
     $klaar = wp_set_object_terms( (int) $post->ID, array( (int) $term->term_id ), $tax, false );
     if ( is_wp_error( $klaar ) ) {
@@ -301,9 +308,9 @@ function sfp_page_config_snippets_post( $id ) {
     return $post;
 }
 
-/* =========================================================================
+/*
  * Controleren
- * ====================================================================== */
+ */
 
 /**
  * Begin een PHP-snippet met <?php, zoals ASE dat doet.
@@ -412,9 +419,9 @@ function sfp_page_config_snippets_invoer( array $invoer ) {
     return $uit;
 }
 
-/* =========================================================================
+/*
  * Opslaan
- * ====================================================================== */
+ */
 
 /**
  * Schrijf de code naar het bestand dat ASE uitvoert en werk de controle, de
@@ -619,9 +626,9 @@ function sfp_page_config_snippets_prullenbak( $id ) {
     return true;
 }
 
-/* =========================================================================
+/*
  * REST
- * ====================================================================== */
+ */
 
 add_action( 'rest_api_init', 'sfp_page_config_snippets_rest' );
 

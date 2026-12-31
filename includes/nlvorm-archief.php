@@ -39,7 +39,7 @@ add_filter( 'sfp_page_config_blokken_extra', 'sfp_page_config_archief_blokken' )
  * @return array
  */
 function sfp_page_config_archief_blokken( $alle ) {
-    $teksten = array(
+    $teksten                     = array(
         'type'    => 'object',
         'default' => array(),
     );
@@ -103,9 +103,9 @@ function sfp_page_config_archief_blokken( $alle ) {
     return $alle;
 }
 
-/* =========================================================================
+/*
  * Waar staan we
- * ====================================================================== */
+ */
 
 /**
  * Toont de editor een voorbeeld (ServerSideRender of de beheerkant)?
@@ -259,9 +259,9 @@ function sfp_page_config_archief_css( $naam ) {
     return sfp_page_config_blokken_css_vangnet( 'sfp/sectie' ) . sfp_page_config_blokken_css_vangnet( $naam );
 }
 
-/* =========================================================================
+/*
  * Archiefkop (R1)
- * ====================================================================== */
+ */
 
 /**
  * Label, titel (HTML) en kernzin van de archiefkop voor deze pagina.
@@ -335,11 +335,15 @@ function sfp_page_config_archief_zoekveld( $soort ) {
     );
     // Sinds 3.39.0 (besluit Stephan 8-11-2026): zoeken hoort bij de pagina
     // waar je zoekt. Op de zoekresultaten blijft de gekozen context staan.
-    $context  = 'zoeken' === $soort ? sfp_page_config_zoek_context() : sfp_page_config_zoek_context_van( $soort );
-    $sleutel  = 'zoeken' === $soort && '' !== $context ? array( 'blog' => 'archief_zoek_artikelen', 'begrippen' => 'archief_zoek_begrip', 'tool' => 'archief_zoek_tool' )[ $context ] : ( isset( $sleutels[ $soort ] ) ? $sleutels[ $soort ] : 'archief_zoek_artikelen' );
-    $plaats   = sfp_page_config_tekst( $sleutel );
-    $id       = 'sfp-zoek-' . $nummer;
-    $waarde   = 'zoeken' === $soort ? get_search_query() : '';
+    $context = 'zoeken' === $soort ? sfp_page_config_zoek_context() : sfp_page_config_zoek_context_van( $soort );
+    $sleutel = 'zoeken' === $soort && '' !== $context ? array(
+        'blog'      => 'archief_zoek_artikelen',
+        'begrippen' => 'archief_zoek_begrip',
+        'tool'      => 'archief_zoek_tool',
+    )[ $context ] : ( isset( $sleutels[ $soort ] ) ? $sleutels[ $soort ] : 'archief_zoek_artikelen' );
+    $plaats  = sfp_page_config_tekst( $sleutel );
+    $id      = 'sfp-zoek-' . $nummer;
+    $waarde  = 'zoeken' === $soort ? get_search_query() : '';
     return '<form class="sfp-zoek" role="search" method="get" action="' . esc_url( home_url( '/' ) ) . '">'
         . ( '' !== $context ? '<input type="hidden" name="sfp_in" value="' . esc_attr( $context ) . '">' : '' )
         . '<label class="screen-reader-text" for="' . esc_attr( $id ) . '">' . esc_html( $plaats ) . '</label>'
@@ -347,9 +351,9 @@ function sfp_page_config_archief_zoekveld( $soort ) {
         . '<button type="submit" class="wp-block-button__link wp-element-button">' . esc_html( sfp_page_config_tekst( 'archief_zoekknop' ) ) . '</button></form>';
 }
 
-/* =========================================================================
+/*
  * Zoeken per context (3.39.0)
- * ====================================================================== */
+ */
 
 /**
  * De zoekcontext bij een soort archief: blog (ook categorie en tag),
@@ -423,10 +427,11 @@ function sfp_page_config_zoek_blog_where( $where, $query ) {
                 'post_type'      => 'page',
                 'post_status'    => 'publish',
                 'fields'         => 'ids',
+                // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- Uitsluitend de pijler-ID’s voor de zoekopdracht, zonder telling.
                 'posts_per_page' => 200,
                 'no_found_rows'  => true,
-                'meta_key'       => 'sfp_vorm', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_key -- kleine lijst, alleen bij zoeken.
-                'meta_value'     => 'pijler', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_value
+                'meta_key'       => 'sfp_vorm', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- kleine lijst, alleen bij zoeken.
+                'meta_value'     => 'pijler', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Alleen gepubliceerde pijlers bij de zoekopdracht, maximaal 200 ID’s.
             )
         )
         : array();
@@ -505,6 +510,7 @@ function sfp_page_config_archief_letters() {
             array(
                 'post_type'        => 'begrippen',
                 'post_status'      => 'publish',
+                // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- Alleen ID’s voor de gecachete beginletters van het hele begrippenarchief.
                 'posts_per_page'   => 2000,
                 'fields'           => 'ids',
                 'no_found_rows'    => true,
@@ -587,7 +593,7 @@ function sfp_page_config_archief_letter_filter( $where, $query ) {
 }
 
 /**
- * sfp/archiefkop.
+ * Blok sfp/archiefkop.
  *
  * @param  array $attrs Attributen.
  * @return string
@@ -609,9 +615,9 @@ function sfp_page_config_render_archiefkop( $attrs ) {
     return sfp_page_config_archief_css( 'sfp/archiefkop' ) . sfp_page_config_archief_sectie( array( 'sfp-archiefkop' ), $html );
 }
 
-/* =========================================================================
+/*
  * Gidsen (R2)
- * ====================================================================== */
+ */
 
 /**
  * Is er op deze pagina al een Gidsen-blok met inhoud getoond? Het
@@ -684,8 +690,8 @@ function sfp_page_config_archief_gids_kaart( WP_Post $gids ) {
     // Gids in <categorie> (3.55.0, besluit Stephan 13-11-2026); zonder categorie de blog.
     $waarin = $term instanceof WP_Term ? $term->name : sfp_page_config_archief_blog_naam();
     $regel  = function_exists( 'sfp_page_config_artikel_tekst' ) ? sprintf( sfp_page_config_artikel_tekst( 'gids_in' ), $waarin ) : '';
-    $meta  = $term && function_exists( 'sfp_page_config_gids_tel' ) ? sfp_page_config_gids_tel( (int) $term->count, 'n_artikelen' ) : '';
-    $link  = get_permalink( $gids );
+    $meta   = $term && function_exists( 'sfp_page_config_gids_tel' ) ? sfp_page_config_gids_tel( (int) $term->count, 'n_artikelen' ) : '';
+    $link   = get_permalink( $gids );
     return '<article class="sfp-kaart sfp-kaart--vlak sfp-kaart--link sfp-archiefgids">' . $beeld
         . '<div class="sfp-archiefgids__tekst">'
         . ( '' !== $regel ? '<p class="is-style-sfp-label">' . esc_html( $regel ) . '</p>' : '' )
@@ -707,7 +713,7 @@ function sfp_page_config_archief_icoon() {
 }
 
 /**
- * sfp/gidsen. Zonder gids: niets, ook geen sectie.
+ * Blok sfp/gidsen. Zonder gids: niets, ook geen sectie.
  *
  * @param  array $attrs Attributen.
  * @return string
@@ -735,9 +741,9 @@ function sfp_page_config_render_gidsen( $attrs ) {
         . sfp_page_config_archief_sectie( array( 'sfp-sectie--tint', 'sfp-sectie--gidsen' ), $html );
 }
 
-/* =========================================================================
+/*
  * Artikelraster (R3)
- * ====================================================================== */
+ */
 
 /**
  * Het label boven de titel van een kaart: de categorie van een artikel, of
@@ -921,7 +927,7 @@ function sfp_page_config_archief_aantal( $aantal, $soort ) {
 }
 
 /**
- * sfp/artikelraster.
+ * Blok sfp/artikelraster.
  *
  * @param  array $attrs Attributen.
  * @return string
@@ -981,9 +987,9 @@ function sfp_page_config_render_artikelraster( $attrs ) {
         . sfp_page_config_archief_sectie( array( 'tint' === $achter ? 'sfp-sectie--tint' : '', 'sfp-archiefraster' ), $html );
 }
 
-/* =========================================================================
+/*
  * Auteurskop (R4)
- * ====================================================================== */
+ */
 
 /**
  * De gebruiker van de Auteurskop: de auteur van de pagina, in de editor de
@@ -1017,8 +1023,8 @@ function sfp_page_config_auteurskop_bio( WP_User $user ) {
         'em'     => array(),
         'strong' => array(),
     );
-    $alineas = '';
-    $feiten  = '';
+    $alineas    = '';
+    $feiten     = '';
     foreach ( preg_split( '/\r\n|\r|\n|<br\s*\/?>/i', $bio ) as $regel ) {
         $regel = trim( $regel );
         if ( '' === $regel ) {
@@ -1034,7 +1040,7 @@ function sfp_page_config_auteurskop_bio( WP_User $user ) {
 }
 
 /**
- * sfp/auteurskop. Alleen op een auteurspagina (en als voorbeeld in de editor).
+ * Blok sfp/auteurskop. Alleen op een auteurspagina (en als voorbeeld in de editor).
  * Sinds 3.55.0 (besluit Stephan 13-11-2026) de auteurskaart van de artikelen,
  * over de breedte van de inhoud: foto (veld Foto, anders de profielfoto),
  * label, naam als H1, rol, bio met vinkjes en LinkedIn.
@@ -1046,10 +1052,10 @@ function sfp_page_config_render_auteurskop() {
     if ( ! $user ) {
         return '';
     }
-    $naam    = (string) $user->display_name;
-    $voor    = '' !== (string) $user->first_name ? (string) $user->first_name : $naam;
-    $foto_id = (int) get_user_meta( $user->ID, 'sfp_auteur_foto', true );
-    $foto    = $foto_id > 0 && wp_attachment_is_image( $foto_id )
+    $naam     = (string) $user->display_name;
+    $voor     = '' !== (string) $user->first_name ? (string) $user->first_name : $naam;
+    $foto_id  = (int) get_user_meta( $user->ID, 'sfp_auteur_foto', true );
+    $foto     = $foto_id > 0 && wp_attachment_is_image( $foto_id )
         ? wp_get_attachment_image(
             $foto_id,
             'medium',
@@ -1071,15 +1077,15 @@ function sfp_page_config_render_auteurskop() {
     if ( '' !== $profiel && untrailingslashit( $profiel ) === untrailingslashit( $eigen ) ) {
         $profiel = '';
     }
-    $label   = function_exists( 'sfp_page_config_artikel_tekst' ) ? sfp_page_config_artikel_tekst( 'auteur' ) : sfp_page_config_tekst( 'archief_profiel' );
-    $links   = ( '' !== $profiel ? '<a class="sfp-tekstlink" href="' . $profiel . '">' . esc_html( sfp_page_config_tekst_f( 'archief_meer_over', $voor ) ) . '</a>' : '' )
+    $label = function_exists( 'sfp_page_config_artikel_tekst' ) ? sfp_page_config_artikel_tekst( 'auteur' ) : sfp_page_config_tekst( 'archief_profiel' );
+    $links = ( '' !== $profiel ? '<a class="sfp-tekstlink" href="' . $profiel . '">' . esc_html( sfp_page_config_tekst_f( 'archief_meer_over', $voor ) ) . '</a>' : '' )
         . ( '' !== $linkedin ? '<a class="sfp-tekstlink" href="' . $linkedin . '" rel="me noopener" target="_blank">LinkedIn</a>' : '' );
-    $kop     = '<div class="sfp-auteur__kop"><p class="is-style-sfp-label">' . esc_html( $label ) . '</p>'
+    $kop   = '<div class="sfp-auteur__kop"><p class="is-style-sfp-label">' . esc_html( $label ) . '</p>'
         . '<h1 class="wp-block-heading">' . esc_html( $naam ) . '</h1>'
         . ( '' !== $rol ? '<p class="sfp-auteur__rol">' . esc_html( $rol ) . '</p>' : '' ) . '</div>';
-    $tekst   = sfp_page_config_auteurskop_bio( $user )
+    $tekst = sfp_page_config_auteurskop_bio( $user )
         . ( '' !== $links ? '<p class="sfp-auteur__links">' . $links . '</p>' : '' );
-    $html    = '<div class="sfp-auteur' . ( '' === $foto ? ' sfp-auteur--zonder-foto' : '' ) . '">' . $foto . $kop
+    $html  = '<div class="sfp-auteur' . ( '' === $foto ? ' sfp-auteur--zonder-foto' : '' ) . '">' . $foto . $kop
         . ( '' !== $tekst ? '<div class="sfp-auteur__tekst">' . $tekst . '</div>' : '' ) . '</div>';
     return sfp_page_config_archief_css( 'sfp/auteurskop' )
         . sfp_page_config_archief_sectie( array( 'sfp-auteurkop' ), $html );
@@ -1116,19 +1122,19 @@ function sfp_page_config_auteur_profielvelden( $user ) {
     ?>
 <script>
 document.addEventListener( 'DOMContentLoaded', function () {
-	var knop = document.getElementById( 'sfp_auteur_foto_knop' ), weg = document.getElementById( 'sfp_auteur_foto_weg' ), veld = document.getElementById( 'sfp_auteur_foto' ), beeld = document.getElementById( 'sfp_auteur_foto_beeld' );
-	if ( ! knop || ! window.wp || ! wp.media ) { return; }
-	knop.addEventListener( 'click', function () {
-		var kader = wp.media( { title: 'Kies een foto', library: { type: 'image' }, multiple: false } );
-		kader.on( 'select', function () {
-			var k = kader.state().get( 'selection' ).first().toJSON();
-			veld.value = k.id;
-			beeld.src = k.sizes && k.sizes.thumbnail ? k.sizes.thumbnail.url : k.url;
-			beeld.style.display = 'block';
-		} );
-		kader.open();
-	} );
-	weg.addEventListener( 'click', function () { veld.value = ''; beeld.style.display = 'none'; } );
+    var knop = document.getElementById( 'sfp_auteur_foto_knop' ), weg = document.getElementById( 'sfp_auteur_foto_weg' ), veld = document.getElementById( 'sfp_auteur_foto' ), beeld = document.getElementById( 'sfp_auteur_foto_beeld' );
+    if ( ! knop || ! window.wp || ! wp.media ) { return; }
+    knop.addEventListener( 'click', function () {
+        var kader = wp.media( { title: 'Kies een foto', library: { type: 'image' }, multiple: false } );
+        kader.on( 'select', function () {
+            var k = kader.state().get( 'selection' ).first().toJSON();
+            veld.value = k.id;
+            beeld.src = k.sizes && k.sizes.thumbnail ? k.sizes.thumbnail.url : k.url;
+            beeld.style.display = 'block';
+        } );
+        kader.open();
+    } );
+    weg.addEventListener( 'click', function () { veld.value = ''; beeld.style.display = 'none'; } );
 } );
 </script>
     <?php
@@ -1160,9 +1166,9 @@ function sfp_page_config_auteur_profiel_bewaar( $user_id ) {
     }
 }
 
-/* =========================================================================
+/*
  * Contactgegevens (L1)
- * ====================================================================== */
+ */
 
 /**
  * Een telefoonnummer in de netwerknotatie (besluit Stephan 8-11-2026):
@@ -1276,7 +1282,7 @@ function sfp_page_config_contact() {
  * @return array
  */
 function sfp_page_config_contact_beheer() {
-    $c   = sfp_page_config_contact_instelling();
+    $c    = sfp_page_config_contact_instelling();
     $toon = sfp_page_config_contact();
     return array(
         'telefoon'      => $c['telefoon'],
@@ -1288,7 +1294,7 @@ function sfp_page_config_contact_beheer() {
 }
 
 /**
- * sfp/contactgegevens. Een regel zonder waarde valt weg.
+ * Blok sfp/contactgegevens. Een regel zonder waarde valt weg.
  *
  * @return string
  */
@@ -1297,7 +1303,7 @@ function sfp_page_config_render_contactgegevens() {
     $regel = static function ( $label, $waarde ) {
         return '<div><dt class="is-style-sfp-label">' . esc_html( $label ) . '</dt><dd>' . $waarde . '</dd></div>';
     };
-    $html = '';
+    $html  = '';
     if ( '' !== $c['telefoon']['tekst'] ) {
         $html .= $regel( sfp_page_config_tekst( 'contact_telefoon' ), '<a href="tel:' . esc_attr( $c['telefoon']['tel'] ) . '">' . esc_html( $c['telefoon']['tekst'] ) . '</a>' );
     }
@@ -1316,9 +1322,9 @@ function sfp_page_config_render_contactgegevens() {
     return sfp_page_config_blokken_css_vangnet( 'sfp/contactgegevens' ) . '<dl ' . sfp_page_config_blok_omhulling( array( 'sfp-gegevens' ) ) . '>' . $html . '</dl>';
 }
 
-/* =========================================================================
+/*
  * Editor
- * ====================================================================== */
+ */
 
 add_action( 'enqueue_block_editor_assets', 'sfp_page_config_archief_editor_data', 20 );
 

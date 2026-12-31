@@ -10,13 +10,21 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-/** Meet de volledige regel, inclusief leestekens. Corrigeer alleen de spaties van de displayletter. */
+/**
+ * Meet de volledige regel, inclusief leestekens. Corrigeer alleen de spaties van de displayletter.
+ *
+ * @param string $tekst Te zetten tekst.
+ * @param string $font Pad naar het lettertype.
+ * @param float  $pt Lettergrootte in punten.
+ * @param float  $spatie Extra letterafstand in pixels.
+ */
 function sfp_page_config_dk_regel( $tekst, $font, $pt, $spatie ) {
-    $x = 0;
+    $x     = 0;
     $delen = array();
-    $boven = $onder = 0;
-    $los = $spatie ? explode( ' ', $tekst ) : array( $tekst );
-    $wit = $spatie ? imagettfbbox( $pt, 0, $font, ' ' )[2] + $spatie : 0;
+    $boven = 0;
+    $onder = 0;
+    $los   = $spatie ? explode( ' ', $tekst ) : array( $tekst );
+    $wit   = $spatie ? imagettfbbox( $pt, 0, $font, ' ' )[2] + $spatie : 0;
     foreach ( $los as $woord ) {
         $b       = imagettfbbox( $pt, 0, $font, $woord );
         $delen[] = array( $woord, $x - $b[0] );
@@ -24,15 +32,30 @@ function sfp_page_config_dk_regel( $tekst, $font, $pt, $spatie ) {
         $boven   = max( $boven, -$b[7] );
         $onder   = max( $onder, $b[1] );
     }
-    return array( 'delen' => $delen, 'breed' => $x - $wit, 'boven' => $boven, 'onder' => $onder );
+    return array(
+        'delen' => $delen,
+        'breed' => $x - $wit,
+        'boven' => $boven,
+        'onder' => $onder,
+    );
 }
 
-/** Zet een tekstblok zonder afkappen. Geef null terug als een woord of regel niet past. */
+/**
+ * Zet een tekstblok zonder afkappen. Geef null terug als een woord of regel niet past.
+ *
+ * @param string $tekst Te zetten tekst.
+ * @param string $font Pad naar het lettertype.
+ * @param float  $px Lettergrootte in pixels.
+ * @param float  $breed Beschikbare breedte.
+ * @param float  $interlinie Relatieve regelhoogte.
+ * @param int    $max Maximaal aantal regels.
+ * @param float  $spatie Relatieve letterafstand.
+ */
 function sfp_page_config_dk_blok( $tekst, $font, $px, $breed, $interlinie, $max, $spatie = 0 ) {
-    $pt = 0.75 * $px;
+    $pt     = 0.75 * $px;
     $regels = array();
-    $zin = '';
-    $regel = null;
+    $zin    = '';
+    $regel  = null;
     foreach ( preg_split( '/\s+/u', trim( $tekst ), -1, PREG_SPLIT_NO_EMPTY ) as $woord ) {
         $proef = '' === $zin ? $woord : $zin . ' ' . $woord;
         $met   = sfp_page_config_dk_regel( $proef, $font, $pt, $spatie * $px );
@@ -57,26 +80,34 @@ function sfp_page_config_dk_blok( $tekst, $font, $px, $breed, $interlinie, $max,
     // Vermijd een losse staart in kop of auteursregel. Volgorde en leestekens blijven intact.
     $i = count( $regels ) - 1;
     if ( $i && $interlinie < 1.3 && $regel['breed'] < .45 * $breed ) {
-        $vorige = explode( ' ', implode( ' ', array_column( $regels[ $i - 1 ]['delen'], 0 ) ) );
+        $vorige  = explode( ' ', implode( ' ', array_column( $regels[ $i - 1 ]['delen'], 0 ) ) );
         $laatste = implode( ' ', array_column( $regel['delen'], 0 ) );
-        while ( count( $vorige ) > 1 ) {
+        while ( isset( $vorige[1] ) ) {
             $laatste = array_pop( $vorige ) . ' ' . $laatste;
-            $a = sfp_page_config_dk_regel( implode( ' ', $vorige ), $font, $pt, $spatie * $px );
-            $b = sfp_page_config_dk_regel( $laatste, $font, $pt, $spatie * $px );
+            $a       = sfp_page_config_dk_regel( implode( ' ', $vorige ), $font, $pt, $spatie * $px );
+            $b       = sfp_page_config_dk_regel( $laatste, $font, $pt, $spatie * $px );
             if ( $b['breed'] > $breed || abs( $b['breed'] - $a['breed'] ) >= abs( $regels[ $i - 1 ]['breed'] - $regel['breed'] ) ) {
                 break;
             }
             $regels[ $i - 1 ] = $a;
-            $regels[ $i ] = $b;
-            $regel = $b;
+            $regels[ $i ]     = $b;
+            $regel            = $b;
         }
     }
-    $stap = round( $px * $interlinie );
+    $stap   = round( $px * $interlinie );
     $hoogte = $regels[0]['boven'] + ( count( $regels ) - 1 ) * $stap + $regel['onder'];
     return compact( 'regels', 'stap', 'hoogte', 'font', 'pt' );
 }
 
-/** Links uitlijnen op de zichtbare letters, niet op de marge van het lettertype. */
+/**
+ * Links uitlijnen op de zichtbare letters, niet op de marge van het lettertype.
+ *
+ * @param GdImage $im Tekenoppervlak.
+ * @param array   $blok Opgemaakte regels.
+ * @param float   $x Horizontale positie.
+ * @param float   $y Verticale positie.
+ * @param int     $kleur GD-kleur.
+ */
 function sfp_page_config_dk_schrijf( $im, $blok, $x, $y, $kleur ) {
     $y += $blok['regels'][0]['boven'];
     foreach ( $blok['regels'] as $regel ) {
@@ -87,10 +118,15 @@ function sfp_page_config_dk_schrijf( $im, $blok, $x, $y, $kleur ) {
     }
 }
 
-/** Verdeel de resterende ruimte op basis van de gemeten hoogte van alle punten. */
+/**
+ * Verdeel de resterende ruimte op basis van de gemeten hoogte van alle punten.
+ *
+ * @param array $s Tekst en opmaak van de kaart.
+ * @param int   $f Schaalfactor.
+ */
 function sfp_page_config_dk_indeling( $s, $f ) {
     $breed = 940 * $f;
-    $n = count( $s['punten'] );
+    $n     = count( $s['punten'] );
     if ( ! $n || $n > 12 || mb_strlen( $s['titel'] ) > 600 ) {
         return null;
     }
@@ -110,15 +146,15 @@ function sfp_page_config_dk_indeling( $s, $f ) {
     if ( $keus['breuk'] < count( $woorden ) ) {
         $regels[] = sfp_page_config_dk_regel( implode( ' ', array_slice( $woorden, $keus['breuk'] ) ), $font, .75 * $keus['px'] * $f, $spatie * $keus['px'] * $f );
     }
-    $stap = round( $keus['px'] * $f * 1.14 );
-    $kop  = array(
+    $stap   = round( $keus['px'] * $f * 1.14 );
+    $kop    = array(
         'regels' => $regels,
         'stap'   => $stap,
         'hoogte' => $regels[0]['boven'] + ( count( $regels ) - 1 ) * $stap + end( $regels )['onder'],
         'font'   => $font,
         'pt'     => .75 * $keus['px'] * $f,
     );
-    $boven = 80 * $f + $kop['hoogte'];
+    $boven  = 80 * $f + $kop['hoogte'];
     $ruimte = 915 * $f - $boven;
     for ( $maat = 39; $maat >= 26; --$maat ) {
         $rijen = array();
@@ -140,9 +176,16 @@ function sfp_page_config_dk_indeling( $s, $f ) {
     return null; // HTML kan meegroeien, het vierkant mag geen tekst verliezen.
 }
 
-/** Portret, auteursblok en logo hebben dezelfde middenlijn. Houd de vrije ruimte van type A intact. */
+/**
+ * Portret, auteursblok en logo hebben dezelfde middenlijn. Houd de vrije ruimte van type A intact.
+ *
+ * @param GdImage $im Tekenoppervlak.
+ * @param array   $s Tekst en opmaak van de kaart.
+ * @param int     $f Schaalfactor.
+ * @param int     $voor GD-kleur van de voorgrond.
+ */
 function sfp_page_config_dk_voet( $im, $s, $f, $voor ) {
-    $logo = @imagecreatefrompng( $s['logo'] );
+    $logo = is_readable( $s['logo'] ) && 'image/png' === wp_get_image_mime( $s['logo'] ) ? imagecreatefrompng( $s['logo'] ) : false;
     if ( ! $logo ) {
         return false;
     }
@@ -173,7 +216,16 @@ function sfp_page_config_dk_voet( $im, $s, $f, $voor ) {
     return false;
 }
 
-/** Teken uitsluitend de vierkante kaart. De doorlopende lijn deelt de buitenmarges met foto, cijfers en logo. */
+/**
+ * Teken uitsluitend de vierkante kaart. De doorlopende lijn deelt de buitenmarges met foto, cijfers en logo.
+ *
+ * @param GdImage $im Tekenoppervlak.
+ * @param array   $s Tekst en opmaak van de kaart.
+ * @param int     $f Schaalfactor.
+ * @param int     $voor GD-kleur van de voorgrond.
+ * @param int     $accent GD-kleur van het accent.
+ * @param int     $achter GD-kleur van de achtergrond.
+ */
 function sfp_page_config_dk_teken( $im, $s, $f, $voor, $accent, $achter ) {
     $plan = sfp_page_config_dk_indeling( $s, $f );
     if ( ! $plan || ! function_exists( 'imagecreatefrompng' ) || ! sfp_page_config_dk_voet( $im, $s, $f, $voor ) ) {
@@ -183,19 +235,19 @@ function sfp_page_config_dk_teken( $im, $s, $f, $voor, $accent, $achter ) {
     $lijn = sfp_page_config_db_kleur( $im, $s['lijn'] );
     imagefilledrectangle( $im, $rand, 915 * $f, 1010 * $f - 1, 916 * $f, $lijn );
     sfp_page_config_dk_schrijf( $im, $plan['kop'], $rand, 80 * $f, $voor );
-    $y = $plan['boven'] + $plan['gat'] + 20 * $f;
-    $d = $plan['d'];
+    $y         = $plan['boven'] + $plan['gat'] + 20 * $f;
+    $d         = $plan['d'];
     $randdikte = (int) round( $plan['maat'] * .09 * $f );
-    $cx = $rand + intdiv( $d, 2 );
+    $cx        = $rand + intdiv( $d, 2 );
     foreach ( $plan['rijen'] as $i => $blok ) {
         $hoogte = max( $d, $blok['hoogte'] );
         $cy     = (int) round( $y + $hoogte / 2 );
         imagefilledellipse( $im, $cx, $cy, $d, $d, $accent );
         imagefilledellipse( $im, $cx, $cy, $d - 2 * $randdikte, $d - 2 * $randdikte, $achter );
-        $nr = (string) ( $i + 1 );
-        $pt = $plan['maat'] * $f * ( $i < 9 ? .54 : .37 );
+        $nr   = (string) ( $i + 1 );
+        $pt   = $plan['maat'] * $f * ( $i < 9 ? .54 : .37 );
         $font = $s['fonts']['vet'];
-        $b = imagettfbbox( $pt, 0, $font, $nr );
+        $b    = imagettfbbox( $pt, 0, $font, $nr );
         imagettftext( $im, $pt, 0, (int) round( $cx - ( $b[0] + $b[2] ) / 2 ), (int) round( $cy - ( $b[1] + $b[7] ) / 2 ), $voor, $font, $nr );
         sfp_page_config_dk_schrijf( $im, $blok, $rand + 76 * $f, $cy - $blok['hoogte'] / 2, $voor );
         $y += $hoogte + $plan['gat'];

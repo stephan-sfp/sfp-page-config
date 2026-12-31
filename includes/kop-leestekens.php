@@ -107,7 +107,7 @@ add_filter( 'render_block_uagb/advanced-heading', 'sfp_page_config_leestekens_bl
  * @param  array  $blok Blok.
  * @return string
  */
-function sfp_page_config_leestekens_blok( $html, $blok ) {
+function sfp_page_config_leestekens_blok( $html, $blok ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- De openbare render_block-filter ontvangt ook het geparseerde blok.
     if ( is_admin() || wp_is_json_request() ) {
         return $html;
     }

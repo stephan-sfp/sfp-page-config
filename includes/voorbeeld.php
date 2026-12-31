@@ -123,6 +123,7 @@ function sfp_page_config_voorbeeld_aanvraag( $query ) {
 
     // Niet in een cache en niet in een zoekmachine.
     if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Vaste cacheconstante van WP Rocket voor de besloten voorvertoning.
         define( 'DONOTCACHEPAGE', true );
     }
     nocache_headers();

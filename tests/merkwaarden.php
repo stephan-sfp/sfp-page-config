@@ -12,7 +12,10 @@
  *   fontnaam in de PHP en de CSS van dit onderdeel.
  *
  * Draaien: php tests/merkwaarden.php
+ *
+ * @package SFP_Page_Config
  */
+
 if ( 'cli' !== PHP_SAPI ) {
     exit( 1 );
 }
@@ -29,77 +32,189 @@ define( 'SFP_PAGE_CONFIG_VERSION', 'test' );
 
 /* ---------- Stubs ---------- */
 
-$GLOBALS['options']    = array( 'sfp_settings' => array() );
-$GLOBALS['transients'] = array();
-$GLOBALS['ttl']        = array();
-$GLOBALS['locale']     = 'nl_NL';
-$GLOBALS['beheerder']  = false;
-$GLOBALS['antwoorden'] = array(); // url => array( code, body ) of 'fout'.
-$GLOBALS['opgevraagd'] = array();
-$GLOBALS['codes']      = array();
+$GLOBALS['options']     = array( 'sfp_settings' => array() );
+$GLOBALS['transients']  = array();
+$GLOBALS['ttl']         = array();
+$GLOBALS['test_locale'] = 'nl_NL';
+$GLOBALS['beheerder']   = false;
+$GLOBALS['antwoorden']  = array(); // url => array( code, body ) of 'fout'.
+$GLOBALS['opgevraagd']  = array();
+$GLOBALS['codes']       = array();
 
+/** Stelt een WordPress-fout voor. */
 class WP_Error {
+    /**
+     * Foutcode.
+     *
+     * @var string
+     */
     private $c;
+    /**
+     * Foutmelding.
+     *
+     * @var string
+     */
     private $m;
+
+    /**
+     * Initialiseert het testobject.
+     *
+     * @param string $c Foutcode.
+     * @param string $m Foutmelding.
+     */
     public function __construct( $c = '', $m = '' ) {
         $this->c = $c;
         $this->m = $m;
     }
+
+    /** Leest de foutmelding van het testobject. */
     public function get_error_message() {
         return $this->m;
     }
+
+    /** Leest de foutcode van het testobject. */
     public function get_error_code() {
         return $this->c;
     }
 }
+
+/**
+ * Controleert of de waarde een WordPress-fout voorstelt.
+ *
+ * @param mixed $x Te verwerken waarde.
+ */
 function is_wp_error( $x ) {
     return $x instanceof WP_Error;
 }
+
+/**
+ * Leest een optie uit de testinstellingen.
+ *
+ * @param string $k Optienaam.
+ * @param mixed  $d Waarde bij een ontbrekende optie.
+ */
 function get_option( $k, $d = false ) {
     return $GLOBALS['options'][ $k ] ?? $d;
 }
+
+/**
+ * Bewaart een optie in de testinstellingen.
+ *
+ * @param string $k Optienaam.
+ * @param mixed  $v Nieuwe waarde.
+ */
 function update_option( $k, $v ) {
     $GLOBALS['options'][ $k ] = $v;
     return true;
 }
+
+/**
+ * Leest een tijdelijke testwaarde.
+ *
+ * @param string $k Op te vragen sleutel.
+ */
 function get_transient( $k ) {
     return $GLOBALS['transients'][ $k ] ?? false;
 }
+
+/**
+ * Bewaart een tijdelijke waarde voor de test.
+ *
+ * @param string $k Naam van de tijdelijke waarde.
+ * @param mixed  $v Te bewaren waarde.
+ * @param int    $t Geldigheidsduur in seconden.
+ */
 function set_transient( $k, $v, $t = 0 ) {
     $GLOBALS['transients'][ $k ] = $v;
     $GLOBALS['ttl'][ $k ]        = $t;
     return true;
 }
+
+/**
+ * Verwijdert de tijdelijke testwaarde.
+ *
+ * @param string $k Op te vragen sleutel.
+ */
 function delete_transient( $k ) {
     unset( $GLOBALS['transients'][ $k ] );
     return true;
 }
+
+/** Vervangt de registratie van een WordPress-actie. */
 function add_action() {}
+
+/** Vervangt de registratie van een WordPress-filter. */
 function add_filter() {}
+
+/**
+ * Bootst de verwerking van filterwaarden na.
+ *
+ * @param string $h Naam van de hook.
+ * @param mixed  $v Te filteren waarde.
+ */
 function apply_filters( $h, $v ) {
     return $v;
 }
+
+/**
+ * Bootst de controle op een geregistreerde shortcode na.
+ *
+ * @param string $c Naam van de shortcode.
+ */
 function shortcode_exists( $c ) {
     return isset( $GLOBALS['codes'][ $c ] );
 }
+
+/**
+ * Vervangt de registratie van een shortcode.
+ *
+ * @param string   $c Naam van de shortcode.
+ * @param callable $f Geregistreerde callback.
+ */
 function add_shortcode( $c, $f ) {
     $GLOBALS['codes'][ $c ] = $f;
 }
+
+/**
+ * Combineert opgegeven en standaardattributen voor de test.
+ *
+ * @param array $standaard Standaardwaarden voor de attributen.
+ * @param mixed $atts      Opgegeven attributen.
+ */
 function shortcode_atts( $standaard, $atts ) {
     return array_merge( $standaard, array_intersect_key( (array) $atts, $standaard ) );
 }
+
+/** Geeft de taalcode van de testomgeving. */
 function get_locale() {
-    return $GLOBALS['locale'];
+    return $GLOBALS['test_locale'];
 }
+
+/** Bootst de rechtencontrole voor de testgebruiker na. */
 function current_user_can() {
     return $GLOBALS['beheerder'];
 }
+
+/** Geeft aan of de testgebruiker is aangemeld. */
 function is_user_logged_in() {
     return $GLOBALS['beheerder'];
 }
+
+/**
+ * Bouwt een URL voor de testsite.
+ *
+ * @param string $p Pad.
+ */
 function home_url( $p = '' ) {
     return 'https://voorbeeld.test' . $p;
 }
+
+/**
+ * Bootst een HTTP-verzoek na.
+ *
+ * @param string $url  Webadres.
+ * @param mixed  $args Argumenten voor de aanroep.
+ */
 function wp_remote_get( $url, $args = array() ) {
     $GLOBALS['opgevraagd'][] = array( $url, $args );
     $a                       = $GLOBALS['antwoorden'][ $url ] ?? 'fout';
@@ -111,53 +226,159 @@ function wp_remote_get( $url, $args = array() ) {
         'body' => $a[1],
     );
 }
+
+/**
+ * Leest de statuscode van het gesimuleerde antwoord.
+ *
+ * @param mixed $r Antwoord op het testverzoek.
+ */
 function wp_remote_retrieve_response_code( $r ) {
     return $r['code'];
 }
+
+/**
+ * Leest de inhoud van het gesimuleerde antwoord.
+ *
+ * @param mixed $r Antwoord op het testverzoek.
+ */
 function wp_remote_retrieve_body( $r ) {
     return $r['body'];
 }
+
+/**
+ * Codeert de testgegevens als JSON.
+ *
+ * @param mixed $x Te coderen waarde.
+ */
 function wp_json_encode( $x ) {
     return json_encode( $x );
 }
+
+/**
+ * Formatteert een datum in de testomgeving.
+ *
+ * @param string $f Gewenste datumnotatie.
+ * @param int    $t Unix-tijdstempel.
+ */
 function wp_date( $f, $t ) {
     return gmdate( $f, $t );
 }
+
+/**
+ * Vervangt de escaping van tekst in HTML in de test.
+ *
+ * @param string $s Te verwerken tekst.
+ */
 function esc_html( $s ) {
     return htmlspecialchars( (string) $s, ENT_QUOTES, 'UTF-8' );
 }
+
+/**
+ * Vervangt de escaping van een HTML-attribuut in de test.
+ *
+ * @param string $s Te verwerken tekst.
+ */
 function esc_attr( $s ) {
     return htmlspecialchars( (string) $s, ENT_QUOTES, 'UTF-8' );
 }
+
+/**
+ * Vervangt de escaping van een URL in de test.
+ *
+ * @param string $s Webadres.
+ */
 function esc_url( $s ) {
     return htmlspecialchars( (string) $s, ENT_QUOTES, 'UTF-8' );
 }
+
+/**
+ * Vervangt de opschoning van een URL in de test.
+ *
+ * @param string $s Webadres.
+ */
 function esc_url_raw( $s ) {
     return preg_match( '#^https?://#', $s ) ? $s : '';
 }
+
+/**
+ * Vervangt de opschoning van een tekstveld.
+ *
+ * @param string $s Te verwerken tekst.
+ */
 function sanitize_text_field( $s ) {
     return trim( strip_tags( (string) $s ) );
 }
+
+/**
+ * Vervangt de omzetting van een titel naar een slug.
+ *
+ * @param string $s Te verwerken tekst.
+ */
 function sanitize_title( $s ) {
     $s = strtolower( (string) $s );
-    $s = strtr( $s, array( 'í' => 'i', 'é' => 'e', 'ê' => 'e', 'ó' => 'o', 'ú' => 'u', 'á' => 'a', 'ã' => 'a', 'ç' => 'c' ) );
+    $s = strtr(
+        $s,
+        array(
+            'í' => 'i',
+            'é' => 'e',
+            'ê' => 'e',
+            'ó' => 'o',
+            'ú' => 'u',
+            'á' => 'a',
+            'ã' => 'a',
+            'ç' => 'c',
+        )
+    );
     return trim( preg_replace( '/[^a-z0-9]+/', '-', $s ), '-' );
 }
+
+/**
+ * Vervangt de opschoning van een HTML-klassenaam.
+ *
+ * @param string $s Te verwerken tekst.
+ */
 function sanitize_html_class( $s ) {
     return preg_replace( '/[^A-Za-z0-9_-]/', '', $s );
 }
+
+/**
+ * Zet een testwaarde om in een geheel getal zonder teken.
+ *
+ * @param mixed $x Te verwerken getal.
+ */
 function absint( $x ) {
     return abs( (int) $x );
 }
+
+/**
+ * Geeft de status van een testbericht.
+ *
+ * @param int $id ID van het testobject.
+ */
 function get_post_status( $id ) {
     return 77 === $id ? 'publish' : false;
 }
+
+/**
+ * Geeft het adres van een testbericht.
+ *
+ * @param mixed $id Bericht of bericht-ID.
+ */
 function get_permalink( $id ) {
     return 'https://voorbeeld.test/pagina-' . $id . '/';
 }
+
+/** Geeft de instellingen van de proef. */
 function sfp_page_config_instellingen() {
     return (array) get_option( 'sfp_settings', array() );
 }
+
+/**
+ * Leest een geneste waarde uit de testgegevens.
+ *
+ * @param array  $bron Brongegevens.
+ * @param string $pad  Relatief pad.
+ */
 function sfp_page_config_pad_lees( array $bron, $pad ) {
     foreach ( explode( '.', $pad ) as $deel ) {
         if ( ! is_array( $bron ) || ! array_key_exists( $deel, $bron ) ) {
@@ -167,6 +388,13 @@ function sfp_page_config_pad_lees( array $bron, $pad ) {
     }
     return $bron;
 }
+
+/**
+ * Geeft een instelling uit de testgegevens.
+ *
+ * @param string $k Op te vragen sleutel.
+ * @param mixed  $d Waarde bij een ontbrekende instelling.
+ */
 function sfp_page_config_get_setting( $k, $d = '' ) {
     return $d;
 }
@@ -176,18 +404,29 @@ require dirname( __DIR__ ) . '/includes/merkwaarden.php';
 
 $fouten = 0;
 $checks = 0;
+
+/**
+ * Toetst de voorwaarde en meldt bij een fout welke controle faalt.
+ *
+ * @param bool   $voorwaarde Te toetsen voorwaarde.
+ * @param string $wat        Omschrijving van de controle.
+ */
 function check( $voorwaarde, $wat ) {
     global $fouten, $checks;
-    $checks++;
+    ++$checks;
     if ( ! $voorwaarde ) {
-        $fouten++;
+        ++$fouten;
         echo "FOUT: $wat\n";
     }
 }
+
+/** Leest de meest recente logmelding. */
 function laatste_log() {
     $log = get_option( SFP_PC_MW_LOG, array() );
     return $log ? $log[ count( $log ) - 1 ] : array();
 }
+
+/** Herstelt de uitgangssituatie voor de volgende proef. */
 function reset_stand() {
     $GLOBALS['transients'] = array();
     $GLOBALS['opgevraagd'] = array();
@@ -300,7 +539,7 @@ foreach ( array( 'nl', 'en', 'pt' ) as $taal ) {
 /* ---------- 3. Verversen ---------- */
 
 reset_stand();
-$nieuw = str_replace( 'Onze merkwaarden', 'Onze merkwaarden (nieuw)', $branding );
+$nieuw                                       = str_replace( 'Onze merkwaarden', 'Onze merkwaarden (nieuw)', $branding );
 $GLOBALS['antwoorden'][ $bron['nl']['api'] ] = array( 200, $nieuw );
 $GLOBALS['antwoorden'][ $bron['nl']['raw'] ] = array( 200, $branding );
 $GLOBALS['antwoorden'][ $bron['en']['api'] ] = 'fout';
@@ -381,14 +620,14 @@ $GLOBALS['options']['sfp_settings'] = array(
         ),
     ),
 );
-$html = sfp_page_config_merkwaarden_render( array( 'taal' => 'nl' ) );
+$html                               = sfp_page_config_merkwaarden_render( array( 'taal' => 'nl' ) );
 check( false !== strpos( $html, 'href="https://voorbeeld.test/pagina-77/"' ) && false !== strpos( $html, 'Klaar om te bouwen?' ), 'slot nl: pagina als bestemming' );
-$GLOBALS['locale'] = 'en_GB';
-$html              = sfp_page_config_merkwaarden_render( array() );
+$GLOBALS['test_locale'] = 'en_GB';
+$html                   = sfp_page_config_merkwaarden_render( array() );
 check( false !== strpos( $html, 'lang="en"' ) && false !== strpos( $html, 'Our brand values' ) && false !== strpos( $html, 'https://example.com/en/' ), 'zonder taal: de taal van de site, met het eigen slot' );
 check( false !== strpos( $html, 'More about robust' ) && false !== strpos( $html, '<strong>Boundary:</strong>' ), 'vaste teksten in het Engels' );
-$GLOBALS['locale'] = 'nl_NL';
-$html              = sfp_page_config_merkwaarden_render( array( 'taal' => 'en' ) );
+$GLOBALS['test_locale'] = 'nl_NL';
+$html                   = sfp_page_config_merkwaarden_render( array( 'taal' => 'en' ) );
 check( false !== strpos( $html, 'Our brand values' ) && false !== strpos( $html, 'More about robust' ), 'taal="en" op een Nederlandse site (SFP, SLB)' );
 check( false === strpos( $html, '<script' ), 'weergave zonder script' );
 
@@ -408,11 +647,11 @@ foreach ( array( 'Archivo', 'Rubik', 'Nunito', 'Roboto' ) as $font ) {
     check( false === stripos( $code, $font ), "geen fontnaam $font" );
 }
 // Teksten: elke tekst in drie talen met dezelfde invultekens.
-foreach ( sfp_page_config_teksten_register() as $id => $regel ) {
-    if ( 0 !== strpos( $id, 'merkwaarden_' ) ) {
+foreach ( sfp_page_config_teksten_register() as $test_id => $regel ) {
+    if ( 0 !== strpos( $test_id, 'merkwaarden_' ) ) {
         continue;
     }
-    check( substr_count( $regel['nl'], '%s' ) === substr_count( $regel['en'], '%s' ) && substr_count( $regel['en'], '%s' ) === substr_count( $regel['pt'], '%s' ), "tekst $id: zelfde invultekens in drie talen" );
+    check( substr_count( $regel['nl'], '%s' ) === substr_count( $regel['en'], '%s' ) && substr_count( $regel['en'], '%s' ) === substr_count( $regel['pt'], '%s' ), "tekst $test_id: zelfde invultekens in drie talen" );
 }
 
 echo $fouten ? "$fouten van $checks controles faalden\n" : "OK: $checks checks\n";

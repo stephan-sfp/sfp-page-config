@@ -7,7 +7,14 @@
  * WordPress (lokale testinstallatie, nooit een live site). Ruimt op.
  *
  * Draaien: wp eval-file wp-content/plugins/sfp-page-config/tests/slb-wensen-wp.php
+ *
+ * @package SFP_Page_Config
  */
+
+if ( 'cli' !== PHP_SAPI ) {
+    exit( 1 );
+}
+
 if ( ! defined( 'ABSPATH' ) ) {
     exit( 1 );
 }
@@ -20,16 +27,23 @@ $is     = function ( $verwacht, $echt, $wat ) use ( &$checks, &$fouten ) {
         echo "FOUT: $wat: verwacht " . var_export( $verwacht, true ) . ', kreeg ' . var_export( $echt, true ) . "\n";
     }
 };
-$bevat = function ( $naald, $hooi, $wat, $ja = true ) use ( $is ) {
-    $is( $ja, false !== strpos( (string) $hooi, $naald ), $wat );
+$bevat  = function ( $naald, $hooi, $wat, $ja = true ) use ( $is ) {
+    $is( $ja, str_contains( (string) $hooi, $naald ), $wat );
 };
-$weg = array();
+$weg    = array();
 
 /* ---------- Beeld voor de tests ---------- */
 $pad = wp_upload_dir()['basedir'] . '/sfp-test-' . wp_rand() . '.png';
 $im  = imagecreatetruecolor( 500, 200 );
 imagepng( $im, $pad );
-$beeld = wp_insert_attachment( array( 'post_mime_type' => 'image/png', 'post_title' => 'logo', 'post_status' => 'inherit' ), $pad );
+$beeld = wp_insert_attachment(
+    array(
+        'post_mime_type' => 'image/png',
+        'post_title'     => 'logo',
+        'post_status'    => 'inherit',
+    ),
+    $pad
+);
 require_once ABSPATH . 'wp-admin/includes/image.php';
 wp_update_attachment_metadata( $beeld, wp_generate_attachment_metadata( $beeld, $pad ) );
 $weg[] = $beeld;
@@ -73,7 +87,7 @@ $verhaal = function ( $extra ) use ( $beeld ) {
     $b = '<!-- wp:image {"id":' . $beeld . ',"className":"is-style-sfp-afgerond"} --><figure class="wp-block-image is-style-sfp-afgerond"><img src="x.png" alt="" class="wp-image-' . $beeld . '"/></figure><!-- /wp:image -->';
     return do_blocks( '<!-- wp:sfp/kolommen {"indeling":"tekst-beeld"' . $extra . '} --><!-- wp:sfp/kolom -->' . $a . '<!-- /wp:sfp/kolom --><!-- wp:sfp/kolom -->' . $b . '<!-- /wp:sfp/kolom --><!-- /wp:sfp/kolommen -->' );
 };
-$v = $verhaal( '' );
+$v       = $verhaal( '' );
 $bevat( 'sfp-verhaal__knop', $v, 'verhaalvorm actief' );
 $bevat( esc_html( sfp_page_config_tekst( 'verhaal_meer' ) ), $v, 'zonder eigen tekst: tekst van de site' );
 $v = $verhaal( ',"meerTekst":"Read the full story"' );
@@ -94,29 +108,60 @@ $bevat( 'p:not(.is-style-sfp-kernzin)+.sfp-stappen{margin-top:32px}', sfp_page_c
 
 /* ---------- Deelbeeld: eigen kop en titelwijziging ---------- */
 if ( function_exists( 'sfp_page_config_deelbeeld_slots' ) ) {
-    $sv  = '<!-- wp:sfp/samenvatting %s --><!-- wp:list --><ul class="wp-block-list"><!-- wp:list-item --><li>Een</li><!-- /wp:list-item --><!-- wp:list-item --><li>Twee</li><!-- /wp:list-item --><!-- wp:list-item --><li>Drie</li><!-- /wp:list-item --></ul><!-- /wp:list --><!-- /wp:sfp/samenvatting -->';
-    $pid = wp_insert_post( array( 'post_title' => 'Oude titel', 'post_status' => 'publish', 'post_content' => sprintf( $sv, '' ) ) );
-    $weg[] = $pid;
-    $s = sfp_page_config_deelbeeld_slots( get_post( $pid ) );
-    $is( 'Oude titel', $s['samenvatting-1']['titel'], 'zonder kop: titel van het artikel' );
-    $is( '', $s['samenvatting-1']['label'], 'v7: geen bovenregel' );
-    wp_update_post( array( 'ID' => $pid, 'post_content' => sprintf( $sv, '{"kop":"4 dingen om te weten over kaartjes"}' ) ) );
-    $s = sfp_page_config_deelbeeld_slots( get_post( $pid ) );
-    $is( 'Oude titel', $s['samenvatting-1']['titel'], 'v7: artikel blijft leidend' );
-    $is( '', $s['samenvatting-1']['label'], 'eigen kop zonder label' );
-    $is( 'Oude titel', $s['samenvatting-1']['alt'], 'v7: alt is de artikeltitel' );
-    wp_update_post( array( 'ID' => $pid, 'post_title' => 'Nieuwe titel' ) );
-    $s = sfp_page_config_deelbeeld_slots( get_post( $pid ) );
-    $is( 'Nieuwe titel', $s['samenvatting-1']['titel'], 'v7: volg de nieuwe titel' );
+    $sv     = '<!-- wp:sfp/samenvatting %s --><!-- wp:list --><ul class="wp-block-list"><!-- wp:list-item --><li>Een</li><!-- /wp:list-item --><!-- wp:list-item --><li>Twee</li><!-- /wp:list-item --><!-- wp:list-item --><li>Drie</li><!-- /wp:list-item --></ul><!-- /wp:list --><!-- /wp:sfp/samenvatting -->';
+    $pid    = wp_insert_post(
+        array(
+            'post_title'   => 'Oude titel',
+            'post_status'  => 'publish',
+            'post_content' => sprintf( $sv, '' ),
+        )
+    );
+    $weg[]  = $pid;
+    $test_s = sfp_page_config_deelbeeld_slots( get_post( $pid ) );
+    $is( 'Oude titel', $test_s['samenvatting-1']['titel'], 'zonder kop: titel van het artikel' );
+    $is( '', $test_s['samenvatting-1']['label'], 'v7: geen bovenregel' );
+    wp_update_post(
+        array(
+            'ID'           => $pid,
+            'post_content' => sprintf( $sv, '{"kop":"4 dingen om te weten over kaartjes"}' ),
+        )
+    );
+    $test_s = sfp_page_config_deelbeeld_slots( get_post( $pid ) );
+    $is( 'Oude titel', $test_s['samenvatting-1']['titel'], 'v7: artikel blijft leidend' );
+    $is( '', $test_s['samenvatting-1']['label'], 'eigen kop zonder label' );
+    $is( 'Oude titel', $test_s['samenvatting-1']['alt'], 'v7: alt is de artikeltitel' );
+    wp_update_post(
+        array(
+            'ID'         => $pid,
+            'post_title' => 'Nieuwe titel',
+        )
+    );
+    $test_s = sfp_page_config_deelbeeld_slots( get_post( $pid ) );
+    $is( 'Nieuwe titel', $test_s['samenvatting-1']['titel'], 'v7: volg de nieuwe titel' );
     if ( sfp_page_config_deelbeeld_kan() && '' === sfp_page_config_deelbeeld_voorwaarden()['reden'] ) {
         $b1 = get_post_meta( $pid, '_sfp_deelbeeld', true );
-        wp_update_post( array( 'ID' => $pid, 'post_content' => sprintf( $sv, '{"kop":"Andere kop"}' ) ) );
+        wp_update_post(
+            array(
+                'ID'           => $pid,
+                'post_content' => sprintf( $sv, '{"kop":"Andere kop"}' ),
+            )
+        );
         $b2 = get_post_meta( $pid, '_sfp_deelbeeld', true );
         $is( true, $b1['samenvatting-1']['hash'] === $b2['samenvatting-1']['hash'], 'v7: oude kop heeft geen effect' );
-        wp_update_post( array( 'ID' => $pid, 'post_content' => sprintf( $sv, '' ) ) );
+        wp_update_post(
+            array(
+                'ID'           => $pid,
+                'post_content' => sprintf( $sv, '' ),
+            )
+        );
         $b3 = get_post_meta( $pid, '_sfp_deelbeeld', true );
         $u3 = wp_get_attachment_url( $b3['samenvatting-1']['id'] );
-        wp_update_post( array( 'ID' => $pid, 'post_title' => 'Weer een titel' ) );
+        wp_update_post(
+            array(
+                'ID'         => $pid,
+                'post_title' => 'Weer een titel',
+            )
+        );
         $b4 = get_post_meta( $pid, '_sfp_deelbeeld', true );
         $u4 = wp_get_attachment_url( $b4['samenvatting-1']['id'] );
         $is( true, $b3['samenvatting-1']['hash'] !== $b4['samenvatting-1']['hash'], 'titelwijziging maakt nieuw beeld (zonder kop)' );
@@ -130,7 +175,7 @@ if ( function_exists( 'sfp_page_config_deelbeeld_slots' ) ) {
     }
 }
 
-foreach ( array_unique( $weg ) as $id ) {
-    'attachment' === get_post_type( $id ) ? wp_delete_attachment( $id, true ) : wp_delete_post( $id, true );
+foreach ( array_unique( $weg ) as $test_id ) {
+    'attachment' === get_post_type( $test_id ) ? wp_delete_attachment( $test_id, true ) : wp_delete_post( $test_id, true );
 }
 echo $fouten ? "MISLUKT: $fouten van $checks controles\n" : "OK: $checks controles\n";

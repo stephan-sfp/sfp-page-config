@@ -223,9 +223,9 @@ function sfp_page_config_vervolg_toon( $post ) {
     echo sfp_page_config_vervolg_html( $vervolg ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- uitvoer van blokken.
 }
 
-/* =========================================================================
+/*
  * Beheer: lijst van pijlers, maken, koppelen, overnemen
- * ====================================================================== */
+ */
 
 /**
  * Astra-layouts die aan de actie sfp_artikel_vervolg hangen, met de pijlers

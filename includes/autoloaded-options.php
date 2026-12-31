@@ -35,9 +35,9 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-/* =========================================================================
+/*
  * Autoload values we consider "on"
- * ====================================================================== */
+ */
 
 /**
  * Return the autoload values WordPress treats as autoloaded.
@@ -48,9 +48,9 @@ function sfp_ao_autoload_on_values() {
     return array( 'on', 'auto', 'yes' );
 }
 
-/* =========================================================================
+/*
  * Menu registration
- * ====================================================================== */
+ */
 
 add_action( 'admin_menu', 'sfp_ao_register_menu', 20 );
 
@@ -68,9 +68,9 @@ function sfp_ao_register_menu() {
     );
 }
 
-/* =========================================================================
+/*
  * Enqueue minimal inline styling on our page only
- * ====================================================================== */
+ */
 
 add_action( 'admin_enqueue_scripts', 'sfp_ao_enqueue' );
 
@@ -119,9 +119,9 @@ function sfp_ao_enqueue( $hook_suffix ) {
     wp_add_inline_style( 'sfp-ao-inline', $css );
 }
 
-/* =========================================================================
+/*
  * Known source prefixes (option_name → plugin/theme)
- * ====================================================================== */
+ */
 
 /**
  * Map option_name prefixes to human-readable source labels.
@@ -134,166 +134,166 @@ function sfp_ao_enqueue( $hook_suffix ) {
  */
 function sfp_ao_known_prefixes() {
     return array(
-        'admin_site_enhancements'    => 'ASE Pro',
-        'astra-'                     => 'Astra Theme',
-        'astra_'                     => 'Astra Theme',
-        '_transient_'                => 'WordPress Transient',
-        '_site_transient_'           => 'WordPress Transient',
-        'theme_mods_'                => 'WordPress Core (Theme)',
-        'sidebars_widgets'           => 'WordPress Core (Widgets)',
-        'widget_'                    => 'WordPress Core (Widgets)',
-        'active_plugins'             => 'WordPress Core',
-        'cron'                       => 'WordPress Core',
-        'rewrite_rules'              => 'WordPress Core',
-        'surerank'                   => 'SureRank SEO',
-        'surecart'                   => 'SureCart',
-        'sureforms'                  => 'SureForms',
-        'srfm_'                      => 'SureForms',
-        'surecontact'                => 'SureContact',
-        'suretriggers'               => 'Ottokit (SureTriggers)',
-        'ottokit'                    => 'Ottokit',
-        'sfp_dps_'                   => 'Eenmalige snippetvlag (restant)',
-        'sfp_dst_'                   => 'Eenmalige snippetvlag (restant)',
-        'sfp_reviews_custom_css'     => 'SFP Google Reviews (restant)',
-        'sfp_tooltip_css'            => 'SFP Tooltip (restant)',
-        'sfp_'                       => 'SFP Page Config',
-        'sfp-'                       => 'SFP Page Config',
-        'imagify'                    => 'Imagify',
-        'wp_rocket'                  => 'WP Rocket',
-        'wprocket'                   => 'WP Rocket',
-        'rocket_'                    => 'WP Rocket',
-        'complianz'                  => 'Complianz',
-        'cmplz'                      => 'Complianz',
-        'convert_pro'                => 'Convert Pro',
-        'cp_'                        => 'Convert Pro',
-        'presto_player'              => 'Presto Player',
-        'presto-player'              => 'Presto Player',
-        'updraftplus'                => 'UpdraftPlus',
-        'updraft_'                   => 'UpdraftPlus',
-        'mainwp'                     => 'MainWP Child',
-        'mwp_'                       => 'MainWP Child',
-        'progress_planner'           => 'Progress Planner',
-        'html-regression'            => 'Progress Planner',
-        'fluentsmtp'                 => 'FluentSMTP',
-        'fluent_smtp'                => 'FluentSMTP',
-        'sigmize'                    => 'Sigmize',
-        'sg_'                        => 'SiteGround Optimizer',
-        'siteground_'                => 'SiteGround Optimizer',
-        'spectra_'                   => 'Spectra',
-        'uag_'                       => 'Spectra',
-        'uagb_'                      => 'Spectra',
+        'admin_site_enhancements'         => 'ASE Pro',
+        'astra-'                          => 'Astra Theme',
+        'astra_'                          => 'Astra Theme',
+        '_transient_'                     => 'WordPress Transient',
+        '_site_transient_'                => 'WordPress Transient',
+        'theme_mods_'                     => 'WordPress Core (Theme)',
+        'sidebars_widgets'                => 'WordPress Core (Widgets)',
+        'widget_'                         => 'WordPress Core (Widgets)',
+        'active_plugins'                  => 'WordPress Core',
+        'cron'                            => 'WordPress Core',
+        'rewrite_rules'                   => 'WordPress Core',
+        'surerank'                        => 'SureRank SEO',
+        'surecart'                        => 'SureCart',
+        'sureforms'                       => 'SureForms',
+        'srfm_'                           => 'SureForms',
+        'surecontact'                     => 'SureContact',
+        'suretriggers'                    => 'Ottokit (SureTriggers)',
+        'ottokit'                         => 'Ottokit',
+        'sfp_dps_'                        => 'Eenmalige snippetvlag (restant)',
+        'sfp_dst_'                        => 'Eenmalige snippetvlag (restant)',
+        'sfp_reviews_custom_css'          => 'SFP Google Reviews (restant)',
+        'sfp_tooltip_css'                 => 'SFP Tooltip (restant)',
+        'sfp_'                            => 'SFP Page Config',
+        'sfp-'                            => 'SFP Page Config',
+        'imagify'                         => 'Imagify',
+        'wp_rocket'                       => 'WP Rocket',
+        'wprocket'                        => 'WP Rocket',
+        'rocket_'                         => 'WP Rocket',
+        'complianz'                       => 'Complianz',
+        'cmplz'                           => 'Complianz',
+        'convert_pro'                     => 'Convert Pro',
+        'cp_'                             => 'Convert Pro',
+        'presto_player'                   => 'Presto Player',
+        'presto-player'                   => 'Presto Player',
+        'updraftplus'                     => 'UpdraftPlus',
+        'updraft_'                        => 'UpdraftPlus',
+        'mainwp'                          => 'MainWP Child',
+        'mwp_'                            => 'MainWP Child',
+        'progress_planner'                => 'Progress Planner',
+        'html-regression'                 => 'Progress Planner',
+        'fluentsmtp'                      => 'FluentSMTP',
+        'fluent_smtp'                     => 'FluentSMTP',
+        'sigmize'                         => 'Sigmize',
+        'sg_'                             => 'SiteGround Optimizer',
+        'siteground_'                     => 'SiteGround Optimizer',
+        'spectra_'                        => 'Spectra',
+        'uag_'                            => 'Spectra',
+        'uagb_'                           => 'Spectra',
         // Ex-plugins and shared frameworks (added in v2.6.3).
-        'wpseo'                      => 'Yoast SEO',
-        'yoast'                      => 'Yoast SEO',
-        'rank_math'                  => 'Rank Math SEO',
-        'rank-math'                  => 'Rank Math SEO',
-        'rankmath'                   => 'Rank Math SEO',
-        'surfer_'                    => 'Surfer SEO',
-        'elementor_'                 => 'Elementor',
-        'elementor-'                 => 'Elementor',
-        'fluentmail'                 => 'FluentSMTP',
-        '_fluentmail'                => 'FluentSMTP',
-        'bsr_'                       => 'Better Search Replace',
-        'cptui_'                     => 'Custom Post Type UI',
-        'googlesitekit'              => 'Google Site Kit',
-        'aioseo'                     => 'All in One SEO',
-        'aioseop'                    => 'All in One SEO',
-        'fs_'                        => 'Freemius',
-        'bsf_'                       => 'Brainstorm Force',
-        'brainstrom'                 => 'Brainstorm Force',
+        'wpseo'                           => 'Yoast SEO',
+        'yoast'                           => 'Yoast SEO',
+        'rank_math'                       => 'Rank Math SEO',
+        'rank-math'                       => 'Rank Math SEO',
+        'rankmath'                        => 'Rank Math SEO',
+        'surfer_'                         => 'Surfer SEO',
+        'elementor_'                      => 'Elementor',
+        'elementor-'                      => 'Elementor',
+        'fluentmail'                      => 'FluentSMTP',
+        '_fluentmail'                     => 'FluentSMTP',
+        'bsr_'                            => 'Better Search Replace',
+        'cptui_'                          => 'Custom Post Type UI',
+        'googlesitekit'                   => 'Google Site Kit',
+        'aioseo'                          => 'All in One SEO',
+        'aioseop'                         => 'All in One SEO',
+        'fs_'                             => 'Freemius',
+        'bsf_'                            => 'Brainstorm Force',
+        'brainstrom'                      => 'Brainstorm Force',
         // v2.9.4: more prefixes of the current stack and shared libraries.
-        'asenha_'                    => 'ASE Pro',
-        'default_term_asenha'        => 'ASE Pro',
-        'allowed_astra_notices'      => 'Astra Theme',
-        '_astra_'                    => 'Astra Theme',
-        'ast-'                       => 'Astra Theme',
-        'ast_'                       => 'Astra Theme',
-        'is_beta_enable_rollback_'   => 'Brainstorm Force',
-        'allowed_BSF'                => 'Brainstorm Force',
-        'bsf-'                       => 'Brainstorm Force',
-        'nps-survey-convertpro'      => 'Convert Pro',
-        'nps-survey-'                => 'Brainstorm Force',
-        'uagb-'                      => 'Spectra',
-        '_uagb_'                     => 'Spectra',
-        '__uagb_'                    => 'Spectra',
-        '__spectra_pro_'             => 'Spectra',
-        'srfm-'                      => 'SureForms',
-        '__srfm_'                    => 'SureForms',
-        'presto_'                    => 'Presto Player',
-        'latepoint'                  => 'LatePoint',
-        'gtm_server_side'            => 'Stape Conversion Tracking',
+        'asenha_'                         => 'ASE Pro',
+        'default_term_asenha'             => 'ASE Pro',
+        'allowed_astra_notices'           => 'Astra Theme',
+        '_astra_'                         => 'Astra Theme',
+        'ast-'                            => 'Astra Theme',
+        'ast_'                            => 'Astra Theme',
+        'is_beta_enable_rollback_'        => 'Brainstorm Force',
+        'allowed_BSF'                     => 'Brainstorm Force',
+        'bsf-'                            => 'Brainstorm Force',
+        'nps-survey-convertpro'           => 'Convert Pro',
+        'nps-survey-'                     => 'Brainstorm Force',
+        'uagb-'                           => 'Spectra',
+        '_uagb_'                          => 'Spectra',
+        '__uagb_'                         => 'Spectra',
+        '__spectra_pro_'                  => 'Spectra',
+        'srfm-'                           => 'SureForms',
+        '__srfm_'                         => 'SureForms',
+        'presto_'                         => 'Presto Player',
+        'latepoint'                       => 'LatePoint',
+        'gtm_server_side'                 => 'Stape Conversion Tracking',
         'automatic_platform_optimization' => 'Cloudflare',
-        'cloudflare_'                => 'Cloudflare',
-        'sgo_'                       => 'SiteGround Optimizer',
-        'sgs_'                       => 'SiteGround Security',
-        'sg_security'                => 'SiteGround Security',
-        'wpr_'                       => 'WP Rocket',
-        'action_scheduler'           => 'Action Scheduler (gedeeld)',
-        'schema-ActionScheduler'     => 'Action Scheduler (gedeeld)',
-        'cp-pro-'                    => 'Convert Pro',
-        'cpro-'                      => 'Convert Pro',
+        'cloudflare_'                     => 'Cloudflare',
+        'sgo_'                            => 'SiteGround Optimizer',
+        'sgs_'                            => 'SiteGround Security',
+        'sg_security'                     => 'SiteGround Security',
+        'wpr_'                            => 'WP Rocket',
+        'action_scheduler'                => 'Action Scheduler (gedeeld)',
+        'schema-ActionScheduler'          => 'Action Scheduler (gedeeld)',
+        'cp-pro-'                         => 'Convert Pro',
+        'cpro-'                           => 'Convert Pro',
         // Retired plugins seen on the network (autoload clean-up 25-09-2026).
-        'code_snippets'              => 'Code Snippets',
-        'recently_activated_snippets' => 'Code Snippets',
-        'duplicate_post_'            => 'Yoast Duplicate Post',
-        'cfkef'                      => 'Cool FormKit (Elementor)',
-        'cfef_'                      => 'Conditional Fields (Elementor)',
-        'pum_'                       => 'Popup Maker',
-        'pum-'                       => 'Popup Maker',
-        '_pum_'                      => 'Popup Maker',
-        'popmake_'                   => 'Popup Maker',
-        'thirsty'                    => 'ThirstyAffiliates',
-        'wpstg_'                     => 'WP Staging',
-        'cfturnstile_'               => 'Simple Cloudflare Turnstile',
-        'kc_us_'                     => 'URL Shortify',
-        'wts_eae_'                   => 'Elementor Addon Elements',
-        'ai1wm_'                     => 'All-in-One WP Migration',
-        'omapi_'                     => 'OptinMonster',
-        'optinmonster_'              => 'OptinMonster',
-        'mmb_'                       => 'ManageWP Worker',
-        'worker_migration_version'   => 'ManageWP Worker',
-        'image_optimizer_'           => 'Image Optimizer (Elementor)',
-        'clarity_'                   => 'Microsoft Clarity',
-        'hello_theme_'               => 'Hello Elementor',
-        'e_editor_'                  => 'Elementor',
-        'uael-'                      => 'Ultimate Addons for Elementor',
-        'swift_performance_'         => 'Swift Performance',
-        '_wpforms_'                  => 'WPForms',
-        'wpforms'                    => 'WPForms',
+        'code_snippets'                   => 'Code Snippets',
+        'recently_activated_snippets'     => 'Code Snippets',
+        'duplicate_post_'                 => 'Yoast Duplicate Post',
+        'cfkef'                           => 'Cool FormKit (Elementor)',
+        'cfef_'                           => 'Conditional Fields (Elementor)',
+        'pum_'                            => 'Popup Maker',
+        'pum-'                            => 'Popup Maker',
+        '_pum_'                           => 'Popup Maker',
+        'popmake_'                        => 'Popup Maker',
+        'thirsty'                         => 'ThirstyAffiliates',
+        'wpstg_'                          => 'WP Staging',
+        'cfturnstile_'                    => 'Simple Cloudflare Turnstile',
+        'kc_us_'                          => 'URL Shortify',
+        'wts_eae_'                        => 'Elementor Addon Elements',
+        'ai1wm_'                          => 'All-in-One WP Migration',
+        'omapi_'                          => 'OptinMonster',
+        'optinmonster_'                   => 'OptinMonster',
+        'mmb_'                            => 'ManageWP Worker',
+        'worker_migration_version'        => 'ManageWP Worker',
+        'image_optimizer_'                => 'Image Optimizer (Elementor)',
+        'clarity_'                        => 'Microsoft Clarity',
+        'hello_theme_'                    => 'Hello Elementor',
+        'e_editor_'                       => 'Elementor',
+        'uael-'                           => 'Ultimate Addons for Elementor',
+        'swift_performance_'              => 'Swift Performance',
+        '_wpforms_'                       => 'WPForms',
+        'wpforms'                         => 'WPForms',
         // v3.2.1: actieve plugins met afwijkende optienamen.
-        'suretrigger'                => 'Ottokit (SureTriggers)',
-        'fsmtp_'                     => 'FluentSMTP',
-        'zip_ai_'                    => 'Brainstorm Force',
-        'wpmedia_mcp'                => 'WP Rocket',
-        'mcp_jwt_secret'             => 'WP Rocket',
-        'latepoint_'                 => 'LatePoint',
+        'suretrigger'                     => 'Ottokit (SureTriggers)',
+        'fsmtp_'                          => 'FluentSMTP',
+        'zip_ai_'                         => 'Brainstorm Force',
+        'wpmedia_mcp'                     => 'WP Rocket',
+        'mcp_jwt_secret'                  => 'WP Rocket',
+        'latepoint_'                      => 'LatePoint',
         // v3.2.1: nog meer plugins die niet meer op het netwerk staan.
-        'rsssl_'                     => 'Really Simple SSL',
-        'perfmatters'                => 'Perfmatters',
-        'trustindex'                 => 'Trustindex',
-        'rankability'                => 'Rankability',
-        'wpmdb_'                     => 'WP Migrate',
-        'monsterinsights'            => 'MonsterInsights',
-        'eae_'                       => 'Elementor Addon Elements',
-        'hello-elementor'            => 'Hello Elementor',
-        'convertpro_'                => 'Convert Pro',
-        'wpsurfer_'                  => 'Surfer SEO',
-        'matomo'                     => 'Matomo',
+        'rsssl_'                          => 'Really Simple SSL',
+        'perfmatters'                     => 'Perfmatters',
+        'trustindex'                      => 'Trustindex',
+        'rankability'                     => 'Rankability',
+        'wpmdb_'                          => 'WP Migrate',
+        'monsterinsights'                 => 'MonsterInsights',
+        'eae_'                            => 'Elementor Addon Elements',
+        'hello-elementor'                 => 'Hello Elementor',
+        'convertpro_'                     => 'Convert Pro',
+        'wpsurfer_'                       => 'Surfer SEO',
+        'matomo'                          => 'Matomo',
         // v3.2.0: plugins die niet meer op het netwerk staan (opruiming 16-10-2026).
-        'tagging_settings_'          => 'Stape Conversion Tracking',
-        'suremails'                  => 'SureMails',
-        'su_option_'                 => 'Shortcodes Ultimate',
-        'grw_'                       => 'Google Reviews Widget',
-        'rplg_'                      => 'Google Reviews Widget',
-        'tlwp_'                      => 'Temporary Login Without Password',
-        'woocommerce_'               => 'WooCommerce',
-        'rtafar_'                    => 'Real-Time Find and Replace',
-        'acf_'                       => 'Advanced Custom Fields',
-        'vwo_'                       => 'VWO',
-        'bitforms_'                  => 'Bit Form',
-        'atfp'                       => 'Automatic Translations for Polylang',
-        'polylang'                   => 'Polylang',
-        'pll_'                       => 'Polylang',
+        'tagging_settings_'               => 'Stape Conversion Tracking',
+        'suremails'                       => 'SureMails',
+        'su_option_'                      => 'Shortcodes Ultimate',
+        'grw_'                            => 'Google Reviews Widget',
+        'rplg_'                           => 'Google Reviews Widget',
+        'tlwp_'                           => 'Temporary Login Without Password',
+        'woocommerce_'                    => 'WooCommerce',
+        'rtafar_'                         => 'Real-Time Find and Replace',
+        'acf_'                            => 'Advanced Custom Fields',
+        'vwo_'                            => 'VWO',
+        'bitforms_'                       => 'Bit Form',
+        'atfp'                            => 'Automatic Translations for Polylang',
+        'polylang'                        => 'Polylang',
+        'pll_'                            => 'Polylang',
     );
 }
 
@@ -314,65 +314,65 @@ function sfp_ao_known_prefixes() {
  */
 function sfp_ao_source_to_active_slugs() {
     return array(
-        'ASE Pro'                => array( 'admin-site-enhancements', 'admin-site-enhancements-pro' ),
-        'Astra Theme'            => array( 'astra' ),
-        'Spectra'                => array( 'spectra-pro', 'ultimate-addons-for-gutenberg' ),
-        'SureRank SEO'           => array( 'surerank', 'surerank-pro' ),
-        'SureCart'               => array( 'surecart' ),
-        'SureForms'              => array( 'sureforms', 'sureforms-pro' ),
-        'SureContact'            => array( 'surecontact' ),
-        'Ottokit (SureTriggers)' => array( 'suretriggers', 'ottokit' ),
-        'Ottokit'                => array( 'suretriggers', 'ottokit' ),
-        'SFP Page Config'        => array( 'sfp-page-config' ),
-        'Imagify'                => array( 'imagify' ),
-        'WP Rocket'              => array( 'wp-rocket' ),
-        'Complianz'              => array( 'complianz-gdpr', 'complianz-gdpr-premium' ),
-        'Convert Pro'            => array( 'convert-pro', 'convert-pro-addon' ),
-        'Presto Player'          => array( 'presto-player', 'presto-player-pro' ),
-        'UpdraftPlus'            => array( 'updraftplus' ),
-        'MainWP Child'           => array( 'mainwp-child' ),
-        'Progress Planner'       => array( 'progress-planner' ),
-        'FluentSMTP'             => array( 'fluent-smtp' ),
-        'Sigmize'                => array( 'sigmize' ),
-        'SiteGround Optimizer'   => array( 'sg-cachepress' ),
-        'Yoast SEO'              => array( 'wordpress-seo', 'wordpress-seo-premium' ),
-        'Rank Math SEO'          => array( 'seo-by-rank-math', 'seo-by-rank-math-pro' ),
-        'Elementor'              => array( 'elementor', 'elementor-pro' ),
-        'Better Search Replace'  => array( 'better-search-replace' ),
-        'Custom Post Type UI'    => array( 'custom-post-type-ui' ),
-        'Google Site Kit'        => array( 'google-site-kit' ),
-        'All in One SEO'         => array( 'all-in-one-seo-pack', 'all-in-one-seo-pack-pro' ),
-        'Surfer SEO'             => array( 'surferseo' ),
-        'Freemius'               => array( 'admin-site-enhancements', 'admin-site-enhancements-pro', 'imagify', 'presto-player', 'presto-player-pro', 'sureforms', 'sureforms-pro', 'convert-pro', 'convert-pro-addon' ),
-        'LatePoint'              => array( 'latepoint' ),
-        'Stape Conversion Tracking' => array( 'gtm-server-side' ),
-        'Cloudflare'             => array( 'cloudflare' ),
-        'SiteGround Security'    => array( 'sg-security' ),
-        'Action Scheduler (gedeeld)' => array( 'surecontact', 'sureforms', 'sureforms-pro', 'suretriggers', 'wp-rocket', 'presto-player', 'latepoint', 'surerank', 'imagify' ),
-        'WPForms'                => array( 'wpforms', 'wpforms-lite' ),
-        'Code Snippets'          => array( 'code-snippets', 'code-snippets-pro' ),
-        'Yoast Duplicate Post'   => array( 'duplicate-post' ),
-        'SureMails'              => array( 'suremails' ),
-        'Shortcodes Ultimate'    => array( 'shortcodes-ultimate', 'shortcodes-ultimate-pro' ),
-        'Google Reviews Widget'  => array( 'widget-google-reviews', 'business-reviews-bundle' ),
-        'Temporary Login Without Password' => array( 'temporary-login-without-password' ),
-        'WooCommerce'            => array( 'woocommerce' ),
-        'Real-Time Find and Replace' => array( 'real-time-find-and-replace' ),
-        'Advanced Custom Fields' => array( 'advanced-custom-fields', 'advanced-custom-fields-pro', 'secure-custom-fields' ),
-        'VWO'                    => array( 'vwo' ),
-        'Bit Form'               => array( 'bit-form', 'bit-form-pro' ),
+        'ASE Pro'                             => array( 'admin-site-enhancements', 'admin-site-enhancements-pro' ),
+        'Astra Theme'                         => array( 'astra' ),
+        'Spectra'                             => array( 'spectra-pro', 'ultimate-addons-for-gutenberg' ),
+        'SureRank SEO'                        => array( 'surerank', 'surerank-pro' ),
+        'SureCart'                            => array( 'surecart' ),
+        'SureForms'                           => array( 'sureforms', 'sureforms-pro' ),
+        'SureContact'                         => array( 'surecontact' ),
+        'Ottokit (SureTriggers)'              => array( 'suretriggers', 'ottokit' ),
+        'Ottokit'                             => array( 'suretriggers', 'ottokit' ),
+        'SFP Page Config'                     => array( 'sfp-page-config' ),
+        'Imagify'                             => array( 'imagify' ),
+        'WP Rocket'                           => array( 'wp-rocket' ),
+        'Complianz'                           => array( 'complianz-gdpr', 'complianz-gdpr-premium' ),
+        'Convert Pro'                         => array( 'convert-pro', 'convert-pro-addon' ),
+        'Presto Player'                       => array( 'presto-player', 'presto-player-pro' ),
+        'UpdraftPlus'                         => array( 'updraftplus' ),
+        'MainWP Child'                        => array( 'mainwp-child' ),
+        'Progress Planner'                    => array( 'progress-planner' ),
+        'FluentSMTP'                          => array( 'fluent-smtp' ),
+        'Sigmize'                             => array( 'sigmize' ),
+        'SiteGround Optimizer'                => array( 'sg-cachepress' ),
+        'Yoast SEO'                           => array( 'wordpress-seo', 'wordpress-seo-premium' ),
+        'Rank Math SEO'                       => array( 'seo-by-rank-math', 'seo-by-rank-math-pro' ),
+        'Elementor'                           => array( 'elementor', 'elementor-pro' ),
+        'Better Search Replace'               => array( 'better-search-replace' ),
+        'Custom Post Type UI'                 => array( 'custom-post-type-ui' ),
+        'Google Site Kit'                     => array( 'google-site-kit' ),
+        'All in One SEO'                      => array( 'all-in-one-seo-pack', 'all-in-one-seo-pack-pro' ),
+        'Surfer SEO'                          => array( 'surferseo' ),
+        'Freemius'                            => array( 'admin-site-enhancements', 'admin-site-enhancements-pro', 'imagify', 'presto-player', 'presto-player-pro', 'sureforms', 'sureforms-pro', 'convert-pro', 'convert-pro-addon' ),
+        'LatePoint'                           => array( 'latepoint' ),
+        'Stape Conversion Tracking'           => array( 'gtm-server-side' ),
+        'Cloudflare'                          => array( 'cloudflare' ),
+        'SiteGround Security'                 => array( 'sg-security' ),
+        'Action Scheduler (gedeeld)'          => array( 'surecontact', 'sureforms', 'sureforms-pro', 'suretriggers', 'wp-rocket', 'presto-player', 'latepoint', 'surerank', 'imagify' ),
+        'WPForms'                             => array( 'wpforms', 'wpforms-lite' ),
+        'Code Snippets'                       => array( 'code-snippets', 'code-snippets-pro' ),
+        'Yoast Duplicate Post'                => array( 'duplicate-post' ),
+        'SureMails'                           => array( 'suremails' ),
+        'Shortcodes Ultimate'                 => array( 'shortcodes-ultimate', 'shortcodes-ultimate-pro' ),
+        'Google Reviews Widget'               => array( 'widget-google-reviews', 'business-reviews-bundle' ),
+        'Temporary Login Without Password'    => array( 'temporary-login-without-password' ),
+        'WooCommerce'                         => array( 'woocommerce' ),
+        'Real-Time Find and Replace'          => array( 'real-time-find-and-replace' ),
+        'Advanced Custom Fields'              => array( 'advanced-custom-fields', 'advanced-custom-fields-pro', 'secure-custom-fields' ),
+        'VWO'                                 => array( 'vwo' ),
+        'Bit Form'                            => array( 'bit-form', 'bit-form-pro' ),
         'Automatic Translations for Polylang' => array( 'automatic-translations-for-polylang' ),
-        'Polylang'               => array( 'polylang', 'polylang-pro' ),
-        'Really Simple SSL'      => array( 'really-simple-ssl', 'really-simple-ssl-pro' ),
-        'Perfmatters'            => array( 'perfmatters' ),
-        'Trustindex'             => array( 'wp-reviews-plugin-for-google', 'trustindex' ),
-        'Rankability'            => array( 'rankability' ),
-        'WP Migrate'             => array( 'wp-migrate-db', 'wp-migrate-db-pro' ),
-        'MonsterInsights'        => array( 'google-analytics-for-wordpress', 'google-analytics-premium' ),
-        'Elementor Addon Elements' => array( 'addon-elements-for-elementor-page-builder' ),
-        'Hello Elementor'        => array( 'hello-elementor' ),
-        'Matomo'                 => array( 'matomo' ),
-        'Brainstorm Force'       => array( 'astra','spectra-pro', 'ultimate-addons-for-gutenberg', 'surerank', 'surerank-pro', 'surecart', 'sureforms', 'sureforms-pro', 'surecontact', 'convert-pro', 'convert-pro-addon', 'presto-player-pro', 'sfp-page-config' ),
+        'Polylang'                            => array( 'polylang', 'polylang-pro' ),
+        'Really Simple SSL'                   => array( 'really-simple-ssl', 'really-simple-ssl-pro' ),
+        'Perfmatters'                         => array( 'perfmatters' ),
+        'Trustindex'                          => array( 'wp-reviews-plugin-for-google', 'trustindex' ),
+        'Rankability'                         => array( 'rankability' ),
+        'WP Migrate'                          => array( 'wp-migrate-db', 'wp-migrate-db-pro' ),
+        'MonsterInsights'                     => array( 'google-analytics-for-wordpress', 'google-analytics-premium' ),
+        'Elementor Addon Elements'            => array( 'addon-elements-for-elementor-page-builder' ),
+        'Hello Elementor'                     => array( 'hello-elementor' ),
+        'Matomo'                              => array( 'matomo' ),
+        'Brainstorm Force'                    => array( 'astra', 'spectra-pro', 'ultimate-addons-for-gutenberg', 'surerank', 'surerank-pro', 'surecart', 'sureforms', 'sureforms-pro', 'surecontact', 'convert-pro', 'convert-pro-addon', 'presto-player-pro', 'sfp-page-config' ),
     );
 }
 
@@ -526,9 +526,12 @@ function sfp_ao_collect_safe_cleanup( array $rows, array $active ) {
     // Sort by prefix length DESC so longer, more specific prefixes
     // match first (rank_math before rank- before rank).
     $keys = array_keys( $safe_prefixes );
-    usort( $keys, function ( $a, $b ) {
-        return strlen( $b ) - strlen( $a );
-    } );
+    usort(
+        $keys,
+        function ( $a, $b ) {
+            return strlen( $b ) - strlen( $a );
+        }
+    );
 
     $protected    = sfp_ao_protected_options();
     $matched_rows = array();
@@ -557,13 +560,13 @@ function sfp_ao_collect_safe_cleanup( array $rows, array $active ) {
 
         foreach ( $keys as $prefix ) {
             if ( 0 === strpos( $name, $prefix ) ) {
-                $label = $safe_prefixes[ $prefix ];
+                $label          = $safe_prefixes[ $prefix ];
                 $matched_rows[] = $row;
                 $total_bytes   += (int) $row->size;
                 if ( ! isset( $by_label[ $label ] ) ) {
                     $by_label[ $label ] = 0;
                 }
-                $by_label[ $label ]++;
+                ++$by_label[ $label ];
                 break;
             }
         }
@@ -666,9 +669,9 @@ function sfp_ao_is_core_prefixed_option( $name ) {
     return false;
 }
 
-/* =========================================================================
+/*
  * Source / status detection
- * ====================================================================== */
+ */
 
 /**
  * Determine the human-readable source for an option name.
@@ -685,9 +688,12 @@ function sfp_ao_detect_source( $name ) {
     static $sorted_keys = null;
     if ( null === $sorted_keys ) {
         $sorted_keys = array_keys( $prefixes );
-        usort( $sorted_keys, function ( $a, $b ) {
-            return strlen( $b ) - strlen( $a );
-        } );
+        usort(
+            $sorted_keys,
+            function ( $a, $b ) {
+                return strlen( $b ) - strlen( $a );
+            }
+        );
     }
 
     // v2.9.4: '{db-prefix}user_roles' and friends are core options on
@@ -759,6 +765,7 @@ function sfp_ao_site_codes() {
 /**
  * Alle code van ASE-snippets op deze site, eenmaal per verzoek gelezen.
  *
+ * @param bool $vernieuw Bouw de cache opnieuw op.
  * @return string
  * @since 3.2.1
  */
@@ -768,6 +775,7 @@ function sfp_ao_snippet_code( $vernieuw = false ) {
         return $code;
     }
     global $wpdb;
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Alleen de ASE-brontekst nodig, al per verzoek bewaard in $code.
     $rows = $wpdb->get_col(
         $wpdb->prepare(
             "SELECT post_content FROM {$wpdb->posts} WHERE post_type = %s AND post_status IN ( 'publish', 'draft', 'private', 'pending', 'future' )",
@@ -835,10 +843,22 @@ function sfp_ao_detect_status( $name, array $active_prefixes ) {
     // Core options and recognised structural WP options. Core always
     // wins over any later prefix check.
     $core_exact = array(
-        'siteurl', 'home', 'blogname', 'blogdescription', 'admin_email',
-        'active_plugins', 'current_theme', 'template', 'stylesheet',
-        'cron', 'rewrite_rules', 'sidebars_widgets', 'db_version',
-        'wp_user_roles', 'permalink_structure', 'WPLANG',
+        'siteurl',
+        'home',
+        'blogname',
+        'blogdescription',
+        'admin_email',
+        'active_plugins',
+        'current_theme',
+        'template',
+        'stylesheet',
+        'cron',
+        'rewrite_rules',
+        'sidebars_widgets',
+        'db_version',
+        'wp_user_roles',
+        'permalink_structure',
+        'WPLANG',
     );
     if ( in_array( $name, $core_exact, true )
         || in_array( $name, sfp_ao_core_option_names(), true )
@@ -913,50 +933,161 @@ function sfp_ao_detect_status( $name, array $active_prefixes ) {
  */
 function sfp_ao_core_option_names() {
     return array(
-        'siteurl', 'home', 'blogname', 'blogdescription', 'users_can_register',
-        'admin_email', 'start_of_week', 'use_balanceTags', 'use_smilies',
-        'require_name_email', 'comments_notify', 'posts_per_rss', 'rss_use_excerpt',
-        'mailserver_url', 'mailserver_login', 'mailserver_pass', 'mailserver_port',
-        'default_category', 'default_comment_status', 'default_ping_status',
-        'default_pingback_flag', 'posts_per_page', 'date_format', 'time_format',
-        'links_updated_date_format', 'comment_moderation', 'moderation_notify',
-        'permalink_structure', 'rewrite_rules', 'hack_file', 'blog_charset',
-        'moderation_keys', 'active_plugins', 'category_base', 'ping_sites',
-        'comment_max_links', 'gmt_offset', 'default_email_category', 'recently_edited',
-        'template', 'stylesheet', 'comment_registration', 'html_type', 'use_trackback',
-        'default_role', 'db_version', 'uploads_use_yearmonth_folders', 'upload_path',
-        'blog_public', 'default_link_category', 'show_on_front', 'tag_base',
-        'show_avatars', 'avatar_rating', 'upload_url_path', 'thumbnail_size_w',
-        'thumbnail_size_h', 'thumbnail_crop', 'medium_size_w', 'medium_size_h',
-        'avatar_default', 'large_size_w', 'large_size_h', 'image_default_link_type',
-        'image_default_size', 'image_default_align', 'close_comments_for_old_posts',
-        'close_comments_days_old', 'thread_comments', 'thread_comments_depth',
-        'page_comments', 'comments_per_page', 'default_comments_page', 'comment_order',
-        'sticky_posts', 'uninstall_plugins', 'timezone_string', 'page_for_posts',
-        'page_on_front', 'default_post_format', 'link_manager_enabled',
-        'finished_splitting_shared_terms', 'site_icon', 'medium_large_size_w',
-        'medium_large_size_h', 'wp_page_for_privacy_policy', 'show_comments_cookies_opt_in',
-        'admin_email_lifespan', 'disallowed_keys', 'comment_previously_approved',
-        'auto_plugin_theme_update_emails', 'auto_update_core_dev', 'auto_update_core_minor',
-        'auto_update_core_major', 'wp_force_deactivated_plugins', 'wp_attachment_pages_enabled',
-        'wp_notes_notify', 'initial_db_version', 'current_theme', 'WPLANG', 'cron',
-        'sidebars_widgets', 'can_compress_scripts', 'recently_activated', 'recovery_keys',
-        'recovery_mode_email_last_sent', 'https_detection_errors', 'fresh_site',
-        'user_count', 'new_admin_email', 'auto_core_update_notified', 'theme_switched',
-        'category_children', 'site_logo', 'db_upgraded', 'finished_updating_comment_type',
-        'https_migration_required', 'nav_menu_options', 'wp_calendar_block_has_published_posts',
-        'widget_block', 'wp_user_roles', 'embed_autourls', 'embed_size_w', 'embed_size_h',
-        'secret', 'upload_space_check_disabled',
+        'siteurl',
+        'home',
+        'blogname',
+        'blogdescription',
+        'users_can_register',
+        'admin_email',
+        'start_of_week',
+        'use_balanceTags',
+        'use_smilies',
+        'require_name_email',
+        'comments_notify',
+        'posts_per_rss',
+        'rss_use_excerpt',
+        'mailserver_url',
+        'mailserver_login',
+        'mailserver_pass',
+        'mailserver_port',
+        'default_category',
+        'default_comment_status',
+        'default_ping_status',
+        'default_pingback_flag',
+        'posts_per_page',
+        'date_format',
+        'time_format',
+        'links_updated_date_format',
+        'comment_moderation',
+        'moderation_notify',
+        'permalink_structure',
+        'rewrite_rules',
+        'hack_file',
+        'blog_charset',
+        'moderation_keys',
+        'active_plugins',
+        'category_base',
+        'ping_sites',
+        'comment_max_links',
+        'gmt_offset',
+        'default_email_category',
+        'recently_edited',
+        'template',
+        'stylesheet',
+        'comment_registration',
+        'html_type',
+        'use_trackback',
+        'default_role',
+        'db_version',
+        'uploads_use_yearmonth_folders',
+        'upload_path',
+        'blog_public',
+        'default_link_category',
+        'show_on_front',
+        'tag_base',
+        'show_avatars',
+        'avatar_rating',
+        'upload_url_path',
+        'thumbnail_size_w',
+        'thumbnail_size_h',
+        'thumbnail_crop',
+        'medium_size_w',
+        'medium_size_h',
+        'avatar_default',
+        'large_size_w',
+        'large_size_h',
+        'image_default_link_type',
+        'image_default_size',
+        'image_default_align',
+        'close_comments_for_old_posts',
+        'close_comments_days_old',
+        'thread_comments',
+        'thread_comments_depth',
+        'page_comments',
+        'comments_per_page',
+        'default_comments_page',
+        'comment_order',
+        'sticky_posts',
+        'uninstall_plugins',
+        'timezone_string',
+        'page_for_posts',
+        'page_on_front',
+        'default_post_format',
+        'link_manager_enabled',
+        'finished_splitting_shared_terms',
+        'site_icon',
+        'medium_large_size_w',
+        'medium_large_size_h',
+        'wp_page_for_privacy_policy',
+        'show_comments_cookies_opt_in',
+        'admin_email_lifespan',
+        'disallowed_keys',
+        'comment_previously_approved',
+        'auto_plugin_theme_update_emails',
+        'auto_update_core_dev',
+        'auto_update_core_minor',
+        'auto_update_core_major',
+        'wp_force_deactivated_plugins',
+        'wp_attachment_pages_enabled',
+        'wp_notes_notify',
+        'initial_db_version',
+        'current_theme',
+        'WPLANG',
+        'cron',
+        'sidebars_widgets',
+        'can_compress_scripts',
+        'recently_activated',
+        'recovery_keys',
+        'recovery_mode_email_last_sent',
+        'https_detection_errors',
+        'fresh_site',
+        'user_count',
+        'new_admin_email',
+        'auto_core_update_notified',
+        'theme_switched',
+        'category_children',
+        'site_logo',
+        'db_upgraded',
+        'finished_updating_comment_type',
+        'https_migration_required',
+        'nav_menu_options',
+        'wp_calendar_block_has_published_posts',
+        'widget_block',
+        'wp_user_roles',
+        'embed_autourls',
+        'embed_size_w',
+        'embed_size_h',
+        'secret',
+        'upload_space_check_disabled',
         // v3.2.0: sleutels die WordPress in de database zet als ze niet in
         // wp-config.php staan, en opties die core zelf aanmaakt.
-        'auth_key', 'auth_salt', 'secure_auth_key', 'secure_auth_salt',
-        'logged_in_key', 'logged_in_salt', 'nonce_key', 'nonce_salt',
-        '_split_terms', '_wp_suggested_policy_text_has_changed', 'adminhash',
-        'allowedthemes', 'customize_stashed_theme_mods', 'dashboard_widget_options',
-        'delete_blog_hash', 'ftp_credentials', 'post_count', 'stylesheet_root',
-        'template_root', 'theme_switch_menu_locations', 'theme_switched_via_customizer',
-        'auto_update_plugins', 'auto_update_themes', 'dismissed_update_core',
-        'core_updater.lock', 'auto_updater.lock', 'active_sitewide_plugins',
+        'auth_key',
+        'auth_salt',
+        'secure_auth_key',
+        'secure_auth_salt',
+        'logged_in_key',
+        'logged_in_salt',
+        'nonce_key',
+        'nonce_salt',
+        '_split_terms',
+        '_wp_suggested_policy_text_has_changed',
+        'adminhash',
+        'allowedthemes',
+        'customize_stashed_theme_mods',
+        'dashboard_widget_options',
+        'delete_blog_hash',
+        'ftp_credentials',
+        'post_count',
+        'stylesheet_root',
+        'template_root',
+        'theme_switch_menu_locations',
+        'theme_switched_via_customizer',
+        'auto_update_plugins',
+        'auto_update_themes',
+        'dismissed_update_core',
+        'core_updater.lock',
+        'auto_updater.lock',
+        'active_sitewide_plugins',
         'using_application_passwords',
     );
 }
@@ -1010,15 +1141,15 @@ function sfp_ao_active_prefixes() {
         // Common variations: replace dashes with underscores and strip
         // 'wp-' / 'wp_' prefixes so 'wp-rocket' also matches 'wp_rocket'
         // and 'rocket_'.
-        $prefixes[ str_replace( '-', '_', $slug ) ] = true;
+        $prefixes[ str_replace( '-', '_', $slug ) ]         = true;
         $prefixes[ preg_replace( '/^wp[-_]/', '', $slug ) ] = true;
     }
 
     // Active theme (and parent, if it's a child theme).
     $theme = function_exists( 'wp_get_theme' ) ? wp_get_theme() : null;
     if ( $theme ) {
-        $stylesheet = $theme->get_stylesheet();
-        $template   = $theme->get_template();
+        $stylesheet                  = $theme->get_stylesheet();
+        $template                    = $theme->get_template();
         $prefixes[ $stylesheet ]     = true;
         $prefixes[ $template ]       = true;
         $active_slugs[ $stylesheet ] = true;
@@ -1043,14 +1174,14 @@ function sfp_ao_active_prefixes() {
     // the active theme). If yes, add the option-prefix itself to the
     // active set. This fixes false "Verweesd" flags for plugins whose
     // option_name prefix differs from their folder slug, e.g.:
-    //   - Complianz:    folder 'complianz-gdpr'  vs options 'cmplz_*'
-    //   - SureForms:    folder 'sureforms'       vs options 'srfm_*'
-    //   - ASE Pro:      folder 'admin-site-enhancements-pro' vs
-    //                   options 'admin_site_enhancements*'
-    //   - Progress Pl.: folder 'progress-planner' vs options
-    //                   'html-regression-*'
-    //   - Brainstorm Force: 'bsf_*' and 'brainstrom_*' options are
-    //                   shared by the whole BSF plugin family.
+    // - Complianz:    folder 'complianz-gdpr'  vs options 'cmplz_*'
+    // - SureForms:    folder 'sureforms'       vs options 'srfm_*'
+    // - ASE Pro:      folder 'admin-site-enhancements-pro' vs
+    // options 'admin_site_enhancements*'
+    // - Progress Pl.: folder 'progress-planner' vs options
+    // 'html-regression-*'
+    // - Brainstorm Force: 'bsf_*' and 'brainstrom_*' options are
+    // shared by the whole BSF plugin family.
     $source_slugs = sfp_ao_source_to_active_slugs();
     foreach ( sfp_ao_known_prefixes() as $option_prefix => $source_label ) {
         if ( ! isset( $source_slugs[ $source_label ] ) ) {
@@ -1090,9 +1221,9 @@ function sfp_ao_matches_active_plugin( $name, array $active ) {
     return false;
 }
 
-/* =========================================================================
+/*
  * Data access
- * ====================================================================== */
+ */
 
 /**
  * Fetch all autoloaded option rows with size, ordered by size DESC.
@@ -1107,16 +1238,16 @@ function sfp_ao_fetch_rows() {
     global $wpdb;
 
     $values = sfp_ao_autoload_on_values();
-    $placeholders = implode( ', ', array_fill( 0, count( $values ), '%s' ) );
-    $sql = $wpdb->prepare(
-        "SELECT option_id, option_name, LENGTH(option_value) AS size, autoload
-           FROM {$wpdb->options}
-          WHERE autoload IN ( $placeholders )
-          ORDER BY LENGTH(option_value) DESC, option_name ASC",
-        $values
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Actuele autoloadstatus en bytegrootte per optie zijn niet via de Options API beschikbaar.
+    return (array) $wpdb->get_results(
+        $wpdb->prepare(
+            "SELECT option_id, option_name, LENGTH(option_value) AS size, autoload
+               FROM {$wpdb->options}
+              WHERE autoload IN ( " . implode( ', ', array_fill( 0, count( $values ), '%s' ) ) . ' )
+              ORDER BY LENGTH(option_value) DESC, option_name ASC',
+            $values
+        )
     );
-
-    return (array) $wpdb->get_results( $sql );
 }
 
 /**
@@ -1128,18 +1259,21 @@ function sfp_ao_fetch_totals() {
     global $wpdb;
 
     $values = sfp_ao_autoload_on_values();
-    $placeholders = implode( ', ', array_fill( 0, count( $values ), '%s' ) );
-    $sql = $wpdb->prepare(
-        "SELECT COUNT(*) AS total_count,
-                COALESCE(SUM(LENGTH(option_value)), 0) AS total_bytes
-           FROM {$wpdb->options}
-          WHERE autoload IN ( $placeholders )",
-        $values
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Actuele aantallen en bytes rechtstreeks op de database optellen zonder alle waarden in te laden.
+    $row = $wpdb->get_row(
+        $wpdb->prepare(
+            "SELECT COUNT(*) AS total_count,
+                    COALESCE(SUM(LENGTH(option_value)), 0) AS total_bytes
+               FROM {$wpdb->options}
+              WHERE autoload IN ( " . implode( ', ', array_fill( 0, count( $values ), '%s' ) ) . ' )',
+            $values
+        )
     );
-
-    $row = $wpdb->get_row( $sql );
     if ( ! $row ) {
-        return (object) array( 'total_count' => 0, 'total_bytes' => 0 );
+        return (object) array(
+            'total_count' => 0,
+            'total_bytes' => 0,
+        );
     }
     $row->total_count = (int) $row->total_count;
     $row->total_bytes = (int) $row->total_bytes;
@@ -1156,26 +1290,26 @@ function sfp_ao_fetch_totals() {
 function sfp_ao_fetch_rows_off() {
     global $wpdb;
 
-    $values       = sfp_ao_autoload_on_values();
-    $placeholders = implode( ', ', array_fill( 0, count( $values ), '%s' ) );
-    $args         = array_merge(
+    $values = sfp_ao_autoload_on_values();
+    $args   = array_merge(
         $values,
         array(
             $wpdb->esc_like( '_transient_' ) . '%',
             $wpdb->esc_like( '_site_transient_' ) . '%',
         )
     );
-    $sql = $wpdb->prepare(
-        "SELECT option_id, option_name, LENGTH(option_value) AS size, autoload
-           FROM {$wpdb->options}
-          WHERE autoload NOT IN ( $placeholders )
-            AND option_name NOT LIKE %s
-            AND option_name NOT LIKE %s
-          ORDER BY LENGTH(option_value) DESC, option_name ASC",
-        $args
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Actuele bytegrootte en autoloadstatus van niet-automatisch geladen opties zijn niet via de Options API beschikbaar.
+    return (array) $wpdb->get_results(
+        $wpdb->prepare(
+            "SELECT option_id, option_name, LENGTH(option_value) AS size, autoload
+               FROM {$wpdb->options}
+              WHERE autoload NOT IN ( " . implode( ', ', array_fill( 0, count( $values ), '%s' ) ) . ' )
+                AND option_name NOT LIKE %s
+                AND option_name NOT LIKE %s
+              ORDER BY LENGTH(option_value) DESC, option_name ASC',
+            $args
+        )
     );
-
-    return (array) $wpdb->get_results( $sql );
 }
 
 /**
@@ -1207,6 +1341,7 @@ function sfp_ao_is_deletable( $name, $status ) {
  * @since 3.2.0
  */
 function sfp_ao_max_autoload_size() {
+    // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress-kernfilter voor de autoloaddrempel.
     return (int) apply_filters( 'wp_max_autoloaded_option_size', 150000 );
 }
 
@@ -1242,9 +1377,9 @@ function sfp_ao_analyse() {
 
     $verrijk = function ( array $rows ) use ( $active ) {
         foreach ( $rows as $r ) {
-            $r->size         = (int) $r->size;
-            $r->source       = sfp_ao_detect_source( $r->option_name );
-            $r->status       = sfp_ao_detect_status( $r->option_name, $active );
+            $r->size          = (int) $r->size;
+            $r->source        = sfp_ao_detect_source( $r->option_name );
+            $r->status        = sfp_ao_detect_status( $r->option_name, $active );
             $r->verwijderbaar = sfp_ao_is_deletable( $r->option_name, $r->status );
         }
         return $rows;
@@ -1254,14 +1389,24 @@ function sfp_ao_analyse() {
 
     // Restanten met autoload uit: alleen verweesd en onbekend.
     $off = $verrijk( sfp_ao_fetch_rows_off() );
-    $uit = array_values( array_filter( $off, function ( $r ) {
-        return in_array( $r->status, array( 'orphan', 'unknown' ), true );
-    } ) );
+    $uit = array_values(
+        array_filter(
+            $off,
+            function ( $r ) {
+                return in_array( $r->status, array( 'orphan', 'unknown' ), true );
+            }
+        )
+    );
 
     // v3.2.1: gegevens van eigen snippets, met autoload aan en uit.
-    $eigen = array_values( array_filter( array_merge( $rows, $off ), function ( $r ) {
-        return 'eigen' === $r->status;
-    } ) );
+    $eigen = array_values(
+        array_filter(
+            array_merge( $rows, $off ),
+            function ( $r ) {
+                return 'eigen' === $r->status;
+            }
+        )
+    );
 
     $tellingen = array(
         'all'       => count( $rows ),
@@ -1274,10 +1419,10 @@ function sfp_ao_analyse() {
     );
     foreach ( $rows as $r ) {
         if ( $r->size > 1024 ) {
-            $tellingen['large']++;
+            ++$tellingen['large'];
         }
         if ( isset( $tellingen[ $r->status ] ) && ! in_array( $r->status, array( 'all', 'eigen' ), true ) ) {
-            $tellingen[ $r->status ]++;
+            ++$tellingen[ $r->status ];
         }
     }
 
@@ -1321,18 +1466,20 @@ function sfp_ao_row_export( $r ) {
 function sfp_ao_export_data( array $names ) {
     global $wpdb;
 
-    $names = array_values( array_unique( array_filter( array_map( 'strval', $names ), 'strlen' ) ) );
+    $names  = array_values( array_unique( array_filter( array_map( 'strval', $names ), 'strlen' ) ) );
     $opties = array();
     if ( $names ) {
-        $placeholders = implode( ', ', array_fill( 0, count( $names ), '%s' ) );
-        $sql = $wpdb->prepare(
-            "SELECT option_name, autoload, option_value
-               FROM {$wpdb->options}
-              WHERE option_name IN ( $placeholders )
-              ORDER BY option_name ASC",
-            $names
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Back-up moet de actuele ruwe waarde en autoloadstatus bewaren zonder omzetting.
+        $rows = (array) $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT option_name, autoload, option_value
+                   FROM {$wpdb->options}
+                  WHERE option_name IN ( " . implode( ', ', array_fill( 0, count( $names ), '%s' ) ) . ' )
+                  ORDER BY option_name ASC',
+                $names
+            )
         );
-        foreach ( (array) $wpdb->get_results( $sql ) as $row ) {
+        foreach ( $rows as $row ) {
             $opties[] = array(
                 'naam'     => (string) $row->option_name,
                 'autoload' => (string) $row->autoload,
@@ -1343,18 +1490,18 @@ function sfp_ao_export_data( array $names ) {
     $gevonden = array_column( $opties, 'naam' );
 
     return array(
-        'site'        => home_url( '/' ),
-        'gemaakt'     => wp_date( 'c' ),
-        'versie'      => SFP_PAGE_CONFIG_VERSION,
-        'aantal'      => count( $opties ),
+        'site'          => home_url( '/' ),
+        'gemaakt'       => wp_date( 'c' ),
+        'versie'        => SFP_PAGE_CONFIG_VERSION,
+        'aantal'        => count( $opties ),
         'niet_gevonden' => array_values( array_diff( $names, $gevonden ) ),
-        'opties'      => $opties,
+        'opties'        => $opties,
     );
 }
 
-/* =========================================================================
+/*
  * REST (alleen lezen)
- * ====================================================================== */
+ */
 
 add_action( 'rest_api_init', 'sfp_ao_register_rest' );
 
@@ -1410,24 +1557,24 @@ function sfp_ao_register_rest() {
 function sfp_ao_rest_data() {
     $a = sfp_ao_analyse();
     return array(
-        'totaal'    => array(
-            'aantal'  => (int) $a['totals']->total_count,
-            'bytes'   => (int) $a['totals']->total_bytes,
-            'kb'      => (int) round( $a['totals']->total_bytes / 1024 ),
+        'totaal'                 => array(
+            'aantal'                    => (int) $a['totals']->total_count,
+            'bytes'                     => (int) $a['totals']->total_bytes,
+            'kb'                        => (int) round( $a['totals']->total_bytes / 1024 ),
             'drempel_site_health_bytes' => 800 * 1024,
         ),
-        'tellingen' => $a['tellingen'],
-        'grens_auto_off_bytes' => sfp_ao_max_autoload_size(),
-        'groot_geforceerd' => array_map( 'sfp_ao_row_export', $a['groot'] ),
-        'opties'    => array_map( 'sfp_ao_row_export', $a['rows'] ),
+        'tellingen'              => $a['tellingen'],
+        'grens_auto_off_bytes'   => sfp_ao_max_autoload_size(),
+        'groot_geforceerd'       => array_map( 'sfp_ao_row_export', $a['groot'] ),
+        'opties'                 => array_map( 'sfp_ao_row_export', $a['rows'] ),
         'restanten_autoload_uit' => array_map( 'sfp_ao_row_export', $a['uit'] ),
-        'eigen_gegevens' => array_map( 'sfp_ao_row_export', $a['eigen'] ),
+        'eigen_gegevens'         => array_map( 'sfp_ao_row_export', $a['eigen'] ),
     );
 }
 
-/* =========================================================================
+/*
  * Formatting helpers
- * ====================================================================== */
+ */
 
 /**
  * Format a byte count into a short human-readable string.
@@ -1446,9 +1593,9 @@ function sfp_ao_format_size( $bytes ) {
     return number_format_i18n( $bytes / 1024 ) . ' KB';
 }
 
-/* =========================================================================
+/*
  * Admin-post handlers (mutations)
- * ====================================================================== */
+ */
 
 add_action( 'admin_post_sfp_ao_action', 'sfp_ao_handle_action' );
 
@@ -1481,7 +1628,15 @@ function sfp_ao_handle_action() {
     $filter = isset( $_POST['sfp_ao_filter'] ) ? sanitize_key( wp_unslash( $_POST['sfp_ao_filter'] ) ) : 'all';
 
     if ( empty( $names ) ) {
-        wp_safe_redirect( add_query_arg( array( 'sfp_ao_msg' => 'none', 'filter' => $filter ), sfp_ao_page_url() ) );
+        wp_safe_redirect(
+            add_query_arg(
+                array(
+                    'sfp_ao_msg' => 'none',
+                    'filter'     => $filter,
+                ),
+                sfp_ao_page_url()
+            )
+        );
         exit;
     }
 
@@ -1489,7 +1644,15 @@ function sfp_ao_handle_action() {
     // de exacte lijst en de back-up. Hier wordt nog niets verwijderd.
     if ( 'delete' === $raw_action ) {
         set_transient( sfp_ao_confirm_key(), array_slice( array_values( array_unique( $names ) ), 0, 2000 ), HOUR_IN_SECONDS );
-        wp_safe_redirect( add_query_arg( array( 'stap' => 'bevestig', 'filter' => $filter ), sfp_ao_page_url() ) );
+        wp_safe_redirect(
+            add_query_arg(
+                array(
+                    'stap'   => 'bevestig',
+                    'filter' => $filter,
+                ),
+                sfp_ao_page_url()
+            )
+        );
         exit;
     }
 
@@ -1503,6 +1666,7 @@ function sfp_ao_handle_action() {
         // re-serialise or touch the value. WP's wp_set_option_autoload()
         // exists from 6.4 but the direct update is safer across all
         // installs.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Wijzig alleen de ruwe autoloadkolom en leeg daarna de optiecache.
         $result = $wpdb->update(
             $wpdb->options,
             array( 'autoload' => 'off' ),
@@ -1513,9 +1677,9 @@ function sfp_ao_handle_action() {
         if ( false !== $result ) {
             wp_cache_delete( $name, 'options' );
             wp_cache_delete( 'alloptions', 'options' );
-            $changed++;
+            ++$changed;
         } else {
-            $skipped++;
+            ++$skipped;
         }
     }
 
@@ -1557,16 +1721,17 @@ function sfp_ao_confirm_rows( array $names ) {
     if ( ! $names ) {
         return array();
     }
-    $placeholders = implode( ', ', array_fill( 0, count( $names ), '%s' ) );
-    $sql = $wpdb->prepare(
-        "SELECT option_name, LENGTH(option_value) AS size, autoload
-           FROM {$wpdb->options}
-          WHERE option_name IN ( $placeholders )
-          ORDER BY option_name ASC",
-        $names
-    );
     $active = sfp_ao_active_prefixes();
-    $rows   = (array) $wpdb->get_results( $sql );
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Voor verwijdering moeten naam, actuele grootte en autoloadstatus opnieuw worden gecontroleerd.
+    $rows = (array) $wpdb->get_results(
+        $wpdb->prepare(
+            "SELECT option_name, LENGTH(option_value) AS size, autoload
+               FROM {$wpdb->options}
+              WHERE option_name IN ( " . implode( ', ', array_fill( 0, count( $names ), '%s' ) ) . ' )
+              ORDER BY option_name ASC',
+            $names
+        )
+    );
     foreach ( $rows as $r ) {
         $r->size          = (int) $r->size;
         $r->source        = sfp_ao_detect_source( $r->option_name );
@@ -1607,15 +1772,29 @@ function sfp_ao_handle_delete_confirmed() {
     $names = get_transient( sfp_ao_confirm_key() );
     $names = is_array( $names ) ? $names : array();
     $rows  = sfp_ao_confirm_rows( $names );
-    $lijst = array_map( function ( $r ) {
-        return (string) $r->option_name;
-    }, array_filter( $rows, function ( $r ) {
-        return $r->verwijderbaar;
-    } ) );
+    $lijst = array_map(
+        function ( $r ) {
+            return (string) $r->option_name;
+        },
+        array_filter(
+            $rows,
+            function ( $r ) {
+                return $r->verwijderbaar;
+            }
+        )
+    );
 
     $hash = isset( $_POST['sfp_ao_hash'] ) ? sanitize_text_field( wp_unslash( $_POST['sfp_ao_hash'] ) ) : '';
     if ( ! $lijst || ! hash_equals( sfp_ao_list_hash( $lijst ), $hash ) ) {
-        wp_safe_redirect( add_query_arg( array( 'stap' => 'bevestig', 'sfp_ao_msg' => 'gewijzigd' ), sfp_ao_page_url() ) );
+        wp_safe_redirect(
+            add_query_arg(
+                array(
+                    'stap'       => 'bevestig',
+                    'sfp_ao_msg' => 'gewijzigd',
+                ),
+                sfp_ao_page_url()
+            )
+        );
         exit;
     }
 
@@ -1623,9 +1802,9 @@ function sfp_ao_handle_delete_confirmed() {
     $skipped = count( $rows ) - count( $lijst );
     foreach ( $lijst as $name ) {
         if ( delete_option( $name ) ) {
-            $changed++;
+            ++$changed;
         } else {
-            $skipped++;
+            ++$skipped;
         }
     }
     delete_transient( sfp_ao_confirm_key() );
@@ -1689,6 +1868,7 @@ function sfp_ao_handle_auto_off() {
             continue;
         }
         global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Wijzig alleen de ruwe autoloadkolom en leeg daarna de optiecache.
         $result = $wpdb->update(
             $wpdb->options,
             array( 'autoload' => 'auto-off' ),
@@ -1725,9 +1905,9 @@ function sfp_ao_page_url() {
     return admin_url( 'admin.php?page=sfp-autoloaded-options' );
 }
 
-/* =========================================================================
+/*
  * Render
- * ====================================================================== */
+ */
 
 /**
  * Render the Autoloaded Options Analyzer admin page.
@@ -1763,21 +1943,31 @@ function sfp_ao_render_page() {
     }
 
     // Apply the filter.
-    $filtered = in_array( $filter, array( 'uit', 'eigen' ), true ) ? $analyse[ $filter ] : array_values( array_filter( $rows, function ( $r ) use ( $filter ) {
-        switch ( $filter ) {
-            case 'large':     return $r->size > 1024;
-            case 'orphan':    return 'orphan' === $r->status;
-            case 'unknown':   return 'unknown' === $r->status;
-            case 'transient': return 'transient' === $r->status;
-            default:          return true;
-        }
-    } ) );
+    $filtered = in_array( $filter, array( 'uit', 'eigen' ), true ) ? $analyse[ $filter ] : array_values(
+        array_filter(
+            $rows,
+            function ( $r ) use ( $filter ) {
+                switch ( $filter ) {
+                    case 'large':
+                        return $r->size > 1024;
+                    case 'orphan':
+                        return 'orphan' === $r->status;
+                    case 'unknown':
+                        return 'unknown' === $r->status;
+                    case 'transient':
+                        return 'transient' === $r->status;
+                    default:
+                        return true;
+                }
+            }
+        )
+    );
 
     // Sort. Default: size DESC. Clickable column headers set orderby +
     // order via the query string; a second click on the same column
     // flips the order.
     $orderby = isset( $_GET['orderby'] ) ? sanitize_key( wp_unslash( $_GET['orderby'] ) ) : 'size';
-    $order   = isset( $_GET['order'] )   ? strtolower( sanitize_key( wp_unslash( $_GET['order'] ) ) ) : '';
+    $order   = isset( $_GET['order'] ) ? strtolower( sanitize_key( wp_unslash( $_GET['order'] ) ) ) : '';
 
     $valid_orderby = array( 'option_name', 'size', 'autoload', 'source', 'status' );
     if ( ! in_array( $orderby, $valid_orderby, true ) ) {
@@ -1788,18 +1978,21 @@ function sfp_ao_render_page() {
         $order = ( 'size' === $orderby ) ? 'desc' : 'asc';
     }
 
-    usort( $filtered, function ( $a, $b ) use ( $orderby, $order ) {
-        if ( 'size' === $orderby ) {
-            $cmp = ( (int) $a->size ) <=> ( (int) $b->size );
-        } else {
-            $cmp = strnatcasecmp( (string) $a->{$orderby}, (string) $b->{$orderby} );
+    usort(
+        $filtered,
+        function ( $a, $b ) use ( $orderby, $order ) {
+            if ( 'size' === $orderby ) {
+                $cmp = ( (int) $a->size ) <=> ( (int) $b->size );
+            } else {
+                $cmp = strnatcasecmp( (string) $a->{$orderby}, (string) $b->{$orderby} );
+            }
+            // Secondary sort by option_name ASC so equal values stay stable.
+            if ( 0 === $cmp && 'option_name' !== $orderby ) {
+                $cmp = strnatcasecmp( (string) $a->option_name, (string) $b->option_name );
+            }
+            return 'desc' === $order ? -$cmp : $cmp;
         }
-        // Secondary sort by option_name ASC so equal values stay stable.
-        if ( 0 === $cmp && 'option_name' !== $orderby ) {
-            $cmp = strnatcasecmp( (string) $a->option_name, (string) $b->option_name );
-        }
-        return 'desc' === $order ? -$cmp : $cmp;
-    } );
+    );
 
     // Status bar maths. Site Health warns at 800 KB; we use 600 KB as
     // the green/orange cut-off so the warning comes well before WP's.
@@ -1823,9 +2016,17 @@ function sfp_ao_render_page() {
 
     // v3.2.0: Safe Cleanup loopt via hetzelfde bevestigingsscherm, met back-up.
     if ( $show_preview && $safe_count > 0 ) {
-        set_transient( sfp_ao_confirm_key(), array_map( function ( $r ) {
-            return (string) $r->option_name;
-        }, $safe_cleanup['rows'] ), HOUR_IN_SECONDS );
+        check_admin_referer( 'sfp_ao_preview' );
+        set_transient(
+            sfp_ao_confirm_key(),
+            array_map(
+                function ( $r ) {
+                    return (string) $r->option_name;
+                },
+                $safe_cleanup['rows']
+            ),
+            HOUR_IN_SECONDS
+        );
         sfp_ao_render_confirm();
         return;
     }
@@ -1884,6 +2085,7 @@ function sfp_ao_render_page() {
                     <strong>Grote opties die verplicht automatisch laden.</strong>
                     <?php
                     printf(
+                        /* translators: %s: Drempel voor automatisch laden. */
                         esc_html__( 'Deze opties zijn groter dan %s en staan expliciet op autoload aan. WordPress zelf laadt zo\'n optie niet automatisch als hij zonder expliciete keuze wordt opgeslagen (auto-off). De waarde blijft gelijk; alleen het automatisch laden stopt.', 'sfp-page-config' ),
                         esc_html( sfp_ao_format_size( sfp_ao_max_autoload_size() ) )
                     );
@@ -1912,6 +2114,7 @@ function sfp_ao_render_page() {
         <p class="sfp-ao-bar-label">
             <?php
             printf(
+                /* translators: 1: Geheugengebruik. 2: Percentage van de bovengrens. */
                 esc_html__( '%1$s van 800 KB (%2$s%%). Groen: onder 600 KB. Oranje: 600-800 KB. Rood: boven 800 KB.', 'sfp-page-config' ),
                 esc_html( sfp_ao_format_size( $bytes ) ),
                 esc_html( (string) $percent )
@@ -1925,6 +2128,7 @@ function sfp_ao_render_page() {
                         <strong>Safe Cleanup beschikbaar:</strong>
                         <?php
                         printf(
+                            /* translators: 1: Aantal verweesde opties. 2: Totale grootte. */
                             esc_html__( '%1$s verweesde opties (%2$s) van plugins die niet meer in de SFP-stack zitten kunnen met één druk op de knop verwijderd worden.', 'sfp-page-config' ),
                             '<strong>' . esc_html( number_format_i18n( $safe_count ) ) . '</strong>',
                             '<strong>' . esc_html( sfp_ao_format_size( $safe_bytes ) ) . '</strong>'
@@ -1938,12 +2142,19 @@ function sfp_ao_render_page() {
                         foreach ( $safe_cleanup['by_label'] as $label => $count ) {
                             $parts[] = esc_html( $label ) . ' (' . esc_html( number_format_i18n( $count ) ) . ')';
                         }
-                        echo wp_kses_post( implode( ', ', $parts ) );
-                        ?>.
+                        $preview_url = add_query_arg(
+                            array(
+                                'safe_cleanup' => 'preview',
+                                '_wpnonce'     => wp_create_nonce( 'sfp_ao_preview' ),
+                            ),
+                            sfp_ao_page_url()
+                        );
+                        echo wp_kses_post( implode( ', ', $parts ) ) . '.';
+                        ?>
                         Core-opties en actieve plugins worden automatisch overgeslagen.
                     </p>
                     <p style="margin: 10px 0 0;">
-                        <a class="button button-primary" href="<?php echo esc_url( add_query_arg( 'safe_cleanup', 'preview', sfp_ao_page_url() ) ); ?>">
+                        <a class="button button-primary" href="<?php echo esc_url( $preview_url ); ?>">
                             Safe Cleanup voorbereiden
                         </a>
                     </p>
@@ -1952,12 +2163,12 @@ function sfp_ao_render_page() {
 
         <ul class="subsubsub sfp-ao-filters">
             <?php
-            $tabs = array(
-                'all'       => array( 'Alles',       $count_all ),
+            $tabs     = array(
+                'all'       => array( 'Alles', $count_all ),
                 'large'     => array( 'Groot (>1 KB)', $count_large ),
-                'orphan'    => array( 'Verweesd',    $count_orphan ),
-                'unknown'   => array( 'Onbekend',    $count_unknown ),
-                'transient' => array( 'Transients',  $count_transient ),
+                'orphan'    => array( 'Verweesd', $count_orphan ),
+                'unknown'   => array( 'Onbekend', $count_unknown ),
+                'transient' => array( 'Transients', $count_transient ),
                 'uit'       => array( 'Restanten, autoload uit', $count_uit ),
                 'eigen'     => array( 'Eigen gegevens', $count_eigen ),
             );
@@ -1977,7 +2188,11 @@ function sfp_ao_render_page() {
                     <a href="<?php echo esc_url( $url ); ?>"<?php echo $current; // phpcs:ignore WordPress.Security.EscapeOutput ?>>
                         <?php echo esc_html( $meta[0] ); ?>
                         <span class="count">(<?php echo esc_html( number_format_i18n( $meta[1] ) ); ?>)</span>
-                    </a><?php if ( $key !== $last_key ) : ?> |<?php endif; ?>
+                    </a>
+                    <?php
+                    if ( $key !== $last_key ) :
+                        ?>
+                        |<?php endif; ?>
                 </li>
             <?php endforeach; ?>
         </ul>
@@ -2007,10 +2222,10 @@ function sfp_ao_render_page() {
             <?php
             $columns = array(
                 'option_name' => array( 'Option name', '' ),
-                'size'        => array( 'Grootte',    'width: 90px;' ),
-                'autoload'    => array( 'Autoload',   'width: 70px;' ),
-                'source'      => array( 'Bron',       'width: 180px;' ),
-                'status'      => array( 'Status',     'width: 110px;' ),
+                'size'        => array( 'Grootte', 'width: 90px;' ),
+                'autoload'    => array( 'Autoload', 'width: 70px;' ),
+                'source'      => array( 'Bron', 'width: 180px;' ),
+                'status'      => array( 'Status', 'width: 110px;' ),
             );
             ?>
             <table class="wp-list-table widefat fixed striped sfp-ao-table">
@@ -2019,7 +2234,8 @@ function sfp_ao_render_page() {
                         <td class="manage-column column-cb check-column">
                             <input type="checkbox" onclick="sfpAoToggleAll(this);" />
                         </td>
-                        <?php foreach ( $columns as $col_key => $col_meta ) :
+                        <?php
+                        foreach ( $columns as $col_key => $col_meta ) :
                             $is_current = $orderby === $col_key;
                             // Clicking the current column flips its order;
                             // clicking a new column uses the column's default.
@@ -2028,7 +2244,7 @@ function sfp_ao_render_page() {
                             } else {
                                 $next_order = ( 'size' === $col_key ) ? 'desc' : 'asc';
                             }
-                            $col_url = add_query_arg(
+                            $col_url    = add_query_arg(
                                 array(
                                     'filter'  => $filter,
                                     'orderby' => $col_key,
@@ -2041,7 +2257,7 @@ function sfp_ao_render_page() {
                                 $th_classes[] = 'sorted';
                                 $th_classes[] = $order;
                             } else {
-                                $th_classes[] = 'desc'; // idle state gets down-chevron per WP convention
+                                $th_classes[] = 'desc'; // idle state gets down-chevron per WP convention.
                             }
                             $style_attr = $col_meta[1] ? ' style="' . esc_attr( $col_meta[1] ) . '"' : '';
                             ?>
@@ -2059,24 +2275,26 @@ function sfp_ao_render_page() {
                         <tr><td colspan="6" style="text-align:center; padding: 24px;">
                             Geen opties gevonden voor dit filter.
                         </td></tr>
-                    <?php else : foreach ( $filtered as $r ) :
-                        $is_protected = ! $r->verwijderbaar;
-                        $status_label = array(
-                            'active'    => array( 'Actief',    'sfp-ao-status-active' ),
-                            'orphan'    => array( 'Verweesd',  'sfp-ao-status-orphan' ),
-                            'transient' => array( 'Transient', 'sfp-ao-status-transient' ),
-                            'core'      => array( 'WP Core',   'sfp-ao-status-core' ),
-                            'unknown'   => array( 'Onbekend',  'sfp-ao-status-unknown' ),
-                            'eigen'     => array( 'Eigen',     'sfp-ao-status-eigen' ),
-                        );
-                        $label = $status_label[ $r->status ] ?? $status_label['active'];
-                        ?>
+                        <?php
+                    else :
+                        foreach ( $filtered as $r ) :
+                            $is_protected = ! $r->verwijderbaar;
+                            $status_label = array(
+                                'active'    => array( 'Actief', 'sfp-ao-status-active' ),
+                                'orphan'    => array( 'Verweesd', 'sfp-ao-status-orphan' ),
+                                'transient' => array( 'Transient', 'sfp-ao-status-transient' ),
+                                'core'      => array( 'WP Core', 'sfp-ao-status-core' ),
+                                'unknown'   => array( 'Onbekend', 'sfp-ao-status-unknown' ),
+                                'eigen'     => array( 'Eigen', 'sfp-ao-status-eigen' ),
+                            );
+                            $label        = $status_label[ $r->status ] ?? $status_label['active'];
+                            ?>
                         <tr>
                             <th scope="row" class="check-column">
                                 <input type="checkbox"
-                                       name="sfp_ao_options[]"
-                                       value="<?php echo esc_attr( $r->option_name ); ?>"
-                                       data-protected="<?php echo $is_protected ? '1' : '0'; ?>" />
+                                        name="sfp_ao_options[]"
+                                        value="<?php echo esc_attr( $r->option_name ); ?>"
+                                        data-protected="<?php echo $is_protected ? '1' : '0'; ?>" />
                             </th>
                             <td class="sfp-ao-option-name">
                                 <?php echo esc_html( $r->option_name ); ?>
@@ -2093,7 +2311,8 @@ function sfp_ao_render_page() {
                                 </span>
                             </td>
                         </tr>
-                    <?php endforeach; endif; ?>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
                 </tbody>
             </table>
 
@@ -2158,7 +2377,7 @@ function sfp_ao_render_page() {
             }
             function sfpAoConfirm(form) {
                 var action = form.querySelector('select[name="sfp_ao_action"]').value
-                          || form.querySelector('select[name="sfp_ao_action_bottom"]').value;
+                            || form.querySelector('select[name="sfp_ao_action_bottom"]').value;
                 if (!action) {
                     alert('Kies eerst een bulkactie.');
                     return false;
@@ -2191,25 +2410,50 @@ function sfp_ao_render_page() {
  * @since 3.2.0
  */
 function sfp_ao_render_confirm() {
-    $names  = get_transient( sfp_ao_confirm_key() );
-    $rows   = sfp_ao_confirm_rows( is_array( $names ) ? $names : array() );
-    $weg    = array_values( array_filter( $rows, function ( $r ) {
-        return $r->verwijderbaar;
-    } ) );
-    $blijft = array_values( array_filter( $rows, function ( $r ) {
-        return ! $r->verwijderbaar;
-    } ) );
-    $bytes  = array_sum( array_map( function ( $r ) {
-        return (int) $r->size;
-    }, $weg ) );
-    $onbekend = count( array_filter( $weg, function ( $r ) {
-        return 'unknown' === $r->status;
-    } ) );
-    $hash   = sfp_ao_list_hash( array_map( function ( $r ) {
-        return (string) $r->option_name;
-    }, $weg ) );
-    $notice = sfp_ao_read_notice();
-    $labels = array(
+    $names    = get_transient( sfp_ao_confirm_key() );
+    $rows     = sfp_ao_confirm_rows( is_array( $names ) ? $names : array() );
+    $weg      = array_values(
+        array_filter(
+            $rows,
+            function ( $r ) {
+                return $r->verwijderbaar;
+            }
+        )
+    );
+    $blijft   = array_values(
+        array_filter(
+            $rows,
+            function ( $r ) {
+                return ! $r->verwijderbaar;
+            }
+        )
+    );
+    $bytes    = array_sum(
+        array_map(
+            function ( $r ) {
+                return (int) $r->size;
+            },
+            $weg
+        )
+    );
+    $onbekend = count(
+        array_filter(
+            $weg,
+            function ( $r ) {
+                return 'unknown' === $r->status;
+            }
+        )
+    );
+    $hash     = sfp_ao_list_hash(
+        array_map(
+            function ( $r ) {
+                return (string) $r->option_name;
+            },
+            $weg
+        )
+    );
+    $notice   = sfp_ao_read_notice();
+    $labels   = array(
         'active'    => 'Actief',
         'orphan'    => 'Verweesd',
         'transient' => 'Transient',
@@ -2230,6 +2474,7 @@ function sfp_ao_render_confirm() {
             <p style="max-width: 820px;">
                 <?php
                 printf(
+                    /* translators: 1: Aantal te verwijderen opties. 2: Totale grootte. */
                     esc_html__( 'Deze %1$s opties (%2$s) worden definitief verwijderd. Dat kan niet ongedaan worden gemaakt, behalve met de back-up.', 'sfp-page-config' ),
                     '<strong>' . esc_html( number_format_i18n( count( $weg ) ) ) . '</strong>',
                     '<strong>' . esc_html( sfp_ao_format_size( $bytes ) ) . '</strong>'
@@ -2237,6 +2482,7 @@ function sfp_ao_render_confirm() {
                 if ( $onbekend > 0 ) {
                     echo ' ';
                     printf(
+                        /* translators: %s: Aantal opties zonder bekende bron. */
                         esc_html__( 'Bij %s daarvan is de bron niet herkend (Onbekend): controleer die namen.', 'sfp-page-config' ),
                         '<strong>' . esc_html( number_format_i18n( $onbekend ) ) . '</strong>'
                     );
@@ -2245,8 +2491,16 @@ function sfp_ao_render_confirm() {
             </p>
         <?php endif; ?>
 
-        <?php foreach ( array( 'Wordt verwijderd' => $weg, 'Blijft staan (geblokkeerd)' => $blijft ) as $kop => $lijst ) : ?>
-            <?php if ( ! $lijst ) { continue; } ?>
+        <?php
+        foreach ( array(
+            'Wordt verwijderd'           => $weg,
+            'Blijft staan (geblokkeerd)' => $blijft,
+        ) as $kop => $lijst ) :
+            ?>
+            <?php
+            if ( ! $lijst ) {
+                continue; }
+            ?>
             <h2><?php echo esc_html( $kop ); ?> (<?php echo esc_html( number_format_i18n( count( $lijst ) ) ); ?>)</h2>
             <table class="wp-list-table widefat fixed striped" style="max-width: 1000px;">
                 <thead><tr><th>Option name</th><th style="width: 90px;">Grootte</th><th style="width: 80px;">Autoload</th><th style="width: 200px;">Bron</th><th style="width: 100px;">Status</th></tr></thead>
@@ -2293,11 +2547,15 @@ function sfp_ao_render_confirm() {
  * @return array|null Array with 'class', 'message' and optional 'cache' flag.
  */
 function sfp_ao_read_notice() {
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Alleen weergave van de terugmelding na de beheeractie.
     if ( empty( $_GET['sfp_ao_msg'] ) ) {
         return null;
     }
-    $msg     = sanitize_key( wp_unslash( $_GET['sfp_ao_msg'] ) );
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Alleen weergave van de terugmelding na de beheeractie.
+    $msg = sanitize_key( wp_unslash( $_GET['sfp_ao_msg'] ) );
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Alleen weergave van de terugmelding na de beheeractie.
     $changed = isset( $_GET['sfp_ao_changed'] ) ? (int) $_GET['sfp_ao_changed'] : 0;
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Alleen weergave van de terugmelding na de beheeractie.
     $skipped = isset( $_GET['sfp_ao_skipped'] ) ? (int) $_GET['sfp_ao_skipped'] : 0;
 
     switch ( $msg ) {
@@ -2342,6 +2600,7 @@ function sfp_ao_read_notice() {
                 'cache'   => false,
             );
         case 'safe_cleanup':
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Alleen weergave van de terugmelding na de beheeractie.
             $bytes = isset( $_GET['sfp_ao_bytes'] ) ? (int) $_GET['sfp_ao_bytes'] : 0;
             return array(
                 'class'   => 'notice-success',

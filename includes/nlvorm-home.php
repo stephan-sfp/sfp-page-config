@@ -30,11 +30,11 @@ add_filter( 'sfp_page_config_blokken_extra', 'sfp_page_config_home_blokken' );
  * @return array
  */
 function sfp_page_config_home_blokken( $alle ) {
-    $tekst = array(
+    $tekst                           = array(
         'type'    => 'string',
         'default' => '',
     );
-    $getal = array(
+    $getal                           = array(
         'type'    => 'number',
         'default' => 0,
     );
@@ -116,12 +116,12 @@ function sfp_page_config_home_blokken( $alle ) {
     return $alle;
 }
 
-/* =========================================================================
+/*
  * Team (H5)
- * ====================================================================== */
+ */
 
 /**
- * sfp/team.
+ * Blok sfp/team.
  *
  * @param  array  $attrs   Attributen.
  * @param  string $content Teamleden.
@@ -136,7 +136,7 @@ function sfp_page_config_render_team( $attrs, $content ) {
 }
 
 /**
- * sfp/teamlid. Zonder naam: niets.
+ * Blok sfp/teamlid. Zonder naam: niets.
  *
  * @param  array $attrs Attributen.
  * @return string
@@ -190,9 +190,9 @@ function sfp_page_config_team_rol_html( $rol ) {
     return (string) preg_replace( '/\s*([\x{2022}\x{00B7}|])\s*/u', ' $1&nbsp;', $html );
 }
 
-/* =========================================================================
+/*
  * Laatste artikelen (H4)
- * ====================================================================== */
+ */
 
 /**
  * De berichten voor Laatste artikelen.
@@ -290,7 +290,7 @@ function sfp_page_config_artikel_kaart( WP_Post $post, $uittreksel = false, arra
 }
 
 /**
- * sfp/artikelen.
+ * Blok sfp/artikelen.
  *
  * @param  array $attrs Attributen.
  * @return string
@@ -312,9 +312,9 @@ function sfp_page_config_render_artikelen( $attrs ) {
         . '<div ' . sfp_page_config_blok_omhulling( array( 'sfp-kolommen', 'sfp-kolommen--drie', 'sfp-artikelen' ) ) . '>' . $kaarten . '</div>';
 }
 
-/* =========================================================================
+/*
  * Reviewkop met Google-cijfer (H6)
- * ====================================================================== */
+ */
 
 /**
  * Het Google-cijfer als kaartje: cijfer, sterren, oordeel en aantal. Leeg
@@ -335,7 +335,7 @@ function sfp_page_config_google_samenvatting_html() {
     if ( '' !== (string) $stand['oordeel'] && '' !== $basis ) {
         $basis = mb_strtolower( mb_substr( $basis, 0, 1 ) ) . mb_substr( $basis, 1 );
     }
-    $regel = trim( implode( ', ', array_filter( array( (string) $stand['oordeel'], $basis ) ) ) );
+    $regel  = trim( implode( ', ', array_filter( array( (string) $stand['oordeel'], $basis ) ) ) );
     $binnen = '<span class="sfp-google-sam__cijfer">' . esc_html( $stand['cijfer_tekst'] ) . '</span><span class="sfp-google-sam__rechts"><span class="sfp-google-sam__sterren" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span>'
         . ( '' !== $regel ? '<span>' . esc_html( $regel ) . '</span>' : '' ) . '</span>';
     $link   = sfp_page_config_nlvorm_google_link();
@@ -345,7 +345,7 @@ function sfp_page_config_google_samenvatting_html() {
 }
 
 /**
- * sfp/google-samenvatting: label en kop links (binnenblokken), het cijfer rechts.
+ * Blok sfp/google-samenvatting: label en kop links (binnenblokken), het cijfer rechts.
  *
  * @param  array  $attrs   Attributen.
  * @param  string $content Label en kop.
@@ -356,9 +356,9 @@ function sfp_page_config_render_google_samenvatting( $attrs, $content ) {
         . '<div ' . sfp_page_config_blok_omhulling( array( 'sfp-reviews-kop' ) ) . '><div class="sfp-reviews-kop__tekst">' . $content . '</div>' . sfp_page_config_google_samenvatting_html() . '</div>';
 }
 
-/* =========================================================================
+/*
  * Netwerk (O2)
- * ====================================================================== */
+ */
 
 /**
  * Schoon de instelling Netwerk op: hoogstens acht labels met naam, adres,
@@ -447,7 +447,7 @@ function sfp_page_config_netwerk_anderen() {
 }
 
 /**
- * sfp/netwerk. Het icoon is het beeldmerk van dat label en houdt zijn eigen
+ * Blok sfp/netwerk. Het icoon is het beeldmerk van dat label en houdt zijn eigen
  * kleuren.
  *
  * @return string
@@ -480,9 +480,9 @@ function sfp_page_config_render_netwerk() {
         . '<div ' . sfp_page_config_blok_omhulling( array( 'sfp-kolommen', 'sfp-kolommen--drie', 'sfp-netwerk', 4 === count( $labels ) ? 'sfp-netwerk--vier' : '' ) ) . '>' . $kaarten . '</div>';
 }
 
-/* =========================================================================
+/*
  * Editor
- * ====================================================================== */
+ */
 
 add_action( 'enqueue_block_editor_assets', 'sfp_page_config_home_editor_data', 20 );
 

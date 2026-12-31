@@ -253,9 +253,9 @@ function sfp_calculator_log( $soort, $tekst, array $gegevens = array() ) {
     update_option( 'sfp_calculator_log', array_slice( $log, 0, 50 ), false );
 }
 
-/* =========================================================================
+/*
  * Bewaartermijn en AVG
- * ====================================================================== */
+ */
 
 add_action( 'sfp_calculator_dagelijks', 'sfp_calculator_dagelijks' );
 add_action( 'init', 'sfp_calculator_dagelijks_plannen' );
@@ -293,7 +293,13 @@ function sfp_calculator_dagelijks() {
     $oud   = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$tabel} WHERE pdf_bestand <> '' AND afgerond_op < %s LIMIT 200", gmdate( 'Y-m-d H:i:s', time() - $dagen * DAY_IN_SECONDS ) ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     foreach ( (array) $oud as $rij ) {
         sfp_calculator_pdf_weg( $rij );
-        sfp_calculator_rij_bij( (int) $rij['id'], array( 'pdf_bestand' => '', 'pdf_status' => 'verlopen' ) );
+        sfp_calculator_rij_bij(
+            (int) $rij['id'],
+            array(
+                'pdf_bestand' => '',
+                'pdf_status'  => 'verlopen',
+            )
+        );
     }
 
     $anoniem = $wpdb->get_results( $wpdb->prepare( "SELECT id FROM {$tabel} WHERE geanonimiseerd = 0 AND afgerond_op < %s LIMIT 200", gmdate( 'Y-m-d H:i:s', time() - 730 * DAY_IN_SECONDS ) ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
@@ -379,7 +385,7 @@ function sfp_calculator_wis_email( $email ) {
         $ids   = $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$tabel} WHERE email = %s", strtolower( $email ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         foreach ( (array) $ids as $id ) {
             sfp_calculator_anonimiseer( (int) $id );
-            $aantal++;
+            ++$aantal;
         }
     }
     return array(

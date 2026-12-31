@@ -37,9 +37,9 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-/* =========================================================================
+/*
  * Kleurrollen
- * ====================================================================== */
+ */
 
 /**
  * De rollen die een site kan voeren, in de volgorde van het beheer.
@@ -204,9 +204,9 @@ function sfp_page_config_kleurrollen_stand() {
     );
 }
 
-/* =========================================================================
+/*
  * Kopfont als variabele
- * ====================================================================== */
+ */
 
 /**
  * Schrijf een font-family zoals de browser hem teruggeeft: namen die een
@@ -296,9 +296,9 @@ function sfp_page_config_h1_gewicht() {
 
 // De fontvariabelen staan sinds 3.22.0 in het blok sfp-kopfont (kopfont.php).
 
-/* =========================================================================
+/*
  * Berichttypes begrippen en tool
- * ====================================================================== */
+ */
 
 /**
  * De twee berichttypes. Sleutels blijven zoals ze altijd waren.
@@ -323,18 +323,18 @@ function sfp_page_config_berichttype_standaard( $type ) {
     $taal  = function_exists( 'sfp_page_config_taal' ) ? sfp_page_config_taal() : 'nl';
     $namen = function_exists( 'sfp_page_config_berichttype_namen' ) ? sfp_page_config_berichttype_namen( $type, $taal ) : array(
         'meervoud'  => $type,
-        'enkelvoud' => $type
+        'enkelvoud' => $type,
     );
     $slugs = array(
         'begrippen' => array(
             'nl' => 'begrippen',
             'en' => 'glossary',
-            'pt' => 'glossario'
+            'pt' => 'glossario',
         ),
         'tool'      => array(
             'nl' => 'tools',
             'en' => 'tools',
-            'pt' => 'ferramentas'
+            'pt' => 'ferramentas',
         ),
     );
     return array(
@@ -392,7 +392,7 @@ function sfp_page_config_berichttype_uitlezen( $obj ) {
             (object) array(
                 'labels'       => array(),
                 'hierarchical' => false,
-                'name'         => 'post'
+                'name'         => 'post',
             )
         )
     ) : array();
@@ -545,9 +545,9 @@ function sfp_page_config_berichttypes_stand() {
     return $uit;
 }
 
-/* =========================================================================
+/*
  * Namen in het beheer en de netwerknorm voor het adres (sinds 3.19.0)
- * ====================================================================== */
+ */
 
 add_action( 'init', 'sfp_page_config_berichttypes_beheer', 99 );
 add_action( 'rest_api_init', 'sfp_page_config_berichttypes_beheer_namen' );
@@ -643,7 +643,7 @@ function sfp_page_config_berichttype_afwijking( $type ) {
     $norm = sfp_page_config_berichttype_standaard( $type );
     return $reg['slug'] !== $norm['slug'] ? array(
         'nu'   => $reg['slug'],
-        'norm' => $norm['slug']
+        'norm' => $norm['slug'],
     ) : null;
 }
 

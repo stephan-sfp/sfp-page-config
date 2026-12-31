@@ -8,29 +8,37 @@
  * eigen berichten, een categorie en een gebruiker en ruimt ze op.
  *
  * Draaien: wp eval-file wp-content/plugins/sfp-page-config/tests/archieven-wp.php
+ *
+ * @package SFP_Page_Config
  */
+
+if ( 'cli' !== PHP_SAPI ) {
+    exit( 1 );
+}
+
 if ( ! defined( 'ABSPATH' ) ) {
     exit( 1 );
 }
 
-$checks = 0;
-$fouten = 0;
-$is     = function ( $verwacht, $echt, $wat ) use ( &$checks, &$fouten ) {
+$checks     = 0;
+$fouten     = 0;
+$is         = function ( $verwacht, $echt, $wat ) use ( &$checks, &$fouten ) {
     ++$checks;
     if ( $verwacht !== $echt ) {
         ++$fouten;
         echo "FOUT: $wat: verwacht " . var_export( $verwacht, true ) . ', kreeg ' . var_export( $echt, true ) . "\n";
     }
 };
-$bevat = function ( $naald, $hooi, $wat, $ja = true ) use ( $is ) {
-    $is( $ja, false !== strpos( (string) $hooi, $naald ), $wat );
+$bevat      = function ( $naald, $hooi, $wat, $ja = true ) use ( $is ) {
+    $is( $ja, str_contains( (string) $hooi, $naald ), $wat );
 };
 $zonder_css = function ( $html ) {
     return preg_replace( '#<style[^>]*>.*?</style>#s', '', (string) $html );
 };
-$ga = function ( $url ) {
+$ga         = function ( $url ) {
     // Een verzoek aan de voorkant nabootsen: de hoofdlijst opnieuw opbouwen.
     $GLOBALS['wp']->main( wp_parse_url( $url, PHP_URL_QUERY ) ? wp_parse_url( $url, PHP_URL_QUERY ) : '' );
+    // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Stelt de hoofdquery voor deze WordPress-proef in.
     $GLOBALS['wp_the_query'] = $GLOBALS['wp_query'];
 };
 
@@ -45,22 +53,36 @@ $is( '+55 11 91234 5678', sfp_page_config_telefoon( '+55 11 91234 5678' )['tekst
 $is( '', sfp_page_config_telefoon( 'geen' )['tekst'], 'geen cijfers: leeg' );
 
 /* ---------- Instelling Contact ---------- */
-$schoon = sfp_page_config_contact_schoon( array( 'telefoon' => '085<b>060</b>1355', 'email' => 'geen mail', 'adres' => 'Straat 1 <script>x</script>' ) );
+$schoon = sfp_page_config_contact_schoon(
+    array(
+        'telefoon' => '085<b>060</b>1355',
+        'email'    => 'geen mail',
+        'adres'    => 'Straat 1 <script>x</script>',
+    )
+);
 $is( '0850601355', str_replace( ' ', '', $schoon['telefoon'] ), 'telefoon zonder tags' );
 $is( '', $schoon['email'], 'ongeldig e-mailadres valt weg' );
 $bevat( '<script', $schoon['adres'], 'adres zonder script', false );
-$oud = get_option( 'sfp_settings', array() );
-$s   = is_array( $oud ) ? $oud : array();
-$s['contact'] = array( 'telefoon' => '', 'email' => '', 'adres' => '' );
-unset( $s['whatsapp_number'] );
-update_option( 'sfp_settings', $s );
+$oud               = get_option( 'sfp_settings', array() );
+$test_s            = is_array( $oud ) ? $oud : array();
+$test_s['contact'] = array(
+    'telefoon' => '',
+    'email'    => '',
+    'adres'    => '',
+);
+unset( $test_s['whatsapp_number'] );
+update_option( 'sfp_settings', $test_s );
 $c = sfp_page_config_contact();
 $is( '085 060 1355', $c['telefoon']['tekst'], 'leeg: het nummer van het netwerk' );
 $is( '', $c['adres'], 'leeg adres: geen adres' );
 $html = $zonder_css( do_blocks( '<!-- wp:sfp/contactgegevens /-->' ) );
 $bevat( 'sfp-tekstlink', $html, 'zonder adres geen Maps-link', false );
-$s['contact'] = array( 'telefoon' => '085 060 13 55', 'email' => 'info@voorbeeld.nl', 'adres' => 'Keizersgracht 520h, 1017 EK Amsterdam' );
-update_option( 'sfp_settings', $s );
+$test_s['contact'] = array(
+    'telefoon' => '085 060 13 55',
+    'email'    => 'info@voorbeeld.nl',
+    'adres'    => 'Keizersgracht 520h, 1017 EK Amsterdam',
+);
+update_option( 'sfp_settings', $test_s );
 $html = $zonder_css( do_blocks( '<!-- wp:sfp/contactgegevens /-->' ) );
 $is( 4, substr_count( $html, '<dt' ), 'vier regels' );
 $bevat( 'href="tel:+31850601355"', $html, 'tel-link' );
@@ -70,17 +92,17 @@ $bevat( 'query=Keizersgracht%20520h', $html, 'Maps-link uit het adres' );
 $bevat( 'openstreetmap', $html, 'geen kaart van OpenStreetMap', false );
 
 /* ---------- Testinhoud ---------- */
-$weg   = array();
-$cat   = wp_insert_term( 'Proefcategorie archief', 'category', array( 'description' => 'Omschrijving van de proefcategorie.' ) );
-$catid = (int) $cat['term_id'];
-$user  = wp_insert_user(
+$weg      = array();
+$test_cat = wp_insert_term( 'Proefcategorie archief', 'category', array( 'description' => 'Omschrijving van de proefcategorie.' ) );
+$catid    = (int) $test_cat['term_id'];
+$user     = wp_insert_user(
     array(
-        'user_login'    => 'proefauteur' . wp_rand( 100, 999 ),
-        'user_pass'     => wp_generate_password(),
-        'display_name'  => 'Proef Auteur',
-        'first_name'    => 'Proef',
-        'role'          => 'author',
-        'description'   => "Eerste alinea.\n\n√ Feit een\n√ Feit twee",
+        'user_login'   => 'proefauteur' . wp_rand( 100, 999 ),
+        'user_pass'    => wp_generate_password(),
+        'display_name' => 'Proef Auteur',
+        'first_name'   => 'Proef',
+        'role'         => 'author',
+        'description'  => "Eerste alinea.\n\n√ Feit een\n√ Feit twee",
     )
 );
 update_user_meta( $user, 'sfp_auteur_rol', 'Trainer' );
@@ -99,12 +121,21 @@ for ( $i = 1; $i <= 4; $i++ ) {
 }
 
 /* ---------- Artikelkaart: H4 blijft gelijk, R3 met opties ---------- */
-$p   = get_post( $weg[0] );
-$h4  = sfp_page_config_artikel_kaart( $p );
+$p  = get_post( $weg[0] );
+$h4 = sfp_page_config_artikel_kaart( $p );
 $bevat( 'is-style-sfp-pijl', $h4, 'H4 houdt de pijllink' );
 $bevat( 'Proef Auteur · ', $h4, 'H4 houdt auteur en datum' );
 $bevat( '<h3 class="wp-block-heading">Proefartikel archief 1</h3>', $h4, 'H4 titel zonder link' );
-$r3 = sfp_page_config_artikel_kaart( $p, true, array( 'label' => 'Spreekangst', 'meta' => '', 'pijl' => false, 'uittreksel' => 'Eigen uittreksel' ) );
+$r3 = sfp_page_config_artikel_kaart(
+    $p,
+    true,
+    array(
+        'label'      => 'Spreekangst',
+        'meta'       => '',
+        'pijl'       => false,
+        'uittreksel' => 'Eigen uittreksel',
+    )
+);
 $bevat( 'is-style-sfp-pijl', $r3, 'R3 zonder pijllink', false );
 $bevat( '<p class="is-style-sfp-label">Spreekangst</p><h3', $r3, 'R3 label boven de titel' );
 $bevat( 'sfp-artikel__meta', $r3, 'lege regel valt weg', false );
@@ -131,7 +162,7 @@ $is( '', $zonder_css( do_blocks( '<!-- wp:sfp/gidsen /-->' ) ), 'geen gids: niet
 $GLOBALS['wp_query']->is_category = false;
 $GLOBALS['wp_query']->is_archive  = false;
 $GLOBALS['wp_query']->is_home     = true;
-$kop = $zonder_css( do_blocks( '<!-- wp:sfp/archiefkop {"teksten":{"blog":{"label":"Blog","titel":"Je weet <mark class=\"sfp-accent\">wat je doet</mark><script>x</script>","kernzin":"Kernzin blog"},"begrippen":{"titel":"Alleen begrippen"}}} /-->' ) );
+$kop                              = $zonder_css( do_blocks( '<!-- wp:sfp/archiefkop {"teksten":{"blog":{"label":"Blog","titel":"Je weet <mark class=\"sfp-accent\">wat je doet</mark><script>x</script>","kernzin":"Kernzin blog"},"begrippen":{"titel":"Alleen begrippen"}}} /-->' ) );
 $is( 'blog', sfp_page_config_archief_soort(), 'soort blog' );
 $bevat( 'Je weet <mark class="sfp-accent">wat je doet</mark>', $kop, 'getypte titel met accent' );
 $bevat( '<script', $kop, 'geen script in de titel', false );
@@ -195,8 +226,8 @@ foreach ( array( 'archief_resultaten_voor', 'archief_alle_over', 'archief_pagina
 }
 
 /* ---------- Opruimen ---------- */
-foreach ( $weg as $id ) {
-    wp_delete_post( $id, true );
+foreach ( $weg as $test_id ) {
+    wp_delete_post( $test_id, true );
 }
 wp_delete_term( $catid, 'category' );
 require_once ABSPATH . 'wp-admin/includes/user.php';

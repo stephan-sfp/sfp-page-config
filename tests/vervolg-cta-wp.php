@@ -16,6 +16,7 @@
  *
  * @package SFP_Page_Config
  */
+
 if ( 'cli' !== PHP_SAPI ) {
     exit( 1 );
 }
@@ -39,9 +40,9 @@ $check( 'code bestaat', shortcode_exists( 'dynamische_cta' ) );
 $check( 'code is van de plugin', isset( $GLOBALS['shortcode_tags']['dynamische_cta'] ) && 'sfp_page_config_code_dynamisch' === $GLOBALS['shortcode_tags']['dynamische_cta'] );
 
 $bewaard     = get_option( 'sfp_settings', array() );
-$s           = is_array( $bewaard ) ? $bewaard : array();
-$zet_artikel = function ( $aan ) use ( $s ) {
-    $x                = $s;
+$test_s      = is_array( $bewaard ) ? $bewaard : array();
+$zet_artikel = function ( $aan ) use ( $test_s ) {
+    $x                = $test_s;
     $x['artikel_aan'] = $aan ? '1' : '';
     update_option( 'sfp_settings', $x );
 };
@@ -68,9 +69,9 @@ $check( 'pijlers gemaakt', 5 === count( array_filter( $termen ) ) );
 
 $berichten      = array();
 $vervolg_maak   = function ( $term_id, $inhoud, $status ) use ( &$berichten ) {
-    $id          = sfp_page_config_vervolg_maak( $term_id, $inhoud, $status );
-    $berichten[] = (int) $id;
-    return (int) $id;
+    $test_id     = sfp_page_config_vervolg_maak( $term_id, $inhoud, $status );
+    $berichten[] = (int) $test_id;
+    return (int) $test_id;
 };
 $inhoud_vervolg = '<!-- wp:sfp/vervolg --><!-- wp:sfp/vervolg-vlak {"label":"Volgende stap"} --><!-- wp:paragraph --><p>VERVOLG-TEKST</p><!-- /wp:paragraph --><!-- /wp:sfp/vervolg-vlak --><!-- /wp:sfp/vervolg -->';
 $v1             = $vervolg_maak( $pijler_met, $inhoud_vervolg, 'publish' );
@@ -78,32 +79,35 @@ $v2             = $vervolg_maak( $pijler_concept, $inhoud_vervolg, 'draft' );
 $v3             = $vervolg_maak( $pijler_zelf, '<!-- wp:paragraph --><p>ZELF</p><!-- /wp:paragraph --><!-- wp:shortcode -->[dynamische_cta]<!-- /wp:shortcode -->', 'publish' );
 $check( 'vervolgen gemaakt', $v1 && $v2 && $v3 );
 
-$bericht = function ( $type, $term = 0 ) use ( &$berichten ) {
-    $id          = wp_insert_post(
+$bericht = function ( $type, $test_term = 0 ) use ( &$berichten ) {
+    $test_id     = wp_insert_post(
         array(
             'post_type'     => $type,
             'post_status'   => 'publish',
             'post_title'    => 'CTA-test ' . wp_generate_password( 6, false ),
             'post_content'  => '<!-- wp:paragraph --><p>Tekst.</p><!-- /wp:paragraph --><!-- wp:shortcode -->[dynamische_cta]<!-- /wp:shortcode -->',
-            'post_category' => $term ? array( $term ) : array(),
+            'post_category' => $test_term ? array( $test_term ) : array(),
         )
     );
-    $berichten[] = (int) $id;
-    return (int) $id;
+    $berichten[] = (int) $test_id;
+    return (int) $test_id;
 };
 // Toon een bericht zoals een bezoeker: de hoofdquery staat op dat bericht.
-$toon = function ( $id ) {
+$toon = function ( $test_id ) {
     global $wp_query, $post;
-    $type                    = get_post_type( $id );
-    $wp_query                = new WP_Query(
-        'page' === $type ? array( 'page_id' => $id ) : array(
-            'p'         => $id,
-            'post_type' => $type
+    $type = get_post_type( $test_id );
+    // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Stelt de WordPress-loop voor dit testgeval in.
+    $wp_query = new WP_Query(
+        'page' === $type ? array( 'page_id' => $test_id ) : array(
+            'p'         => $test_id,
+            'post_type' => $type,
         )
     );
+    // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Stelt de hoofdquery voor deze WordPress-proef in.
     $GLOBALS['wp_the_query'] = $wp_query;
     $wp_query->the_post();
-    $post = get_post( $id );
+    // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Stelt de WordPress-loop voor dit testgeval in.
+    $post = get_post( $test_id );
     setup_postdata( $post );
     $uit = do_shortcode( '[dynamische_cta]' );
     wp_reset_postdata();
@@ -143,7 +147,7 @@ if ( ! post_type_exists( 'begrippen' ) ) {
         'begrippen',
         array(
             'public'     => true,
-            'taxonomies' => array( 'category' )
+            'taxonomies' => array( 'category' ),
         )
     );
 }
@@ -162,14 +166,17 @@ $zet_artikel( false );
 
 // 9. Buiten een bericht (archief, zonder hoofdquery op een bericht): de oude layout.
 global $wp_query;
-$wp_query                = new WP_Query(
+// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Stelt de WordPress-loop voor dit testgeval in.
+$wp_query = new WP_Query(
     array(
         'post_type'      => 'post',
-        'posts_per_page' => 1
+        'posts_per_page' => 1,
     )
 );
+// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Stelt de hoofdquery voor deze WordPress-proef in.
 $GLOBALS['wp_the_query'] = $wp_query;
 $check( 'archief: oude layout', false !== strpos( do_shortcode( '[dynamische_cta]' ), 'OUDE-LAYOUT' ) );
+// phpcs:ignore WordPress.WP.DiscouragedFunctions.wp_reset_query_wp_reset_query -- Herstelt de hoofdquery na vervanging in deze proef.
 wp_reset_query();
 
 // 10. De andere twee codes blijven de actie volgen.
@@ -179,20 +186,23 @@ add_action(
         echo 'PIJLERLINK';
     }
 );
-$id                      = $bericht( 'post', $pijler_met );
-$wp_query                = new WP_Query( array( 'p' => $id ) );
+$test_id = $bericht( 'post', $pijler_met );
+// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Stelt de WordPress-loop voor dit testgeval in.
+$wp_query = new WP_Query( array( 'p' => $test_id ) );
+// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Stelt de hoofdquery voor deze WordPress-proef in.
 $GLOBALS['wp_the_query'] = $wp_query;
 $wp_query->the_post();
 $check( 'pijlerlink ongewijzigd', 'PIJLERLINK' === do_shortcode( '[dynamische_pijlerlink]' ) );
+// phpcs:ignore WordPress.WP.DiscouragedFunctions.wp_reset_query_wp_reset_query -- Herstelt de hoofdquery na vervanging in deze proef.
 wp_reset_query();
 
 // Opruimen.
 remove_action( 'dynamische_cta', $oud );
-foreach ( $berichten as $id ) {
-    wp_delete_post( $id, true );
+foreach ( $berichten as $test_id ) {
+    wp_delete_post( $test_id, true );
 }
-foreach ( array_reverse( $termen ) as $term ) {
-    wp_delete_term( $term, 'category' );
+foreach ( array_reverse( $termen ) as $test_term ) {
+    wp_delete_term( $test_term, 'category' );
 }
 update_option( 'sfp_settings', $bewaard );
 delete_transient( 'sfp_pc_vervolg_layouts' );

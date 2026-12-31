@@ -156,9 +156,9 @@ function sfp_page_config_wachtlijst_html() {
     return '<span class="sfp-wachtlijst-tekst" style="margin:0">' . str_replace( '%%LINK%%', $link, esc_html( $zin ) ) . '</span>';
 }
 
-/* =========================================================================
+/*
  * Formulier wisselen
- * ====================================================================== */
+ */
 
 add_filter( 'render_block_data', 'sfp_page_config_wachtlijst_formulier_wissel', 10, 1 );
 
@@ -208,9 +208,9 @@ function sfp_page_config_wachtlijst_wisselt( $post_id ) {
     return sfp_page_config_wachtlijst_formulier_id( 'inschrijf_formulier' ) && sfp_page_config_wachtlijst_formulier_id( 'wachtlijst_formulier' );
 }
 
-/* =========================================================================
+/*
  * Blokken met data of zonder data
- * ====================================================================== */
+ */
 
 add_filter( 'render_block', 'sfp_page_config_wachtlijst_blokken', 10, 2 );
 
@@ -224,7 +224,7 @@ add_filter( 'render_block', 'sfp_page_config_wachtlijst_blokken', 10, 2 );
  * @return string
  */
 function sfp_page_config_wachtlijst_blokken( $html, $block ) {
-    $klassen = isset( $block['attrs']['className'] ) ? ' ' . (string) $block['attrs']['className'] . ' ' : '';
+    $klassen = is_string( $block['attrs']['className'] ?? null ) ? ' ' . $block['attrs']['className'] . ' ' : '';
     $met     = false !== strpos( $klassen, ' sfp-met-data ' );
     $zonder  = false !== strpos( $klassen, ' sfp-zonder-data ' );
     if ( ! $met && ! $zonder ) {
@@ -241,9 +241,9 @@ function sfp_page_config_wachtlijst_blokken( $html, $block ) {
     return $html;
 }
 
-/* =========================================================================
+/*
  * Paginaadres in verborgen velden van SureForms
- * ====================================================================== */
+ */
 
 add_filter( 'render_block', 'sfp_page_config_formulier_paginaadres', 10, 2 );
 

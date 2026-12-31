@@ -44,9 +44,9 @@ function sfp_zelftest_rest_bezoeker() {
     }
 }
 
-/* =========================================================================
+/*
  * Hulpfuncties
- * ====================================================================== */
+ */
 
 /**
  * Het pakket van een test, als het onderdeel aan staat en de tabel er is.
@@ -188,7 +188,7 @@ function sfp_zelftest_vragen( array $pakket ) {
         $o             = isset( $vraag[ $taal ]['o'] ) && is_array( $vraag[ $taal ]['o'] ) ? $vraag[ $taal ]['o'] : array();
         $vragen[ $nr ] = array(
             'opties'   => count( $o ),
-            'meerdere' => ! empty( $vraag['meerdere'] )
+            'meerdere' => ! empty( $vraag['meerdere'] ),
         );
     }
     return $vragen;
@@ -272,7 +272,7 @@ function sfp_zelftest_uitkomst_schoon( array $pakket, $ruw ) {
     }
     return array(
         'crm'     => $crm,
-        'notitie' => $notitie
+        'notitie' => $notitie,
     );
 }
 
@@ -288,9 +288,9 @@ function sfp_zelftest_email( array $in ) {
     return ( '' !== $mail && is_email( $mail ) && strlen( $mail ) <= 190 ) ? $mail : '';
 }
 
-/* =========================================================================
+/*
  * Routes
- * ====================================================================== */
+ */
 
 /**
  * Start: een rij aanmaken en send 1 in de wachtrij.
@@ -352,7 +352,7 @@ function sfp_zelftest_rest_start( WP_REST_Request $verzoek ) {
             'extra'           => wp_json_encode(
                 array(
                     'dienst' => sanitize_key( sfp_zelftest_veld( $in, 'dienst', 20 ) ),
-                    'taal'   => $taal
+                    'taal'   => $taal,
                 )
             ),
             'gestart_op'      => sfp_zelftest_nu(),
@@ -391,7 +391,7 @@ function sfp_zelftest_rest_afgerond( WP_REST_Request $verzoek ) {
         return rest_ensure_response(
             array(
                 'code'       => $rij['code'],
-                'result_url' => sfp_zelftest_adres( $rij['test'], 'pdf', array( 'code' => $rij['code'] ) )
+                'result_url' => sfp_zelftest_adres( $rij['test'], 'pdf', array( 'code' => $rij['code'] ) ),
             )
         );
     }
@@ -439,7 +439,7 @@ function sfp_zelftest_rest_afgerond( WP_REST_Request $verzoek ) {
             return rest_ensure_response(
                 array(
                     'code'       => $rij['code'],
-                    'result_url' => sfp_zelftest_adres( $rij['test'], 'pdf', array( 'code' => $rij['code'] ) )
+                    'result_url' => sfp_zelftest_adres( $rij['test'], 'pdf', array( 'code' => $rij['code'] ) ),
                 )
             );
         }
@@ -449,7 +449,7 @@ function sfp_zelftest_rest_afgerond( WP_REST_Request $verzoek ) {
     return rest_ensure_response(
         array(
             'code'       => $code,
-            'result_url' => sfp_zelftest_adres( $rij['test'], 'pdf', array( 'code' => $code ) )
+            'result_url' => sfp_zelftest_adres( $rij['test'], 'pdf', array( 'code' => $code ) ),
         )
     );
 }
@@ -497,9 +497,9 @@ function sfp_zelftest_rest_opnieuw( WP_REST_Request $verzoek ) {
     return rest_ensure_response( array( 'ok' => true ) );
 }
 
-/* =========================================================================
+/*
  * Werk na het antwoord
- * ====================================================================== */
+ */
 
 /**
  * Onthoud een rij om na het antwoord aan de bezoeker af te handelen, zodat

@@ -4,7 +4,14 @@
  * 14-11-2026). Draait in een lokale WordPress, nooit op een live site.
  *
  * Draaien: wp eval-file wp-content/plugins/sfp-page-config/tests/dga-ronde-wp.php
+ *
+ * @package SFP_Page_Config
  */
+
+if ( 'cli' !== PHP_SAPI ) {
+    exit( 1 );
+}
+
 if ( ! defined( 'ABSPATH' ) ) {
     exit( 1 );
 }
@@ -36,15 +43,33 @@ $check( 'echte naam telt', sfp_page_config_reviews_met_naam( array( 'author' => 
 $oud_eigen = get_option( SFP_Reviews_Manual::OPTION, null );
 $lijst     = array();
 foreach ( array( 'Anna B.', 'Cursist', 'Bram C.', 'Cees D.', 'Dirk E.', 'Eva F.' ) as $n ) {
-    $lijst[] = SFP_Reviews_Manual::schoon( array( 'author' => $n, 'rating' => 5, 'text' => 'Goede training met veel oefening.' ) );
+    $lijst[] = SFP_Reviews_Manual::schoon(
+        array(
+            'author' => $n,
+            'rating' => 5,
+            'text'   => 'Goede training met veel oefening.',
+        )
+    );
 }
 SFP_Reviews_Manual::save_all( $lijst );
-$html = sfp_page_config_reviews_render( array( 'layout' => 'grid', 'manual_only' => 'true', 'min_stars' => 4 ) );
+$html = sfp_page_config_reviews_render(
+    array(
+        'layout'      => 'grid',
+        'manual_only' => 'true',
+        'min_stars'   => 4,
+    )
+);
 $check( 'raster: vijf met naam worden er vier', 4 === substr_count( $html, 'class="sfp-review"' ) );
 $check( 'raster: geen Cursist', false === strpos( $html, '>Cursist<' ) );
 $check( 'raster: kolommen 4', false !== strpos( $html, '--sfp-reviews-kolommen:4' ) );
 SFP_Reviews_Manual::save_all( array_slice( $lijst, 0, 3 ) );
-$html = sfp_page_config_reviews_render( array( 'layout' => 'grid', 'manual_only' => 'true', 'min_stars' => 4 ) );
+$html = sfp_page_config_reviews_render(
+    array(
+        'layout'      => 'grid',
+        'manual_only' => 'true',
+        'min_stars'   => 4,
+    )
+);
 $check( 'raster: twee met naam blijven twee, rij schaalt mee', 2 === substr_count( $html, 'class="sfp-review"' ) && false !== strpos( $html, '--sfp-reviews-kolommen:2' ) );
 $meta = sfp_page_config_reviews_eigen_meta();
 $check( 'gemiddelde telt de review zonder naam mee', 3 === (int) ( $meta['total'] ?? 0 ) );
@@ -55,8 +80,8 @@ if ( null === $oud_eigen ) {
 }
 
 /* ---------- Laatste artikelen: standaard met samenvatting ---------- */
-$type = WP_Block_Type_Registry::get_instance()->get_registered( 'sfp/artikelen' );
-$check( 'artikelen: uittreksel standaard aan', $type && true === $type->attributes['uittreksel']['default'] );
+$test_type = WP_Block_Type_Registry::get_instance()->get_registered( 'sfp/artikelen' );
+$check( 'artikelen: uittreksel standaard aan', $test_type && true === $test_type->attributes['uittreksel']['default'] );
 $p    = wp_insert_post(
     array(
         'post_title'   => 'Test samenvatting',

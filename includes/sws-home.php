@@ -1,9 +1,15 @@
 <?php
 /**
  * SwS: alleen de vaste homepage en de bijbehorende coachingpagina.
+ *
+ * @package SFP_Page_Config
  */
+
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Bepaal welke vaste SwS-pagina wordt weergegeven.
+ */
 function sfp_page_config_sws_pagina() {
     if ( is_admin() || ! is_page() || ! in_array( wp_parse_url( home_url(), PHP_URL_HOST ), array( 'speakwithsteve.com', 'www.speakwithsteve.com' ), true ) ) {
         return '';
@@ -14,6 +20,9 @@ function sfp_page_config_sws_pagina() {
     return is_page( 'presentation-coaching' ) ? 'compare' : '';
 }
 
+/**
+ * Laad de stijlen en scripts van de huidige SwS-pagina.
+ */
 function sfp_page_config_sws_assets() {
     $pagina = sfp_page_config_sws_pagina();
     if ( ! $pagina ) {
@@ -40,7 +49,11 @@ function sfp_page_config_sws_assets() {
 }
 add_action( 'wp_enqueue_scripts', 'sfp_page_config_sws_assets', 30 );
 
-// De zichtbare link en de kliklaag van de eerste kaart gebruiken hetzelfde doel.
+/**
+ * Gebruik hetzelfde doel voor de zichtbare link en de kliklaag van de eerste kaart.
+ *
+ * @param string $html HTML van de kaart.
+ */
 function sfp_page_config_sws_kaart( $html ) {
     if ( ! str_contains( $html, '/presentation-coaching/#packages' ) || 'home' !== sfp_page_config_sws_pagina() ) {
         return $html;

@@ -30,6 +30,9 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
+/**
+ * Check and install verified release packages from GitHub.
+ */
 class SFP_Page_Config_Updater {
 
     /**
@@ -82,6 +85,8 @@ class SFP_Page_Config_Updater {
     private $throttle_key = 'sfp_page_config_github_forced';
 
     /**
+     * Connect the plugin to the WordPress update hooks.
+     *
      * @param string $plugin_file    Full path to the main plugin file.
      * @param string $plugin_version Current version string.
      */
@@ -187,9 +192,9 @@ class SFP_Page_Config_Updater {
         return $bestand;
     }
 
-    /* -----------------------------------------------------------------
+    /*
      * GitHub API
-     * -------------------------------------------------------------- */
+     */
 
     /**
      * Is this request a manual "check again" from the updates screen?
@@ -359,9 +364,9 @@ class SFP_Page_Config_Updater {
         return $body;
     }
 
-    /* -----------------------------------------------------------------
+    /*
      * WordPress update hooks
-     * -------------------------------------------------------------- */
+     */
 
     /**
      * Inject update information when a newer version is available.
@@ -423,9 +428,9 @@ class SFP_Page_Config_Updater {
     /**
      * Provide plugin information for the update details modal.
      *
-     * @param  false|object|array $result
-     * @param  string             $action
-     * @param  object             $args
+     * @param  false|object|array $result Current plugin information or false.
+     * @param  string             $action Requested API operation.
+     * @param  object             $args Plugin API arguments.
      * @return false|object
      */
     public function plugin_info( $result, $action, $args ) {
@@ -463,9 +468,9 @@ class SFP_Page_Config_Updater {
      * Rename the extracted directory after installation so it matches
      * the expected plugin folder name.
      *
-     * @param  bool  $response
-     * @param  array $hook_extra
-     * @param  array $result
+     * @param  bool  $response Result of the preceding filter.
+     * @param  array $hook_extra Metadata for this upgrade.
+     * @param  array $result Installation result.
      * @return array
      */
     public function after_install( $response, $hook_extra, $result ) {
@@ -493,44 +498,4 @@ class SFP_Page_Config_Updater {
     }
 }
 
-add_action( 'rest_api_init', 'sfp_page_config_updater_rest' );
-
-/**
- * REST: leeg de cache van de updater en laat WordPress opnieuw kijken.
- *
- *   POST /sfp/v1/updater/ververs
- *
- * Geeft terug welke versie draait, welke versie de updater aanbiedt en op
- * welk kanaal de site staat. Installeert niets.
- */
-function sfp_page_config_updater_rest() {
-    register_rest_route(
-        'sfp/v1',
-        '/updater/ververs',
-        array(
-            'methods'             => 'POST',
-            'permission_callback' => function () {
-                return current_user_can( 'update_plugins' );
-            },
-            'callback'            => function () {
-                SFP_Page_Config_Updater::wis_cache();
-                delete_site_transient( 'update_plugins' );
-                if ( ! function_exists( 'wp_update_plugins' ) ) {
-                    require_once ABSPATH . 'wp-includes/update.php';
-                }
-                wp_update_plugins();
-                $updates = get_site_transient( 'update_plugins' );
-                $slug    = plugin_basename( SFP_PAGE_CONFIG_FILE );
-                $aanbod  = is_object( $updates ) && isset( $updates->response[ $slug ] ) ? $updates->response[ $slug ] : null;
-                return rest_ensure_response(
-                    array(
-                        'kanaal'        => '' === SFP_Page_Config_Updater::kanaal() ? 'gewoon' : 'proef',
-                        'geinstalleerd' => SFP_PAGE_CONFIG_VERSION,
-                        'aangeboden'    => $aanbod ? $aanbod->new_version : '',
-                        'pakket'        => $aanbod ? $aanbod->package : '',
-                    )
-                );
-            },
-        )
-    );
-}
+require_once __DIR__ . '/updater-rest.php';

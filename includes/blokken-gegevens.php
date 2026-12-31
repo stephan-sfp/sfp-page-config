@@ -43,17 +43,17 @@ function sfp_page_config_blokken_gegevens() {
             'attributes'   => array(
                 'groep'    => array(
                     'type'    => 'integer',
-                    'default' => 0
+                    'default' => 0,
                 ),
                 'toon'     => array(
                     'type'    => 'string',
                     'default' => 'alle',
-                    'enum'    => array( 'alle', 'eerste' )
+                    'enum'    => array( 'alle', 'eerste' ),
                 ),
                 'indeling' => array(
                     'type'    => 'string',
                     'default' => 'regel',
-                    'enum'    => array( 'regel', 'lijst' )
+                    'enum'    => array( 'regel', 'lijst' ),
                 ),
             ),
             'render'       => 'sfp_page_config_render_cursusdatum',
@@ -82,12 +82,12 @@ function sfp_page_config_blokken_gegevens() {
             'attributes'   => array(
                 'groep'    => array(
                     'type'    => 'integer',
-                    'default' => 0
+                    'default' => 0,
                 ),
                 'indeling' => array(
                     'type'    => 'string',
                     'default' => 'regel',
-                    'enum'    => array( 'regel', 'lijst' )
+                    'enum'    => array( 'regel', 'lijst' ),
                 ),
             ),
             'render'       => 'sfp_page_config_render_lestijd',
@@ -113,12 +113,12 @@ function sfp_page_config_blokken_gegevens() {
                 'weergave'     => array(
                     'type'    => 'string',
                     'default' => '',
-                    'enum'    => array( '', 'slider', 'grid', 'banner', 'cijfer' )
+                    'enum'    => array( '', 'slider', 'grid', 'banner', 'cijfer' ),
                 ),
                 'samenvatting' => array(
                     'type'    => 'string',
                     'default' => '',
-                    'enum'    => array( '', 'ja', 'nee' )
+                    'enum'    => array( '', 'ja', 'nee' ),
                 ),
             ),
             'render'       => 'sfp_page_config_render_reviews_blok',
@@ -155,7 +155,7 @@ function sfp_page_config_gegeven_omhulling( $soort, $html ) {
 }
 
 /**
- * sfp/cursusdatum.
+ * Blok sfp/cursusdatum.
  *
  * @param  array         $attrs   Attributen.
  * @param  string        $content Niet gebruikt.
@@ -179,7 +179,7 @@ function sfp_page_config_render_cursusdatum( $attrs, $content = '', $blok = null
 }
 
 /**
- * sfp/cursusprijs (3.43.0): "De training kost € 995 voor 1 dag, € 1.495 voor
+ * Blok sfp/cursusprijs (3.43.0): "De training kost € 995 voor 1 dag, € 1.495 voor
  * 2 dagen en € 1.995 voor 3 dagen, exclusief btw." Zonder prijs per aantal
  * dagen de gewone prijs; zonder prijs niets.
  *
@@ -224,7 +224,7 @@ function sfp_page_config_cursusprijs_tekst( $post_id ) {
 }
 
 /**
- * sfp/lestijd.
+ * Blok sfp/lestijd.
  *
  * @param  array         $attrs   Attributen.
  * @param  string        $content Niet gebruikt.
@@ -247,7 +247,7 @@ function sfp_page_config_render_lestijd( $attrs, $content = '', $blok = null ) {
 }
 
 /**
- * sfp/leestijd.
+ * Blok sfp/leestijd.
  *
  * @param  array         $attrs   Attributen.
  * @param  string        $content Niet gebruikt.
@@ -266,7 +266,7 @@ function sfp_page_config_render_leestijd( $attrs, $content = '', $blok = null ) 
 }
 
 /**
- * sfp/reviews.
+ * Blok sfp/reviews.
  *
  * @param  array $attrs Attributen.
  * @return string

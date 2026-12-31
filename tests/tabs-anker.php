@@ -6,18 +6,32 @@
  * onderaan, wachtlijststand); dit bestand bewaakt de code.
  *
  * Gebruik: php tests/tabs-anker.php
+ *
+ * @package SFP_Page_Config
  */
+
+if ( 'cli' !== PHP_SAPI ) {
+    exit( 1 );
+}
+
 $root = dirname( __DIR__ );
 $ok   = 0;
 $fout = 0;
+
+/**
+ * Toetst de voorwaarde en meldt bij een fout welke controle faalt.
+ *
+ * @param bool   $voorwaarde Te toetsen voorwaarde.
+ * @param string $wat        Omschrijving van de controle.
+ */
 function ta_check( $voorwaarde, $wat ) {
-	global $ok, $fout;
-	if ( $voorwaarde ) {
-		++$ok;
-	} else {
-		++$fout;
-		echo "FOUT: $wat\n";
-	}
+    global $ok, $fout;
+    if ( $voorwaarde ) {
+        ++$ok;
+    } else {
+        ++$fout;
+        echo "FOUT: $wat\n";
+    }
 }
 $php    = file_get_contents( $root . '/includes/blokken.php' );
 $js     = file_get_contents( $root . '/assets/blokken/editor.js' );
@@ -27,15 +41,15 @@ $basis0 = file_get_contents( $root . '/assets/blokken/basis.css' );
 
 // Blok en weergave.
 ta_check( 1 === preg_match( "/'sfp\/tab'\s+=> array\(.*?'anker'\s+=> \\\$tekst,.*?'render'\s+=> 'sfp_page_config_render_tab'/s", $php ), 'sfp/tab heeft het attribuut anker' );
-ta_check( false !== strpos( $php, "\$id       = '' !== \$anker ? \$anker : wp_unique_id( 'sfp-tab-' );" ), 'paneel krijgt het anker als id' );
+ta_check( false !== strpos( preg_replace( '/\s+= /', ' = ', $php ), "\$id = '' !== \$anker ? \$anker : wp_unique_id( 'sfp-tab-' );" ), 'paneel krijgt het anker als id' );
 ta_check( false !== strpos( $php, "sanitize_title( sfp_page_config_blok_attr( \$tab->attributes, 'anker' ) )" ), 'anker wordt opgeschoond' );
 
 // Script: openen, in beeld brengen, alle wegen.
-$a  = strpos( $php, "\$js = '(function(){'" );
-$b  = strpos( $php, "echo '<script id=\"sfp-blokken-js\"", $a );
+$a       = strpos( $php, "\$js = '(function(){'" );
+$b       = strpos( $php, "echo '<script id=\"sfp-blokken-js\"", $a );
 $js_site = '';
 $vol     = true; // Sinds 3.94.0 staat het tabdeel achter $vol.
-eval( substr( $php, $a, $b - $a ) ); // phpcs:ignore -- vaste code uit dit project.
+eval( substr( $php, $a, $b - $a ) ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- Vaste code uit dit project.
 $js_site = $js;
 ta_check( false !== strpos( $js_site, 'closest("[role=tabpanel]")' ), 'script: anker binnen een tab' );
 ta_check( false !== strpos( $js_site, 'x.click()' ), 'script: opent de tab via de tabknop' );
@@ -51,7 +65,7 @@ ta_check( false !== strpos( $js, "paneel( 'Link naar deze tab'" ), 'editor: veld
 ta_check( false !== strpos( $js, 'gebruikteAnkersBehalve( props.clientId )' ), 'editor: waarschuwing bij dubbel anker' );
 
 // Knop onderaan.
-ta_check( false !== strpos( $sticky, "el = tabPaneel(boek) || boek.closest(" ), 'knop: wachtlijststand naar de tab met de boekkaart' );
+ta_check( false !== strpos( $sticky, 'el = tabPaneel(boek) || boek.closest(' ), 'knop: wachtlijststand naar de tab met de boekkaart' );
 ta_check( false !== strpos( $sticky, "var waar = tabPaneel(formulier) ? formulier.closest('.sfp-tabs') : formulier;" ), 'knop: wijkt zolang de tabs in beeld zijn' );
 
 // Wie-regel.

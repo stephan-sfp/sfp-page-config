@@ -1,9 +1,30 @@
 <?php
 /**
  * Auteurskop: foto 144 px in een meegroeiende kolom (3.56.1, 3.56.2).
+ *
+ * @package SFP_Page_Config
  */
-$fout = 0; $ok = 0;
-function check( $cond, $msg ) { global $fout, $ok; if ( $cond ) { $ok++; } else { $fout++; echo "FOUT: $msg\n"; } }
+
+if ( 'cli' !== PHP_SAPI ) {
+    exit( 1 );
+}
+
+$fout = 0;
+$ok   = 0;
+
+/**
+ * Toetst de voorwaarde en meldt bij een fout welke controle faalt.
+ *
+ * @param bool   $cond Te toetsen voorwaarde.
+ * @param string $msg  Omschrijving van de controle.
+ */
+function check( $cond, $msg ) {
+    global $fout, $ok;
+    if ( $cond ) {
+        ++$ok;
+    } else {
+        ++$fout;
+        echo "FOUT: $msg\n"; } }
 $css = file_get_contents( __DIR__ . '/../assets/blokken/nlvorm-archief.css' );
 check( false !== strpos( $css, ':root .sfp-auteur{display:grid;grid-template-columns:144px minmax(0,1fr);column-gap:28px;' ), 'kolom 144 px, gap 28' );
 check( false !== strpos( $css, ':root .sfp-auteur .sfp-auteur__foto{display:block;width:144px!important;height:144px!important;max-width:none!important;max-height:none!important;' ), 'foto 144 px, wint van een inline stijl' );

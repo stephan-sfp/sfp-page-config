@@ -7,7 +7,14 @@
  * testinstallatie, nooit een live site). Maakt eigen berichten en ruimt ze op.
  *
  * Draaien: wp eval-file wp-content/plugins/sfp-page-config/tests/home-over-wp.php
+ *
+ * @package SFP_Page_Config
  */
+
+if ( 'cli' !== PHP_SAPI ) {
+    exit( 1 );
+}
+
 if ( ! defined( 'ABSPATH' ) ) {
     exit( 1 );
 }
@@ -21,13 +28,20 @@ $is     = function ( $verwacht, $echt, $wat ) use ( &$checks, &$fouten ) {
         echo "FOUT: $wat: verwacht " . var_export( $verwacht, true ) . ', kreeg ' . var_export( $echt, true ) . "\n";
     }
 };
-$bevat = function ( $naald, $hooi, $wat, $ja = true ) use ( $is ) {
-    $is( $ja, false !== strpos( (string) $hooi, $naald ), $wat );
+$bevat  = function ( $naald, $hooi, $wat, $ja = true ) use ( $is ) {
+    $is( $ja, str_contains( (string) $hooi, $naald ), $wat );
 };
-$weg = array();
+$weg    = array();
 
 /* ---------- Held foto ---------- */
-$beeld = (int) get_posts( array( 'post_type' => 'attachment', 'post_mime_type' => 'image/jpeg', 'numberposts' => 1, 'fields' => 'ids' ) )[0];
+$beeld = (int) get_posts(
+    array(
+        'post_type'      => 'attachment',
+        'post_mime_type' => 'image/jpeg',
+        'numberposts'    => 1,
+        'fields'         => 'ids',
+    )
+)[0];
 $img   = '<!-- wp:image {"id":' . $beeld . '} --><figure class="wp-block-image"><img src="' . wp_get_attachment_url( $beeld ) . '" alt="x" class="wp-image-' . $beeld . '"/></figure><!-- /wp:image -->';
 $html  = do_blocks( '<!-- wp:sfp/held {"variant":"foto","mobielId":' . $beeld . ',"deelnemers":"500 deelnemers"} --><!-- wp:heading {"level":1} --><h1 class="wp-block-heading">Titel</h1><!-- /wp:heading -->' . $img . '<!-- /wp:sfp/held -->' );
 $bevat( 'sfp-held--foto', $html, 'held foto heeft zijn klasse' );
@@ -56,8 +70,20 @@ $bevat( 'sfp-reviews-rij--carrousel', do_blocks( '<!-- wp:sfp/kolommen {"indelin
 $bevat( 'sfp-reviews-rij--carrousel', do_blocks( '<!-- wp:sfp/kolommen {"indeling":"twee","carrousel":true} --><!-- /wp:sfp/kolommen -->' ), 'geen carrousel buiten reviews', false );
 
 /* ---------- Laatste artikelen ---------- */
-$p1    = wp_insert_post( array( 'post_title' => 'Artikel een', 'post_status' => 'publish', 'post_date' => wp_date( 'Y-m-d H:i:s', time() - 60 ) ) );
-$p2    = wp_insert_post( array( 'post_title' => 'Artikel twee', 'post_status' => 'publish', 'post_date' => wp_date( 'Y-m-d H:i:s', time() - 30 ) ) );
+$p1    = wp_insert_post(
+    array(
+        'post_title'  => 'Artikel een',
+        'post_status' => 'publish',
+        'post_date'   => wp_date( 'Y-m-d H:i:s', time() - 60 ),
+    )
+);
+$p2    = wp_insert_post(
+    array(
+        'post_title'  => 'Artikel twee',
+        'post_status' => 'publish',
+        'post_date'   => wp_date( 'Y-m-d H:i:s', time() - 30 ),
+    )
+);
 $weg[] = $p1;
 $weg[] = $p2;
 set_post_thumbnail( $p1, $beeld );
@@ -84,33 +110,89 @@ $is( 2, substr_count( $tb, 'sfp-tabpaneel__tekst' ), 'tekstvak per tab' );
 $bevat( 'sfp-tabpaneel__tekst', do_blocks( '<!-- wp:sfp/tabs --><!-- wp:sfp/tab {"titel":"Een"} --><!-- /wp:sfp/tab --><!-- /wp:sfp/tabs -->' ), 'gewone tabs ongewijzigd', false );
 
 /* ---------- Netwerk ---------- */
-$oud = get_option( 'sfp_settings', array() );
-$s   = $oud;
-$s['netwerk'] = array(
-    array( 'naam' => 'Ander', 'url' => 'https://ander.example', 'zin' => 'Zin', 'icoon' => 0 ),
-    array( 'naam' => 'Zelf', 'url' => home_url( '/' ), 'zin' => 'Weg', 'icoon' => 0 ),
-    array( 'naam' => '', 'url' => 'https://leeg.example' ),
+$oud               = get_option( 'sfp_settings', array() );
+$test_s            = $oud;
+$test_s['netwerk'] = array(
+    array(
+        'naam'  => 'Ander',
+        'url'   => 'https://ander.example',
+        'zin'   => 'Zin',
+        'icoon' => 0,
+    ),
+    array(
+        'naam'  => 'Zelf',
+        'url'   => home_url( '/' ),
+        'zin'   => 'Weg',
+        'icoon' => 0,
+    ),
+    array(
+        'naam' => '',
+        'url'  => 'https://leeg.example',
+    ),
 );
-update_option( 'sfp_settings', $s );
+update_option( 'sfp_settings', $test_s );
 $n = do_blocks( '<!-- wp:sfp/netwerk /-->' );
 $bevat( 'Ander', $n, 'ander label staat er' );
 $bevat( 'Zelf', $n, 'eigen site valt weg', false );
 $is( 2, count( sfp_page_config_netwerk_instelling() ), 'label zonder naam valt weg' );
-$is( 1, count( sfp_page_config_netwerk_schoon( array( array( 'naam' => '<b>X</b>', 'url' => 'javascript:alert(1)' ), array( 'naam' => 'Y', 'url' => 'https://y.example', 'icoon' => '7a' ) ) ) ), 'onveilig adres valt weg' );
+$is(
+    1,
+    count(
+        sfp_page_config_netwerk_schoon(
+            array(
+                array(
+                    'naam' => '<b>X</b>',
+                    'url'  => 'javascript:alert(1)',
+                ),
+                array(
+                    'naam'  => 'Y',
+                    'url'   => 'https://y.example',
+                    'icoon' => '7a',
+                ),
+            )
+        )
+    ),
+    'onveilig adres valt weg'
+);
 // Vier labels (3.45.0): 2 x 2 in plaats van 3 + 1.
 $bevat( 'sfp-netwerk--vier', $n, 'twee labels: geen klasse vier', false );
-$s['netwerk'] = array(
-    array( 'naam' => 'Een', 'url' => 'https://een.example', 'zin' => 'Zin', 'icoon' => 0 ),
-    array( 'naam' => 'Twee', 'url' => 'https://twee.example', 'zin' => 'Zin', 'icoon' => 0 ),
-    array( 'naam' => 'Drie', 'url' => 'https://drie.example', 'zin' => 'Zin', 'icoon' => 0 ),
-    array( 'naam' => 'Vier', 'url' => 'https://vier.example', 'zin' => 'Zin', 'icoon' => 0 ),
-    array( 'naam' => 'Zelf', 'url' => home_url( '/' ), 'zin' => 'Weg', 'icoon' => 0 ),
+$test_s['netwerk'] = array(
+    array(
+        'naam'  => 'Een',
+        'url'   => 'https://een.example',
+        'zin'   => 'Zin',
+        'icoon' => 0,
+    ),
+    array(
+        'naam'  => 'Twee',
+        'url'   => 'https://twee.example',
+        'zin'   => 'Zin',
+        'icoon' => 0,
+    ),
+    array(
+        'naam'  => 'Drie',
+        'url'   => 'https://drie.example',
+        'zin'   => 'Zin',
+        'icoon' => 0,
+    ),
+    array(
+        'naam'  => 'Vier',
+        'url'   => 'https://vier.example',
+        'zin'   => 'Zin',
+        'icoon' => 0,
+    ),
+    array(
+        'naam'  => 'Zelf',
+        'url'   => home_url( '/' ),
+        'zin'   => 'Weg',
+        'icoon' => 0,
+    ),
 );
-update_option( 'sfp_settings', $s );
+update_option( 'sfp_settings', $test_s );
 $bevat( 'sfp-netwerk--vier', do_blocks( '<!-- wp:sfp/netwerk /-->' ), 'vier labels (eigen site eraf): klasse vier' );
-array_pop( $s['netwerk'] );
-array_pop( $s['netwerk'] );
-update_option( 'sfp_settings', $s );
+array_pop( $test_s['netwerk'] );
+array_pop( $test_s['netwerk'] );
+update_option( 'sfp_settings', $test_s );
 $bevat( 'sfp-netwerk--vier', do_blocks( '<!-- wp:sfp/netwerk /-->' ), 'drie labels: geen klasse vier', false );
 update_option( 'sfp_settings', $oud );
 if ( empty( $oud['netwerk'] ) ) {
@@ -123,7 +205,7 @@ $knop = sfp_page_config_get_sticky_cta( 'home' );
 $is( sfp_page_config_tekst( 'knop_home' ), $knop['text'] ?? ( $knop['tekst'] ?? '' ), 'knoptekst voor de home' );
 
 /* ---------- ItemList: label telt niet ---------- */
-$home = wp_insert_post(
+$home  = wp_insert_post(
     array(
         'post_type'    => 'page',
         'post_title'   => 'Home test',
@@ -144,7 +226,7 @@ if ( sfp_page_config_review_google_lijst() ) {
     $is( null, sfp_page_config_review_kaart_vind( 'google' ), 'vanzelf zonder Google: niets' );
 }
 
-foreach ( $weg as $id ) {
-    wp_delete_post( $id, true );
+foreach ( $weg as $test_id ) {
+    wp_delete_post( $test_id, true );
 }
 echo $fouten ? "MISLUKT: {$fouten} van {$checks}\n" : "OK: {$checks} checks\n";

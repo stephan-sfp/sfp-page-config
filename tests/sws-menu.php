@@ -11,24 +11,60 @@ if ( 'cli' !== PHP_SAPI || defined( 'ABSPATH' ) ) {
 define( 'ABSPATH', __DIR__ . '/' );
 
 // Alleen de WordPress-functies die deze losse CLI-test nodig heeft.
+
+/**
+ * Vervangt de registratie van een WordPress-filter.
+ *
+ * @param string   $hook          Naam van de hook.
+ * @param callable $callback      Geregistreerde callback.
+ * @param int      $priority      Prioriteit van de callback.
+ * @param int      $accepted_args Aantal doorgegeven argumenten.
+ * @throws RuntimeException Als de hook met verkeerde argumenten wordt geregistreerd.
+ */
 function add_filter( $hook, $callback, $priority, $accepted_args ) {
     if ( 2 !== $accepted_args ) {
         throw new RuntimeException( 'De menuweergave vereist twee argumenten.' );
     }
     $GLOBALS['sfp_menu_filters'][ $hook ] = $callback;
 }
+
+/**
+ * Bouwt een URL voor de testsite.
+ *
+ * @param string $path Pad.
+ */
 function home_url( $path = '' ) {
     return 'https://speakwithsteve.com' . $path;
 }
+
+/**
+ * Vervangt het verwijderen van HTML-tags.
+ *
+ * @param string $text Te verwerken inhoud.
+ */
 function wp_strip_all_tags( $text ) {
     return strip_tags( $text );
 }
+
+/**
+ * Vervangt de escaping van tekst in HTML in de test.
+ *
+ * @param string $text Te verwerken tekst.
+ */
 function esc_html( $text ) {
     return htmlspecialchars( $text, ENT_QUOTES, 'UTF-8' );
 }
+
+/** Geeft aan of de testpagina bij Speak with Steve hoort. */
 function sfp_page_config_sws_pagina() {
     return $GLOBALS['sfp_menu_pagina'];
 }
+
+/**
+ * Geeft de tekst voor de opgegeven sleutel.
+ *
+ * @param string $sleutel Op te vragen sleutel.
+ */
 function sfp_page_config_tekst( $sleutel ) {
     return array(
         'sws_menu_coaching' => 'Coaching',
@@ -43,25 +79,66 @@ function sfp_page_config_tekst( $sleutel ) {
  * De verwerking van HTML zelf gebeurt in de WordPress-proef.
  */
 class WP_HTML_Tag_Processor {
+    /**
+     * Attributen van de proefelementen.
+     *
+     * @var array
+     */
     public static $attributen = array();
-    private $urls             = array();
+    /**
+     * Adressen uit de testinhoud.
+     *
+     * @var array
+     */
+    private $urls = array();
+    /**
+     * Huidig adres.
+     *
+     * @var string
+     */
     private $url;
 
+    /**
+     * Initialiseert het testobject.
+     *
+     * @param string $html Te verwerken inhoud.
+     */
     public function __construct( $html ) {
         preg_match_all( '/href="([^"]+)"/', $html, $matches );
         $this->urls       = $matches[1];
         self::$attributen = array();
     }
+
+    /**
+     * Selecteert de volgende passende HTML-tag.
+     *
+     * @param string $tag Naam van de tag.
+     */
     public function next_tag( $tag ) {
         $this->url = array_shift( $this->urls );
         return 'a' === $tag && null !== $this->url;
     }
+
+    /**
+     * Leest een attribuut van de geselecteerde tag.
+     *
+     * @param string $attribute Naam van het attribuut.
+     */
     public function get_attribute( $attribute ) {
         return 'href' === $attribute ? $this->url : null;
     }
+
+    /**
+     * Past een attribuut van de geselecteerde tag aan.
+     *
+     * @param string $attribute Naam van het attribuut.
+     * @param mixed  $value     Te verwerken waarde.
+     */
     public function set_attribute( $attribute, $value ) {
         self::$attributen[ $this->url ][ $attribute ] = $value;
     }
+
+    /** Geeft de aangepaste HTML terug. */
     public function get_updated_html() {
         return 'verwerkt';
     }
@@ -91,13 +168,13 @@ function sfp_test_sws_menu() {
         );
     };
 
-    $menu   = $GLOBALS['sfp_menu_filters']['wp_nav_menu_objects'];
-    $namen  = $GLOBALS['sfp_menu_filters']['wp_nav_menu_items'];
-    $coach  = home_url( '/presentation-coaching/' );
-    $boek   = home_url( '/faster-method/' );
-    $bel    = home_url( '/#discovery-call' );
-    $ids    = array();
-    $menus  = array(
+    $menu  = $GLOBALS['sfp_menu_filters']['wp_nav_menu_objects'];
+    $namen = $GLOBALS['sfp_menu_filters']['wp_nav_menu_items'];
+    $coach = home_url( '/presentation-coaching/' );
+    $boek  = home_url( '/faster-method/' );
+    $bel   = home_url( '/#discovery-call' );
+    $ids   = array();
+    $menus = array(
         array( 'primary', 'ast-hf-menu-1' ),
         array( 'mobile_menu', 'ast-hf-mobile-menu' ),
         array( 'primary', 'ast-hf-menu-1-sticky' ),
@@ -123,16 +200,19 @@ function sfp_test_sws_menu() {
             $labels[] = 'Book a free call';
         }
 
-        $voor = array_map(
+        $voor      = array_map(
             static function ( $bestaand ) {
                 return clone $bestaand;
             },
             $bron
         );
-        $uit  = $menu( $bron, $args );
-        $check( $voor == $bron, $id . ' veranderde het bronmenu.' );
-        $check( $urls === array_column( $uit, 'url' ), $id . ' bestemmingen of volgorde.' );
-        $check( $labels === array_column( $uit, 'title' ), $id . ' linkteksten.' );
+        $uit       = $menu( $bron, $args );
+        $kenmerken = static function ( $menu_item ) {
+            return array( get_class( $menu_item ), get_object_vars( $menu_item ) );
+        };
+        $check( array_map( $kenmerken, $voor ) === array_map( $kenmerken, $bron ), $id . ' veranderde het bronmenu.' );
+        $check( array_column( $uit, 'url' ) === $urls, $id . ' bestemmingen of volgorde.' );
+        $check( array_column( $uit, 'title' ) === $labels, $id . ' linkteksten.' );
         $check( $uit === $menu( $uit, $args ), $id . ' herhaalde verwerking.' );
         foreach ( array( 1, 3 ) as $positie ) {
             $link = $uit[ $positie ];
@@ -150,10 +230,10 @@ function sfp_test_sws_menu() {
             $coach => array( 'aria-label' => 'Coaching • Presentation coaching' ),
             $boek  => array( 'aria-label' => 'The book • The FASTER Method' ),
         );
-        $check( $verwacht === WP_HTML_Tag_Processor::$attributen, $id . ' toegankelijke namen.' );
+        $check( WP_HTML_Tag_Processor::$attributen === $verwacht, $id . ' toegankelijke namen.' );
     }
 
-    $args = (object) array(
+    $args  = (object) array(
         'theme_location' => 'primary',
         'menu_id'        => 'ast-hf-menu-1',
     );

@@ -52,7 +52,7 @@ function sfp_page_config_kader_soorten() {
 function sfp_page_config_blokken_artikel() {
     $tekst = array(
         'type'    => 'string',
-        'default' => ''
+        'default' => '',
     );
 
     return array(
@@ -81,7 +81,7 @@ function sfp_page_config_blokken_artikel() {
                 'soort' => array(
                     'type'    => 'string',
                     'default' => 'wist-je-dat',
-                    'enum'    => sfp_page_config_kader_soorten()
+                    'enum'    => sfp_page_config_kader_soorten(),
                 ),
                 'label' => $tekst,
                 'anker' => $tekst,
@@ -98,7 +98,7 @@ function sfp_page_config_blokken_artikel() {
                 'bijschrift' => $tekst,
                 'portret'    => array(
                     'type'    => 'boolean',
-                    'default' => true
+                    'default' => true,
                 ),
             ),
             'render'       => 'sfp_page_config_render_citaat',
@@ -125,7 +125,7 @@ function sfp_page_config_blokken_artikel() {
             'attributes'   => array(
                 'postId' => array(
                     'type'    => 'integer',
-                    'default' => 0
+                    'default' => 0,
                 ),
                 'url'    => $tekst,
                 'titel'  => $tekst,
@@ -181,9 +181,9 @@ function sfp_page_config_blokken_artikel() {
     );
 }
 
-/* =========================================================================
+/*
  * Hulpfuncties
- * ====================================================================== */
+ */
 
 /**
  * Volgnummer van een bloksoort binnen het bericht dat nu getoond wordt.
@@ -242,10 +242,10 @@ function sfp_page_config_deelkaart_venster( $id, $post_id, $titel, array $beelde
     $slug      = '' !== (string) $slug ? (string) $slug : 'artikel-' . (int) $post_id;
     $gekozen   = 0;
     foreach ( $beelden as $i => $beeld ) {
-        $label                     = '' !== $beeld['variant'] ? $t( 'deelkaart_' . $beeld['variant'] ) : '';
-        $beelden[ $i ]['label']    = $label;
-        $beelden[ $i ]['alt']      = sprintf( $t( 'deelbeeld_alt' ), $titel ) . ( '' !== $label ? ' (' . $label . ')' : '' );
-        $beelden[ $i ]['bestand']  = sanitize_file_name( $slug . ( '' !== $label ? '-' . sanitize_title( $label ) : '' ) . '.jpg' );
+        $label                    = '' !== $beeld['variant'] ? $t( 'deelkaart_' . $beeld['variant'] ) : '';
+        $beelden[ $i ]['label']   = $label;
+        $beelden[ $i ]['alt']     = sprintf( $t( 'deelbeeld_alt' ), $titel ) . ( '' !== $label ? ' (' . $label . ')' : '' );
+        $beelden[ $i ]['bestand'] = sanitize_file_name( $slug . ( '' !== $label ? '-' . sanitize_title( $label ) : '' ) . '.jpg' );
         if ( $beeld['variant'] === $standaard ) {
             $gekozen = $i;
         }
@@ -295,12 +295,12 @@ function sfp_page_config_inzicht_kses( $tekst ) {
     return trim( wp_kses( (string) $tekst, array( 'em' => array() ) ) );
 }
 
-/* =========================================================================
+/*
  * Weergave per blok
- * ====================================================================== */
+ */
 
 /**
- * sfp/samenvatting.
+ * Blok sfp/samenvatting.
  *
  * @param  array  $attrs   Attributen.
  * @param  string $content Binnenblokken (een lijst).
@@ -318,7 +318,7 @@ function sfp_page_config_render_samenvatting( $attrs, $content ) {
     // Het deelpaneel alleen op het artikel zelf, niet in overzichten of feeds.
     $paneel = '';
     if ( is_singular() && ! is_feed() ) {
-        $post_id   = (int) get_the_ID();
+        $post_id = (int) get_the_ID();
         $kopalt  = sfp_page_config_deelkaart_titel( $post_id );
         $punten  = sfp_page_config_deelbeeld_punten( $content );
         // Alleen kaarten die er werkelijk zijn; een passende kaart van voor versie 7 blijft staan.
@@ -331,11 +331,11 @@ function sfp_page_config_render_samenvatting( $attrs, $content ) {
             foreach ( $punten as $punt ) {
                 $lijst .= '<li>' . esc_html( $punt ) . '</li>';
             }
-            $merk     = sfp_page_config_deelkaart_merk();
-            $variant  = sfp_page_config_deelkaart_standaard();
-            $kleuren  = sfp_page_config_deelkaart_kleuren( $variant );
-            $kleuren  = $kleuren ? $kleuren : sfp_page_config_deelbeeld_kleuren();
-            $stijl    = sfp_page_config_deelkaart_stijl( $kleuren ) . ';--sfp-dk-woord:' . (float) ( $merk['spatie'] ?? 0 ) . 'em';
+            $merk    = sfp_page_config_deelkaart_merk();
+            $variant = sfp_page_config_deelkaart_standaard();
+            $kleuren = sfp_page_config_deelkaart_kleuren( $variant );
+            $kleuren = $kleuren ? $kleuren : sfp_page_config_deelbeeld_kleuren();
+            $stijl   = sfp_page_config_deelkaart_stijl( $kleuren ) . ';--sfp-dk-woord:' . (float) ( $merk['spatie'] ?? 0 ) . 'em';
             if ( $kleuren ) {
                 $stijl .= ';--sfp-dk-lijn:' . sfp_page_config_deelkaart_lijn( $kleuren );
             }
@@ -366,7 +366,7 @@ function sfp_page_config_render_samenvatting( $attrs, $content ) {
 }
 
 /**
- * sfp/kader.
+ * Blok sfp/kader.
  *
  * @param  array  $attrs   Attributen.
  * @param  string $content Binnenblokken.
@@ -385,7 +385,7 @@ function sfp_page_config_render_kader( $attrs, $content ) {
 }
 
 /**
- * sfp/citaat.
+ * Blok sfp/citaat.
  *
  * @param  array  $attrs   Attributen.
  * @param  string $content Binnenblokken (de alinea's van het citaat).
@@ -416,13 +416,13 @@ function sfp_page_config_citaat_icoon() {
 }
 
 /**
- * sfp/inzicht.
+ * Blok sfp/inzicht.
  *
  * @param  array  $attrs   Attributen.
  * @param  string $content Niet gebruikt.
  * @return string
  */
-function sfp_page_config_render_inzicht( $attrs, $content ) {
+function sfp_page_config_render_inzicht( $attrs, $content ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Behoud de Gutenberg-rendercallback inclusief inhoud van het blok.
     $tekst = sfp_page_config_inzicht_kses( sfp_page_config_blok_attr( $attrs, 'tekst' ) );
     if ( '' === $tekst ) {
         return '';
@@ -460,7 +460,7 @@ function sfp_page_config_render_inzicht( $attrs, $content ) {
 }
 
 /**
- * sfp/lees-ook.
+ * Blok sfp/lees-ook.
  *
  * Met een gekozen bericht komen titel, link en uitgelichte afbeelding uit
  * dat bericht; is het niet (meer) gepubliceerd, dan toont het blok niets.
@@ -470,7 +470,7 @@ function sfp_page_config_render_inzicht( $attrs, $content ) {
  * @param  string $content Niet gebruikt.
  * @return string
  */
-function sfp_page_config_render_lees_ook( $attrs, $content ) {
+function sfp_page_config_render_lees_ook( $attrs, $content ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Behoud de Gutenberg-rendercallback inclusief inhoud van het blok.
     $post_id  = isset( $attrs['postId'] ) ? (int) $attrs['postId'] : 0;
     $titel    = sfp_page_config_blok_attr( $attrs, 'titel' );
     $url      = esc_url( sfp_page_config_blok_attr( $attrs, 'url' ) );
@@ -492,7 +492,7 @@ function sfp_page_config_render_lees_ook( $attrs, $content ) {
             'medium',
             array(
                 'loading' => 'lazy',
-                'alt'     => ''
+                'alt'     => '',
             )
         );
         // Op een pijler: een artikel van deze pijler krijgt Go deeper en de leestijd.
@@ -519,7 +519,7 @@ function sfp_page_config_render_lees_ook( $attrs, $content ) {
 }
 
 /**
- * sfp/vervolg.
+ * Blok sfp/vervolg.
  *
  * @param  array    $attrs   Attributen.
  * @param  string   $content Binnenblokken (de vlakken).
@@ -537,7 +537,7 @@ function sfp_page_config_render_vervolg( $attrs, $content, $block = null ) {
 }
 
 /**
- * sfp/vervolg-vlak.
+ * Blok sfp/vervolg-vlak.
  *
  * @param  array  $attrs   Attributen.
  * @param  string $content Binnenblokken.
@@ -548,9 +548,9 @@ function sfp_page_config_render_vervolg_vlak( $attrs, $content ) {
     return '<div ' . sfp_page_config_blok_omhulling( array( 'sfp-vervolg__vlak' ) ) . '>' . ( '' === $label ? '' : '<span class="sfp-blok-label">' . $label . '</span>' ) . $content . '</div>';
 }
 
-/* =========================================================================
+/*
  * Warming-up: de vragen worden verzameld en in de kopkaart getoond
- * ====================================================================== */
+ */
 
 /**
  * Verzamel de warming-upvragen van het bericht dat nu getoond wordt.
@@ -567,7 +567,7 @@ function sfp_page_config_warming_up_verzamel( $vraag = null ) {
 }
 
 /**
- * sfp/warming-up. Toont niets in de tekst; de kopkaart toont de vragen.
+ * Blok sfp/warming-up. Toont niets in de tekst; de kopkaart toont de vragen.
  *
  * @return string
  */
@@ -576,7 +576,7 @@ function sfp_page_config_render_warming_up() {
 }
 
 /**
- * sfp/warming-up-vraag.
+ * Blok sfp/warming-up-vraag.
  *
  * @param  array $attrs Attributen.
  * @return string
@@ -602,9 +602,9 @@ function sfp_page_config_render_warming_up_vraag( $attrs ) {
     return '';
 }
 
-/* =========================================================================
+/*
  * Patroon: niet en wel
- * ====================================================================== */
+ */
 
 add_action( 'init', 'sfp_page_config_blokken_artikel_patronen', 20 );
 

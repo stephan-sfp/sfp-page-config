@@ -6,7 +6,10 @@
  * Draaien: wp eval-file wp-content/plugins/sfp-page-config/tests/bewijs-wp.php
  * in een proefinstallatie met SFP Page Config aan (nooit een live site).
  * Maakt eigen bijlagen en reviews aan en zet alles aan het eind terug.
+ *
+ * @package SFP_Page_Config
  */
+
 if ( 'cli' !== PHP_SAPI ) {
     exit( 1 );
 }
@@ -37,7 +40,7 @@ $mist   = function ( $hooiberg, $naald, $wat ) use ( $same ) {
 $admin = get_users(
     array(
         'role'   => 'administrator',
-        'number' => 1
+        'number' => 1,
     )
 )[0];
 wp_set_current_user( $admin->ID );
@@ -74,19 +77,19 @@ $maak_beeld = function ( $naam, $breed, $hoog ) use ( &$weg ) {
     imagefill( $img, 0, 0, imagecolorallocate( $img, 200, 200, 200 ) );
     imagepng( $img, $pad );
     imagedestroy( $img );
-    $id = wp_insert_attachment(
+    $test_id = wp_insert_attachment(
         array(
             'post_mime_type' => 'image/png',
             'post_title'     => $naam,
-            'post_status'    => 'inherit'
+            'post_status'    => 'inherit',
         ),
         $pad
     );
     require_once ABSPATH . 'wp-admin/includes/image.php';
-    wp_update_attachment_metadata( $id, wp_generate_attachment_metadata( $id, $pad ) );
-    update_post_meta( $id, '_wp_attachment_image_alt', $naam . ' logo' );
-    $weg[] = $id;
-    return $id;
+    wp_update_attachment_metadata( $test_id, wp_generate_attachment_metadata( $test_id, $pad ) );
+    update_post_meta( $test_id, '_wp_attachment_image_alt', $naam . ' logo' );
+    $weg[] = $test_id;
+    return $test_id;
 };
 $a          = $maak_beeld( 'proef-klant-a', 600, 200 );
 $b          = $maak_beeld( 'proef-klant-b', 1200, 200 );
@@ -94,7 +97,7 @@ $tekstpost  = wp_insert_post(
     array(
         'post_type'   => 'post',
         'post_status' => 'publish',
-        'post_title'  => 'Geen beeld'
+        'post_title'  => 'Geen beeld',
     )
 );
 $weg[]      = $tekstpost;
@@ -115,7 +118,7 @@ $same( 2, substr_count( $html, 'sfp-logostrook__logo--direct' ), 'Twee logo\'s: 
 $html = sfp_page_config_render_logostrook(
     array(
         'logos' => array( $a ),
-        'label' => 'Klanten <b>van</b> ons'
+        'label' => 'Klanten <b>van</b> ons',
     )
 );
 $bevat( $html, '>Klanten van ons</p>', 'Eigen label, zonder opmaak' );
@@ -136,8 +139,8 @@ $lijst = SFP_Reviews_Manual::add(
         'author'     => 'Vy Lê',
         'rating'     => 5,
         'datum'      => '2024-03-20',
-        'text'       => "Thank you, Stephan for the very insightful training.",
-        'vermelding' => 'Google review of my Dutch company, De Presenteerschool.'
+        'text'       => 'Thank you, Stephan for the very insightful training.',
+        'vermelding' => 'Google review of my Dutch company, De Presenteerschool.',
     )
 );
 $r1    = $lijst[0];
@@ -147,7 +150,7 @@ $same(
     SFP_Reviews_Manual::schoon(
         array(
             'author' => 'x',
-            'text'   => 'y'
+            'text'   => 'y',
         )
     )['vermelding'],
     'Zonder vermelding: leeg'
@@ -166,7 +169,7 @@ $verzoek->set_body(
             'rating'     => 5,
             'datum'      => '2024-03-20',
             'text'       => 'Thank you, Stephan for the very insightful training.',
-            'vermelding' => 'Translated from Dutch.'
+            'vermelding' => 'Translated from Dutch.',
         )
     )
 );
@@ -181,7 +184,7 @@ $verzoek->set_body(
             'rating'     => 4,
             'datum'      => '2024-03-20',
             'text'       => 'Thank you.',
-            'vermelding' => 'Translated from Dutch.'
+            'vermelding' => 'Translated from Dutch.',
         )
     )
 );
@@ -205,7 +208,7 @@ $lijst = SFP_Reviews_Manual::add(
         'rating'     => 4,
         'datum'      => '2025-01-02',
         'text'       => "Eerste regel.\nTweede regel.\n\nNieuwe alinea met <b>html</b> & meer.",
-        'vermelding' => 'Translated from Dutch.'
+        'vermelding' => 'Translated from Dutch.',
     )
 );
 $petra = $lijst[0];
@@ -227,17 +230,36 @@ if ( sfp_page_config_reviews_actief() ) {
     $bevat( $html, '>' . esc_html( sfp_page_config_tekst( 'reviews_lees_verder' ) ) . '</button>', 'Review: knoptekst uit de teksten' );
     $bevat( $html, ' hidden>', 'Review: knop verborgen tot het script meet' );
     $same( true, sfp_page_config_review_kaart_js_nodig(), 'Review: script nodig' );
-    $sws_url = static function () { return 'https://speakwithsteve.com/'; };
+    $sws_url = static function () {
+        return 'https://speakwithsteve.com/';
+    };
     add_filter( 'home_url', $sws_url );
-    $citaat = sfp_page_config_render_review_kaart( array( 'review' => $petra['id'], 'fragment' => 'Tweede regel.' ) );
+    $citaat = sfp_page_config_render_review_kaart(
+        array(
+            'review'   => $petra['id'],
+            'fragment' => 'Tweede regel.',
+        )
+    );
     $bevat( $citaat, 'class="sfp-citaat" hidden>Tweede regel.', 'Letterlijk citaat' );
     $same( 1, substr_count( $citaat, 'Eerste regel.' ), 'Volledige tekst eenmaal' );
-    $fout = sfp_page_config_render_review_kaart( array( 'review' => $petra['id'], 'fragment' => 'Verzonnen' ) );
+    $fout = sfp_page_config_render_review_kaart(
+        array(
+            'review'   => $petra['id'],
+            'fragment' => 'Verzonnen',
+        )
+    );
     $same( false, str_contains( $fout, 'sfp-citaat' ), 'Onjuist citaat geweigerd' );
     remove_filter( 'home_url', $sws_url );
-    $dps_url = static function () { return 'https://depresenteerschool.nl/'; };
+    $dps_url = static function () {
+        return 'https://depresenteerschool.nl/';
+    };
     add_filter( 'home_url', $dps_url );
-    $elders = sfp_page_config_render_review_kaart( array( 'review' => $petra['id'], 'fragment' => 'Tweede regel.' ) );
+    $elders = sfp_page_config_render_review_kaart(
+        array(
+            'review'   => $petra['id'],
+            'fragment' => 'Tweede regel.',
+        )
+    );
     remove_filter( 'home_url', $dps_url );
     $mist( $elders, 'sfp-citaat', 'Een SwS-citaat wordt elders genegeerd' );
     $bevat( $elders, 'Eerste regel.', 'Elders blijft de volledige review zichtbaar' );
@@ -251,7 +273,7 @@ if ( sfp_page_config_reviews_actief() ) {
         array(
             'author' => 'Anne',
             'rating' => 5,
-            'text'   => 'Goed.'
+            'text'   => 'Goed.',
         )
     );
     $mist( sfp_page_config_render_review_kaart( array( 'review' => $zonder[1]['id'] ) ), 'sfp-review-kaart__bron', 'Review zonder vermelding: geen lege regel' );
@@ -286,9 +308,9 @@ $kaart = $rend->render(
                 'author'     => 'X',
                 'rating'     => 5,
                 'text'       => 'Tekst',
-                'vermelding' => 'Vertaald.'
+                'vermelding' => 'Vertaald.',
             )
-        ) + array( 'time' => '' )
+        ) + array( 'time' => '' ),
     ),
     array( 'layout' => 'grid' )
 );
@@ -299,9 +321,9 @@ $kaart = $rend->render(
             array(
                 'author' => 'X',
                 'rating' => 5,
-                'text'   => 'Tekst'
+                'text'   => 'Tekst',
             )
-        )
+        ),
     ),
     array( 'layout' => 'grid' )
 );
@@ -316,7 +338,7 @@ $same(
     $rend->samenvatting_teksten(
         array(
             'rating' => 5,
-            'total'  => 1
+            'total'  => 1,
         )
     )['basis'],
     'Eén review: enkelvoud (wens 5)'
@@ -326,7 +348,7 @@ $same(
     $rend->samenvatting_teksten(
         array(
             'rating' => 5,
-            'total'  => 2
+            'total'  => 2,
         )
     )['basis'],
     'Twee reviews: meervoud'
@@ -335,7 +357,7 @@ $bevat(
     $rend->samenvatting(
         array(
             'rating' => 5,
-            'total'  => '1'
+            'total'  => '1',
         )
     ),
     esc_html( sfp_page_config_tekst_f( 'reviews_basis_een', '1' ) ),
@@ -359,8 +381,8 @@ $bevat( $data, 'page=sfp-page-config#onderdelen\\/reviews', 'Editor: link naar S
 
 /* ---------- Opruimen ---------- */
 
-foreach ( $weg as $id ) {
-    wp_delete_post( $id, true );
+foreach ( $weg as $test_id ) {
+    wp_delete_post( $test_id, true );
 }
 if ( null === $oud_eigen ) {
     delete_option( SFP_Reviews_Manual::OPTION );

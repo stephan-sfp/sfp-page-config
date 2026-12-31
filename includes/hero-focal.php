@@ -54,7 +54,7 @@ function sfp_page_config_hero_focal_css() {
 
     printf(
         '<style>@media(max-width:768px){.lcp-hero-image{background-position:%d%% %d%% !important;background-attachment:local !important}}</style>',
-        $x,
-        $y
+        (int) $x,
+        (int) $y
     );
 }

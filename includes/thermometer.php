@@ -126,7 +126,7 @@ function sfp_page_config_thermometer( $thermo = null ) {
 }
 
 /**
- * sfp/thermometer-stelling. Toont niets in de tekst.
+ * Blok sfp/thermometer-stelling. Toont niets in de tekst.
  *
  * @param  array $attrs Attributen.
  * @return string
@@ -140,7 +140,7 @@ function sfp_page_config_render_thermometer_stelling( $attrs ) {
 }
 
 /**
- * sfp/thermometer. Toont niets in de tekst; de kopkaart van de pijler toont
+ * Blok sfp/thermometer. Toont niets in de tekst; de kopkaart van de pijler toont
  * de test.
  *
  * @param  array $attrs Attributen.
@@ -194,7 +194,7 @@ function sfp_page_config_thermometer_paneel( array $thermo, array $hoofdstukken 
     foreach ( array(
         2 => 'thermo_klopt',
         1 => 'thermo_soms',
-        0 => 'thermo_niet'
+        0 => 'thermo_niet',
     ) as $punt => $sleutel ) {
         $knoppen .= '<button type="button" aria-pressed="false" data-punt="' . (int) $punt . '">' . esc_html( $t( $sleutel ) ) . '</button>';
     }

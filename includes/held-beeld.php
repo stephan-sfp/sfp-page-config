@@ -44,27 +44,99 @@ function sfp_page_config_held_vlakken( $variant ) {
     switch ( $variant ) {
         case 'wit':
             return array(
-                array( 'van' => 0, 'tot' => 700, 'vw' => 1.0, 'px' => -48.0, 'r' => 0.75 ),
-                array( 'van' => 701, 'tot' => 980, 'vw' => 1.0, 'px' => -48.0, 'r' => 0.5625 ),
-                array( 'van' => 981, 'tot' => 0, 'vw' => 0.0, 'px' => 485.0, 'r' => 0.75 ),
+                array(
+                    'van' => 0,
+                    'tot' => 700,
+                    'vw'  => 1.0,
+                    'px'  => -48.0,
+                    'r'   => 0.75,
+                ),
+                array(
+                    'van' => 701,
+                    'tot' => 980,
+                    'vw'  => 1.0,
+                    'px'  => -48.0,
+                    'r'   => 0.5625,
+                ),
+                array(
+                    'van' => 981,
+                    'tot' => 0,
+                    'vw'  => 0.0,
+                    'px'  => 485.0,
+                    'r'   => 0.75,
+                ),
             );
         case 'foto':
             return array(
-                array( 'van' => 0, 'tot' => 700, 'vw' => 1.0, 'px' => 0.0, 'vh' => 0.85 ),
-                array( 'van' => 701, 'tot' => 980, 'vw' => 0.64, 'px' => 0.0, 'h' => 720.0 ),
-                array( 'van' => 981, 'tot' => 0, 'vw' => 1.0, 'px' => 0.0, 'vh' => 0.75 ),
+                array(
+                    'van' => 0,
+                    'tot' => 700,
+                    'vw'  => 1.0,
+                    'px'  => 0.0,
+                    'vh'  => 0.85,
+                ),
+                array(
+                    'van' => 701,
+                    'tot' => 980,
+                    'vw'  => 0.64,
+                    'px'  => 0.0,
+                    'h'   => 720.0,
+                ),
+                array(
+                    'van' => 981,
+                    'tot' => 0,
+                    'vw'  => 1.0,
+                    'px'  => 0.0,
+                    'vh'  => 0.75,
+                ),
             );
         case 'gesplitst':
             return array(
-                array( 'van' => 0, 'tot' => 460, 'vw' => 1.0, 'px' => 0.0, 'r' => 1.0 ),
-                array( 'van' => 461, 'tot' => 700, 'vw' => 1.0, 'px' => 0.0, 'h' => 460.0 ),
-                array( 'van' => 701, 'tot' => 980, 'vw' => 0.42, 'px' => 0.0, 'h' => 650.0 ),
-                array( 'van' => 981, 'tot' => 0, 'vw' => 0.42, 'px' => 0.0, 'h' => 720.0 ),
+                array(
+                    'van' => 0,
+                    'tot' => 460,
+                    'vw'  => 1.0,
+                    'px'  => 0.0,
+                    'r'   => 1.0,
+                ),
+                array(
+                    'van' => 461,
+                    'tot' => 700,
+                    'vw'  => 1.0,
+                    'px'  => 0.0,
+                    'h'   => 460.0,
+                ),
+                array(
+                    'van' => 701,
+                    'tot' => 980,
+                    'vw'  => 0.42,
+                    'px'  => 0.0,
+                    'h'   => 650.0,
+                ),
+                array(
+                    'van' => 981,
+                    'tot' => 0,
+                    'vw'  => 0.42,
+                    'px'  => 0.0,
+                    'h'   => 720.0,
+                ),
             );
         default: // recht en breed.
             return array(
-                array( 'van' => 0, 'tot' => 980, 'vw' => 1.0, 'px' => 0.0, 'r' => 0.75 ),
-                array( 'van' => 981, 'tot' => 0, 'vw' => 0.58, 'px' => 0.0, 'vh' => 0.78 ),
+                array(
+                    'van' => 0,
+                    'tot' => 980,
+                    'vw'  => 1.0,
+                    'px'  => 0.0,
+                    'r'   => 0.75,
+                ),
+                array(
+                    'van' => 981,
+                    'tot' => 0,
+                    'vw'  => 0.58,
+                    'px'  => 0.0,
+                    'vh'  => 0.78,
+                ),
             );
     }
 }
@@ -166,7 +238,7 @@ function sfp_page_config_held_sizes( $variant, $verhouding, $telefoon = false ) 
             $regels[] = array( $bereik, sfp_page_config_held_breedte( $v, max( 1.0, $a * (float) $v['r'] ) ) );
         } elseif ( isset( $v['h'] ) ) {
             // Vaste hoogte: tot de grens vult de uitsnede op hoogte.
-            $nodig = (float) $v['h'] * $a;
+            $nodig  = (float) $v['h'] * $a;
             $hoogte = sfp_page_config_held_getal( $nodig, 0 ) . 'px';
             if ( 0.0 === (float) $v['vw'] ) {
                 $regels[] = array( $bereik, $nodig > (float) $v['px'] ? $hoogte : sfp_page_config_held_breedte( $v ) );

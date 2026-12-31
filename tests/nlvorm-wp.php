@@ -6,7 +6,14 @@
  * nooit een live site). Maakt eigen pagina's en ruimt ze op.
  *
  * Draaien: wp eval-file wp-content/plugins/sfp-page-config/tests/nlvorm-wp.php
+ *
+ * @package SFP_Page_Config
  */
+
+if ( 'cli' !== PHP_SAPI ) {
+    exit( 1 );
+}
+
 if ( ! defined( 'ABSPATH' ) ) {
     exit( 1 );
 }
@@ -20,37 +27,71 @@ $is     = function ( $verwacht, $echt, $wat ) use ( &$checks, &$fouten ) {
         echo "FOUT: $wat: verwacht " . var_export( $verwacht, true ) . ', kreeg ' . var_export( $echt, true ) . "\n";
     }
 };
-$bevat = function ( $naald, $hooi, $wat, $ja = true ) use ( $is ) {
-    $is( $ja, false !== strpos( (string) $hooi, $naald ), $wat );
+$bevat  = function ( $naald, $hooi, $wat, $ja = true ) use ( $is ) {
+    $is( $ja, str_contains( (string) $hooi, $naald ), $wat );
 };
 
 /* ---------- Cursusdata: status, plaats en prijs ---------- */
 $schoon = sfp_page_config_cursusdata_schoon(
     array(
-        array( 'data' => array( '2099-03-01' ), 'status' => 'vol' ),
-        array( 'data' => array( '2099-01-01' ), 'status' => 'laatste' ),
-        array( 'data' => array( '2099-02-01' ), 'status' => 'onzin' ),
+        array(
+            'data'   => array( '2099-03-01' ),
+            'status' => 'vol',
+        ),
+        array(
+            'data'   => array( '2099-01-01' ),
+            'status' => 'laatste',
+        ),
+        array(
+            'data'   => array( '2099-02-01' ),
+            'status' => 'onzin',
+        ),
     )
 );
 $is( 'laatste', $schoon[0]['status'], 'status laatste blijft bewaard' );
 $is( false, isset( $schoon[1]['status'] ), 'onbekende status valt weg' );
 $is( 'vol', $schoon[2]['status'], 'status vol blijft bewaard' );
 
-$info = sfp_page_config_cursusinfo_schoon( array( 'plaats' => '  Utrecht <b>CS</b> ', 'prijs' => '€ 1.995,-' ) );
+$info = sfp_page_config_cursusinfo_schoon(
+    array(
+        'plaats' => '  Utrecht <b>CS</b> ',
+        'prijs'  => '€ 1.995,-',
+    )
+);
 $is( 'Utrecht CS', $info['plaats'], 'plaats opgeschoond' );
 $is( 1995, $info['prijs'], 'prijs in hele euro' );
 $is( 0, sfp_page_config_cursusinfo_schoon( array() )['prijs'], 'geen prijs is 0' );
 
 /* ---------- USP-strook ---------- */
-$u = sfp_page_config_uspstrook_schoon( array( 'usps' => array( 'een', '', 'twee', 'drie', 'vier' ), 'telefoon' => '085 060 13 55<script>', 'soorten' => array( 'training', 'artikel' ) ) );
+$u = sfp_page_config_uspstrook_schoon(
+    array(
+        'usps'     => array( 'een', '', 'twee', 'drie', 'vier' ),
+        'telefoon' => '085 060 13 55<script>',
+        'soorten'  => array( 'training', 'artikel' ),
+    )
+);
 $is( array( 'een', 'twee', 'drie' ), $u['usps'], 'hoogstens drie redenen, lege weg' );
 $is( '085 060 13 55', $u['telefoon'], 'telefoon alleen cijfers en spaties' );
 $is( array( 'training' ), $u['soorten'], 'alleen bekende soorten' );
 $is( array( 'training', 'coaching' ), sfp_page_config_uspstrook_schoon( array() )['soorten'], 'standaard trainingen en coaching' );
 
 /* ---------- USP-strook per pagina (3.32.0) ---------- */
-sfp_page_config_instellingen_bewaar( array( 'uspstrook' => array( 'usps' => array( 'Site een', 'Site twee', 'Site drie' ), 'telefoon' => '085 060 13 55', 'soorten' => array( 'training' ) ) ) );
-$up = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'USP test' ) );
+sfp_page_config_instellingen_bewaar(
+    array(
+        'uspstrook' => array(
+            'usps'     => array( 'Site een', 'Site twee', 'Site drie' ),
+            'telefoon' => '085 060 13 55',
+            'soorten'  => array( 'training' ),
+        ),
+    )
+);
+$up = wp_insert_post(
+    array(
+        'post_type'   => 'page',
+        'post_status' => 'publish',
+        'post_title'  => 'USP test',
+    )
+);
 update_post_meta( $up, 'sfp_page_type', 'training' );
 $is( array( 'Site een', 'Site twee', 'Site drie' ), sfp_page_config_uspstrook_pagina( $up )['usps'], 'zonder eigen redenen: de set van de site' );
 update_post_meta( $up, 'sfp_usp_1', 'Eigen een' );
@@ -82,17 +123,34 @@ $is( array(), sfp_page_config_nlvorm_delen( '<!-- wp:sfp/held {"variant":"breed"
 $is( array( 'nlvorm-inhoud', 'nlvorm-groepen', 'nlvorm-inschrijven' ), sfp_page_config_nlvorm_delen( '<!-- wp:sfp/lijst {"rij":true} --><!-- wp:sfp/groepskaarten /--><!-- wp:sfp/kolommen {"indeling":"inschrijven"} -->' ), 'drie delen naar de inhoud' );
 
 /* ---------- Groepskaarten op een eigen pagina ---------- */
-$pagina = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'NL-vorm test', 'post_content' => '<!-- wp:sfp/groepskaarten /-->' ) );
+$pagina = wp_insert_post(
+    array(
+        'post_type'    => 'page',
+        'post_status'  => 'publish',
+        'post_title'   => 'NL-vorm test',
+        'post_content' => '<!-- wp:sfp/groepskaarten /-->',
+    )
+);
 update_post_meta( $pagina, 'sfp_page_type', 'training' );
 sfp_page_config_cursusdata_bewaar(
     $pagina,
     array(
         array( 'data' => array( '2099-01-08', '2099-01-15' ) ),
-        array( 'data' => array( '2099-02-05' ), 'status' => 'vol' ),
+        array(
+            'data'   => array( '2099-02-05' ),
+            'status' => 'vol',
+        ),
         array( 'data' => array( '2000-01-01' ) ),
     )
 );
-sfp_page_config_cursusinfo_bewaar( $pagina, array( 'plaats' => 'Utrecht', 'prijs' => '1995' ) );
+sfp_page_config_cursusinfo_bewaar(
+    $pagina,
+    array(
+        'plaats' => 'Utrecht',
+        'prijs'  => '1995',
+    )
+);
+// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Selecteert het testbericht voor de WordPress-loop.
 $GLOBALS['post'] = get_post( $pagina );
 setup_postdata( $GLOBALS['post'] );
 $html = sfp_page_config_render_groepskaarten( array() );
@@ -112,18 +170,46 @@ $is( '2099-01-15', $schema['hasCourseInstance'][0]['endDate'], 'einddatum is de 
 $is( 'https://schema.org/SoldOut', $schema['hasCourseInstance'][1]['offers']['availability'], 'volle groep is uitverkocht' );
 
 /* ---------- Held wit: feitenkaart en bewijsregel ---------- */
-$feit = sfp_page_config_nlvorm_feitenkaart( array( 'feiten' => array( array( 'label' => 'Waar', 'waarde' => 'Utrecht' ), array( 'label' => 'Prijs', 'waarde' => '' ) ) ) );
+$feit = sfp_page_config_nlvorm_feitenkaart(
+    array(
+        'feiten' => array(
+            array(
+                'label'  => 'Waar',
+                'waarde' => 'Utrecht',
+            ),
+            array(
+                'label'  => 'Prijs',
+                'waarde' => '',
+            ),
+        ),
+    )
+);
 $is( 2, substr_count( $feit, '<strong>' ), 'volgende start plus één ingevuld feit' );
 $bevat( 'sfp-lang', $feit, 'datum ingekort op een telefoon' );
-$bewijs = sfp_page_config_nlvorm_bewijsregel( array( 'deelnemers' => 'meer dan 2.000 deelnemers', 'initialen' => 'JK MV SB XY' ) );
+$bewijs = sfp_page_config_nlvorm_bewijsregel(
+    array(
+        'deelnemers' => 'meer dan 2.000 deelnemers',
+        'initialen'  => 'JK MV SB XY',
+    )
+);
 preg_match( '/<span class="sfp-held__koppen"[^>]*>(.*?)<\/span><\/span>/', $bewijs, $k );
 $is( 3, isset( $k[1] ) ? substr_count( $k[1], '<span>' ) : 0, 'hoogstens drie initialen' );
 
-/* ---------- Zonder geplande groep: wachtlijstkaart (3.31.0) ---------- */
+/*
+---------- Zonder geplande groep: wachtlijstkaart (3.31.0) ----------
+ */
 // Eigen post_id: de toekomstige groepen worden per post_id onthouden.
-$pagina2 = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'NL-vorm test zonder groep', 'post_content' => '<!-- wp:sfp/groepskaarten /-->' ) );
+$pagina2 = wp_insert_post(
+    array(
+        'post_type'    => 'page',
+        'post_status'  => 'publish',
+        'post_title'   => 'NL-vorm test zonder groep',
+        'post_content' => '<!-- wp:sfp/groepskaarten /-->',
+    )
+);
 update_post_meta( $pagina2, 'sfp_page_type', 'training' );
 sfp_page_config_cursusdata_bewaar( $pagina2, array( array( 'data' => array( '2000-01-01' ) ) ) );
+// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Selecteert het testbericht voor de WordPress-loop.
 $GLOBALS['post'] = get_post( $pagina2 );
 setup_postdata( $GLOBALS['post'] );
 $leeg = sfp_page_config_render_groepskaarten( array() );
@@ -135,14 +221,27 @@ $is( false, sfp_page_config_nlvorm_alleen_wachtlijst( $pagina ), 'pagina met gro
 wp_delete_post( $pagina2, true );
 
 /* ---------- Coachpagina (3.31.0): labelnaam, pakketten, Service ---------- */
-$p = sfp_page_config_nlvorm_labelnaam( '<p class="is-style-sfp-wie">Oprichter van [label]</p>', array( 'blockName' => 'core/paragraph', 'attrs' => array( 'className' => 'is-style-sfp-wie' ) ) );
+$p = sfp_page_config_nlvorm_labelnaam(
+    '<p class="is-style-sfp-wie">Oprichter van [label]</p>',
+    array(
+        'blockName' => 'core/paragraph',
+        'attrs'     => array( 'className' => 'is-style-sfp-wie' ),
+    )
+);
 $bevat( get_bloginfo( 'name' ), $p, 'labelnaam vervangen door de sitenaam' );
 $bevat( '[label]', $p, 'geen [label] meer over', false );
 $coach = '<!-- wp:sfp/kolommen {"indeling":"pakketten"} --><!-- wp:sfp/kolom --><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Spoed</h3><!-- /wp:heading --><!-- wp:paragraph {"className":"is-style-sfp-omvang"} --><p class="is-style-sfp-omvang">2 tot 4 sessies</p><!-- /wp:paragraph --><!-- /wp:sfp/kolom --><!-- wp:sfp/kolom --><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Intensief</h3><!-- /wp:heading --><!-- /wp:sfp/kolom --><!-- /wp:sfp/kolommen -->';
-$pk = sfp_page_config_nlvorm_pakketten( $coach );
+$pk    = sfp_page_config_nlvorm_pakketten( $coach );
 $is( 2, count( $pk ), 'twee pakketten gelezen' );
-$pagina3 = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Coaching test', 'post_content' => $coach ) );
-$sd = sfp_page_config_nlvorm_service_data( $pagina3, $coach );
+$pagina3 = wp_insert_post(
+    array(
+        'post_type'    => 'page',
+        'post_status'  => 'publish',
+        'post_title'   => 'Coaching test',
+        'post_content' => $coach,
+    )
+);
+$sd      = sfp_page_config_nlvorm_service_data( $pagina3, $coach );
 $is( 'Service', isset( $sd['@type'] ) ? $sd['@type'] : '', 'Service-schema' );
 $is( 2, isset( $sd['offers'] ) ? count( $sd['offers'] ) : 0, 'een aanbod per pakket' );
 $is( array(), sfp_page_config_nlvorm_service_data( $pagina3, '<!-- wp:paragraph --><p>x</p><!-- /wp:paragraph -->' ), 'zonder pakketten geen Service' );
