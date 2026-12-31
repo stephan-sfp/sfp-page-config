@@ -329,13 +329,3 @@ body.sfp-home-v2 .entry-content .sfp-opening__beeld > .sfp-opening__golf {
     body.sfp-home-v2 .entry-content .sfp-opening .wp-block-buttons { order:1; flex-flow:column nowrap; align-items:start; }
     body.sfp-home-v2 .entry-content .sfp-opening .wp-block-buttons > .wp-block-button:first-child { min-width:min(100%,250px); }
 }
-
-/* De tekst houdt vanaf de referentiebreedte haar relatieve positie binnen de hero.
-   De foto, de header en de golf gebruiken hun bestaande maten. */
-@media (min-width: 1440px) and (height > 540px) {
-    body.sfp-home-v2:is(.sfp-home-dps,.sfp-home-dga,.sfp-home-cvd,.sfp-home-dst,.sfp-home-slb,.sfp-home-sws,.sfp-home-fl) .entry-content .sfp-opening {
-        --sfp-op-kader: min(100%, 1920px);
-        --sfp-op-rand: calc((100% - var(--sfp-op-kader)) / 2 + var(--sfp-op-kader) * 154 / 1440);
-        --sfp-op-breedte: 566px;
-    }
-}

@@ -183,7 +183,7 @@ assert.match( breed, /#ast-fixed-header > #ast-desktop-header \.site-primary-hea
 assert.match( breed, /\.sfp-home-fl:has\(\.sfp-opening\) #masthead > #ast-desktop-header \.site-primary-header-wrap\s*\{\s*--sfp-op-buitenrand:max\(0px,50% - 920px\)/ );
 
 // De tekst verschuift binnen het kader. Foto en vaste navigatie houden hun eigen maten.
-const kader = openingCss.split( '@media (min-width: 1440px) and (height > 540px) {' )[ 1 ].split( '\n}' )[ 0 ];
+const kader = navCss.split( '@media (min-width: 1440px) and (height > 540px) {' )[ 1 ].split( '\n}' )[ 0 ];
 assert.ok( kader.includes( '--sfp-op-kader: min(100%, 1920px)' ) );
 assert.ok( kader.includes( '--sfp-op-rand: calc((100% - var(--sfp-op-kader)) / 2 + var(--sfp-op-kader) * 154 / 1440)' ) );
 assert.ok( kader.includes( '--sfp-op-breedte: 566px' ) );

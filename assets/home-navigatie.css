@@ -233,3 +233,13 @@ body.sfp-home-v2:has(.sfp-opening) #sfp-banner .sfp-banner__tekst { font-size:in
         padding-left:calc(35px + var(--sfp-op-buitenrand, 0px));
     }
 }
+
+/* De tekst houdt vanaf de referentiebreedte haar relatieve positie binnen de hero.
+   De foto, de header en de golf gebruiken hun bestaande maten. */
+@media (min-width: 1440px) and (height > 540px) {
+    body.sfp-home-v2:is(.sfp-home-dps,.sfp-home-dga,.sfp-home-cvd,.sfp-home-dst,.sfp-home-slb,.sfp-home-sws,.sfp-home-fl) .entry-content .sfp-opening {
+        --sfp-op-kader: min(100%, 1920px);
+        --sfp-op-rand: calc((100% - var(--sfp-op-kader)) / 2 + var(--sfp-op-kader) * 154 / 1440);
+        --sfp-op-breedte: 566px;
+    }
+}
