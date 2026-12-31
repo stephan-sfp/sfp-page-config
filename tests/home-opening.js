@@ -166,3 +166,13 @@ assert.match( screensCss, /@media \(min-width:980px\) and \(height <= 540px\)[^{
 const contactCss = fs.readFileSync( path.join( __dirname, '../assets/home-contact.css' ), 'utf8' );
 assert.match( contactCss, /\.sfp-home-dps #kennismaken\s*\{\s*--sfp-citaatrand:30px;/ );
 assert.match( contactCss, /clamp\(20px,2vw,var\(--sfp-citaatrand,32px\)\)/ );
+
+const navCss = fs.readFileSync( path.join( __dirname, '../assets/home-navigatie.css' ), 'utf8' );
+const breed = navCss.split( '@media (width > 1920px) and (height > 540px) {' )[ 1 ].split( '\n}' )[ 0 ];
+assert.match( breed, /body\.sfp-home-v2:has\(\.sfp-opening\)\s*\{\s*--sfp-op-buitenrand:max\(0px,50% - 960px\)/ );
+assert.match( breed, /\.sfp-opening > \.sfp-opening__beeld\s*\{\s*right:var\(--sfp-op-buitenrand\)/ );
+assert.match( breed, /#masthead > #ast-desktop-header \.site-primary-header-wrap\s*\{\s*padding-right:calc\(var\(--sfp-op-buitenrand\) \+ 35px\)/ );
+assert.match( openingCss, /\.sfp-home-dga [^{}]+img\s*\{\s*min-height:calc\(\(min\(50vw,960px\) - 36px\) \* \.9\)/ );
+assert.match( openingCss, /\.sfp-home-cvd [^{}]+img\s*\{\s*min-height:calc\(\(min\(50vw,960px\) - 36px\) \* \.946\);[^}]+min\(1\.65vw,31\.68px\)/ );
+assert.match( breed, /#ast-fixed-header > #ast-desktop-header \.site-primary-header-wrap\s*\{\s*width:min\(100%,1920px\);\s*margin-inline:auto/ );
+assert.match( breed, /\.sfp-home-fl:has\(\.sfp-opening\) #masthead > #ast-desktop-header \.site-primary-header-wrap\s*\{\s*--sfp-op-buitenrand:max\(0px,50% - 920px\)/ );

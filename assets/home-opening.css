@@ -285,12 +285,12 @@ body.sfp-home-v2 .entry-content .sfp-opening__beeld > .sfp-opening__golf {
         object-position:calc(clamp(74%,74% + 50vw - 490px,82%) - clamp(9px,7vw - 60px,50px)) center;
     }
     body.sfp-home-v2.sfp-home-dga .entry-content .sfp-opening .sfp-opening__beeld img {
-        min-height:calc((50vw - 36px) * .9);
+        min-height:calc((min(50vw,960px) - 36px) * .9);
         object-position:calc(98% + clamp(0px,30vw - 325px,27px) - clamp(0px,18vw - 216px,27px) - clamp(0px,5vw - 75px,20px)) center;
     }
     body.sfp-home-v2.sfp-home-cvd .entry-content .sfp-opening .sfp-opening__beeld img {
-        min-height:calc((50vw - 36px) * .946);
-        object-position:calc(clamp(45%,45% + 36vw - 359px,61%) + clamp(0px,16vw - 192px,1.65vw)) center;
+        min-height:calc((min(50vw,960px) - 36px) * .946);
+        object-position:calc(clamp(45%,45% + 36vw - 359px,61%) + clamp(0px,16vw - 192px,min(1.65vw,31.68px))) center;
     }
 }
 
