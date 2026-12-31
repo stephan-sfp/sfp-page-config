@@ -4,6 +4,12 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.98.6] - 2026-12-31
+
+### Gewijzigd
+
+- Op de zeven vernieuwde homepages loopt de golf vanaf 980 px ook onder de tekst door, zoals bij De Gespreksacademie. Elke website behoudt de eigen merkkleuren en foto. In lage vensters krijgt de golf extra ruimte onder de tekst, ook als je de letters vergroot. Op smallere schermen blijft de golf onder de foto.
+
 ## [3.98.5] - 2026-12-31
 
 ### Gerepareerd
