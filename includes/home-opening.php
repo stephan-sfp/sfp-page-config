@@ -120,14 +120,10 @@ function sfp_page_config_home_opening( $html, $block ) {
         return $html;
     }
 
-    $doorlopen = 'dga' === sfp_page_config_home_merk();
-    $figure    = $match[0];
-    if ( $doorlopen ) {
-        $begin  = strpos( $figure, '>' ) + 1;
-        $figure = substr_replace( $figure, '<span class="sfp-fotokader">', $begin, 0 );
-        $figure = str_replace( '</figure>', '</span></figure>', $figure );
-    }
-    $figure  = str_replace( '</figure>', sfp_page_config_home_golf( $id, $doorlopen ) . '</figure>', $figure );
+    $figure  = $match[0];
+    $begin   = strpos( $figure, '>' ) + 1;
+    $figure  = substr_replace( $figure, '<span class="sfp-fotokader">', $begin, 0 );
+    $figure  = str_replace( '</figure>', '</span>' . sfp_page_config_home_golf( $id, true ) . '</figure>', $figure );
     $opening = str_replace( $match[0], '', $opening );
     return str_replace( '</section>', $figure . '</section>', $opening );
 }

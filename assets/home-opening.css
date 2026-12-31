@@ -241,7 +241,7 @@ body.sfp-home-v2 .entry-content .sfp-opening > .sfp-opening__beeld {
     border-radius:0;
 }
 body.sfp-home-v2 .sfp-opening__beeld picture { display:contents; }
-body.sfp-home-v2.sfp-home-dga .sfp-opening__beeld > .sfp-fotokader { display:contents; }
+body.sfp-home-v2 .sfp-opening__beeld > .sfp-fotokader { display:contents; }
 body.sfp-home-v2 .entry-content .sfp-opening .sfp-opening__beeld img {
     display:block;
     position:absolute;
@@ -264,19 +264,19 @@ body.sfp-home-v2 .entry-content .sfp-opening__beeld > .sfp-opening__golf {
 }
 
 @media (min-width:980px) {
-    body.sfp-home-v2.sfp-home-dga .entry-content .sfp-opening > .sfp-opening__beeld {
+    body.sfp-home-v2 .entry-content .sfp-opening > .sfp-opening__beeld {
         clip-path:none;
         overflow:visible;
     }
-    body.sfp-home-v2.sfp-home-dga .sfp-opening__beeld > .sfp-fotokader {
+    body.sfp-home-v2 .sfp-opening__beeld > .sfp-fotokader {
         display:block;
         position:absolute;
         inset:0;
         clip-path:var(--sfp-boog);
         overflow:hidden;
     }
-    body.sfp-home-v2.sfp-home-dga .sfp-opening__golf > .sfp-golf-breed { display:block; }
-    body.sfp-home-v2.sfp-home-dga .sfp-opening__golf > .sfp-golf-smal { display:none; }
+    body.sfp-home-v2 .sfp-opening__golf > .sfp-golf-breed { display:block; }
+    body.sfp-home-v2 .sfp-opening__golf > .sfp-golf-smal { display:none; }
     body.sfp-home-v2:is(.sfp-home-slb,.sfp-home-fl,.sfp-home-sws) { --sfp-op-boven:var(--sfp-op-band); }
     body.sfp-home-v2.sfp-home-fl { --sfp-op-padding:16px; --sfp-op-groep:6px 16px; --sfp-op-spatie:.02em; }
 }

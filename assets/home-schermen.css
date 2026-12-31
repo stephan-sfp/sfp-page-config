@@ -226,12 +226,22 @@ body.sfp-home-v2 {
     }
 }
 
+/* Houd ook bij vergrote tekst de laatste regel boven de golf. Reserveer
+   alleen onderaan ruimte voor het deel dat onder de tekstkolom valt. */
+@media (min-width:980px) and (max-height:699px) {
+    body.sfp-home-v2 .entry-content .sfp-opening {
+        padding-block-end:calc(var(--sfp-op-boog) * .28 + .375rem);
+    }
+}
 @media (min-width:980px) and (height <= 540px) {
+    body.sfp-home-v2 .entry-content .sfp-opening {
+        padding-block-end:calc(var(--sfp-op-boog) * .34 + .375rem);
+    }
     /* De foto beslaat hier 41% van het scherm. Houd het accent onder de foto. */
-    body.sfp-home-v2.sfp-home-dga .entry-content .sfp-opening__beeld > .sfp-opening__golf {
+    body.sfp-home-v2 .entry-content .sfp-opening__beeld > .sfp-opening__golf {
         width:calc(100% / .41);
     }
-    body.sfp-home-v2.sfp-home-dga .sfp-opening__golf > g:last-child > path {
+    body.sfp-home-v2 .sfp-opening__golf > g:last-child > path {
         transform-origin:right;
         transform:scaleX(.82);
     }
