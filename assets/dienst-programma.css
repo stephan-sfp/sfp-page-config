@@ -1,0 +1,144 @@
+/* Inhoud, groepskeuze en vragen. */
+
+body.sfp-dienst-v2 #page #primary .sfp-sectie:has(.sfp-groepen) {
+    & .sfp-groepen{margin:22px 0 0!important}
+    & :is(.sfp-groep--wachtlijst,.sfp-groep:where(:only-child)){
+     display:grid;grid-template-columns:minmax(0,1fr);align-content:start;align-items:start;
+     gap:12px;padding:clamp(18px,2.4vw,36px)!important;
+     box-shadow:0 6px 24px color-mix(in srgb,var(--sfp-b-primair) 5%,transparent);
+    }
+    & .sfp-groep__data li{padding:10px 0!important;min-width:0;gap:10px;grid-template-columns:minmax(3.2em,max-content) minmax(0,1fr);line-height:1.5;font-size:1rem!important}
+    & .sfp-groep__status{font-size:.75rem!important;line-height:1.5;white-space:normal;letter-spacing:.04em}
+    & .sfp-groep .is-style-sfp-prijs{padding:0!important;line-height:1.45!important;font-size:1.25rem!important}
+    & .sfp-groep .sfp-excl{font-size:.875rem}
+    @container (min-width:46rem){
+     & .sfp-groep--wachtlijst{grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;column-gap:5%;align-content:center}
+     & .sfp-groep--wachtlijst>:is(h3,.sfp-groep__kopregel,.sfp-groep__zin){grid-column:1}
+     & .sfp-groep--wachtlijst .sfp-groep__data{grid-column:2;grid-row:1/3;align-self:start;margin:0!important}
+     & .sfp-groep--wachtlijst .is-style-sfp-prijs{grid-column:2;grid-row:3;align-self:center}
+     & .sfp-groep--wachtlijst a.sfp-tekstlink{grid-column:1;grid-row:4}
+    }
+    & .sfp-kolommen--groepen:has(>.sfp-groep:only-child){width:100%;display:grid;grid-template-columns:minmax(0,1fr);max-width:none;margin:0!important}
+    & .sfp-groep__kopregel{flex-wrap:wrap;gap:6px 14px}
+
+    & .sfp-groep__data{container-type:inline-size;margin:4px 0!important;grid-template-columns:minmax(0,1fr);width:100%}
+    & .sfp-groep__dag{font-size:.75rem!important}
+    & .sfp-groep__waarde{overflow:visible;container-type:inline-size}
+    & .sfp-groep__datum{padding:0!important}
+    & .sfp-groep__tijd{white-space:normal}
+    & .sfp-groep__teken{display:none}
+    & .sfp-groep>a.sfp-tekstlink{font-weight:700!important}
+    & .sfp-wachtlijstregel{margin-top:10px!important;display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;text-align:left;font-size:1rem!important;line-height:1.7!important}
+    & .sfp-wachtlijstregel a{margin:0!important}
+    & .sfp-groep__regel{display:grid;grid-template-columns:minmax(0,1fr);margin:0!important;gap:0;align-items:baseline}
+    @container (min-width:27rem){
+     & .sfp-groep__regel{display:flex;justify-content:space-between;gap:0 16px}
+    }
+    @container (max-width:18rem){
+     & .sfp-groep__data li{grid-template-columns:minmax(0,1fr);gap:4px}
+    }
+    @container (min-width:46rem){
+     & .sfp-groep:only-child:not(.sfp-groep--wachtlijst){grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);column-gap:5%;row-gap:12px;align-items:center}
+     & .sfp-groep__kopregel{justify-content:flex-start;gap:10px 20px}
+     & .sfp-groep:only-child:not(.sfp-groep--wachtlijst) .sfp-groep__data{grid-column:2;grid-row:1/5;align-self:center;margin:0!important}
+     & .sfp-groep:only-child:not(.sfp-groep--wachtlijst)>:is(h3,.sfp-groep__kopregel,.is-style-sfp-prijs,a.sfp-tekstlink){grid-column:1}
+    }
+}
+
+body.sfp-dienst-v2 #page #primary .sfp-sectie:has(:is(.sfp-tabs--variant,.sfp-faq)) {
+    /* Programma en vragen */
+    & :is(.sfp-tabs--variant,.sfp-faq){margin:clamp(20px,2vw,30px) 0 0!important;max-width:none;width:100%}
+    & .sfp-tabs--variant .sfp-tablijst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;border:none;background:transparent;max-width:33rem;padding:0!important;overflow:visible;margin:0!important}
+    & .sfp-tabs--variant [role=tab]{opacity:1;min-width:0;white-space:normal;font-family:var(--sfp-b-tekst);font-size:1rem!important;font-weight:700!important;line-height:1.4!important;min-height:48px;padding:10px 5px!important;border:1px solid var(--sfp-b-lijn);background:var(--sfp-b-wit);color:var(--sfp-b-primair);border-radius:var(--sfp-b-r-kaart)!important;text-transform:none;letter-spacing:normal}
+    & .sfp-tabs--variant [role=tab][aria-selected=true]{background:var(--sfp-b-primair);color:var(--sfp-b-wit)!important;border-color:var(--sfp-b-primair)}
+    & .sfp-tabs--variant .sfp-tabpaneel{padding:0!important;border:none;background:transparent}
+    & .sfp-tabs--variant .sfp-tabpaneel:not([hidden]){display:grid;gap:0;grid-template-columns:minmax(0,1fr);margin:24px 0 0!important}
+    & .sfp-tabs--variant .sfp-tabpaneel>.is-style-sfp-label{margin-bottom:10px!important}
+    & .sfp-uitklap--programma{row-gap:0;align-items:start;margin:0 0 24px!important;padding:0!important;box-shadow:none;border:none;border-radius:0;background:transparent}
+    & :is(.sfp-faq,.sfp-uitklap--programma){border-top:1px solid var(--sfp-b-lijn-sterk)}
+    & :is(.sfp-faq,.sfp-uitklap--programma) details{
+     background:transparent;margin:0!important;border:none;border-bottom:1px solid var(--sfp-b-lijn-sterk);box-shadow:none;border-radius:0;
+    }
+    & :is(.sfp-faq,.sfp-uitklap--programma) summary{
+     display:flex;gap:16px;justify-content:space-between;align-items:center;font-size:1rem!important;line-height:1.5!important;min-height:56px;
+     padding:16px 3px 16px 0;border:none;box-shadow:none;background:transparent;text-transform:none;font-family:var(--sfp-b-tekst);letter-spacing:normal;font-weight:700!important;color:var(--sfp-b-primair);
+    }
+    & :is(.sfp-faq,.sfp-uitklap--programma) summary::before{display:none}
+    & :is(.sfp-faq,.sfp-uitklap--programma) summary::after{
+     content:"";flex:0 0 10px;width:10px;height:10px;border:none;border-right:2px solid currentColor;border-bottom:2px solid currentColor;border-radius:0;box-shadow:none;mask:none;
+     position:static;background:none;margin:0 5px 4px 0!important;padding:0!important;transform:rotate(45deg);color:var(--sfp-b-primair);
+    }
+    & :is(.sfp-faq,.sfp-uitklap--programma) details[open] summary::after{transform:rotate(225deg);margin-block:4px 0}
+    & .sfp-uitklap__titel{display:grid;grid-template-columns:minmax(0,1fr);align-items:baseline;gap:4px 20px}
+    & :is(.sfp-faq__antwoord,.sfp-uitklap--programma .sfp-uitklap__inhoud){padding:0 12px 20px 0!important;max-width:75ch}
+    & .sfp-faq__antwoord p{font-size:1rem!important;line-height:1.7!important}
+    & .sfp-faq__antwoord p+p{margin-top:12px!important}
+    & .sfp-tabs--variant .sfp-lijst--rij ul{display:flex;flex-direction:column;flex-wrap:wrap;gap:6px 30px}
+    & .sfp-tabs--variant .sfp-lijst li{padding-left:28px!important}
+    @container (min-width:36rem){
+     & .sfp-uitklap__titel{grid-template-columns:6rem minmax(0,1fr)}
+     & .sfp-tabs--variant .sfp-lijst--rij ul{flex-direction:row}
+     & .sfp-uitklap--programma .sfp-uitklap__inhoud{padding-left:calc(6rem + 20px)}
+    }
+    @container (max-width:16rem){
+     & .sfp-tabs--variant .sfp-tablijst{grid-template-columns:minmax(0,1fr)}
+    }
+    & .sfp-tabs--variant .sfp-lijst--rij li{
+     padding:5px 0 5px 30px!important;min-height:36px;line-height:1.55!important;
+    }
+    & .sfp-tabs--variant .sfp-lijst--rij li:before{left:0}
+    & .sfp-tabs--variant .sfp-lijst--rij{margin-top:4px!important}
+    & .sfp-tabs--variant p.is-style-sfp-label:has(+.sfp-lijst--rij){border:none}
+
+    & .sfp-faq summary{box-sizing:border-box;min-height:60px;padding-block:14px!important}
+    @container (max-width:55rem){
+     & .sfp-uitklap--programma{grid-template-columns:minmax(0,1fr)}
+    }
+    @container (min-width:55rem){
+     & .sfp-uitklap--programma.sfp-uitklap--drie .sfp-uitklap__titel{grid-template-columns:minmax(0,1fr)}
+     & .sfp-uitklap--programma.sfp-uitklap--drie .sfp-uitklap__inhoud{padding-left:0}
+    }
+    & .sfp-faq .cursus-datum{display:inline-block;max-width:100%;overflow-wrap:anywhere}
+    & .sfp-faq .cursus-data-wrapper{padding-block-start:6px;font-size:1rem;line-height:1.7;container-type:inline-size}
+    @container (max-width:23em){
+     & .sfp-faq .cursus-datum{display:block}
+     & .sfp-faq .sfp-datum-scheiding{display:none}
+    }
+
+}
+
+body.sfp-dienst-v2 #page #primary .sfp-sectie:has(ul.sfp-onderwerpen) {
+    container:sfp-onderwerpen / inline-size;
+    /* Incompany. Tekst en keuzes blijven verticaal gecentreerd, ook met vijf programma’s. */
+    & .sfp-sectie__binnen{display:grid!important;grid-template-columns:minmax(0,1fr);gap:12px;align-items:center}
+    & .sfp-dienst-uitleg{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+    & .sfp-dienst-uitleg p:not(.is-style-sfp-label){font-size:1rem!important;line-height:1.7!important;font-weight:400!important;max-width:72ch}
+    & .sfp-dienst-uitleg .is-style-sfp-label{font-size:.75rem!important;font-weight:var(--sfp-kopfont-gewicht,900)!important;line-height:1.35!important}
+    & ul.sfp-onderwerpen{display:grid;grid-template-columns:minmax(0,1fr);margin:10px 0 0!important;max-width:none;gap:0;width:100%;padding:0!important;border-top:1px solid var(--sfp-b-lijn-sterk)}
+    & ul.sfp-onderwerpen li{margin:0!important;padding:0!important;border-bottom:1px solid var(--sfp-b-lijn-sterk)}
+    & ul.sfp-onderwerpen li a{box-sizing:border-box;text-decoration:none!important;display:flex!important;justify-content:space-between;gap:16px;align-items:center;padding:11px 3px 11px 0;min-height:50px!important;width:100%;font-weight:700!important}
+    & ul.sfp-onderwerpen li a::after{display:inline-block;line-height:1em;content:"→";font-size:1.18em;flex:none;margin:0}
+    & ul.sfp-onderwerpen li a span{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px;min-width:0}
+
+    @container sfp-onderwerpen (min-width:53.125rem){
+     & .sfp-sectie__binnen{column-gap:6%;grid-template-columns:minmax(0,1.21fr) minmax(0,.82fr)}
+     & ul.sfp-onderwerpen{margin:0!important}
+    }
+}
+
+body.sfp-dienst-v2 #page #primary .sfp-sectie:has(.sfp-kolommen--boek) {
+     & .sfp-kolommen--boek{display:grid;grid-template-columns:minmax(0,1fr);gap:15px;align-items:center}
+     & .sfp-kolom{display:contents}
+     & .is-style-sfp-kernzin{font-size:1.125rem!important;line-height:1.5!important;max-width:58ch}
+     & .sfp-lijst li{font-size:1rem!important;line-height:1.7!important}
+     & figure.is-style-sfp-omslag{grid-row:4;margin:6px auto!important;width:min(44vw,180px);max-width:100%}
+     & figure :is(img,picture){display:block;width:100%;height:auto;max-height:none;margin:0!important;object-fit:contain}
+     & .wp-block-buttons{margin:0!important;justify-content:flex-start}
+     & .wp-element-button{display:inline-flex;min-height:44px;align-items:center}
+    @container (min-width:42rem){
+     & .sfp-kolommen--boek{grid-template-columns:minmax(0,1.56fr) minmax(0,1fr);column-gap:5%}
+     & .sfp-kolom{display:grid;gap:16px;grid-column:1;grid-row:1;align-self:center}
+     & figure.is-style-sfp-omslag{grid-column:2;grid-row:1;width:min(26vw,245px)}
+    }
+    & .sfp-lijst li{padding-left:32px!important}
+}

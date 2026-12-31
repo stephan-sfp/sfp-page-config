@@ -15,6 +15,9 @@ defined( 'ABSPATH' ) || exit;
  */
 function sfp_page_config_home_randen_teksten() {
     $merk = sfp_page_config_home_merk();
+    if ( ! $merk && function_exists( 'sfp_page_config_dienst_merk' ) ) {
+        $merk = sfp_page_config_dienst_merk();
+    }
     if ( ! $merk ) {
         return array();
     }

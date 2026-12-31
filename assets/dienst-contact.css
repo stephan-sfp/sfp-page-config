@@ -1,0 +1,207 @@
+/* Diensten. Eerst de uitleg in de leesvolgorde, op desktop de witte kaart links. */
+body.sfp-dienst-v2 #primary :is(section#inschrijven,section#proefsessie,section#aanvragen) {
+    padding-block:clamp(34px,4.2vw,64px);
+    background:var(--sfp-b-tint3);
+
+    & > .sfp-sectie__binnen {
+        container:sfp-dienst-contact / inline-size;
+        width:100%;
+        max-width:1180px;
+        padding-inline:clamp(16px,3vw,24px);
+    }
+    & .sfp-boekkaart {
+        display:grid;
+        grid-template-columns:minmax(0,1fr);
+        gap:24px;
+        margin:0;
+        padding:0;
+        width:100%;
+        overflow:visible;
+        border:0;
+        border-radius:0;
+        box-shadow:none;
+        background:none;
+    }
+    & .sfp-boekkaart > .sfp-kolom {
+        display:flex;
+        flex-direction:column;
+        align-self:stretch;
+        min-width:0;
+        margin:0;
+        overflow:visible;
+        border:0;
+    }
+    & .sfp-boekkaart > .sfp-kolom:first-child {
+        position:static;
+        padding:0;
+        gap:14px;
+        background:transparent;
+        overflow-wrap:anywhere;
+
+        & > :is(h2,p,ul) { min-width:0; margin:0; padding:0; text-wrap:wrap; }
+        & > h2 { font-size:clamp(1.25rem,.96rem + 1.24vw,1.75rem); line-height:1.28; max-width:none; }
+        & > p:not(.is-style-sfp-label,[hidden]) { display:block; font-size:1rem; line-height:1.7; }
+        & :is(li,strong) { font-size:1rem; line-height:1.55; }
+    }
+    & .sfp-boekkaart > .sfp-kolom:last-child {
+        padding:clamp(16px,2.1vw,30px);
+        background:var(--sfp-b-wit);
+        box-shadow:0 6px 26px color-mix(in srgb,var(--sfp-b-primair) 6%,transparent);
+        border-radius:12px;
+    }
+    & .sfp-founder { display:none; margin:2px 0 0; flex:1 0 auto; }
+    & .sfp-founder__wie { margin-top:8px; }
+
+    /* De foto groeit met de actieve tab. Bij vergrote tekst telt de beschikbare ruimte. */
+    @media (min-width:981px) {
+        @container sfp-dienst-contact (min-width:58rem) {
+            & .sfp-boekkaart { grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr); gap:4%; }
+            & .sfp-boekkaart > .sfp-kolom:first-child { grid-column:2; grid-row:1; }
+            & .sfp-boekkaart > .sfp-kolom:last-child { grid-column:1; grid-row:1; }
+            & .sfp-founder { display:flex; }
+        }
+    }
+
+    & .sfp-tabs { container:sfp-dienst-velden / inline-size; min-width:0; gap:0; }
+    & .sfp-tablijst {
+        display:grid;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:6px;
+        padding:0;
+        margin:0 0 18px;
+        border:0;
+    }
+    & .sfp-tablijst [role=tab] {
+        min-width:0;
+        min-height:48px;
+        height:auto;
+        padding:8px 4px;
+        margin:0;
+        justify-content:center;
+        text-align:center;
+        white-space:normal;
+        overflow-wrap:anywhere;
+        font:700 .875rem/1.4 var(--sfp-b-tekst);
+        text-transform:none;
+        letter-spacing:normal;
+        border:0;
+        border-radius:var(--sfp-b-r-kaart)!important;
+        background:var(--sfp-b-tint3);
+        color:var(--sfp-b-primair);
+        opacity:1;
+    }
+    & [role=tab]::after { display:none; }
+    & [role=tab][aria-selected=true] { background:var(--sfp-b-primair); color:var(--sfp-b-wit); }
+    & .sfp-tabpaneel { width:100%; min-width:0; margin:0; padding:0; }
+    & .sfp-tabpaneel[hidden] { display:none; }
+    & .sfp-gesprek-belofte { font-size:1rem; line-height:1.7; padding:0; margin:0 0 16px; }
+    & .latepoint-body { padding:0 0 6px!important; }
+    & :is(.sfp-lp-eerst,.os-current-month-label-w,.os-current-month-label) { flex-wrap:wrap; row-gap:6px; min-width:0; }
+    & .sfp-lp-eerst span { max-width:100%; min-width:0; overflow-wrap:anywhere; }
+    & .os-month-control-buttons-w { margin-inline-start:auto; gap:4px; }
+    & .sfp-form-fallback { margin:auto 0 0; padding:20px 0 0; font:400 1rem/1.7 var(--sfp-b-tekst); overflow-wrap:anywhere; }
+    & .sfp-form-fallback a { display:inline-block; max-width:100%; overflow-wrap:anywhere; }
+
+    @container sfp-dienst-velden (max-width:16.5rem) {
+        & .sfp-tablijst { grid-template-columns:minmax(0,1fr); }
+    }
+    @container sfp-dienst-velden (min-width:26rem) {
+        & .sfp-tablijst [role=tab] { font-size:1rem; }
+        & .sfp-tabs form.srfm-form { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
+    @container sfp-dienst-velden (width < 26rem) {
+        & :is(.srfm-submit-wrap,.srfm-submit-button) { width:100%!important; }
+    }
+}
+
+/* Gebruik de echte velden van SureForms. Dit omvat ook de aanvraag van het stappenplan. */
+body.sfp-dienst-v2 #primary :is(.sfp-boekkaart,.srfm-form-container:has(#srfm-form-23807)) {
+    & :is(.srfm-form-container,.srfm-form,.srfm-block,.srfm-submit-container,.srfm-block-wrap) {
+        box-sizing:border-box;
+        width:100%;
+        min-width:0;
+        max-width:none;
+        margin:0!important;
+        padding:0;
+    }
+    & form.srfm-form {
+        display:grid;
+        grid-template-columns:minmax(0,1fr);
+        align-items:start;
+        gap:14px 16px;
+        --srfm-input-field-padding:10px 12px;
+        --srfm-input-height:max(46px,2.5rem);
+    }
+    & form.srfm-form > :not(.srfm-block-width-50) { grid-column:1/-1; }
+    & .srfm-hidden-block { display:none!important; }
+    & .srfm-error-wrap { height:auto; min-height:0; margin:0; padding:0; overflow-wrap:anywhere; }
+    & .sfp-home-veldnaam {
+        display:block;
+        margin:0 0 6px;
+        color:var(--sfp-b-primair);
+        font:700 1rem/1.4 var(--sfp-b-tekst);
+        overflow-wrap:anywhere;
+    }
+    & .srfm-input-common, & .ts-control, & select.srfm-dropdown-common:not(.ts-hidden-accessible) {
+        box-sizing:border-box;
+        margin:0!important;
+        width:100%;
+        min-width:0;
+        min-height:max(46px,2.5rem);
+        height:auto;
+        font-size:1rem;
+        line-height:1.35;
+    }
+    & textarea.srfm-input-common { display:block; min-height:6.25rem; height:6.25rem; resize:vertical; }
+    & .srfm-phone-block > .srfm-block-wrap { container-type:inline-size; }
+    & .iti--inline-dropdown .iti__dropdown-content { box-sizing:border-box; max-width:100cqw; }
+    & .srfm-submit-button {
+        min-height:48px;
+        padding:12px 20px;
+        font-family:var(--sfp-b-kop)!important;
+        font-weight:var(--sfp-kopfont-gewicht,900)!important;
+        text-transform:uppercase;
+        letter-spacing:.04em;
+        border-radius:var(--sfp-b-r-knop)!important;
+    }
+    & :is(.srfm-submit-button,.srfm-submit-wrap) {
+        min-width:0;
+        max-width:100%;
+        height:auto!important;
+        margin:0;
+        line-height:1.4!important;
+        white-space:normal!important;
+        overflow-wrap:anywhere;
+    }
+    & :is([role=tab],.srfm-input-common,.iti__selected-country,.srfm-submit-button,select):focus-visible,
+    & .ts-wrapper.focus .ts-control {
+        outline:2px solid var(--sfp-b-primair)!important;
+        outline-offset:2px;
+    }
+    /* Tom Select bepaalt de bediening en het uitklappen. Laat de echte keuze in de kaart doorlopen. */
+    & .srfm-dropdown-common-wrap :is(.ts-wrapper,.ts-control,.ts-dropdown) {
+        width:100%;
+        min-width:0;
+        max-width:100%;
+        height:auto;
+        margin:0;
+    }
+    & .ts-control { flex-wrap:wrap; }
+    & .ts-wrapper.single.full .ts-control input { height:0; min-width:0; }
+    & .ts-wrapper :is(.item,.option) {
+        white-space:normal;
+        overflow-wrap:anywhere;
+        max-width:100%;
+        font-size:1rem;
+        line-height:1.4;
+    }
+}
+
+body.sfp-dienst-v2.sfp-dienst-cvd #primary .srfm-form-container:has(#srfm-form-23807) {
+    max-width:32rem;
+    width:100%;
+    padding:0;
+    margin:0;
+    & :is(.srfm-submit-button,.srfm-submit-wrap) { width:100%; font-size:1rem!important; }
+    & .srfm-input-common { min-height:48px; padding:10px 12px; }
+}

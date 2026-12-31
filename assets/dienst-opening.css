@@ -1,0 +1,273 @@
+/* Alleen de witte dienstenheld. Astra verzorgt de gewone en de vaste navigatie. */
+body.sfp-dienst-v2 {
+    --sfp-dienst-binnen:1180px;
+    --sfp-dienst-zij:24px;
+}
+@media (min-width:1202px) {
+    body.sfp-dienst-v2 :is(#masthead,#ast-fixed-header) > #ast-desktop-header .site-primary-header-wrap.ast-container {
+        width:100%;
+        max-width:var(--sfp-dienst-binnen) !important;
+        margin-inline:auto;
+        padding-inline:var(--sfp-dienst-zij) !important;
+    }
+    body.sfp-dienst-v2 .sfp-uspbalk {
+        padding-inline:max(40px, (100% - var(--sfp-dienst-binnen)) / 2 + var(--sfp-dienst-zij));
+    }
+}
+body.sfp-dienst-v2 .sfp-uspbalk__lijst { white-space:normal; flex-wrap:wrap; }
+body.sfp-dienst-v2 #sfp-banner .sfp-banner__link { white-space:normal; overflow-wrap:anywhere; }
+body.sfp-dienst-v2 #sfp-banner .sfp-banner__sluit {
+    right:2px;
+    width:44px;
+    height:min(44px,100%);
+    line-height:1;
+}
+@media (width > 600px) {
+    body.sfp-dienst-v2 #sfp-banner .sfp-banner__sluit { right:10px; }
+}
+body.sfp-dienst-v2 #primary .sfp-held--wit { margin:0; padding:0; }
+body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__binnen {
+    display:grid;
+    grid-template-columns:minmax(0,1.09fr) minmax(0,1fr);
+    gap:clamp(2rem,4vw,4rem);
+    width:100%;
+    max-width:var(--sfp-dienst-binnen);
+    align-items:center;
+    padding:clamp(2.5rem,4.2vw,4rem) var(--sfp-dienst-zij);
+    margin:auto;
+}
+body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__tekst {
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    width:100%;
+    gap:24px;
+}
+body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__tekst > * {
+    max-width:100%;
+    min-width:0;
+    margin:0 !important;
+    text-align:left;
+}
+body.sfp-dienst-v2 #primary .sfp-held--wit h1 {
+    font-size:clamp(1.625rem,2.4vw,2.125rem) !important;
+    line-height:1.2 !important;
+    padding-right:3px;
+    text-wrap:wrap;
+}
+body.sfp-dienst-v2 #primary .sfp-held--wit :is(h1,h1 mark) {
+    white-space:normal;
+    overflow-wrap:anywhere;
+    hyphens:manual;
+}
+body.sfp-dienst-v2 #primary .sfp-held--wit .is-style-sfp-kernzin {
+    color:var(--sfp-b-body) !important;
+    font-weight:400;
+    font-size:1.125rem !important;
+    line-height:1.55 !important;
+}
+body.sfp-dienst-v2 #primary .sfp-held--wit .is-style-sfp-kernzin strong { font-weight:700; color:var(--sfp-b-primair); }
+body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__bewijs {
+    order:3;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:6px;
+    padding:0;
+}
+body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__bewijs > * {
+    margin:0;
+    max-width:100%;
+    line-height:1.45;
+}
+body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__score {
+    flex-wrap:wrap;
+    row-gap:2px;
+    border:0;
+    padding:0;
+}
+body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__score > span:last-child {
+    white-space:normal;
+    min-width:0;
+    overflow-wrap:anywhere;
+}
+body.sfp-dienst-v2 #primary .sfp-held--wit .wp-block-buttons {
+    order:4;
+    align-items:center !important;
+    justify-content:flex-start;
+    gap:8px 24px;
+}
+body.sfp-dienst-v2 #primary .sfp-held--wit .wp-block-button {
+    margin:0 !important;
+    max-width:100%;
+}
+body.sfp-dienst-v2 #primary .sfp-held--wit .wp-block-button a {
+    display:inline-flex;
+    justify-content:center;
+    align-items:center;
+    min-height:48px;
+    height:auto;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    line-height:1.25;
+    text-align:center;
+}
+body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__binnen > figure {
+    display:block;
+    position:relative;
+    margin:0 !important;
+    width:100% !important;
+    min-width:0;
+    overflow:visible;
+    container:sfp-dienst-foto / inline-size;
+}
+body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__binnen > figure img {
+    aspect-ratio:1.49 !important;
+    max-height:none !important;
+    margin:0;
+    border-radius:6px;
+    object-fit:cover;
+    object-position:var(--sfp-held-focus,50% 40%) !important;
+}
+/* De bestaande groepskeuze blijft de bron van start en duur. */
+body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__feit {
+    position:relative;
+    inset:auto;
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    width:calc(100% - 24px);
+    max-width:none;
+    margin:-27px auto 0;
+    box-shadow:0 6px 20px color-mix(in srgb,var(--sfp-b-primair) 10%,transparent);
+}
+body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__feit--vier {
+    grid-template-columns:1.55fr .73fr 1.09fr .69fr;
+}
+body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__feit > div {
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:flex-start;
+    min-width:0;
+    padding:14px 8px 14px 14px;
+    gap:4px;
+}
+body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__feit > div > * {
+    white-space:normal;
+    hyphens:manual;
+    overflow-wrap:anywhere;
+    min-width:0;
+    max-width:100%;
+}
+body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__feit strong { font-size:.9375rem; line-height:1.35; }
+body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__feit .is-style-sfp-label {
+    font-size:.6875rem !important;
+    line-height:1.4 !important;
+    letter-spacing:.065em !important;
+}
+
+/* Dezelfde uitsneden en korte accentgroepen als in de goedgekeurde dienstontwerpen. */
+@media (min-width:350px) {
+    body.sfp-dienst-v2.sfp-dienst-training:not(.sfp-dienst-dst) #primary .sfp-held--wit h1 mark { display:inline-block; max-width:100%; }
+}
+@media (min-width:981px) {
+    body.sfp-dienst-v2:is(.sfp-dienst-dga,.sfp-dienst-dst) #primary .sfp-held--wit h1 {
+        font-size:clamp(1.625rem,2.1vw,1.875rem) !important;
+    }
+    body.sfp-dienst-v2:is(.sfp-dienst-dps.sfp-dienst-training,.sfp-dienst-cvd.sfp-dienst-coaching) #primary .sfp-held--wit h1 { max-width:min(100%,14em); }
+    body.sfp-dienst-v2:is(.sfp-dienst-coaching:not(.sfp-dienst-cvd),.sfp-dienst-cvd.sfp-dienst-incompany) #primary .sfp-held--wit h1 mark { display:inline-block; max-width:100%; }
+    body.sfp-dienst-v2:is(.sfp-dienst-cvd:not(.sfp-dienst-training),.sfp-dienst-dst.sfp-dienst-coaching) #primary .sfp-held--wit .sfp-held__binnen > figure img {
+        aspect-ratio:1.66 !important;
+    }
+    body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__feit--vier > div { padding-inline:10px 4px; }
+}
+@media (981px <= width <= 1160px) {
+    body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__feit:not(.sfp-held__feit--vier) > div { padding-inline:9px; }
+    body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__feit strong { font-size:.875rem; }
+    body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__feit .sfp-lang { display:none; }
+    body.sfp-dienst-v2 #primary .sfp-held--wit .wp-block-buttons { gap:4px 14px; }
+}
+@media (width < 981px) {
+    body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__binnen {
+        grid-template-columns:100%;
+        gap:18px;
+        max-width:704px;
+        padding:30px 24px 36px;
+    }
+    body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__tekst { display:contents; }
+    body.sfp-dienst-v2 #primary .sfp-held--wit h1 { order:0; font-size:clamp(1.5rem,4vw,1.875rem) !important; }
+    body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__binnen > figure { order:1; }
+    body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__binnen > figure img {
+        aspect-ratio:16/9 !important;
+        object-position:50% 20% !important;
+    }
+    body.sfp-dienst-v2.sfp-dienst-dps.sfp-dienst-training #primary .sfp-held--wit .sfp-held__binnen > figure img {
+        aspect-ratio:1.91 !important;
+        object-position:62% 22% !important;
+    }
+    body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__feit { width:calc(100% - 32px); }
+    body.sfp-dienst-v2 #primary .sfp-held--wit .is-style-sfp-kernzin { order:2; font-size:1.0625rem !important; }
+}
+@media (580px < width < 981px) {
+    /* Zonder aankondiging mag de foto de vrijgekomen 41 px benutten. */
+    body.sfp-dienst-v2:has(#sfp-banner:not([hidden])) { --sfp-dienst-balk:41px; }
+    body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__binnen > figure img {
+        max-height:calc(max(297px, 100svh - 667px) - var(--sfp-dienst-balk,0px)) !important;
+    }
+    body.sfp-dienst-v2:is(.sfp-dienst-dga.sfp-dienst-training,.sfp-dienst-cvd:not(.sfp-dienst-training),.sfp-dienst-coaching:not(.sfp-dienst-dga)) #primary .sfp-held--wit .sfp-held__binnen > figure img {
+        object-position:50% 0% !important;
+    }
+}
+@media (max-width:580px) {
+    body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__binnen { gap:16px; padding:24px 16px 26px; }
+    /* Deelnemerportretten voegen een hogere bewijsregel toe op smalle schermen. */
+    body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__binnen:has(.sfp-held__koppen[data-portretten]) { gap:12px; }
+    body.sfp-dienst-v2.sfp-dienst-training:is(.sfp-dienst-dga,.sfp-dienst-dst) #primary .sfp-held--wit h1 { letter-spacing:-.02em; }
+    body.sfp-dienst-v2 #primary .sfp-held--wit .is-style-sfp-kernzin { font-size:1rem !important; line-height:1.7 !important; }
+    body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__binnen > figure img { border-radius:6px 6px 0 0; }
+    body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__feit { width:100%; margin:0; box-shadow:none; border-radius:0 0 6px 6px; }
+    body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__feit > div { padding:9px 4px 9px 8px; justify-content:flex-start; gap:3px; }
+    body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__feit--vier { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__feit--vier > div { padding:8px 12px; }
+    body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__feit .sfp-lang { display:none; }
+    body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__feit .is-style-sfp-label {
+        font-size:.625rem !important;
+        line-height:1.3 !important;
+        letter-spacing:.035em !important;
+    }
+    body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__feit strong { font-size:.875rem; line-height:1.28; }
+    body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__bewijs { gap:5px; font-size:.875rem; }
+    body.sfp-dienst-v2 #primary .sfp-held--wit .wp-block-buttons {
+        display:grid;
+        grid-template-columns:minmax(0,1fr);
+        gap:5px;
+        width:100%;
+    }
+    body.sfp-dienst-v2 #primary .sfp-held--wit .wp-block-button,
+    body.sfp-dienst-v2 #primary .sfp-held--wit .wp-block-button a { width:100%; }
+    body.sfp-dienst-v2 #primary .sfp-held--wit .wp-block-button a { min-height:46px; padding:10px 8px; }
+}
+
+/* Een foto van 358 px houdt op gewone grootte drie gegevens naast elkaar.
+   Bij grotere tekst is de breedte van het fotovak in rem doorslaggevend. */
+@container sfp-dienst-foto (width < 26rem) {
+    body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__feit--vier { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__feit--vier > div:nth-child(n+3) { border-top:1px solid var(--sfp-b-lijn-sterk); }
+}
+@container sfp-dienst-foto (width < 20.8125rem) {
+    body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__feit:not(.sfp-held__feit--vier) { grid-template-columns:1fr; }
+    body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__feit:not(.sfp-held__feit--vier) > div {
+        display:grid;
+        grid-template-columns:47% minmax(0,1fr);
+        align-items:center;
+        padding:7px 10px;
+        border-inline:none;
+    }
+    body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__feit:not(.sfp-held__feit--vier) > div + div { border-top:1px solid var(--sfp-b-lijn-sterk); }
+}
+@container sfp-dienst-foto (width < 18rem) {
+    body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__feit--vier { grid-template-columns:1fr; }
+    body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__feit--vier > div + div { border-top:1px solid var(--sfp-b-lijn-sterk); border-left:none; }
+}
+@container sfp-dienst-foto (width < 17rem) {
+    body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__feit:not(.sfp-held__feit--vier) > div { grid-template-columns:100%; }
+}

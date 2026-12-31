@@ -186,6 +186,11 @@ function sfp_page_config_knop_voor_pagina( $post_id, $type ) {
     }
     $config['hero']   = $hero;
     $config['ankers'] = array_values( array_unique( array_filter( $ankers ) ) );
+    if ( ! $wachtlijst && ! $eigen_pagina && 'form' === $config['doel']
+        && ( '' === $eigen_doel || ( 'incompany' === $type && '#calculator' === $eigen_doel ) )
+        && function_exists( 'sfp_page_config_dienst_knop' ) && get_queried_object_id() === (int) $post_id ) {
+        $config = sfp_page_config_dienst_knop( $config, $type, $eigen );
+    }
     // Voor het geval de pagina geen herkenbare bovenkant heeft.
     $config['scrollThreshold'] = 400;
 

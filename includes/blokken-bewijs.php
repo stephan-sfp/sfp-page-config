@@ -375,7 +375,11 @@ function sfp_page_config_render_logostrook( $attrs ) {
     // script of bij prefers-reduced-motion blijven de eerste staan.
     $handmatig = ( function_exists( 'sfp_page_config_sws_pagina' ) && 'home' === sfp_page_config_sws_pagina() )
         || ( function_exists( 'sfp_page_config_home_merk' ) && sfp_page_config_home_merk() );
-    $wissel    = ! $handmatig && count( $ids ) > 3;
+    if ( function_exists( 'sfp_page_config_dienst_type' ) && sfp_page_config_dienst_type() ) {
+        $handmatig = true;
+        $label     = sfp_page_config_tekst( 'dienst_opdrachtgevers' );
+    }
+    $wissel = ! $handmatig && count( $ids ) > 3;
     if ( $wissel ) {
         sfp_page_config_logostrook_js_nodig( true );
     }

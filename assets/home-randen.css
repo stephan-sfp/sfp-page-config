@@ -2,11 +2,11 @@
  * De bestaande sectie houdt haar eigen tint en typografie. De vrije breedte
  * bepaalt hoeveel logo's naast elkaar passen. Zonder JS blijft vegen mogelijk.
  */
-body.sfp-home-v2 :is(#primary, article[id]) .entry-content > .sfp-sectie:has(> .sfp-sectie__binnen > .sfp-logostrook:first-child) {
+body:is(.sfp-home-v2, .sfp-dienst-v2) :is(#primary, article[id]) .entry-content > .sfp-sectie:has(> .sfp-sectie__binnen > .sfp-logostrook:first-child) {
     padding-block: 40px;
     @media (max-width: 700px) { padding-block: 32px; }
 }
-body.sfp-home-v2 :is(#primary, article[id]) .entry-content .sfp-logostrook {
+body:is(.sfp-home-v2, .sfp-dienst-v2) :is(#primary, article[id]) .entry-content .sfp-logostrook {
     container: sfp-logos / inline-size;
     & .sfp-logostrook__label {
         margin: 0 0 32px;
@@ -107,7 +107,7 @@ body.sfp-home-v2 :is(#primary, article[id]) .entry-content .sfp-logostrook {
 }
 
 /* Het Astra-menu, de lokale sociale kanalen en het bestaande juridische blok. */
-body.sfp-home-v2 footer#colophon.site-footer {
+body:is(.sfp-home-v2, .sfp-dienst-v2) footer#colophon.site-footer {
     & .site-above-footer-wrap[data-section] {
         padding: 36px clamp(16px, 3vw, 36px);
         min-height: 0;
@@ -316,21 +316,23 @@ body.sfp-home-v2 footer#colophon.site-footer {
 }
 
 /* Optische uitlijning van de bestaande beeldbestanden, inclusief witruimte. */
-body.sfp-home-v2:is(.sfp-home-dps, .sfp-home-cvd, .sfp-home-dga, .sfp-home-dst) footer#colophon.site-footer .widget_media_image img {
-    width: min(222px, 106%);
-    margin-left: -2.3%;
-    @media (width < 922px) { width: min(170px, 100%); }
-}
-body.sfp-home-v2.sfp-home-dps footer#colophon.site-footer .widget_media_image img {
-    margin-left: -6%;
-    max-width: 106% !important;
-    @media (width < 922px) {
-        width: min(170px, 112%);
-        max-width: 112% !important;
-        margin-left: max(-12px, -7%);
+body:is(.sfp-home-v2, .sfp-dienst-v2) {
+    &:is(.sfp-home-dps, .sfp-home-cvd, .sfp-home-dga, .sfp-home-dst, .sfp-dienst-v2) footer#colophon.site-footer .widget_media_image img {
+        width: min(222px, 106%);
+        margin-left: -2.3%;
+        @media (width < 922px) { width: min(170px, 100%); }
+        &:where(.sfp-home-dps *, .sfp-dienst-dps *) {
+            margin-left: -6%;
+            max-width: 106% !important;
+            @media (width < 922px) {
+                width: min(170px, 112%);
+                max-width: 112% !important;
+                margin-left: max(-12px, -7%);
+            }
+        }
+        &:where(.sfp-home-dst *, .sfp-dienst-dst *) { margin-left: -4.3%; }
     }
 }
-body.sfp-home-v2.sfp-home-dst footer#colophon.site-footer .widget_media_image img { margin-left: -4.3%; }
 
 @media (width < 922px) {
     body.sfp-home-v2:is(.sfp-home-slb, .sfp-home-sws, .sfp-home-fl) footer#colophon.site-footer {

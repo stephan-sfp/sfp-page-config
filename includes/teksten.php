@@ -557,6 +557,27 @@ function sfp_page_config_teksten_register() {
             'pt'    => 'Entre na lista de espera',
         ),
         // Trainingspagina (3.30.0).
+        'dienst_opdrachtgevers'       => array(
+            'groep' => 'Trainingspagina',
+            'label' => 'Kop boven logo’s op dienstenpagina’s',
+            'nl'    => 'Een greep uit onze opdrachtgevers',
+            'en'    => 'Some of our clients',
+            'pt'    => 'Alguns dos nossos clientes',
+        ),
+        'dienst_wachtlijst_titel'     => array(
+            'groep' => 'Trainingspagina',
+            'label' => 'Wachtlijst bij de inschrijving',
+            'nl'    => 'Wachtlijst voor de volgende groep',
+            'en'    => 'Waiting list for the next group',
+            'pt'    => 'Lista de espera para a próxima turma',
+        ),
+        'dienst_wachtlijst_tabs'      => array(
+            'groep' => 'Trainingspagina',
+            'label' => 'Tabbladen bij de wachtlijst',
+            'nl'    => 'Wachtlijst of oriëntatiegesprek',
+            'en'    => 'Waiting list or introductory call',
+            'pt'    => 'Lista de espera ou conversa inicial',
+        ),
         'groep_vrij'                  => array(
             'groep' => 'Trainingspagina',
             'label' => 'Groepskaart: status nog plekken vrij',

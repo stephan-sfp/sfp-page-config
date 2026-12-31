@@ -535,6 +535,7 @@ $sfp_includes = array(
     'includes/blokken.php',
     'includes/sws-home.php',
     'includes/homepages.php',
+    'includes/diensten.php',
     'includes/functies.php',
     'includes/functies-koppen.php',
     'includes/sws-menu.php',
