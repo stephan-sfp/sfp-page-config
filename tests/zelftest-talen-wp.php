@@ -69,7 +69,7 @@ global $wpdb;
 $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '%sfp_pc_zt_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 $oude_taal = get_option( 'WPLANG' );
 update_option( 'WPLANG', 'nl_NL' );
-$oude_locale            = isset( $GLOBALS['locale'] ) ? $GLOBALS['locale'] : null;
+$oude_locale       = isset( $GLOBALS['locale'] ) ? $GLOBALS['locale'] : null;
 $GLOBALS['locale'] = 'nl_NL'; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- site in het Nederlands voor deze test.
 
 $beheerder = get_users(

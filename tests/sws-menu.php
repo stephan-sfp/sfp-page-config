@@ -200,13 +200,13 @@ function sfp_test_sws_menu() {
             $labels[] = 'Book a free call';
         }
 
-        $voor = array_map(
+        $voor      = array_map(
             static function ( $bestaand ) {
                 return clone $bestaand;
             },
             $bron
         );
-        $uit  = $menu( $bron, $args );
+        $uit       = $menu( $bron, $args );
         $kenmerken = static function ( $menu_item ) {
             return array( get_class( $menu_item ), get_object_vars( $menu_item ) );
         };
