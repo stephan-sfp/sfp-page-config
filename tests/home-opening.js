@@ -181,3 +181,16 @@ assert.match( openingCss, /\.sfp-home-dga [^{}]+img\s*\{\s*min-height:calc\(\(mi
 assert.match( openingCss, /\.sfp-home-cvd [^{}]+img\s*\{\s*min-height:calc\(\(min\(50vw,960px\) - 36px\) \* \.946\);[^}]+min\(1\.65vw,31\.68px\)/ );
 assert.match( breed, /#ast-fixed-header > #ast-desktop-header \.site-primary-header-wrap\s*\{\s*width:min\(100%,1920px\);\s*margin-inline:auto/ );
 assert.match( breed, /\.sfp-home-fl:has\(\.sfp-opening\) #masthead > #ast-desktop-header \.site-primary-header-wrap\s*\{\s*--sfp-op-buitenrand:max\(0px,50% - 920px\)/ );
+
+// De tekst verschuift binnen het kader. Foto en vaste navigatie houden hun eigen maten.
+const kader = openingCss.split( '@media (min-width: 1440px) and (height > 540px) {' )[ 1 ].split( '\n}' )[ 0 ];
+assert.ok( kader.includes( '--sfp-op-kader: min(100%, 1920px)' ) );
+assert.ok( kader.includes( '--sfp-op-rand: calc((100% - var(--sfp-op-kader)) / 2 + var(--sfp-op-kader) * 154 / 1440)' ) );
+assert.ok( kader.includes( '--sfp-op-breedte: 566px' ) );
+const labels = 'body.sfp-home-v2:is(.sfp-home-dps,.sfp-home-dga,.sfp-home-cvd,.sfp-home-dst,.sfp-home-slb,.sfp-home-sws,.sfp-home-fl)';
+assert.ok( kader.includes( labels + ' .entry-content .sfp-opening' ) );
+assert.ok( navCss.includes( labels + ':has(.sfp-opening) #masthead > #ast-desktop-header .site-primary-header-wrap {\n        padding-left:calc(35px + var(--sfp-op-buitenrand, 0px))' ) );
+const golf = fs.readFileSync( path.join( __dirname, '../includes/home-opening.php' ), 'utf8' );
+for ( const begin of [ 'M0 239 C170 235 470', 'M0 224 C170 222 490', 'M0 224 C170 224 520' ] ) {
+    assert.equal( golf.split( begin ).length, 2 );
+}

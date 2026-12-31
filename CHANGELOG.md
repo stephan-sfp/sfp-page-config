@@ -4,6 +4,13 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.98.7] - 2026-12-31
+
+### Gewijzigd
+
+- Op de zeven vernieuwde homepages volgt de tekst vanaf 1440 px de breedte van de openingssectie tot maximaal 1920 px. Zo blijft de ruimte links en rechts van de tekst in balans.
+- Het desktoplogo staat verder naar links en de golf loopt aan de linkerkant geleidelijk uit in een punt.
+
 ## [3.98.6] - 2026-12-31
 
 ### Gewijzigd

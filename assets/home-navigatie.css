@@ -226,3 +226,10 @@ body.sfp-home-v2:has(.sfp-opening) #sfp-banner .sfp-banner__tekst { font-size:in
         margin-inline:auto;
     }
 }
+
+/* Zet het logo van de openingspagina op dezelfde afstand van de rand als het vaste logo. */
+@media (min-width: 922px) {
+    body.sfp-home-v2:is(.sfp-home-dps,.sfp-home-dga,.sfp-home-cvd,.sfp-home-dst,.sfp-home-slb,.sfp-home-sws,.sfp-home-fl):has(.sfp-opening) #masthead > #ast-desktop-header .site-primary-header-wrap {
+        padding-left:calc(35px + var(--sfp-op-buitenrand, 0px));
+    }
+}

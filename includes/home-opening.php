@@ -25,10 +25,10 @@ function sfp_page_config_home_golf( $id, $doorlopen = false ) {
             $verloop .= '<linearGradient id="' . $id . '-breed-' . $laag . '" href="#' . $id . '-' . $laag . '" gradientTransform="translate(.4895833333 0) scale(.5104166667 1)"/>';
         }
         $breed = '<g class="sfp-golf-breed" display="none">'
-            . '<path fill="url(#' . $id . '-breed-basis)" d="M0 201 C222 224 470 189.02 705 177 C920 166 1200 52 1440 26 L1440 245 H0 Z"/>'
+            . '<path fill="url(#' . $id . '-breed-basis)" d="M0 239 C170 235 470 189.02 705 177 C920 166 1200 52 1440 26 L1440 245 H0 Z"/>'
             . '<g transform="translate(0 15)">'
-            . '<path fill="url(#' . $id . '-breed-glans)" d="M0 186 C218 221 490 181.32 705 177 C954 172 1215 57 1440 39 V245 H0 Z"/>'
-            . '<path fill="url(#' . $id . '-breed-rug)" d="M0 186 C208 236 520 175.53 705 191 C1016 217 1132 94 1440 97 V245 H0 Z"/></g></g>';
+            . '<path fill="url(#' . $id . '-breed-glans)" d="M0 224 C170 222 490 181.32 705 177 C954 172 1215 57 1440 39 V245 H0 Z"/>'
+            . '<path fill="url(#' . $id . '-breed-rug)" d="M0 224 C170 224 520 175.53 705 191 C1016 217 1132 94 1440 97 V245 H0 Z"/></g></g>';
     }
     return '<svg class="sfp-opening__golf" aria-hidden="true" focusable="false" viewBox="0 0 1440 240" preserveAspectRatio="none">'
         . '<defs><clipPath id="' . $id . '-boog" clipPathUnits="objectBoundingBox">'
