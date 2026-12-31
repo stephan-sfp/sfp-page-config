@@ -6,7 +6,7 @@ name: Release
 #   "Run workflow" (workflow_dispatch) op die branch, of een push naar een
 #   claude/-branch waarvan het laatste commitbericht [proef] bevat.
 # - Bestaat de tag al, dan gebeurt er niets.
-# Voor de release: dezelfde controles als bij een pull request (bouw/controle.sh).
+# Voor de release: dezelfde tests en codestandaard als bij een pull request.
 # Het pakket is sfp-page-config.zip (bouw/pakket.sh): zonder tests/, .github/ en bouw/,
 # met de map sfp-page-config/. Het controlegetal (SHA-256) staat als laatste regel
 # in de releasetekst en als bestand sfp-page-config.zip.sha256; de updater op de
@@ -31,7 +31,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  codestandaard:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/codestandaard.yml
+
   release:
+    needs: codestandaard
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
