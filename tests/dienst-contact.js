@@ -45,9 +45,19 @@ function check( section, panels ) {
         closest: () => ( { id: section } ),
         querySelector: () => ( { querySelectorAll: () => buttons } ),
     };
+    let observe;
+    let hidden = false;
+    window.IntersectionObserver = class {
+        constructor( callback ) { observe = callback; }
+        observe( target ) { assert.equal( target.id, 'aanvragen' ); }
+    };
+    const calculator = {
+        classList: { toggle( name, state ) { assert.equal( name, 'sfp-bij-aanvraag' ); hidden = state; } },
+    };
     const document = {
         readyState: 'interactive',
-        querySelector: q => q.includes( 'body.sfp-dienst-v2' ) ? tabs : null,
+        querySelector: q => q.includes( 'body.sfp-dienst-v2' ) ? tabs :
+            q === '#sticky-mobile-cta:has(a[href="#calculator"])' ? calculator : null,
         querySelectorAll: () => [ bar ],
     };
     const entries = [ location.hash ];
@@ -75,6 +85,13 @@ function check( section, panels ) {
     };
 
     vm.runInNewContext( source, { window, document, location, history } );
+    assert.equal( Boolean( observe ), section === 'aanvragen' );
+    if ( observe ) {
+        observe( [ { isIntersecting: true } ] );
+        assert.equal( hidden, true );
+        observe( [ { isIntersecting: true }, { isIntersecting: false } ] );
+        assert.equal( hidden, false );
+    }
     flush();
     checkTab( 1 );
     bar.bottom = 158;

@@ -11,6 +11,14 @@
         const first = buttons[ 0 ];
         if ( ! first ) return;
 
+        // Bij incompany liggen de begroting en de offerteaanvraag in twee verschillende secties.
+        if ( section.id === 'aanvragen' && window.IntersectionObserver ) {
+            new window.IntersectionObserver( entries => {
+                const cta = document.querySelector( '#sticky-mobile-cta:has(a[href="#calculator"])' );
+                cta?.classList.toggle( 'sfp-bij-aanvraag', entries[ entries.length - 1 ].isIntersecting );
+            } ).observe( section );
+        }
+
         function destination( hash ) {
             if ( ! hash ) return;
             let id;

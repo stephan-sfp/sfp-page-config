@@ -205,3 +205,6 @@ body.sfp-dienst-v2.sfp-dienst-cvd #primary .srfm-form-container:has(#srfm-form-2
     & :is(.srfm-submit-button,.srfm-submit-wrap) { width:100%; font-size:1rem!important; }
     & .srfm-input-common { min-height:48px; padding:10px 12px; }
 }
+
+/* Laat invoervelden en de beide tabpanelen vrij zodra de contactsectie zichtbaar is. */
+body.sfp-dienst-incompany #sticky-mobile-cta.sfp-bij-aanvraag { display:none; }
