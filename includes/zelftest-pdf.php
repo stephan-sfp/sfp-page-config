@@ -29,7 +29,8 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Het blad klaarmaken
  * ====================================================================== */
 
@@ -170,6 +171,7 @@ function sfp_zelftest_merk( array $pakket, $tekst, $log = false ) {
  * De voettekst van de pdf, als sjabloon voor Cloudflare.
  *
  * De Chrome van Cloudflare tekent de voettekst van het blad niet (CSS
+ *
  * @page-margevakken, 18-10-2026). Daarom zet Cloudflare hem zelf onder elke
  * pagina, uit manifest.blad.voet:
  *
@@ -308,7 +310,8 @@ function sfp_zelftest_blad_datum( array $rij ) {
     return $pakket ? sfp_zelftest_datum( 'j F Y', $ts, $pakket ) : (string) wp_date( 'j F Y', $ts );
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Cloudflare
  * ====================================================================== */
 
@@ -418,7 +421,8 @@ function sfp_zelftest_maak_pdf( array $pakket, $html, $mag_wachten = true, $voet
     );
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Pdf per rij
  * ====================================================================== */
 
@@ -471,7 +475,7 @@ function sfp_zelftest_pdf_verwerk( $id, $forceer = false, $mag_wachten = true ) 
                 (int) $rij['id'],
                 array(
                     'pdf_status'   => 'geen',
-                    'pdf_volgende' => null
+                    'pdf_volgende' => null,
                 )
             );
         }
@@ -483,7 +487,7 @@ function sfp_zelftest_pdf_verwerk( $id, $forceer = false, $mag_wachten = true ) 
             (int) $rij['id'],
             array(
                 'pdf_status'   => 'verlopen',
-                'pdf_volgende' => null
+                'pdf_volgende' => null,
             )
         );
         return null;
@@ -507,7 +511,7 @@ function sfp_zelftest_pdf_verwerk( $id, $forceer = false, $mag_wachten = true ) 
                     'pdf_status'   => 'klaar',
                     'pdf_bestand'  => $naam,
                     'pdf_pogingen' => 0,
-                    'pdf_volgende' => null
+                    'pdf_volgende' => null,
                 )
             );
             return true;
@@ -521,7 +525,7 @@ function sfp_zelftest_pdf_verwerk( $id, $forceer = false, $mag_wachten = true ) 
             (int) $rij['id'],
             array(
                 'pdf_status'   => 'uitgesteld',
-                'pdf_volgende' => null
+                'pdf_volgende' => null,
             )
         );
         return $pdf;
@@ -534,7 +538,7 @@ function sfp_zelftest_pdf_verwerk( $id, $forceer = false, $mag_wachten = true ) 
             (int) $rij['id'],
             array(
                 'pdf_status'   => 'wacht',
-                'pdf_volgende' => gmdate( 'Y-m-d H:i:s', $tot )
+                'pdf_volgende' => gmdate( 'Y-m-d H:i:s', $tot ),
             )
         );
         sfp_zelftest_cron_plannen();
@@ -549,7 +553,7 @@ function sfp_zelftest_pdf_verwerk( $id, $forceer = false, $mag_wachten = true ) 
             array(
                 'pdf_status'   => 'mislukt',
                 'pdf_pogingen' => 0,
-                'pdf_volgende' => null
+                'pdf_volgende' => null,
             )
         );
     } else {
@@ -559,7 +563,7 @@ function sfp_zelftest_pdf_verwerk( $id, $forceer = false, $mag_wachten = true ) 
             array(
                 'pdf_status'   => 'wacht',
                 'pdf_pogingen' => $poging,
-                'pdf_volgende' => sfp_zelftest_nu( $wacht )
+                'pdf_volgende' => sfp_zelftest_nu( $wacht ),
             )
         );
         sfp_zelftest_cron_plannen();
@@ -579,7 +583,7 @@ function sfp_zelftest_uitgesteld_hervat() {
     if ( ! sfp_zelftest_tabel_klaar() ) {
         return;
     }
-    $gewijzigd = $wpdb->query( "UPDATE " . sfp_zelftest_tabel() . " SET pdf_status = 'wacht', pdf_volgende = NULL WHERE pdf_status = 'uitgesteld' AND geanonimiseerd = 0" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
+    $gewijzigd = $wpdb->query( 'UPDATE ' . sfp_zelftest_tabel() . " SET pdf_status = 'wacht', pdf_volgende = NULL WHERE pdf_status = 'uitgesteld' AND geanonimiseerd = 0" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
     if ( $gewijzigd ) {
         sfp_zelftest_cron_plannen();
     }

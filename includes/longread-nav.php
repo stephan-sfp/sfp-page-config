@@ -165,6 +165,6 @@ function sfp_page_config_longread_nav_output() {
     </div>
 </div>
 
-<?php
+    <?php
     // Note: styles and script are enqueued via wp_enqueue_scripts.
 }

@@ -76,7 +76,10 @@ foreach ( $sites as $code => $host ) {
     sfp_test_keuze( array( $code => false ), $keuze['keuzes']['portretten'] );
     sfp_test_keuze( false, isset( $keuze['keuzes']['koppen'] ) );
     sfp_test_keuze( false, sfp_page_config_functies_selectie( $keuze, $code )['keuzes']['portretten'] );
-    $invoer = array( 'versie' => 0, 'wijzigingen' => array( 'koppen' => array( $code => true ) ) );
+    $invoer = array(
+        'versie'      => 0,
+        'wijzigingen' => array( 'koppen' => array( $code => true ) ),
+    );
     $stand  = sfp_page_config_functies_wijzig( array(), $invoer );
     sfp_test_keuze( 1, $stand['versie'] );
     sfp_test_keuze( 'sfp_functies_conflict', sfp_page_config_functies_wijzig( $stand, $invoer )->code );
@@ -94,18 +97,39 @@ $beheer = false;
 $pagina = 378;
 sfp_test_keuze( false, sfp_page_config_functie_actief( 'koppen' ) );
 foreach ( array( 1, '1', null, 'false', array(), new stdClass() ) as $ongeldig ) {
-    $vraag = array( 'versie' => 0, 'wijzigingen' => array( 'koppen' => array( 'sfp' => true, 'dga' => $ongeldig ) ) );
+    $vraag = array(
+        'versie'      => 0,
+        'wijzigingen' => array(
+            'koppen' => array(
+                'sfp' => true,
+                'dga' => $ongeldig,
+            ),
+        ),
+    );
     sfp_test_keuze( 'sfp_functies_invoer', sfp_page_config_functies_wijzig( array(), $vraag )->code );
 }
 foreach ( array( array(), array( 'koppen' => array( 'test' => true ) ), array( 'anders' => array( 'dps' => true ) ) ) as $rij ) {
-    sfp_test_keuze( 'sfp_functies_invoer', sfp_page_config_functies_wijzig( array(), array( 'versie' => 0, 'wijzigingen' => $rij ) )->code );
+    sfp_test_keuze(
+        'sfp_functies_invoer',
+        sfp_page_config_functies_wijzig(
+            array(),
+            array(
+                'versie'      => 0,
+                'wijzigingen' => $rij,
+            )
+        )->code
+    );
 }
 $domein = 'speakwithsteve.com.example.org';
 sfp_test_keuze( false, sfp_page_config_functies_site() );
 sfp_test_keuze( false, sfp_page_config_functie_actief( 'portretten' ) );
 sfp_test_keuze( false, sfp_page_config_functies_ophalen() );
 $domein = $sites['dps'];
-$kopie  = array( 'site' => 'dps', 'versie' => 4, 'keuzes' => array( 'koppen' => true ) );
+$kopie  = array(
+    'site'   => 'dps',
+    'versie' => 4,
+    'keuzes' => array( 'koppen' => true ),
+);
 $opties = array( 'sfp_page_config_functies_kopie' => $kopie );
 foreach ( array(
     array( 'site' => 'sws' ),

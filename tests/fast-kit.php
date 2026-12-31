@@ -49,7 +49,13 @@ require_once SFP_PAGE_CONFIG_DIR . 'includes/tool-beschrijving.php';
 require_once SFP_PAGE_CONFIG_DIR . 'includes/generator.php';
 
 function sfp_page_config_tool_soorten() {
-    return array( 'test' => 'tool_test', 'generator' => 'tool_generator', 'rekenaar' => 'tool_rekenaar', 'checklist' => 'tool_checklist', 'tekstanalyse' => 'tool_tekstanalyse' );
+    return array(
+        'test'         => 'tool_test',
+        'generator'    => 'tool_generator',
+        'rekenaar'     => 'tool_rekenaar',
+        'checklist'    => 'tool_checklist',
+        'tekstanalyse' => 'tool_tekstanalyse',
+    );
 }
 
 function sfp_page_config_tool_voor_browser_test( array $b ) {
@@ -62,24 +68,24 @@ $fouten = 0;
 $aantal = 0;
 function ok( $cond, $naam ) {
     global $fouten, $aantal;
-    $aantal++;
+    ++$aantal;
     if ( ! $cond ) {
-        $fouten++;
+        ++$fouten;
         echo "FOUT: $naam\n";
     }
 }
 
 /* ---------- 1. Filter deelzin ---------- */
 $gevallen = array(
-    'They approve the pilot.'   => 'they approve the pilot',
-    'they approve the pilot'    => 'they approve the pilot',
-    'Wat werkt er beter?!  '    => 'wat werkt er beter',
+    'They approve the pilot.'        => 'they approve the pilot',
+    'they approve the pilot'         => 'they approve the pilot',
+    'Wat werkt er beter?!  '         => 'wat werkt er beter',
     'KPI-rapport wordt goedgekeurd.' => 'KPI-rapport wordt goedgekeurd',
-    'Ótima ideia...'            => 'ótima ideia',
-    'I sign up.'                => 'I sign up',
-    'In the end they agree.'    => 'in the end they agree',
-    ''                          => '',
-    '...'                       => '',
+    'Ótima ideia...'                 => 'ótima ideia',
+    'I sign up.'                     => 'I sign up',
+    'In the end they agree.'         => 'in the end they agree',
+    ''                               => '',
+    '...'                            => '',
 );
 foreach ( $gevallen as $in => $uit ) {
     ok( $uit === sfp_page_config_generator_deelzin( $in ), "deelzin PHP: '$in' wordt '$uit', kreeg '" . sfp_page_config_generator_deelzin( $in ) . "'" );
@@ -95,53 +101,260 @@ if ( is_array( $uit_js ) ) {
 }
 
 /* ---------- 2. Nieuwe velden blijven bewaard ---------- */
-$b = sfp_page_config_tool_normaliseer(
+$b    = sfp_page_config_tool_normaliseer(
     array(
         'soort'         => 'generator',
         'resultaat_kop' => '{verb} so that {res}.',
-        'weergave'      => array( 'modus' => 'kaart', 'groepen' => array( array( 'letter' => 'F', 'naam' => 'Doel', 'stappen' => 3 ) ) ),
+        'weergave'      => array(
+            'modus'   => 'kaart',
+            'groepen' => array(
+                array(
+                    'letter'  => 'F',
+                    'naam'    => 'Doel',
+                    'stappen' => 3,
+                ),
+            ),
+        ),
         'stappen'       => array(
-            array( 'titel' => 'A', 'velden' => array( array( 'id' => 'verb', 'type' => 'keuze', 'verplicht' => true, 'opties' => array( array( 'waarde' => 'Inform', 'tekst' => 'Inform' ), array( 'waarde' => 'Persuade', 'tekst' => 'Persuade' ) ) ) ) ),
-            array( 'titel' => 'B', 'velden' => array( array( 'id' => 'res', 'type' => 'kort', 'zin' => true, 'suggesties' => array( 'een', array( 'tekst' => 'twee', 'als' => array( 'veld' => 'verb', 'is' => 'Inform' ) ), array( 'geen tekst' => 1 ), '' ) ) ) ),
-            array( 'titel' => 'C', 'velden' => array( array( 'id' => 'estr', 'type' => 'keuze', 'aanbevolen_label' => 'Advised for {verb|bank:praat}', 'opties' => array( array( 'waarde' => 'wsn', 'tekst' => 'What', 'aanbevolen_als' => array( 'veld' => 'verb', 'in' => array( 'Inform' ) ) ), array( 'waarde' => 'p', 'tekst' => 'Problem' ) ) ) ) ),
+            array(
+                'titel'  => 'A',
+                'velden' => array(
+                    array(
+                        'id'        => 'verb',
+                        'type'      => 'keuze',
+                        'verplicht' => true,
+                        'opties'    => array(
+                            array(
+                                'waarde' => 'Inform',
+                                'tekst'  => 'Inform',
+                            ),
+                            array(
+                                'waarde' => 'Persuade',
+                                'tekst'  => 'Persuade',
+                            ),
+                        ),
+                    ),
+                ),
+            ),
+            array(
+                'titel'  => 'B',
+                'velden' => array(
+                    array(
+                        'id'         => 'res',
+                        'type'       => 'kort',
+                        'zin'        => true,
+                        'suggesties' => array(
+                            'een',
+                            array(
+                                'tekst' => 'twee',
+                                'als'   => array(
+                                    'veld' => 'verb',
+                                    'is'   => 'Inform',
+                                ),
+                            ),
+                            array( 'geen tekst' => 1 ),
+                            '',
+                        ),
+                    ),
+                ),
+            ),
+            array(
+                'titel'  => 'C',
+                'velden' => array(
+                    array(
+                        'id'               => 'estr',
+                        'type'             => 'keuze',
+                        'aanbevolen_label' => 'Advised for {verb|bank:praat}',
+                        'opties'           => array(
+                            array(
+                                'waarde'         => 'wsn',
+                                'tekst'          => 'What',
+                                'aanbevolen_als' => array(
+                                    'veld' => 'verb',
+                                    'in'   => array( 'Inform' ),
+                                ),
+                            ),
+                            array(
+                                'waarde' => 'p',
+                                'tekst'  => 'Problem',
+                            ),
+                        ),
+                    ),
+                ),
+            ),
         ),
     )
 );
 $res  = $b['stappen'][1]['velden'][0];
 $estr = $b['stappen'][2]['velden'][0];
 ok( true === ( $res['zin'] ?? null ), 'zin true blijft' );
-ok( array( array( 'tekst' => 'een' ), array( 'tekst' => 'twee', 'als' => array( 'veld' => 'verb', 'is' => 'Inform' ) ) ) === ( $res['suggesties'] ?? null ), 'suggesties: tekst en voorwaarde, lege en ongeldige weg' );
+ok(
+    array(
+        array( 'tekst' => 'een' ),
+        array(
+            'tekst' => 'twee',
+            'als'   => array(
+                'veld' => 'verb',
+                'is'   => 'Inform',
+            ),
+        ),
+    ) === ( $res['suggesties'] ?? null ),
+    'suggesties: tekst en voorwaarde, lege en ongeldige weg'
+);
 ok( 'Advised for {verb|bank:praat}' === ( $estr['aanbevolen_label'] ?? null ), 'aanbevolen_label blijft' );
-ok( array( 'veld' => 'verb', 'in' => array( 'Inform' ) ) === ( $estr['opties'][0]['aanbevolen_als'] ?? null ), 'aanbevolen_als op de optie blijft' );
+ok(
+    array(
+        'veld' => 'verb',
+        'in'   => array( 'Inform' ),
+    ) === ( $estr['opties'][0]['aanbevolen_als'] ?? null ),
+    'aanbevolen_als op de optie blijft'
+);
 ok( ! isset( $estr['opties'][1]['aanbevolen_als'] ), 'zonder aanbevolen_als geen sleutel' );
 ok( true === ( $b['weergave']['volledig'] ?? null ), 'volledig scherm standaard aan' );
-$uit = sfp_page_config_tool_normaliseer( array( 'soort' => 'generator', 'weergave' => array( 'modus' => 'kaart', 'volledig' => false ), 'stappen' => array( array( 'titel' => 'A', 'velden' => array( array( 'id' => 'x', 'type' => 'kort' ) ) ) ) ) );
-ok( false === ( $uit['weergave']['volledig'] ?? null ), 'volledig scherm uit te zetten' );
-
-/* ---------- 3. Filter in een sjabloon ---------- */
-ok( 'Inform so that they approve the pilot.' === sfp_page_config_generator_vul( '{verb} so that {res|deelzin}.', $b, array( 'verb' => 'Inform', 'res' => 'They approve the pilot.' ) ), 'filter deelzin in vul' );
-
-/* ---------- 4. Voorwaarde als formule in tekst (3.83.1) ---------- */
-$b4 = sfp_page_config_tool_normaliseer(
+$uit = sfp_page_config_tool_normaliseer(
     array(
-        'soort'   => 'generator',
-        'stappen' => array(
-            array( 'titel' => 'A', 'velden' => array( array( 'id' => 'verb', 'type' => 'keuze', 'opties' => array( array( 'waarde' => 'Persuade', 'tekst' => 'Persuade' ), array( 'waarde' => 'Instruct', 'tekst' => 'Instruct' ), array( 'waarde' => 'Activate', 'tekst' => 'Activate' ), array( 'waarde' => 'Inform', 'tekst' => 'Inform' ) ) ) ) ),
-            array( 'titel' => 'B', 'velden' => array( array( 'id' => 'tema', 'type' => 'kort', 'suggesties' => array( array( 'tekst' => 'P', 'als' => 'verb = "Persuade"' ), array( 'tekst' => 'leeg', 'als' => '   ' ), array( 'tekst' => 'object', 'als' => array( 'veld' => 'verb', 'is' => 'Inform' ) ) ) ) ) ),
-            array( 'titel' => 'C', 'velden' => array( array( 'id' => 'estr', 'type' => 'keuze', 'aanbevolen_label' => 'Fits your goal', 'opties' => array( array( 'waarde' => 'problem', 'tekst' => 'Problem, analysis, solution', 'aanbevolen_als' => 'verb = "Persuade"' ), array( 'waarde' => 'wsn', 'tekst' => 'What, so what, now what', 'aanbevolen_als' => ' verb = "Instruct" of verb = "Activate" ' ), array( 'waarde' => 'x', 'tekst' => 'X', 'aanbevolen_als' => 12 ) ) ) ) ),
+        'soort'    => 'generator',
+        'weergave' => array(
+            'modus'    => 'kaart',
+            'volledig' => false,
+        ),
+        'stappen'  => array(
+            array(
+                'titel'  => 'A',
+                'velden' => array(
+                    array(
+                        'id'   => 'x',
+                        'type' => 'kort',
+                    ),
+                ),
+            ),
         ),
     )
 );
-$sug4  = $b4['stappen'][1]['velden'][0]['suggesties'];
-$opt4  = $b4['stappen'][2]['velden'][0]['opties'];
+ok( false === ( $uit['weergave']['volledig'] ?? null ), 'volledig scherm uit te zetten' );
+
+/* ---------- 3. Filter in een sjabloon ---------- */
+ok(
+    'Inform so that they approve the pilot.' === sfp_page_config_generator_vul(
+        '{verb} so that {res|deelzin}.',
+        $b,
+        array(
+            'verb' => 'Inform',
+            'res'  => 'They approve the pilot.',
+        )
+    ),
+    'filter deelzin in vul'
+);
+
+/* ---------- 4. Voorwaarde als formule in tekst (3.83.1) ---------- */
+$b4   = sfp_page_config_tool_normaliseer(
+    array(
+        'soort'   => 'generator',
+        'stappen' => array(
+            array(
+                'titel'  => 'A',
+                'velden' => array(
+                    array(
+                        'id'     => 'verb',
+                        'type'   => 'keuze',
+                        'opties' => array(
+                            array(
+                                'waarde' => 'Persuade',
+                                'tekst'  => 'Persuade',
+                            ),
+                            array(
+                                'waarde' => 'Instruct',
+                                'tekst'  => 'Instruct',
+                            ),
+                            array(
+                                'waarde' => 'Activate',
+                                'tekst'  => 'Activate',
+                            ),
+                            array(
+                                'waarde' => 'Inform',
+                                'tekst'  => 'Inform',
+                            ),
+                        ),
+                    ),
+                ),
+            ),
+            array(
+                'titel'  => 'B',
+                'velden' => array(
+                    array(
+                        'id'         => 'tema',
+                        'type'       => 'kort',
+                        'suggesties' => array(
+                            array(
+                                'tekst' => 'P',
+                                'als'   => 'verb = "Persuade"',
+                            ),
+                            array(
+                                'tekst' => 'leeg',
+                                'als'   => '   ',
+                            ),
+                            array(
+                                'tekst' => 'object',
+                                'als'   => array(
+                                    'veld' => 'verb',
+                                    'is'   => 'Inform',
+                                ),
+                            ),
+                        ),
+                    ),
+                ),
+            ),
+            array(
+                'titel'  => 'C',
+                'velden' => array(
+                    array(
+                        'id'               => 'estr',
+                        'type'             => 'keuze',
+                        'aanbevolen_label' => 'Fits your goal',
+                        'opties'           => array(
+                            array(
+                                'waarde'         => 'problem',
+                                'tekst'          => 'Problem, analysis, solution',
+                                'aanbevolen_als' => 'verb = "Persuade"',
+                            ),
+                            array(
+                                'waarde'         => 'wsn',
+                                'tekst'          => 'What, so what, now what',
+                                'aanbevolen_als' => ' verb = "Instruct" of verb = "Activate" ',
+                            ),
+                            array(
+                                'waarde'         => 'x',
+                                'tekst'          => 'X',
+                                'aanbevolen_als' => 12,
+                            ),
+                        ),
+                    ),
+                ),
+            ),
+        ),
+    )
+);
+$sug4 = $b4['stappen'][1]['velden'][0]['suggesties'];
+$opt4 = $b4['stappen'][2]['velden'][0]['opties'];
 ok( array( 'formule' => 'verb = "Persuade"' ) === ( $opt4[0]['aanbevolen_als'] ?? null ), 'aanbevolen_als in tekst wordt formule' );
 ok( array( 'formule' => 'verb = "Instruct" of verb = "Activate"' ) === ( $opt4[1]['aanbevolen_als'] ?? null ), 'aanbevolen_als met of, spaties weg' );
 ok( ! isset( $opt4[2]['aanbevolen_als'] ), 'aanbevolen_als als getal: geen sleutel' );
 ok( array( 'formule' => 'verb = "Persuade"' ) === ( $sug4[0]['als'] ?? null ), 'als op suggestie in tekst wordt formule' );
 ok( ! isset( $sug4[1]['als'] ), 'lege als op suggestie: geen sleutel' );
-ok( array( 'veld' => 'verb', 'is' => 'Inform' ) === ( $sug4[2]['als'] ?? null ), 'als als object blijft' );
+ok(
+    array(
+        'veld' => 'verb',
+        'is'   => 'Inform',
+    ) === ( $sug4[2]['als'] ?? null ),
+    'als als object blijft'
+);
 ok( array( 'formule' => 'verb = "Persuade"' ) === sfp_page_config_tool_voor_browser_test( $b4 ), 'naar de browser blijft de formule staan' );
-$gevallen4 = array( 'Persuade' => array( true, false ), 'Instruct' => array( false, true ), 'Activate' => array( false, true ), 'Inform' => array( false, false ) );
+$gevallen4 = array(
+    'Persuade' => array( true, false ),
+    'Instruct' => array( false, true ),
+    'Activate' => array( false, true ),
+    'Inform'   => array( false, false ),
+);
 foreach ( $gevallen4 as $doel => $verwacht ) {
     $a4 = array( 'verb' => $doel );
     ok( $verwacht[0] === sfp_page_config_generator_klopt( $b4, $a4, $opt4[0]['aanbevolen_als'] ), "PHP: problem bij $doel" );

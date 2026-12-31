@@ -11,13 +11,13 @@ $root = dirname( __DIR__ );
 $ok   = 0;
 $fout = 0;
 function lb_check( $v, $wat ) {
-	global $ok, $fout;
-	if ( $v ) {
-		++$ok;
-	} else {
-		++$fout;
-		echo "FOUT: $wat\n";
-	}
+    global $ok, $fout;
+    if ( $v ) {
+        ++$ok;
+    } else {
+        ++$fout;
+        echo "FOUT: $wat\n";
+    }
 }
 $php = file_get_contents( $root . '/includes/blokken.php' );
 $fn  = substr( $php, strpos( $php, 'function sfp_page_config_label_css' ), 900 );
@@ -33,24 +33,24 @@ lb_check( false !== strpos( $var, '--sfp-b-h3:clamp(18px,1.5vw + 10px,22px)' ), 
 // Geen eigen maat of letterafstand meer op een labelselector in de CSS.
 $bestanden = array_merge( glob( $root . '/assets/*.css' ), glob( $root . '/assets/blokken/*.css' ) );
 foreach ( $bestanden as $f ) {
-	$css = preg_replace( '#/\*.*?\*/#s', '', file_get_contents( $f ) );
-	if ( ! preg_match_all( '/([^{}]+)\{([^{}]*)\}/', $css, $m, PREG_SET_ORDER ) ) {
-		continue;
-	}
-	foreach ( $m as $r ) {
-		$sel = $r[1];
-		if ( ! preg_match( '/\.(is-style-sfp-label|sfp-blok-label|sfp-boek-label|fictief-label)(?![\w-])/', $sel ) ) {
-			continue;
-		}
-		// Een labelselector die eindigt op het label (niet op een kind ervan).
-		$laatste = trim( substr( $sel, strrpos( $sel, ',' ) === false ? 0 : strrpos( $sel, ',' ) + 1 ) );
-		if ( preg_match( '/font-size:(?!12px)/', $r[2] ) && preg_match( '/(label)(\)|\s*)$/', $laatste ) ) {
-			lb_check( false, basename( $f ) . ': eigen labelmaat in ' . trim( $sel ) );
-		}
-		if ( preg_match( '/letter-spacing:(?!\.12em)/', $r[2] ) ) {
-			lb_check( false, basename( $f ) . ': eigen letterafstand in ' . trim( $sel ) );
-		}
-	}
+    $css = preg_replace( '#/\*.*?\*/#s', '', file_get_contents( $f ) );
+    if ( ! preg_match_all( '/([^{}]+)\{([^{}]*)\}/', $css, $m, PREG_SET_ORDER ) ) {
+        continue;
+    }
+    foreach ( $m as $r ) {
+        $sel = $r[1];
+        if ( ! preg_match( '/\.(is-style-sfp-label|sfp-blok-label|sfp-boek-label|fictief-label)(?![\w-])/', $sel ) ) {
+            continue;
+        }
+        // Een labelselector die eindigt op het label (niet op een kind ervan).
+        $laatste = trim( substr( $sel, strrpos( $sel, ',' ) === false ? 0 : strrpos( $sel, ',' ) + 1 ) );
+        if ( preg_match( '/font-size:(?!12px)/', $r[2] ) && preg_match( '/(label)(\)|\s*)$/', $laatste ) ) {
+            lb_check( false, basename( $f ) . ': eigen labelmaat in ' . trim( $sel ) );
+        }
+        if ( preg_match( '/letter-spacing:(?!\.12em)/', $r[2] ) ) {
+            lb_check( false, basename( $f ) . ': eigen letterafstand in ' . trim( $sel ) );
+        }
+    }
 }
 lb_check( true, 'CSS doorzocht' );
 

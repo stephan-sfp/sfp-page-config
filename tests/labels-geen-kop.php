@@ -6,7 +6,9 @@
  * Gebruik: php tests/labels-geen-kop.php
  */
 $root = dirname( __DIR__ );
-$lees = function ( $pad ) use ( $root ) { return file_get_contents( $root . '/' . $pad ); };
+$lees = function ( $pad ) use ( $root ) {
+    return file_get_contents( $root . '/' . $pad );
+};
 $tool = $lees( 'includes/tool-beschrijving.php' );
 $kh   = $lees( 'includes/keuzehulp.php' );
 $js   = $lees( 'assets/blokken/editor.js' );
@@ -14,8 +16,15 @@ $tcss = $lees( 'assets/tool/tool.css' );
 $kcss = $lees( 'assets/blokken/keuzehulp.css' );
 $ocss = $lees( 'assets/blokken/nlvorm-over.css' );
 $tek  = $lees( 'includes/artikel-teksten.php' );
-$ok = 0; $fout = 0;
-function lg_check( $v, $wat ) { global $ok, $fout; if ( $v ) { ++$ok; } else { ++$fout; echo "FOUT: $wat\n"; } }
+$ok   = 0;
+$fout = 0;
+function lg_check( $v, $wat ) {
+    global $ok, $fout;
+    if ( $v ) {
+        ++$ok;
+    } else {
+        ++$fout;
+        echo "FOUT: $wat\n"; } }
 $hoe = substr( $tool, strpos( $tool, 'function sfp_page_config_tool_hoe_rekent' ), 2500 );
 lg_check( false === strpos( $hoe, '<h4' ), 'tool-uitklap zonder h4' );
 lg_check( 2 === substr_count( $hoe, '<p class="sfp-tool__hoe-kop">' ), 'tool-uitklap: twee labels' );

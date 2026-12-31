@@ -13,16 +13,16 @@ $root = dirname( __DIR__ );
 $ok   = 0;
 $fout = 0;
 function hl_check( $v, $wat ) {
-	global $ok, $fout;
-	if ( $v ) {
-		++$ok;
-	} else {
-		++$fout;
-		echo "FOUT: $wat\n";
-	}
+    global $ok, $fout;
+    if ( $v ) {
+        ++$ok;
+    } else {
+        ++$fout;
+        echo "FOUT: $wat\n";
+    }
 }
 $lees = function ( $pad ) use ( $root ) {
-	return preg_replace( '#/\*.*?\*/#s', '', file_get_contents( $root . '/' . $pad ) );
+    return preg_replace( '#/\*.*?\*/#s', '', file_get_contents( $root . '/' . $pad ) );
 };
 
 // Kolom: vast 516 px vanaf 1251 px, geen breedte meer die met het venster krimpt.
@@ -32,17 +32,17 @@ hl_check( false === strpos( $held, 'max-width:calc(46vw' ), 'geen kolom meer die
 
 // Alinea's onder elkaar: elk raster met "intro" heeft de rijen intro2 tot en met intro6.
 foreach ( array( 'assets/blokken/held.css', 'assets/blokken/held-gesplitst.css', 'assets/blokken/nlvorm-home.css' ) as $pad ) {
-	preg_match_all( '/grid-template-areas:([^;}]+)/', $lees( $pad ), $m );
-	foreach ( $m[1] as $areas ) {
-		if ( false === strpos( $areas, '"intro"' ) ) {
-			continue;
-		}
-		$plat = str_replace( ' ', '', $areas );
-		hl_check( false !== strpos( $plat, '"intro""intro2""intro3""intro4""intro5""intro6"' ), $pad . ': raster zonder extra alinearijen: ' . $areas );
-	}
+    preg_match_all( '/grid-template-areas:([^;}]+)/', $lees( $pad ), $m );
+    foreach ( $m[1] as $areas ) {
+        if ( false === strpos( $areas, '"intro"' ) ) {
+            continue;
+        }
+        $plat = str_replace( ' ', '', $areas );
+        hl_check( false !== strpos( $plat, '"intro""intro2""intro3""intro4""intro5""intro6"' ), $pad . ': raster zonder extra alinearijen: ' . $areas );
+    }
 }
 foreach ( array( 2, 3, 4, 5 ) as $n ) {
-	hl_check( false !== strpos( $held, '>p:not([class*="sfp-held__"]):nth-of-type(' . $n . '){grid-area:intro' . $n . '}' ), 'alinea ' . $n . ' heeft een eigen rij' );
+    hl_check( false !== strpos( $held, '>p:not([class*="sfp-held__"]):nth-of-type(' . $n . '){grid-area:intro' . $n . '}' ), 'alinea ' . $n . ' heeft een eigen rij' );
 }
 hl_check( false !== strpos( $held, ':nth-of-type(n+6){grid-area:intro6}' ), 'alinea 6 en verder in de laatste rij' );
 hl_check( false !== strpos( $held, ':nth-of-type(n+2){margin-top:12px}' ), '12 px tussen de alinea\'s' );

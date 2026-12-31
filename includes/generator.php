@@ -47,7 +47,8 @@ function sfp_page_config_generator_sectietypen() {
     return array( 'tekst', 'lijst', 'vragen', 'afvink', 'alineas', 'gegevens', 'herhaal', 'getal', 'verdeling', 'kaarten' );
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Normaliseren
  * ====================================================================== */
 
@@ -332,7 +333,7 @@ function sfp_page_config_generator_veld_schoon( array $v, $reserve ) {
                 $sug[] = array( 'tekst' => (string) $x );
             } elseif ( is_array( $x ) && isset( $x['tekst'] ) && is_scalar( $x['tekst'] ) && '' !== trim( (string) $x['tekst'] ) ) {
                 $item = array( 'tekst' => (string) $x['tekst'] );
-                $als = isset( $x['als'] ) ? sfp_page_config_generator_voorwaarde( $x['als'] ) : null;
+                $als  = isset( $x['als'] ) ? sfp_page_config_generator_voorwaarde( $x['als'] ) : null;
                 if ( null !== $als ) {
                     $item['als'] = $als;
                 }
@@ -389,8 +390,8 @@ function sfp_page_config_generator_iconen() {
 function sfp_page_config_generator_weergave_schoon( $w, array $stappen, array &$genegeerd ) {
     $w   = is_array( $w ) ? $w : array();
     $uit = array(
-        'modus'   => isset( $w['modus'] ) && 'kaart' === $w['modus'] ? 'kaart' : '',
-        'groepen' => array(),
+        'modus'    => isset( $w['modus'] ) && 'kaart' === $w['modus'] ? 'kaart' : '',
+        'groepen'  => array(),
         // Volledig scherm na de eerste keuze (3.55.0, besluit Stephan 13-11-2026): standaard aan bij een kaart met letters.
         'volledig' => ! ( isset( $w['volledig'] ) && false === $w['volledig'] ),
     );
@@ -562,7 +563,8 @@ function sfp_page_config_generator_sectie_schoon( array $s ) {
     return $uit;
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Controleren
  * ====================================================================== */
 
@@ -667,7 +669,7 @@ function sfp_page_config_generator_controleer( array $b ) {
         foreach ( array(
             'voorkeur'  => 'formule',
             'terugval'  => 'filter',
-            'groeperen' => 'per'
+            'groeperen' => 'per',
         ) as $sleutel => $deel ) {
             if ( isset( $s[ $sleutel ][ $deel ] ) ) {
                 $formule( $s[ $sleutel ][ $deel ], 'Uitvoer ' . $plek . ' (' . $sleutel . ')' );
@@ -764,7 +766,8 @@ function sfp_page_config_generator_samenvatting( array $b ) {
     return $uit;
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Bouwen (gelijk aan assets/tool/generator.js)
  * ====================================================================== */
 
@@ -1043,7 +1046,7 @@ function sfp_page_config_generator_waarde( array $b, array $a, $naam, $ctx ) {
                 array(
                     'item'   => $item,
                     'diepte' => $diepte + 1,
-                    'extra'  => $ctx && isset( $ctx['extra'] ) ? $ctx['extra'] : null
+                    'extra'  => $ctx && isset( $ctx['extra'] ) ? $ctx['extra'] : null,
                 )
             );
         }
@@ -1061,7 +1064,7 @@ function sfp_page_config_generator_waarde( array $b, array $a, $naam, $ctx ) {
             array(
                 'item'   => $item,
                 'diepte' => $diepte + 1,
-                'extra'  => $ctx && isset( $ctx['extra'] ) ? $ctx['extra'] : null
+                'extra'  => $ctx && isset( $ctx['extra'] ) ? $ctx['extra'] : null,
             )
         );
     }
@@ -1089,7 +1092,7 @@ function sfp_page_config_generator_oordeel( array $b, array $a, $ctx = null ) {
             $b['oordeel']['op'],
             array(
                 'diepte' => $diepte + 1,
-                'extra'  => $ctx && isset( $ctx['extra'] ) ? $ctx['extra'] : null
+                'extra'  => $ctx && isset( $ctx['extra'] ) ? $ctx['extra'] : null,
             )
         )
     );
@@ -1165,7 +1168,7 @@ function sfp_page_config_generator_kaarten( array $b, array $a, array $s, $ctx )
                 $formule,
                 array(
                     'item'  => array( 'obj' => $obj ),
-                    'extra' => $extra
+                    'extra' => $extra,
                 )
             )
         );
@@ -1242,7 +1245,7 @@ function sfp_page_config_generator_kaarten( array $b, array $a, array $s, $ctx )
                     $s['sorteer'],
                     array(
                         'item'  => array( 'obj' => $x ),
-                        'extra' => $extra
+                        'extra' => $extra,
                     )
                 )
             );
@@ -1627,7 +1630,7 @@ function sfp_page_config_generator_items( array $b, array $a, array $s, $ctx, &$
     };
     $voeg = function ( $x ) use ( &$uit, &$ids, &$nr, $b, $a, $ctx, $elk, $pad ) {
         $id = $pad . '.' . $nr;
-        $nr++;
+        ++$nr;
         if ( is_array( $x ) && array_values( $x ) !== $x ) {
             if ( ! sfp_page_config_generator_klopt( $b, $a, isset( $x['als'] ) ? $x['als'] : null, $ctx ) ) {
                 return;
@@ -1716,7 +1719,7 @@ function sfp_page_config_generator_bouw( array $b, array $a ) {
                 if ( '' !== $ik ) {
                     $blokken[] = array(
                         'type'  => 'subkop',
-                        'tekst' => $ik
+                        'tekst' => $ik,
                     );
                 }
                 foreach ( isset( $s['inhoud'] ) ? $s['inhoud'] : array() as $j => $x ) {
@@ -1732,12 +1735,12 @@ function sfp_page_config_generator_bouw( array $b, array $a ) {
                     if ( '' !== $kop ) {
                         $blokken[] = array(
                             'type'  => 'subkop',
-                            'tekst' => $kop
+                            'tekst' => $kop,
                         );
                     }
                     $blokken[] = array(
                         'type'  => 'tekst',
-                        'tekst' => sfp_page_config_generator_vul( $s['leeg'], $b, $a, $ctx )
+                        'tekst' => sfp_page_config_generator_vul( $s['leeg'], $b, $a, $ctx ),
                     );
                 }
                 return;
@@ -1745,7 +1748,7 @@ function sfp_page_config_generator_bouw( array $b, array $a ) {
             if ( '' !== $kop ) {
                 $blokken[] = array(
                     'type'  => 'subkop',
-                    'tekst' => $kop
+                    'tekst' => $kop,
                 );
             }
             $extra = $ctx && isset( $ctx['extra'] ) ? $ctx['extra'] : null;
@@ -1772,7 +1775,7 @@ function sfp_page_config_generator_bouw( array $b, array $a ) {
                     if ( '' !== $gk ) {
                         $blokken[] = array(
                             'type'  => 'subkop',
-                            'tekst' => $gk
+                            'tekst' => $gk,
                         );
                     }
                 }
@@ -1781,7 +1784,7 @@ function sfp_page_config_generator_bouw( array $b, array $a ) {
                     if ( '' !== $kk ) {
                         $blokken[] = array(
                             'type'  => 'subkop',
-                            'tekst' => $kk
+                            'tekst' => $kk,
                         );
                     }
                 }
@@ -1804,7 +1807,7 @@ function sfp_page_config_generator_bouw( array $b, array $a ) {
             if ( '' !== $kop ) {
                 $blokken[] = array(
                     'type'  => 'subkop',
-                    'tekst' => $kop
+                    'tekst' => $kop,
                 );
             }
             $blokken[] = array(
@@ -1838,12 +1841,12 @@ function sfp_page_config_generator_bouw( array $b, array $a ) {
             if ( '' !== $kop ) {
                 $blokken[] = array(
                     'type'  => 'subkop',
-                    'tekst' => $kop
+                    'tekst' => $kop,
                 );
             }
             $blokken[] = array(
                 'type'  => 'verdeling',
-                'rijen' => $rijen
+                'rijen' => $rijen,
             );
             return;
         }
@@ -1855,13 +1858,13 @@ function sfp_page_config_generator_bouw( array $b, array $a ) {
             if ( '' !== $kop ) {
                 $blokken[] = array(
                     'type'  => 'subkop',
-                    'tekst' => $kop
+                    'tekst' => $kop,
                 );
             }
             if ( '' !== $tekst ) {
                 $blokken[] = array(
                     'type'  => 'tekst',
-                    'tekst' => $tekst
+                    'tekst' => $tekst,
                 );
             }
             return;
@@ -1883,12 +1886,12 @@ function sfp_page_config_generator_bouw( array $b, array $a ) {
             if ( '' !== $kop ) {
                 $blokken[] = array(
                     'type'  => 'subkop',
-                    'tekst' => $kop
+                    'tekst' => $kop,
                 );
             }
             $blokken[] = array(
                 'type'  => 'tabel',
-                'rijen' => $rijen
+                'rijen' => $rijen,
             );
             return;
         }
@@ -1899,12 +1902,12 @@ function sfp_page_config_generator_bouw( array $b, array $a ) {
                 if ( '' !== $kop ) {
                     $blokken[] = array(
                         'type'  => 'subkop',
-                        'tekst' => $kop
+                        'tekst' => $kop,
                     );
                 }
                 $blokken[] = array(
                     'type'  => 'tekst',
-                    'tekst' => sfp_page_config_generator_vul( $s['leeg'], $b, $a, $ctx )
+                    'tekst' => sfp_page_config_generator_vul( $s['leeg'], $b, $a, $ctx ),
                 );
             }
             return;
@@ -1912,7 +1915,7 @@ function sfp_page_config_generator_bouw( array $b, array $a ) {
         if ( '' !== $kop ) {
             $blokken[] = array(
                 'type'  => 'subkop',
-                'tekst' => $kop
+                'tekst' => $kop,
             );
         }
         if ( 'afvink' === $type ) {
@@ -1944,7 +1947,7 @@ function sfp_page_config_generator_bouw( array $b, array $a ) {
             foreach ( $lijst as $x ) {
                 $blokken[] = array(
                     'type'  => 'tekst',
-                    'tekst' => $x
+                    'tekst' => $x,
                 );
             }
             return;

@@ -75,7 +75,7 @@ $map = rtrim( $map, '/' ) . '/';
 $beheerder = get_users(
     array(
         'role'   => 'administrator',
-        'number' => 1
+        'number' => 1,
     )
 );
 wp_set_current_user( $beheerder ? $beheerder[0]->ID : 1 );
@@ -134,7 +134,7 @@ zt_is(
         array(
             'pdf_pad'       => '/proeftest/resultaat/',
             'webhook_start' => 'https://voorbeeld.nl/a',
-            'proefmodus'    => true
+            'proefmodus'    => true,
         )
     ),
     'geldige instellingen opgeslagen'
@@ -152,7 +152,7 @@ zt_is(
     true === sfp_zelftest_cloudflare_bewaar(
         array(
             'account' => str_repeat( 'a', 32 ),
-            'token'   => 'geheim_token_1234567890abcdef'
+            'token'   => 'geheim_token_1234567890abcdef',
         )
     ),
     'Cloudflare opgeslagen'
@@ -175,7 +175,7 @@ $r = zt_rest(
     array(
         'voornaam' => 'Proef',
         'email'    => 'geen-adres',
-        'lengte'   => 'long'
+        'lengte'   => 'long',
     )
 );
 zt_is( 400 === $r->get_status(), 'start met ongeldig e-mailadres: 400' );
@@ -185,7 +185,7 @@ $r = zt_rest(
     array(
         'voornaam' => 'Proef',
         'email'    => 'proef@example.com',
-        'lengte'   => 'middel'
+        'lengte'   => 'middel',
     )
 );
 zt_is( 400 === $r->get_status(), 'start met onbekende lengte: 400' );
@@ -196,7 +196,7 @@ $r = zt_rest(
         'voornaam' => 'Proef',
         'email'    => 'proef@example.com',
         'lengte'   => 'long',
-        'website'  => 'spam'
+        'website'  => 'spam',
     )
 );
 zt_is( 400 === $r->get_status(), 'start met ingevuld lokveld: 400' );
@@ -206,7 +206,7 @@ $r = zt_rest(
     array(
         'voornaam' => 'Proef',
         'email'    => 'proef@example.com',
-        'lengte'   => 'long'
+        'lengte'   => 'long',
     )
 );
 zt_is( 404 === $r->get_status(), 'start van een onbekende test: 404' );
@@ -222,7 +222,7 @@ $r = zt_rest(
         'lead_source_url' => 'https://depresenteerschool.nl/presentatietraining/',
         'utm_source'      => 'nieuwsbrief',
         'gclid'           => 'abc',
-        'dienst'          => 'training'
+        'dienst'          => 'training',
     )
 );
 zt_is( 200 === $r->get_status(), 'geldige start: 200' );
@@ -244,10 +244,10 @@ $uitkomst = array(
     'crm'       => array(
         'weakest_pillar' => 'connection',
         'tried_before'   => 'yes',
-        'urgency'        => 'coming months'
+        'urgency'        => 'coming months',
     ),
     'notitie'   => array( array( 'Scores', '63 85 40' ) ),
-    'varianten' => array( 'sterk', 'heel' )
+    'varianten' => array( 'sterk', 'heel' ),
 );
 
 $fout_antw = $antw;
@@ -259,7 +259,7 @@ zt_is(
         array(
             'sessie'     => $sessie,
             'antwoorden' => $fout_antw,
-            'uitkomst'   => $uitkomst
+            'uitkomst'   => $uitkomst,
         )
     )->get_status(),
     'ontbrekend antwoord: 400'
@@ -273,7 +273,7 @@ zt_is(
         array(
             'sessie'     => $sessie,
             'antwoorden' => $fout_antw,
-            'uitkomst'   => $uitkomst
+            'uitkomst'   => $uitkomst,
         )
     )->get_status(),
     'letter buiten de opties: 400'
@@ -287,7 +287,7 @@ zt_is(
         array(
             'sessie'     => $sessie,
             'antwoorden' => $fout_antw,
-            'uitkomst'   => $uitkomst
+            'uitkomst'   => $uitkomst,
         )
     )->get_status(),
     'meer-antwoordvraag als losse letter: 400'
@@ -301,7 +301,7 @@ zt_is(
         array(
             'sessie'     => $sessie,
             'antwoorden' => $antw,
-            'uitkomst'   => $fout_uit
+            'uitkomst'   => $fout_uit,
         )
     )->get_status(),
     'CRM-waarde buiten de lijst: 400'
@@ -313,7 +313,7 @@ zt_is(
         array(
             'sessie'     => str_repeat( 'a', 32 ),
             'antwoorden' => $antw,
-            'uitkomst'   => $uitkomst
+            'uitkomst'   => $uitkomst,
         )
     )->get_status(),
     'onbekende sessie: 400'
@@ -325,7 +325,7 @@ $r = zt_rest(
     array(
         'sessie'     => $sessie,
         'antwoorden' => $antw,
-        'uitkomst'   => $uitkomst
+        'uitkomst'   => $uitkomst,
     )
 );
 zt_is( 200 === $r->get_status(), 'geldig afgerond: 200' );
@@ -338,7 +338,7 @@ $r2 = zt_rest(
     array(
         'sessie'     => $sessie,
         'antwoorden' => $antw,
-        'uitkomst'   => $uitkomst
+        'uitkomst'   => $uitkomst,
     )
 );
 zt_is( $code === (string) $r2->get_data()['code'], 'dubbel afgerond: dezelfde code, geen nieuwe' );
@@ -354,7 +354,7 @@ $s2 = (string) zt_rest(
     array(
         'voornaam' => 'Proef',
         'email'    => 'proef@example.com',
-        'lengte'   => 'long'
+        'lengte'   => 'long',
     )
 )->get_data()['sessie'];
 $c2 = (string) zt_rest(
@@ -363,7 +363,7 @@ $c2 = (string) zt_rest(
     array(
         'sessie'     => $s2,
         'antwoorden' => $antw,
-        'uitkomst'   => $uitkomst
+        'uitkomst'   => $uitkomst,
     )
 )->get_data()['code'];
 zt_is( '' !== $c2 && $c2 !== $code, 'opnieuw doen: een nieuwe code' );
@@ -377,7 +377,7 @@ $s3          = (string) zt_rest(
     array(
         'voornaam' => 'Kort',
         'email'    => 'kort@example.com',
-        'lengte'   => 'short'
+        'lengte'   => 'short',
     )
 )->get_data()['sessie'];
 zt_is(
@@ -387,7 +387,7 @@ zt_is(
         array(
             'sessie'     => $s3,
             'antwoorden' => $antw,
-            'uitkomst'   => $uitkomst
+            'uitkomst'   => $uitkomst,
         )
     )->get_status(),
     'korte versie met antwoorden van de lange: 400'
@@ -399,7 +399,7 @@ zt_is(
         array(
             'sessie'     => $s3,
             'antwoorden' => $kort,
-            'uitkomst'   => $uitkomst
+            'uitkomst'   => $uitkomst,
         )
     )->get_status(),
     'korte versie: 200'
@@ -427,7 +427,7 @@ zt_is(
             'voornaam'        => 'A',
             'lengte'          => 'long',
             'lead_source_url' => '',
-            'nieuwsbrief'     => '1'
+            'nieuwsbrief'     => '1',
         )
     )['newsletter'] && 'false' === sfp_zelftest_payload_start(
         array(
@@ -435,7 +435,7 @@ zt_is(
             'voornaam'        => 'A',
             'lengte'          => 'long',
             'lead_source_url' => '',
-            'nieuwsbrief'     => '0'
+            'nieuwsbrief'     => '0',
         )
     )['newsletter'],
     'newsletter aangevinkt true, niet aangevinkt false'
@@ -466,7 +466,7 @@ $r = zt_rest(
     '/sfp/v1/zelftest/proeftest/opnieuw-sturen',
     array(
         'sessie' => $sessie,
-        'email'  => 'nieuw@example.com'
+        'email'  => 'nieuw@example.com',
     )
 );
 zt_is( 200 === $r->get_status() && 'nieuw@example.com' === sfp_zelftest_rij_op( 'code', $code )['email'], 'opnieuw sturen past het adres aan' );
@@ -476,7 +476,7 @@ zt_rest(
     '/sfp/v1/zelftest/proeftest/opnieuw-sturen',
     array(
         'sessie' => $sessie,
-        'email'  => 'nieuw2@example.com'
+        'email'  => 'nieuw2@example.com',
     )
 );
 zt_rest(
@@ -484,7 +484,7 @@ zt_rest(
     '/sfp/v1/zelftest/proeftest/opnieuw-sturen',
     array(
         'sessie' => $sessie,
-        'email'  => 'nieuw3@example.com'
+        'email'  => 'nieuw3@example.com',
     )
 );
 zt_is(
@@ -493,7 +493,7 @@ zt_is(
         '/sfp/v1/zelftest/proeftest/opnieuw-sturen',
         array(
             'sessie' => $sessie,
-            'email'  => 'nieuw4@example.com'
+            'email'  => 'nieuw4@example.com',
         )
     )->get_status(),
     'opnieuw sturen hoogstens drie keer'
@@ -509,7 +509,7 @@ for ( $i = 0; $i < 9; $i++ ) {
         array(
             'voornaam' => 'L',
             'email'    => 'limiet@example.com',
-            'lengte'   => 'long'
+            'lengte'   => 'long',
         )
     )->get_status();
 }
@@ -556,7 +556,7 @@ $zt_pagina = wp_insert_post(
         'post_type'    => 'page',
         'post_status'  => 'publish',
         'post_title'   => 'Proeftest pagina',
-        'post_content' => '<!-- wp:sfp/zelftest {"test":"proeftest"} /-->'
+        'post_content' => '<!-- wp:sfp/zelftest {"test":"proeftest"} /-->',
     )
 );
 sfp_zelftest_instellingen_bewaar( 'proeftest', array( 'testpagina' => $zt_pagina ) );
@@ -591,14 +591,14 @@ $cf_oud = sfp_zelftest_cloudflare();
 sfp_zelftest_cloudflare_bewaar(
     array(
         'account' => '-',
-        'token'   => '-'
+        'token'   => '-',
     )
 );
 sfp_zelftest_rij_bij(
     (int) $rij['id'],
     array(
         'pdf_status'   => 'wacht',
-        'pdf_volgende' => null
+        'pdf_volgende' => null,
     )
 );
 sfp_zelftest_pdf_verwerk( (int) $rij['id'] );
@@ -606,7 +606,7 @@ zt_is( 'uitgesteld' === sfp_zelftest_rij_op( 'code', $c2 )['pdf_status'], 'zonde
 sfp_zelftest_cloudflare_bewaar(
     array(
         'account' => str_repeat( 'b', 32 ),
-        'token'   => 'geheim_token_1234567890abcdef'
+        'token'   => 'geheim_token_1234567890abcdef',
     )
 );
 zt_is( 'wacht' === sfp_zelftest_rij_op( 'code', $c2 )['pdf_status'], 'Cloudflare ingesteld: uitgestelde pdf weer in de wachtrij' );
@@ -615,7 +615,7 @@ sfp_zelftest_rij_bij(
     array(
         'pdf_status'   => 'wacht',
         'pdf_volgende' => null,
-        'afgerond_op'  => sfp_zelftest_nu( -61 * DAY_IN_SECONDS )
+        'afgerond_op'  => sfp_zelftest_nu( -61 * DAY_IN_SECONDS ),
     )
 );
 sfp_zelftest_pdf_verwerk( (int) $rij['id'] );
@@ -625,7 +625,7 @@ if ( '' !== $cf_oud['account'] ) {
     sfp_zelftest_cloudflare_bewaar(
         array(
             'account' => $cf_oud['account'],
-            'token'   => $cf_oud['token']
+            'token'   => $cf_oud['token'],
         )
     );
 }
@@ -639,7 +639,7 @@ sfp_zelftest_rij_bij(
     array(
         'pdf_bestand' => str_repeat( 'b', 32 ) . '.pdf',
         'pdf_status'  => 'klaar',
-        'afgerond_op' => sfp_zelftest_nu( -61 * DAY_IN_SECONDS )
+        'afgerond_op' => sfp_zelftest_nu( -61 * DAY_IN_SECONDS ),
     )
 );
 $uit = sfp_zelftest_dagelijks();
@@ -649,7 +649,7 @@ sfp_zelftest_rij_bij(
     (int) $rij['id'],
     array(
         'gestart_op'  => gmdate( 'Y-m-d H:i:s', time() - 2 * YEAR_IN_SECONDS - DAY_IN_SECONDS ),
-        'afgerond_op' => gmdate( 'Y-m-d H:i:s', time() - 2 * YEAR_IN_SECONDS - 3600 )
+        'afgerond_op' => gmdate( 'Y-m-d H:i:s', time() - 2 * YEAR_IN_SECONDS - 3600 ),
     )
 );
 sfp_zelftest_dagelijks();
@@ -665,8 +665,8 @@ $bn = sfp_zelftest_pdf_bestandsnaam(
         'test'     => 'dps',
         'manifest' => array(
             'code_voorvoegsel' => 'DPS',
-            'naam'             => 'Presentatietest'
-        )
+            'naam'             => 'Presentatietest',
+        ),
     ),
     'DPS-8H02-ZW6N-Y9R7'
 );
@@ -677,8 +677,8 @@ $bn2 = sfp_zelftest_pdf_bestandsnaam(
         'test'     => 'x',
         'manifest' => array(
             'code_voorvoegsel' => 'X',
-            'naam'             => 'Teste "a"; b/c'
-        )
+            'naam'             => 'Teste "a"; b/c',
+        ),
     ),
     'X-AAAA-BBBB-CCCC'
 );

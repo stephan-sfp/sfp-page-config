@@ -215,11 +215,11 @@ function sfp_page_config_tool_html( $post, $weergave = 'volledig' ) {
     $id                  = 'sfp-tool-' . (int) $post->ID . ( $geteld[ $post->ID ] > 1 ? '-' . $geteld[ $post->ID ] : '' );
     $titel               = sfp_page_config_tool_platte_titel( $post );
 
-    $kaart = isset( $b['weergave']['modus'] ) && 'kaart' === $b['weergave']['modus'] ? ' sfp-tool--kaart' : '';
+    $kaart  = isset( $b['weergave']['modus'] ) && 'kaart' === $b['weergave']['modus'] ? ' sfp-tool--kaart' : '';
     $kaart .= '' !== $variant ? ' sfp-tool--' . sanitize_html_class( $variant ) : '';
     $html   = '<div class="sfp-tool sfp-tool--' . esc_attr( $b['soort'] ) . ' sfp-tool--' . $weergave . $kaart . '" id=""' . esc_attr( $id ) . '" data-tool="' . (int) $post->ID . '" data-slug="' . esc_attr( $post->post_name ) . '" data-titel="' . esc_attr( $titel ) . '" data-weergave="' . $weergave . '">';
-    $html .= '<script type="application/json" class="sfp-tool__data">' . wp_json_encode( sfp_page_config_tool_voor_browser( $b ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP ) . '</script>';
-    $html .= '<noscript><p class="sfp-tool__noscript">' . esc_html( $t( 'printkaarten' === $variant ? 'tool_pk_geen_script' : 'tool_geen_script' ) ) . '</p></noscript>';
+    $html  .= '<script type="application/json" class="sfp-tool__data">' . wp_json_encode( sfp_page_config_tool_voor_browser( $b ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP ) . '</script>';
+    $html  .= '<noscript><p class="sfp-tool__noscript">' . esc_html( $t( 'printkaarten' === $variant ? 'tool_pk_geen_script' : 'tool_geen_script' ) ) . '</p></noscript>';
     // Het eerste scherm staat al in de HTML (3.22.0), zodat er niets
     // verspringt als de motor de tool bouwt. Kan dat voor deze vorm niet,
     // dan blijft de app leeg en verborgen tot de motor er is.
@@ -295,7 +295,8 @@ function sfp_page_config_tool_voor_browser( array $b ) {
     return $b;
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Shortcode en blok
  * ====================================================================== */
 
@@ -318,7 +319,7 @@ function sfp_page_config_tool_shortcode_render( $atts ) {
     $atts = shortcode_atts(
         array(
             'id'       => 0,
-            'weergave' => 'volledig'
+            'weergave' => 'volledig',
         ),
         (array) $atts,
         'sfp_tool'
@@ -438,7 +439,7 @@ function sfp_page_config_tool_editor_lijst() {
         'window.sfpTools=' . wp_json_encode(
             array(
                 'tools' => $lijst,
-                'aan'   => sfp_page_config_tool_aan()
+                'aan'   => sfp_page_config_tool_aan(),
             )
         ) . ';',
         'before'

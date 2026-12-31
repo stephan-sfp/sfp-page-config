@@ -59,9 +59,9 @@ $fout = 0;
 $n    = 0;
 function ok( $c, $m ) {
     global $fout, $n;
-    $n++;
+    ++$n;
     if ( ! $c ) {
-        $fout++;
+        ++$fout;
         echo "FOUT: $m\n"; } }
 function rel( $assets, $body ) {
     return array(
@@ -71,9 +71,9 @@ function rel( $assets, $body ) {
                 'tag_name' => 'v9.0.0',
                 'html_url' => 'x',
                 'body'     => $body,
-                'assets'   => $assets
+                'assets'   => $assets,
             )
-        )
+        ),
     );
 }
 $pre    = 'https://github.com/stephan-sfp/sfp-page-config/releases/download/v9.0.0/';
@@ -84,7 +84,7 @@ $trans  = function () {
     return (object) array(
         'checked'   => array( 'x' => 1 ),
         'response'  => array(),
-        'no_update' => array()
+        'no_update' => array(),
     );
 };
 
@@ -93,12 +93,12 @@ $GLOBALS['http'] = rel(
     array(
         array(
             'name'                 => 'bron.zip',
-            'browser_download_url' => $pre . 'bron.zip'
+            'browser_download_url' => $pre . 'bron.zip',
         ),
         array(
             'name'                 => 'sfp-page-config.zip',
-            'browser_download_url' => $pre . 'sfp-page-config.zip'
-        )
+            'browser_download_url' => $pre . 'sfp-page-config.zip',
+        ),
     ),
     "Tekst\n\nSHA-256 sfp-page-config.zip: $som\n"
 );
@@ -122,8 +122,8 @@ foreach ( array(
         array(
             array(
                 'name'                 => 'sfp-page-config.zip',
-                'browser_download_url' => $pre . 'sfp-page-config.zip'
-            )
+                'browser_download_url' => $pre . 'sfp-page-config.zip',
+            ),
         ),
         'geen getal'
     ),
@@ -132,8 +132,8 @@ foreach ( array(
         array(
             array(
                 'name'                 => 'sfp-page-config.zip',
-                'browser_download_url' => 'https://github.com/iemand/sfp-page-config/releases/download/v9/sfp-page-config.zip'
-            )
+                'browser_download_url' => 'https://github.com/iemand/sfp-page-config/releases/download/v9/sfp-page-config.zip',
+            ),
         ),
         "SHA-256 sfp-page-config.zip: $som"
     ),
@@ -148,7 +148,7 @@ foreach ( array(
 $GLOBALS['tr']   = array();
 $GLOBALS['http'] = array(
     'code' => 403,
-    'body' => ''
+    'body' => '',
 );
 $u->check_update( $trans() );
 ok( isset( $GLOBALS['tr']['sfp_page_config_github_release_fout'] ), 'fout onthouden' );

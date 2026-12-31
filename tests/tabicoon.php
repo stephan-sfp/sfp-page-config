@@ -14,13 +14,13 @@ $js   = file_get_contents( $root . '/assets/blokken/editor.js' );
 $fout = 0;
 $ok   = 0;
 function ti_check( $voorwaarde, $wat ) {
-	global $ok, $fout;
-	if ( $voorwaarde ) {
-		++$ok;
-	} else {
-		++$fout;
-		echo "FOUT: $wat\n";
-	}
+    global $ok, $fout;
+    if ( $voorwaarde ) {
+        ++$ok;
+    } else {
+        ++$fout;
+        echo "FOUT: $wat\n";
+    }
 }
 ti_check( false !== strpos( $css, ':root .sfp-tabpaneel__icoon{width:140px;height:140px;display:grid;place-items:center}' ), 'vak zonder cirkel' );
 ti_check( false !== strpos( $css, ':root .sfp-tabpaneel__icoon i{display:block;width:96px;height:96px;background:var(--sfp-b-secundair);' ), 'set: silhouet 96 px in secundair' );

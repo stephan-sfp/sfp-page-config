@@ -283,7 +283,11 @@ function sfp_page_config_functies_ophalen() {
         || ( ( $oud['site'] ?? '' ) === $site && $data['versie'] < $oud['versie'] ) ) {
         return $fout;
     }
-    $nieuw = array( 'site' => $site, 'versie' => $data['versie'], 'keuzes' => array() );
+    $nieuw = array(
+        'site'   => $site,
+        'versie' => $data['versie'],
+        'keuzes' => array(),
+    );
     foreach ( sfp_page_config_functies_register() as $id => $functie ) {
         if ( ! array_key_exists( $id, $data['keuzes'] ) ) {
             return $fout;

@@ -28,7 +28,8 @@ function add_filter() {}
 function add_action() {}
 function get_locale() {
     return 'nl_NL'; }
-function wp_kses( $s ) { return strip_tags( $s, '<path><circle>' ); }
+function wp_kses( $s ) {
+    return strip_tags( $s, '<path><circle>' ); }
 function wp_json_encode( $a, $f = 0 ) {
     return json_encode( $a, $f ); }
 function sfp_page_config_taal() {
@@ -43,7 +44,7 @@ function sfp_page_config_tool_soorten() {
         'generator'    => 1,
         'rekenaar'     => 1,
         'checklist'    => 1,
-        'tekstanalyse' => 1
+        'tekstanalyse' => 1,
     );
 }
 function css( $f ) {
@@ -66,7 +67,7 @@ $config = array(
     'sitenaam' => 'Proef',
     'siteurl'  => 'proef',
     'versie'   => 'x',
-    'teksten'  => $teksten
+    'teksten'  => $teksten,
 );
 $vars   = ':root{--sfp-b-primair:#1d2b4f;--sfp-b-secundair:#2a7;--sfp-b-links:#c33;--sfp-b-hover:#a22;--sfp-b-tekstlink:#c33;--sfp-b-knoptekst:#fff;--sfp-b-tint1:#dde;--sfp-b-tint2:#eef;--sfp-b-tint3:#f6f6fb;--sfp-b-wit:#fff;--sfp-b-body:#333;--sfp-b-lijn:rgba(0,0,0,.12);--sfp-b-lijn-sterk:rgba(0,0,0,.26);--sfp-b-kop:Georgia,serif;--sfp-b-tekst:Arial,sans-serif;--sfp-b-r-knop:6px;--sfp-b-r-kaart:6px}body{font:16px/1.6 Arial,sans-serif;margin:0;padding:16px}main{max-width:760px;margin:0 auto}';
 $lijst  = array();
@@ -115,7 +116,7 @@ foreach ( glob( SFP_PAGE_CONFIG_DIR . 'tests/tool-voorbeelden/*/*.json' ) as $pa
         'soort'  => $soort,
         'vooraf' => '' !== $eerste,
         'kaart'  => $kaart,
-        'live'   => ! empty( $b['live'] )
+        'live'   => ! empty( $b['live'] ),
     );
 }
 file_put_contents( "$uit/lijst.json", json_encode( $lijst, JSON_PRETTY_PRINT ) );

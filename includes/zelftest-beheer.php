@@ -43,7 +43,7 @@ function sfp_zelftest_stand() {
             )
         ) : array(
             'fouten' => array(),
-            'let_op' => array()
+            'let_op' => array(),
         );
         $tests[]  = array(
             'test'         => $test,
@@ -163,7 +163,7 @@ function sfp_zelftest_rest_beheer() {
                 return rest_ensure_response(
                     array(
                         'let_op' => $uitkomst['let_op'],
-                        'stand'  => sfp_zelftest_stand()
+                        'stand'  => sfp_zelftest_stand(),
                     )
                 );
             },
@@ -238,7 +238,7 @@ function sfp_zelftest_rest_beheer() {
                 return rest_ensure_response(
                     array(
                         'gewist' => sfp_zelftest_wis_email( $email ),
-                        'stand'  => sfp_zelftest_stand()
+                        'stand'  => sfp_zelftest_stand(),
                     )
                 );
             },
@@ -308,7 +308,7 @@ function sfp_zelftest_rest_proef( WP_REST_Request $verzoek ) {
         return rest_ensure_response(
             array(
                 'html' => $html,
-                'voet' => $voet
+                'voet' => $voet,
             )
         );
     }

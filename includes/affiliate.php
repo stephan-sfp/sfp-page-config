@@ -31,7 +31,8 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * 1. Register post meta (needed for REST API / Gutenberg compat)
  * ====================================================================== */
 
@@ -56,7 +57,8 @@ function sfp_page_config_register_affiliate_meta() {
     );
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * 2. Het vinkje "Bevat affiliate links"
  * ====================================================================== */
 
@@ -122,7 +124,8 @@ function sfp_page_config_affiliate_in_gebruik_bij( $meta_id, $post_id, $sleutel,
     }
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * 3. Automatische melding in de artikelopmaak (sinds 2.12.0)
  * ====================================================================== */
 
@@ -197,7 +200,7 @@ function sfp_page_config_affiliate_treffers() {
         $inhoud = $inhoud . "\n" . html_entity_decode( $inhoud, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
         foreach ( $patronen as $patroon ) {
             if ( preg_match( sfp_page_config_affiliate_regex( $patroon ), $inhoud ) ) {
-                $treffers[ $patroon ]++;
+                ++$treffers[ $patroon ];
             }
         }
     }

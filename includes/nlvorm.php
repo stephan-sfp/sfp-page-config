@@ -21,7 +21,8 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Blokken
  * ====================================================================== */
 
@@ -34,7 +35,7 @@ add_filter( 'sfp_page_config_blokken_extra', 'sfp_page_config_nlvorm_blokken' );
  * @return array
  */
 function sfp_page_config_nlvorm_blokken( $alle ) {
-    $tekst                      = array(
+    $tekst                     = array(
         'type'    => 'string',
         'default' => '',
     );
@@ -144,7 +145,8 @@ function sfp_page_config_nlvorm_groepen( $post_id ) {
     return $uit;
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Cursusvarianten (3.43.0): 1, 2 of 3 dagen met een eigen prijs
  *
  * Aan zodra in Cursusdata een prijs per aantal dagen staat. Het aantal dagen
@@ -259,9 +261,9 @@ function sfp_page_config_variantkeuze_html( array $v ) {
     }
     $knoppen = '';
     foreach ( $v['lijst'] as $dagen ) {
-        $aan       = (int) $dagen === (int) $v['standaard'];
-        $volgende  = sfp_page_config_variant_volgende( $v['groepen'], $dagen );
-        $knoppen  .= '<button type="button" role="radio" class="sfp-variantkeuze__knop" data-sfp-variant="' . esc_attr( (string) $dagen ) . '"'
+        $aan      = (int) $dagen === (int) $v['standaard'];
+        $volgende = sfp_page_config_variant_volgende( $v['groepen'], $dagen );
+        $knoppen .= '<button type="button" role="radio" class="sfp-variantkeuze__knop" data-sfp-variant="' . esc_attr( (string) $dagen ) . '"'
             . ' data-sfp-duur="' . esc_attr( sfp_page_config_variant_naam( $dagen ) ) . '"'
             . ' data-sfp-start="' . esc_attr( $volgende ? sfp_page_config_nlvorm_start_html( $volgende ) : '' ) . '"'
             . ' aria-checked="' . ( $aan ? 'true' : 'false' ) . '" tabindex="' . ( $aan ? '0' : '-1' ) . '">'
@@ -380,7 +382,10 @@ function sfp_page_config_groep_datum_html( $datum, $tijd ) {
  */
 function sfp_page_config_wachtlijst_rijen_html( $tijd, $plaats ) {
     $rijen = '';
-    foreach ( array( 'groep_rij_tijd' => $tijd, 'groep_rij_waar' => $plaats ) as $label => $waarde ) {
+    foreach ( array(
+        'groep_rij_tijd' => $tijd,
+        'groep_rij_waar' => $plaats,
+    ) as $label => $waarde ) {
         if ( '' !== trim( (string) $waarde ) ) {
             $rijen .= '<li><span class="sfp-groep__dag">' . esc_html( sfp_page_config_tekst( $label ) ) . '</span><span>' . esc_html( $waarde ) . '</span></li>';
         }
@@ -449,9 +454,9 @@ function sfp_page_config_render_groepskaarten( $attrs ) {
 
     // Sinds 3.43.0: cursusvarianten. Per kaart de prijs van het aantal dagen,
     // de kaarten per variant met een eigen nummering, en de keuze erboven.
-    $v        = sfp_page_config_cursus_varianten( $post_id );
-    $per_var  = array();
-    $kaarten  = '';
+    $v       = sfp_page_config_cursus_varianten( $post_id );
+    $per_var = array();
+    $kaarten = '';
     foreach ( $groepen as $g ) {
         $eerste = sfp_page_config_nlvorm_datum( $g['data'][0] );
         $label  = sfp_page_config_tekst_f( 'groep', $g['nr'] );
@@ -465,8 +470,8 @@ function sfp_page_config_render_groepskaarten( $attrs ) {
                 . ( $bedrag > 0 ? ' &bull; &euro;&nbsp;' . esc_html( number_format_i18n( $bedrag ) ) . ' <span class="sfp-excl">' . esc_html( sfp_page_config_tekst( 'groep_excl_btw' ) ) . '</span>' : '' ) . '</p>';
             $attr              = ' data-sfp-variant="' . esc_attr( (string) $dagen ) . '"' . ( count( $v['lijst'] ) > 1 && $dagen !== (int) $v['standaard'] ? ' hidden' : '' );
         }
-        $rijen  = '';
-        $tijd   = sfp_page_config_groep_lestijd( $g['start'], $g['eind'] );
+        $rijen = '';
+        $tijd  = sfp_page_config_groep_lestijd( $g['start'], $g['eind'] );
         foreach ( $g['data'] as $i => $d ) {
             $deel   = sfp_page_config_nlvorm_datum( $d );
             $rijen .= '<li><span class="sfp-groep__dag">' . esc_html( sfp_page_config_tekst_f( 'groep_dag', $i + 1 ) ) . '</span>' . sfp_page_config_groep_datum_html( trim( $deel['dag'] . ' ' . $deel['nr'] . ' ' . $deel['maand'] ), $tijd ) . '</li>';
@@ -475,7 +480,7 @@ function sfp_page_config_render_groepskaarten( $attrs ) {
         if ( '' !== trim( (string) $info['plaats'] ) ) {
             $rijen .= '<li><span class="sfp-groep__dag">' . esc_html( sfp_page_config_tekst( 'groep_rij_waar' ) ) . '</span><span>' . esc_html( $info['plaats'] ) . '</span></li>';
         }
-        $vol     = 'vol' === $g['status'];
+        $vol = 'vol' === $g['status'];
         // Hele kaart klikbaar (3.36.0, groepskaart-klikbaar): de enige link in de kaart rekt uit over de kaart; een volle groep heeft geen link.
         $kaarten .= '<div class="sfp-kaart sfp-kaart--accent sfp-groep' . ( $vol ? ' sfp-groep--vol' : ' sfp-klikkaart sfp-groep--klikbaar' ) . '"' . $attr . '>'
             . '<div class="sfp-groep__kopregel"><p class="is-style-sfp-label">' . esc_html( $label ) . '</p>'
@@ -541,7 +546,8 @@ function sfp_page_config_render_founder( $attrs ) {
         . '</figcaption></figure>';
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Held, variant wit: feitenkaart, bewijsregel en kapcorrectie
  * ====================================================================== */
 
@@ -561,11 +567,11 @@ function sfp_page_config_nlvorm_feitenkaart( $attrs ) {
             if ( 'vol' === $g['status'] ) {
                 continue;
             }
-            $deel  = sfp_page_config_nlvorm_datum( $g['data'][0] );
-            $label = sfp_page_config_tekst( 'held_volgende_start' );
-            $spatie = strrpos( $label, ' ' );
+            $deel       = sfp_page_config_nlvorm_datum( $g['data'][0] );
+            $label      = sfp_page_config_tekst( 'held_volgende_start' );
+            $spatie     = strrpos( $label, ' ' );
             $label_html = false === $spatie ? esc_html( $label ) : '<span class="sfp-lang">' . esc_html( substr( $label, 0, $spatie + 1 ) ) . '</span>' . esc_html( substr( $label, $spatie + 1 ) );
-            $feiten[] = array( $label_html, sfp_page_config_nlvorm_start_html( $deel ), 'start' );
+            $feiten[]   = array( $label_html, sfp_page_config_nlvorm_start_html( $deel ), 'start' );
             // Sinds 3.43.0, met cursusvarianten: de duur van deze groep als
             // tweede feit; de variantkeuze wisselt start en duur mee.
             if ( sfp_page_config_cursus_varianten_aan( (int) get_the_ID() ) ) {
@@ -594,7 +600,7 @@ function sfp_page_config_nlvorm_feitenkaart( $attrs ) {
     foreach ( $feiten as $f ) {
         $uit .= '<div><span class="is-style-sfp-label">' . $f[0] . '</span><strong' . ( isset( $f[2] ) && 4 === $max ? ' data-sfp-feit="' . esc_attr( $f[2] ) . '"' : '' ) . '>' . $f[1] . '</strong></div>';
     }
-    $afbreken = ! empty( $attrs['afbreken'] ) ? ' sfp-held__feit--afbreken' : '';
+    $afbreken  = ! empty( $attrs['afbreken'] ) ? ' sfp-held__feit--afbreken' : '';
     $afbreken .= count( $feiten ) > 3 ? ' sfp-held__feit--vier' : '';
     return '<div class="sfp-held__feit' . $afbreken . '" role="group" aria-label="' . esc_attr( sfp_page_config_tekst( 'held_kerngegevens' ) ) . '">' . $uit . '</div>';
 }
@@ -678,7 +684,7 @@ function sfp_page_config_nlvorm_bewijsregel( $attrs ) {
     }
     $uit = '';
     if ( '' !== $cijfer ) {
-        $link  = sfp_page_config_nlvorm_google_link();
+        $link = sfp_page_config_nlvorm_google_link();
         // Sinds 3.38.0 met het aantal reviews (de feitenbron eist het aantal bij een 5,0).
         // Sinds 3.54.0 pas vanaf de drempel uit SFP Beheer (standaard 25).
         $aantal = sfp_page_config_nlvorm_google_aantal();
@@ -687,7 +693,7 @@ function sfp_page_config_nlvorm_bewijsregel( $attrs ) {
         }
         $achter = $aantal > 1 ? ' ' . sfp_page_config_tekst_f( 'held_reviews_aantal', $aantal ) : ( 1 === $aantal ? ' ' . sfp_page_config_tekst( 'held_reviews_een' ) : '' );
         $score  = '<span class="sfp-held__sterren" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span><span><strong>' . esc_html( $cijfer ) . '</strong> ' . esc_html( sfp_page_config_tekst( 'held_op_google' ) . $achter ) . '</span>';
-        $uit  .= '' !== $link
+        $uit   .= '' !== $link
             ? '<a class="sfp-held__score" href="' . esc_url( $link ) . '" target="_blank" rel="noopener">' . $score . '</a>'
             : '<span class="sfp-held__score">' . $score . '</span>';
     }
@@ -765,7 +771,7 @@ function sfp_page_config_nlvorm_held( $attrs, $blok, $content ) {
     $tekst  = sfp_page_config_nlvorm_h1_xl( $tekst );
     $tekst .= sfp_page_config_nlvorm_bewijsregel( $attrs );
     // Sinds 3.34.0 (O4) kan de feitenkaart uit, ook met cursusdata.
-    $feit   = isset( $attrs['feitenkaart'] ) && false === $attrs['feitenkaart'] ? '' : sfp_page_config_nlvorm_feitenkaart( $attrs );
+    $feit = isset( $attrs['feitenkaart'] ) && false === $attrs['feitenkaart'] ? '' : sfp_page_config_nlvorm_feitenkaart( $attrs );
     if ( '' !== $beeld ) {
         // Sizes uit de uitsnede en de telefoonfoto (3.79.0, includes/held-beeld.php).
         $beeld = sfp_page_config_held_beeld_sizes( $beeld, 'wit' );
@@ -885,7 +891,8 @@ function sfp_page_config_nlvorm_kap_script() {
     echo '<script id="sfp-kapcorrectie" nowprocket>' . $js . "</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- vaste JS uit dit bestand.
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Programma: twee dagen samen open
  * ====================================================================== */
 
@@ -926,7 +933,8 @@ function sfp_page_config_nlvorm_programma_script() {
     echo '<script id="sfp-programma" nowprocket>' . $js . "</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- vaste JS uit dit bestand.
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Opmaak NL-vorm laden
  * ====================================================================== */
 
@@ -1024,7 +1032,8 @@ function sfp_page_config_nlvorm_delen( $inhoud ) {
     return $delen;
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * USP-strook onder de header (onderdeel uspstrook)
  * ====================================================================== */
 
@@ -1173,7 +1182,8 @@ function sfp_page_config_uspstrook_css() {
         . '@media (max-width:700px){.sfp-uspbalk{display:none}}';
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Course-schema uit de groepskaarten
  * ====================================================================== */
 
@@ -1245,7 +1255,7 @@ function sfp_page_config_nlvorm_schema_data( $post_id, array $groepen, array $in
             'startDate'  => $g['data'][0],
             'endDate'    => $g['data'][ count( $g['data'] ) - 1 ],
         );
-        $bedrag = ! empty( $info['prijs'] ) ? (int) $info['prijs'] : 0;
+        $bedrag    = ! empty( $info['prijs'] ) ? (int) $info['prijs'] : 0;
         if ( $varianten ) {
             $dagen             = count( $g['data'] );
             $per_var[ $dagen ] = isset( $per_var[ $dagen ] ) ? $per_var[ $dagen ] + 1 : 1;
@@ -1282,7 +1292,7 @@ function sfp_page_config_nlvorm_schema_data( $post_id, array $groepen, array $in
             $beschrijving = trim( html_entity_decode( wp_strip_all_tags( $m[1] ), ENT_QUOTES, 'UTF-8' ) );
         }
     }
-    $data         = array(
+    $data = array(
         '@context'          => 'https://schema.org',
         '@type'             => 'Course',
         '@id'               => get_permalink( $post_id ) . '#course',
@@ -1338,7 +1348,8 @@ function sfp_page_config_schema_uren( array $g ) {
     return $minuten > 0 ? (int) round( $minuten / 60 ) : 0;
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Alleen de wachtlijst (3.31.0): Groepskaarten zonder geplande groep
  * ====================================================================== */
 
@@ -1412,7 +1423,8 @@ function sfp_page_config_nlvorm_is_inschrijfformulier( $block, $html ) {
         || (bool) preg_match( '/srfm-slug-(datum|data|datas|startmoment|startmomenten|startdatum|startdata|startdate|startdates|date|dates|turma)(-\d+)?[\s"]/', (string) $html );
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Wachtlijststand op de pagina (3.38.0, nazorg 8)
  * ====================================================================== */
 
@@ -1544,7 +1556,8 @@ function sfp_page_config_nlvorm_wachtlijst_kernzin( $html, $block ) {
     return (string) preg_replace( '/(<p\b[^>]*class="[^"]*is-style-sfp-kernzin[^"]*"[^>]*>)(.*?)(<\/p>)/s', '${1}' . $zin . '${3}', (string) $html, 1 );
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Rolregel uit de labelnaam (3.31.0, C9)
  * ====================================================================== */
 
@@ -1569,7 +1582,8 @@ function sfp_page_config_nlvorm_labelnaam( $html, $block ) {
     return str_replace( array( '[labelnaam]', '[label]' ), $naam, $html );
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Service-schema voor coaching (3.31.0, C5)
  * ====================================================================== */
 
@@ -1601,7 +1615,7 @@ function sfp_page_config_nlvorm_service_schema() {
  * @return array<int, array{naam: string, omvang: string}>
  */
 function sfp_page_config_nlvorm_pakketten( $inhoud ) {
-    $uit = array();
+    $uit  = array();
     $zoek = function ( $blokken ) use ( &$zoek, &$uit ) {
         foreach ( $blokken as $b ) {
             if ( 'sfp/kolommen' === ( $b['blockName'] ?? '' ) && 'pakketten' === ( $b['attrs']['indeling'] ?? '' ) ) {
@@ -1675,7 +1689,8 @@ function sfp_page_config_nlvorm_service_data( $post_id, $inhoud ) {
     return $data;
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Coach in de gegevens voor Google (sinds 3.31.1)
  * ====================================================================== */
 
@@ -1703,7 +1718,8 @@ function sfp_page_config_coach_id() {
     return ( isset( $delen['scheme'] ) ? $delen['scheme'] : 'https' ) . '://' . $delen['host'] . '/#person';
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Geen tweede aanbod van SureRank (sinds 3.31.1)
  *
  * Op een pagina waar deze plugin het Course- of Service-schema levert, haalt
@@ -1784,7 +1800,7 @@ function sfp_page_config_nlvorm_zonder_aanbod( $html ) {
             if ( ! is_array( $data ) || ! isset( $data['@graph'] ) || ! is_array( $data['@graph'] ) ) {
                 return $m[0];
             }
-            $weg = array( 'Course', 'Service' );
+            $weg  = array( 'Course', 'Service' );
             $rest = array_values(
                 array_filter(
                     $data['@graph'],
@@ -1807,7 +1823,8 @@ function sfp_page_config_nlvorm_zonder_aanbod( $html ) {
     );
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Held wit in de editor: gegevens voor het voorbeeld (sinds 3.31.3)
  *
  * De feitenkaart en de bewijsregel maakt de plugin op de site. In de editor

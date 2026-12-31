@@ -105,9 +105,9 @@ function sfp_page_config_tool_makerskaart( $post ) {
     $feiten     = array();
     $feiten[]   = '<span><time datetime="' . esc_attr( wp_date( 'c', $bijgewerkt ) ) . '">' . esc_html( sprintf( $t( 'tool_updated' ), wp_date( 'j M Y', $bijgewerkt ) ) ) . '</time></span>';
     // Sinds 3.44.0 dezelfde bestemming als het label bij artikelen: de redactionele verantwoording.
-    $check_url  = function_exists( 'sfp_page_config_factcheck_link' ) ? sfp_page_config_factcheck_link() : sfp_page_config_link_instelling( 'artikel_redactie' );
-    $check    = sfp_page_config_artikel_icoon( 'vink' ) . esc_html( $t( 'gecheckt' ) );
-    $feiten[] = '<span>' . ( '' !== $check_url ? '<a class="sfp-art-kop__check" href="' . esc_url( $check_url ) . '">' . $check . '</a>' : '<span class="sfp-art-kop__check">' . $check . '</span>' ) . '</span>';
+    $check_url = function_exists( 'sfp_page_config_factcheck_link' ) ? sfp_page_config_factcheck_link() : sfp_page_config_link_instelling( 'artikel_redactie' );
+    $check     = sfp_page_config_artikel_icoon( 'vink' ) . esc_html( $t( 'gecheckt' ) );
+    $feiten[]  = '<span>' . ( '' !== $check_url ? '<a class="sfp-art-kop__check" href="' . esc_url( $check_url ) . '">' . $check . '</a>' : '<span class="sfp-art-kop__check">' . $check . '</span>' ) . '</span>';
     // Het uitlegblok 'Zo berekenen we je uitslag' (#...-hoe) bestaat alleen bij een zelftest
     // (soort test, zie tool-weergave.php). Bij andere tools, ook de kaartmaker, wees de link nergens heen.
     if ( $b && 'test' === ( $b['soort'] ?? '' ) ) {
@@ -225,7 +225,8 @@ function sfp_page_config_tool_schema() {
     echo sfp_page_config_json_ld( $gegevens, 'sfp-tool-schema' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON met JSON_HEX_TAG.
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Controle
  * ====================================================================== */
 
@@ -305,7 +306,8 @@ function sfp_page_config_tool_controle( $post ) {
     return $meldingen;
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * SFP Beheer
  * ====================================================================== */
 
@@ -337,23 +339,23 @@ function sfp_page_config_tool_beheer_stand() {
             $meldingen = sfp_page_config_tool_aan() ? sfp_page_config_tool_controle( $p ) : array();
             $slug      = $p->post_name;
             $lijst[]   = array(
-                'id'        => (int) $p->ID,
-                'titel'     => wp_strip_all_tags( get_the_title( $p ) ),
-                'status'    => $p->post_status,
-                'soort'     => $b ? $b['soort'] : '',
-                'motor'     => '' !== $tekst,
-                'fouten'    => count(
+                'id'             => (int) $p->ID,
+                'titel'          => wp_strip_all_tags( get_the_title( $p ) ),
+                'status'         => $p->post_status,
+                'soort'          => $b ? $b['soort'] : '',
+                'motor'          => '' !== $tekst,
+                'fouten'         => count(
                     array_filter(
                         $meldingen,
                         function ( $m ) {
                             return 'tool-fout' === $m['code']; }
                     )
                 ),
-                'meldingen' => count( $meldingen ),
-                'omhoog'    => isset( $tellingen[ $slug ]['omhoog'] ) ? (int) $tellingen[ $slug ]['omhoog'] : 0,
-                'omlaag'    => isset( $tellingen[ $slug ]['omlaag'] ) ? (int) $tellingen[ $slug ]['omlaag'] : 0,
-                'bewerk'    => get_edit_post_link( $p->ID, 'raw' ),
-                'link'      => get_permalink( $p ),
+                'meldingen'      => count( $meldingen ),
+                'omhoog'         => isset( $tellingen[ $slug ]['omhoog'] ) ? (int) $tellingen[ $slug ]['omhoog'] : 0,
+                'omlaag'         => isset( $tellingen[ $slug ]['omlaag'] ) ? (int) $tellingen[ $slug ]['omlaag'] : 0,
+                'bewerk'         => get_edit_post_link( $p->ID, 'raw' ),
+                'link'           => get_permalink( $p ),
                 'alleen_artikel' => sfp_page_config_tool_alleen_artikel( $p ),
             );
         }
@@ -368,7 +370,8 @@ function sfp_page_config_tool_beheer_stand() {
     );
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * SureRank op een toolpagina (3.40.0)
  * ====================================================================== */
 

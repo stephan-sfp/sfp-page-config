@@ -13,13 +13,13 @@ $js   = file_get_contents( $root . '/assets/blokken/editor.js' );
 $fout = 0;
 $ok   = 0;
 function kk_check( $voorwaarde, $wat ) {
-	global $ok, $fout;
-	if ( $voorwaarde ) {
-		++$ok;
-	} else {
-		++$fout;
-		echo "FOUT: $wat\n";
-	}
+    global $ok, $fout;
+    if ( $voorwaarde ) {
+        ++$ok;
+    } else {
+        ++$fout;
+        echo "FOUT: $wat\n";
+    }
 }
 kk_check( false !== strpos( $php, "'sfp-kaderkop'     => 'Kop in kader" ), 'alineastijl geregistreerd' );
 kk_check( (bool) preg_match( "/sfp_page_config_vorm_alineastijlen\(\) \{\s*return array\([^)]*'sfp-kaderkop'/", $ed ), 'stijl ook in artikel, begrip en tool' );

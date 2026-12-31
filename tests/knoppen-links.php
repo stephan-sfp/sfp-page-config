@@ -5,15 +5,15 @@
  * php tests/knoppen-links.php
  */
 
-$root  = dirname( __DIR__ );
-$fout  = 0;
+$root   = dirname( __DIR__ );
+$fout   = 0;
 $aantal = 0;
-$check = function ( $ok, $wat ) use ( &$fout, &$aantal ) {
-	$aantal++;
-	if ( ! $ok ) {
-		$fout++;
-		echo "FOUT: $wat\n";
-	}
+$check  = function ( $ok, $wat ) use ( &$fout, &$aantal ) {
+    ++$aantal;
+    if ( ! $ok ) {
+        ++$fout;
+        echo "FOUT: $wat\n";
+    }
 };
 
 $basis = file_get_contents( $root . '/assets/blokken/basis.css' );
@@ -47,18 +47,18 @@ $check( false !== strpos( $blok, "'--sfp-b-tekstlink:var(--sfp-rol-tekstlink,var
 // Onderstreping onder de muis in de kleur van de link, nergens meer in de accentkleur.
 $css = '';
 foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $root . '/assets' ) ) as $f ) {
-	if ( '.css' === substr( $f->getFilename(), -4 ) ) {
-		$css .= file_get_contents( $f->getPathname() );
-	}
+    if ( '.css' === substr( $f->getFilename(), -4 ) ) {
+        $css .= file_get_contents( $f->getPathname() );
+    }
 }
 $check( ! preg_match( '/text-decoration-color:\s*var\(--sfp-b-links/', $css ), 'geen onderstreping in de accentkleur' );
 
 // Geen kleurwaarde in de nieuwe regels.
 foreach ( array( 'tweede', 'pijl', 'bericht' ) as $w ) {
-	preg_match_all( '/[^{}]*' . $w . '[^{}]*\{[^}]*\}/', $basis, $m );
-	foreach ( $m[0] as $regel ) {
-		$check( ! preg_match( '/#[0-9a-fA-F]{3,8}\b|rgb\(/', $regel ), "geen kleurwaarde: $w" );
-	}
+    preg_match_all( '/[^{}]*' . $w . '[^{}]*\{[^}]*\}/', $basis, $m );
+    foreach ( $m[0] as $regel ) {
+        $check( ! preg_match( '/#[0-9a-fA-F]{3,8}\b|rgb\(/', $regel ), "geen kleurwaarde: $w" );
+    }
 }
 
 echo ( $aantal - $fout ) . " van $aantal controles goed\n";

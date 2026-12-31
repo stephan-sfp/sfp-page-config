@@ -15,13 +15,24 @@ function same( $a, $b, $m ) {
 $src = file_get_contents( SFP_PAGE_CONFIG_DIR . 'includes/deelbeeld.php' );
 preg_match( '/function sfp_page_config_deelbeeld_schema\(.*?\n}\n/s', $src, $m );
 eval( $m[0] );
-$k = array( 'primair' => '#2E2864', 'secundair' => '#00B0E3', 'wit' => '#FFFFFF' );
+$k = array(
+    'primair'   => '#2E2864',
+    'secundair' => '#00B0E3',
+    'wit'       => '#FFFFFF',
+);
 $d = sfp_page_config_deelbeeld_schema( $k, '#2E2864' );
 same( false, $d['licht'], 'Donker: niet licht' );
 same( '#FFFFFF', $d['voor'], 'Donker: tekst wit' );
 same( '#00B0E3', $d['accent'], 'Donker: accent secundair' );
 same( '#282358', $d['baan'], 'Donker: baan 12% donkerder' );
-$f = sfp_page_config_deelbeeld_schema( array( 'primair' => '#000000', 'secundair' => '#FEDD03', 'wit' => '#FFFFFF' ), '#FEDD03' );
+$f = sfp_page_config_deelbeeld_schema(
+    array(
+        'primair'   => '#000000',
+        'secundair' => '#FEDD03',
+        'wit'       => '#FFFFFF',
+    ),
+    '#FEDD03'
+);
 same( true, $f['licht'], 'Geel: licht' );
 same( '#000000', $f['voor'], 'Geel: tekst primair' );
 same( '#000000', $f['accent'], 'Geel: accent primair' );

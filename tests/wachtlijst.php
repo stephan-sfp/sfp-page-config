@@ -26,12 +26,12 @@ $GLOBALS['meta']    = array();
 $GLOBALS['types']   = array(
     501 => 'sureforms_form',
     502 => 'sureforms_form',
-    503 => 'page'
+    503 => 'page',
 );
 $GLOBALS['status']  = array(
     501 => 'publish',
     502 => 'publish',
-    503 => 'publish'
+    503 => 'publish',
 );
 $GLOBALS['vandaag'] = '2026-10-28';
 $GLOBALS['pagina']  = 0;
@@ -150,9 +150,9 @@ $fouten = 0;
 $tests  = 0;
 function same( $verwacht, $echt, $wat ) {
     global $fouten, $tests;
-    $tests++;
+    ++$tests;
     if ( $verwacht !== $echt ) {
-        $fouten++;
+        ++$fouten;
         echo "FOUT: $wat\n  verwacht: " . var_export( $verwacht, true ) . "\n  kreeg:    " . var_export( $echt, true ) . "\n";
     }
 }
@@ -196,9 +196,9 @@ $p = training(
         array(
             'data'  => array( '2026-11-03', '2026-11-17' ),
             'start' => '09:00',
-            'eind'  => '17:00'
+            'eind'  => '17:00',
         ),
-        array( 'data' => array( '2026-10-28' ) )
+        array( 'data' => array( '2026-10-28' ) ),
     )
 );
 $t = sfp_page_config_cursusdata_toekomst( $p );
@@ -245,7 +245,7 @@ bevat( 'Neem contact op', $uit, 'Zonder wachtlijstformulier: oude tekst geen sta
 instel(
     array(
         'inschrijf_formulier'  => '501',
-        'wachtlijst_formulier' => '502'
+        'wachtlijst_formulier' => '502',
     )
 );
 same( 501, sfp_page_config_wachtlijst_formulier_id( 'inschrijf_formulier' ), 'Inschrijfformulier bewaard' );
@@ -278,14 +278,14 @@ $GLOBALS['pagina'] = 11;
 $blok              = sfp_page_config_wachtlijst_formulier_wissel(
     array(
         'blockName' => 'srfm/form',
-        'attrs'     => array( 'id' => 501 )
+        'attrs'     => array( 'id' => 501 ),
     )
 );
 same( 502, $blok['attrs']['id'], 'Zonder toekomstige groep: wachtlijstformulier' );
 $blok = sfp_page_config_wachtlijst_formulier_wissel(
     array(
         'blockName' => 'srfm/form',
-        'attrs'     => array( 'id' => 777 )
+        'attrs'     => array( 'id' => 777 ),
     )
 );
 same( 777, $blok['attrs']['id'], 'Ander formulier blijft' );
@@ -293,7 +293,7 @@ $GLOBALS['pagina'] = 10;
 $blok              = sfp_page_config_wachtlijst_formulier_wissel(
     array(
         'blockName' => 'srfm/form',
-        'attrs'     => array( 'id' => 501 )
+        'attrs'     => array( 'id' => 501 ),
     )
 );
 same( 501, $blok['attrs']['id'], 'Met toekomstige groep: inschrijfformulier blijft' );
@@ -302,7 +302,7 @@ $GLOBALS['admin']  = true;
 $blok              = sfp_page_config_wachtlijst_formulier_wissel(
     array(
         'blockName' => 'srfm/form',
-        'attrs'     => array( 'id' => 501 )
+        'attrs'     => array( 'id' => 501 ),
     )
 );
 same( 501, $blok['attrs']['id'], 'In het beheer: niets wisselen' );
@@ -311,7 +311,7 @@ $GLOBALS['status'][502] = 'draft';
 $blok                   = sfp_page_config_wachtlijst_formulier_wissel(
     array(
         'blockName' => 'srfm/form',
-        'attrs'     => array( 'id' => 501 )
+        'attrs'     => array( 'id' => 501 ),
     )
 );
 same( 501, $blok['attrs']['id'], 'Wachtlijstformulier niet gepubliceerd: niets wisselen' );
@@ -321,21 +321,76 @@ $GLOBALS['status'][502] = 'publish';
 
 $GLOBALS['pagina']     = 11;
 $GLOBALS['inhoud'][11] = '<!-- wp:sfp/groepskaarten /--><!-- wp:srfm/form {"id":501} /-->';
-$blok                  = sfp_page_config_wachtlijst_formulier_wissel( array( 'blockName' => 'srfm/form', 'attrs' => array( 'id' => 501 ) ) );
+$blok                  = sfp_page_config_wachtlijst_formulier_wissel(
+    array(
+        'blockName' => 'srfm/form',
+        'attrs'     => array( 'id' => 501 ),
+    )
+);
 same( 502, $blok['attrs']['id'], 'Groepskaarten zonder groep: toch het wachtlijstformulier' );
 same( true, sfp_page_config_wachtlijst_wisselt( 11 ), 'Groepskaarten zonder groep: wisselt' );
 $knop = '<form><div class="srfm-submit-wrap">Inschrijven<div class="srfm-loader"></div></div></form>';
-same( $knop, sfp_page_config_nlvorm_wachtlijstknop( $knop, array( 'blockName' => 'srfm/form', 'attrs' => array( 'id' => 502 ) ) ), 'Met wisselen: knop van het wachtlijstformulier blijft' );
-same( $knop, sfp_page_config_nlvorm_wachtlijstknop( $knop, array( 'blockName' => 'srfm/form', 'attrs' => array( 'id' => 777 ) ) ), 'Met wisselen: knop van de leadmagnet blijft' );
+same(
+    $knop,
+    sfp_page_config_nlvorm_wachtlijstknop(
+        $knop,
+        array(
+            'blockName' => 'srfm/form',
+            'attrs'     => array( 'id' => 502 ),
+        )
+    ),
+    'Met wisselen: knop van het wachtlijstformulier blijft'
+);
+same(
+    $knop,
+    sfp_page_config_nlvorm_wachtlijstknop(
+        $knop,
+        array(
+            'blockName' => 'srfm/form',
+            'attrs'     => array( 'id' => 777 ),
+        )
+    ),
+    'Met wisselen: knop van de leadmagnet blijft'
+);
 $GLOBALS['status'][502] = 'draft';
 same( false, sfp_page_config_wachtlijst_wisselt( 11 ), 'Zonder wachtlijstformulier: geen wissel' );
-bevat( 'Zet mij op de wachtlijst', sfp_page_config_nlvorm_wachtlijstknop( $knop, array( 'blockName' => 'srfm/form', 'attrs' => array( 'id' => 501 ) ) ), 'Zonder wachtlijstformulier: knop van het inschrijfformulier wordt de wachtlijstknop' );
-same( $knop, sfp_page_config_nlvorm_wachtlijstknop( $knop, array( 'blockName' => 'srfm/form', 'attrs' => array( 'id' => 777 ) ) ), 'Zonder wachtlijstformulier: knop van de leadmagnet blijft' );
+bevat(
+    'Zet mij op de wachtlijst',
+    sfp_page_config_nlvorm_wachtlijstknop(
+        $knop,
+        array(
+            'blockName' => 'srfm/form',
+            'attrs'     => array( 'id' => 501 ),
+        )
+    ),
+    'Zonder wachtlijstformulier: knop van het inschrijfformulier wordt de wachtlijstknop'
+);
+same(
+    $knop,
+    sfp_page_config_nlvorm_wachtlijstknop(
+        $knop,
+        array(
+            'blockName' => 'srfm/form',
+            'attrs'     => array( 'id' => 777 ),
+        )
+    ),
+    'Zonder wachtlijstformulier: knop van de leadmagnet blijft'
+);
 $GLOBALS['status'][502] = 'publish';
 $GLOBALS['pagina']      = 10;
 $GLOBALS['inhoud'][10]  = $GLOBALS['inhoud'][11];
 same( false, sfp_page_config_wachtlijst_wisselt( 10 ), 'Met toekomstige groep: geen wissel' );
-same( $knop, sfp_page_config_nlvorm_wachtlijstknop( $knop, array( 'blockName' => 'srfm/form', 'attrs' => array( 'id' => 501 ) ) ), 'Met toekomstige groep: knop blijft' );
+same(
+    $knop,
+    sfp_page_config_nlvorm_wachtlijstknop(
+        $knop,
+        array(
+            'blockName' => 'srfm/form',
+            'attrs'     => array( 'id' => 501 ),
+        )
+    ),
+    'Met toekomstige groep: knop blijft'
+);
 
 /* ---------- Klassen ---------- */
 

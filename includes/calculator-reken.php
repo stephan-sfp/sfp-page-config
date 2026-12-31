@@ -182,7 +182,7 @@ function sfp_calculator_reken_voor( array $k, array $norm, $deelnemers, $onbeken
         if ( isset( $k['groepsvoordeel'] ) && 'coachuren' === $k['groepsvoordeel'] ) {
             $regels[] = sfp_calculator_regel( 'voordeel_coachuren', $extra_g, (int) $norm['blok_prijs'] * 100, $hoog, true );
         } else {
-            $regels[] = sfp_calculator_regel( 'voordeel_korting', $extra_g, -(int) $norm['voordeel_bedrag'] * 100, $hoog, false );
+            $regels[] = sfp_calculator_regel( 'voordeel_korting', $extra_g, - (int) $norm['voordeel_bedrag'] * 100, $hoog, false );
         }
     }
 
@@ -199,7 +199,7 @@ function sfp_calculator_reken_voor( array $k, array $norm, $deelnemers, $onbeken
     $excl       = 0;
     $per_tarief = array();
     foreach ( $regels as $r ) {
-        $excl += $r['bedrag'];
+        $excl                   += $r['bedrag'];
         $per_tarief[ $r['btw'] ] = ( isset( $per_tarief[ $r['btw'] ] ) ? $per_tarief[ $r['btw'] ] : 0 ) + $r['bedrag'];
     }
     ksort( $per_tarief );

@@ -45,15 +45,15 @@ function sfp_page_config_onderhoud_routes() {
                 'args'                => array(
                     'stage'   => array(
                         'type'     => 'string',
-                        'required' => true
+                        'required' => true,
                     ),
                     'limit'   => array(
                         'type'    => 'integer',
-                        'default' => 5
+                        'default' => 5,
                     ),
                     'exclude' => array(
                         'type'    => 'array',
-                        'default' => array( 'latepoint-pro-features/latepoint-pro-features.php' )
+                        'default' => array( 'latepoint-pro-features/latepoint-pro-features.php' ),
                     ),
                 ),
             ),
@@ -106,7 +106,7 @@ function sfp_page_config_onderhoud_pending() {
         'plugins'      => array(),
         'themes'       => array(),
         'translations' => array(),
-        'core'         => array()
+        'core'         => array(),
     );
 
     $all = get_plugins();
@@ -140,7 +140,7 @@ function sfp_page_config_onderhoud_pending() {
         $out['translations'][] = array(
             'type'     => $t->type,
             'slug'     => $t->slug,
-            'language' => $t->language
+            'language' => $t->language,
         );
     }
 
@@ -148,7 +148,7 @@ function sfp_page_config_onderhoud_pending() {
         if ( isset( $c->response ) && 'upgrade' === $c->response ) {
             $out['core'][] = array(
                 'current' => get_bloginfo( 'version' ),
-                'new'     => $c->version
+                'new'     => $c->version,
             );
         }
     }
@@ -163,7 +163,7 @@ function sfp_page_config_onderhoud_health( $with_details = true ) {
         'critical'      => array(),
         'recommended'   => array(),
         'good'          => 0,
-        'async_skipped' => array()
+        'async_skipped' => array(),
     );
 
     foreach ( $tests['direct'] as $name => $test ) {
@@ -177,7 +177,7 @@ function sfp_page_config_onderhoud_health( $with_details = true ) {
             continue;
         }
         if ( 'good' === $r['status'] ) {
-            $result['good']++;
+            ++$result['good'];
             continue;
         }
         $item = array(
@@ -213,7 +213,7 @@ function sfp_page_config_onderhoud_status( WP_REST_Request $req ) {
             'php'        => PHP_VERSION,
             'theme'      => array(
                 'name'    => $theme->get( 'Name' ),
-                'version' => $theme->get( 'Version' )
+                'version' => $theme->get( 'Version' ),
             ),
             'pending'    => sfp_page_config_onderhoud_pending(),
             'health'     => sfp_page_config_onderhoud_health( false ),
@@ -396,6 +396,6 @@ function sfp_page_config_onderhoud_purge( $usedcss_legen = false ) {
     return array(
         'stage'  => 'purge',
         'purged' => $done,
-        'note'   => 'Cloudflare niet geleegd; dat blijft handmatig of via de Cloudflare-plugin bij publiceren.'
+        'note'   => 'Cloudflare niet geleegd; dat blijft handmatig of via de Cloudflare-plugin bij publiceren.',
     );
 }

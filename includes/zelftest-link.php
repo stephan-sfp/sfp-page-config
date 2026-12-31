@@ -43,7 +43,7 @@ function sfp_zelftest_link_herken() {
             if ( $pad === $eigen ) {
                 return array(
                     'test' => $test,
-                    'taal' => (string) $taal
+                    'taal' => (string) $taal,
                 );
             }
         }
@@ -87,7 +87,8 @@ function sfp_zelftest_link_route() {
     exit;
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Pdf-link
  * ====================================================================== */
 
@@ -134,7 +135,7 @@ function sfp_zelftest_link_pdf( array $pakket ) {
                 (int) $rij['id'],
                 array(
                     'pdf_status'  => 'wacht',
-                    'pdf_bestand' => ''
+                    'pdf_bestand' => '',
                 )
             );
         }
@@ -190,7 +191,7 @@ function sfp_zelftest_pdf_bestandsnaam( array $pakket, $code ) {
     $ascii  = preg_replace( '/[^A-Za-z0-9 .\-]+/', '', $ascii ) . '.pdf';
     return array(
         'utf8'  => $utf8,
-        'ascii' => $ascii
+        'ascii' => $ascii,
     );
 }
 
@@ -259,7 +260,8 @@ function sfp_zelftest_kale_pagina( $titel, $inhoud, $status, $extra_kop = '' ) {
     // phpcs:enable
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * WP Rocket
  * ====================================================================== */
 

@@ -58,9 +58,9 @@ $fouten = 0;
 $aantal = 0;
 function ok( $cond, $naam ) {
     global $fouten, $aantal;
-    $aantal++;
+    ++$aantal;
     if ( ! $cond ) {
-        $fouten++;
+        ++$fouten;
         echo "FOUT: $naam\n";
     }
 }
@@ -73,7 +73,7 @@ $kolb   = array(
         'doener'    => 'Doener',
         'dromer'    => 'Dromer',
         'denker'    => 'Denker',
-        'beslisser' => 'Beslisser'
+        'beslisser' => 'Beslisser',
     ),
     'vragen'    => array(
         array(
@@ -83,68 +83,68 @@ $kolb   = array(
             'opties' => array(
                 array(
                     'waarde' => 'a',
-                    'tekst'  => 'A'
+                    'tekst'  => 'A',
                 ),
                 array(
                     'waarde' => 'b',
-                    'tekst'  => 'B'
-                )
-            )
+                    'tekst'  => 'B',
+                ),
+            ),
         ),
         array(
             'id'       => 'do1',
             'type'     => 'likert',
             'dimensie' => 'doener',
-            'tekst'    => 'x'
+            'tekst'    => 'x',
         ),
         array(
             'id'       => 'do2',
             'type'     => 'likert',
             'dimensie' => 'doener',
-            'tekst'    => 'x'
+            'tekst'    => 'x',
         ),
         array(
             'id'       => 'dr1',
             'type'     => 'likert',
             'dimensie' => 'dromer',
-            'tekst'    => 'x'
+            'tekst'    => 'x',
         ),
         array(
             'id'       => 'dr2',
             'type'     => 'likert',
             'dimensie' => 'dromer',
-            'tekst'    => 'x'
+            'tekst'    => 'x',
         ),
         array(
             'id'       => 'de1',
             'type'     => 'likert',
             'dimensie' => 'denker',
-            'tekst'    => 'x'
+            'tekst'    => 'x',
         ),
         array(
             'id'       => 'de2',
             'type'     => 'likert',
             'dimensie' => 'denker',
-            'tekst'    => 'x'
+            'tekst'    => 'x',
         ),
         array(
             'id'       => 'be1',
             'type'     => 'likert',
             'dimensie' => 'beslisser',
-            'tekst'    => 'x'
+            'tekst'    => 'x',
         ),
         array(
             'id'        => 'be2',
             'type'      => 'likert',
             'dimensie'  => 'beslisser',
             'tekst'     => 'x',
-            'omgekeerd' => true
+            'omgekeerd' => true,
         ),
         array(
             'id'         => 'aandacht',
             'type'       => 'tekst',
             'na_uitslag' => true,
-            'optioneel'  => true
+            'optioneel'  => true,
         ),
     ),
     'score'     => array( 'per_dimensie' => 'percentage' ),
@@ -153,43 +153,43 @@ $kolb   = array(
         'assen'      => array(
             'x' => array(
                 'plus' => array( 'denker', 'beslisser' ),
-                'min'  => array( 'doener', 'dromer' )
+                'min'  => array( 'doener', 'dromer' ),
             ),
             'y' => array(
                 'plus' => array( 'doener', 'beslisser' ),
-                'min'  => array( 'dromer', 'denker' )
+                'min'  => array( 'dromer', 'denker' ),
             ),
         ),
         'kwadranten' => array(
             'x+y+' => 'beslisser',
             'x+y-' => 'denker',
             'x-y+' => 'doener',
-            'x-y-' => 'dromer'
+            'x-y-' => 'dromer',
         ),
     ),
     'labels'    => array(
         array(
             'vanaf' => 75,
-            'tekst' => 'Sterk'
+            'tekst' => 'Sterk',
         ),
         array(
             'vanaf' => 40,
-            'tekst' => 'Matig'
+            'tekst' => 'Matig',
         ),
         array(
             'vanaf' => 0,
-            'tekst' => 'Zwak'
-        )
+            'tekst' => 'Zwak',
+        ),
     ),
     'uitslagen' => array(
         'doener'    => array(
             'titel'   => 'Doener',
             'tekst'   => 'Je bent {uitslag.naam}.',
-            'lijsten' => array( 'tips' => array( 'a', 'b' ) )
+            'lijsten' => array( 'tips' => array( 'a', 'b' ) ),
         ),
         'dromer'    => 'D',
         'denker'    => 'De',
-        'beslisser' => 'B'
+        'beslisser' => 'B',
     ),
     'uitvoer'   => array(
         array( 'type' => 'profiel' ),
@@ -197,12 +197,12 @@ $kolb   = array(
         array(
             'type' => 'lijst',
             'kop'  => 'Tips',
-            'bron' => 'uitslag.tips'
+            'bron' => 'uitslag.tips',
         ),
         array(
             'type' => 'tekst',
-            'bron' => 'vraag.aandacht'
-        )
+            'bron' => 'vraag.aandacht',
+        ),
     ),
 );
 $b      = sfp_page_config_tool_normaliseer( $kolb );
@@ -221,7 +221,7 @@ $r = sfp_page_config_tool_reken(
         'de2'      => 3,
         'be1'      => 4,
         'be2'      => 2,
-        'aandacht' => 'hoi'
+        'aandacht' => 'hoi',
     )
 );
 ok( $r['compleet'], 'kolb: compleet' );
@@ -245,7 +245,7 @@ $basis = array(
     'dimensies' => array(
         'a' => 'A',
         'b' => 'B',
-        'c' => 'C'
+        'c' => 'C',
     ),
     'vragen'    => array(
         array(
@@ -256,14 +256,14 @@ $basis = array(
                 array(
                     'waarde' => 'x',
                     'tekst'  => 'x',
-                    'punten' => array( 'a' => 1 )
+                    'punten' => array( 'a' => 1 ),
                 ),
                 array(
                     'waarde' => 'y',
                     'tekst'  => 'y',
-                    'punten' => array( 'b' => 1 )
-                )
-            )
+                    'punten' => array( 'b' => 1 ),
+                ),
+            ),
         ),
         array(
             'id'     => 'q2',
@@ -273,14 +273,14 @@ $basis = array(
                 array(
                     'waarde' => 'x',
                     'tekst'  => 'x',
-                    'punten' => array( 'a' => 1 )
+                    'punten' => array( 'a' => 1 ),
                 ),
                 array(
                     'waarde' => 'y',
                     'tekst'  => 'y',
-                    'punten' => array( 'c' => 2 )
-                )
-            )
+                    'punten' => array( 'c' => 2 ),
+                ),
+            ),
         ),
         array(
             'id'     => 'q3',
@@ -290,14 +290,14 @@ $basis = array(
                 array(
                     'waarde' => 'x',
                     'tekst'  => 'x',
-                    'punten' => array( 'b' => 1 )
+                    'punten' => array( 'b' => 1 ),
                 ),
                 array(
                     'waarde' => 'y',
                     'tekst'  => 'y',
-                    'punten' => array( 'c' => 1 )
-                )
-            )
+                    'punten' => array( 'c' => 1 ),
+                ),
+            ),
         ),
     ),
     'uitslagen' => array(
@@ -308,7 +308,7 @@ $basis = array(
         'ab'    => 'AB2',
         'niets' => 'N',
         'laag'  => 'L',
-        'hoog'  => 'H'
+        'hoog'  => 'H',
     ),
 );
 $t1    = sfp_page_config_tool_normaliseer(
@@ -316,7 +316,7 @@ $t1    = sfp_page_config_tool_normaliseer(
         $basis,
         array(
             'score'    => array( 'per_dimensie' => 'som' ),
-            'uitkomst' => array( 'regel' => 'hoogste' )
+            'uitkomst' => array( 'regel' => 'hoogste' ),
         )
     )
 );
@@ -325,7 +325,7 @@ $r     = sfp_page_config_tool_reken(
     array(
         'q1' => 'x',
         'q2' => 'x',
-        'q3' => 'x'
+        'q3' => 'x',
     )
 );
 ok( 'a' === $r['uitslag'] && 2.0 === $r['dimensies']['a']['waarde'] && 2.0 === $r['dimensies']['a']['max'], 'som + hoogste' );
@@ -334,7 +334,7 @@ $r = sfp_page_config_tool_reken(
     array(
         'q1' => 'y',
         'q2' => 'x',
-        'q3' => 'y'
+        'q3' => 'y',
     )
 ); // a1 b1 c1 -> gelijkspel -> a
 ok( 'a' === $r['uitslag'] && $r['gelijkspel'], 'gelijkspel: eerste in volgorde' );
@@ -345,8 +345,8 @@ $t2 = sfp_page_config_tool_normaliseer(
             'score'    => array( 'per_dimensie' => 'telling' ),
             'uitkomst' => array(
                 'regel'   => 'paar',
-                'vertaal' => array( 'a+b' => 'ab' )
-            )
+                'vertaal' => array( 'a+b' => 'ab' ),
+            ),
         )
     )
 );
@@ -355,7 +355,7 @@ $r  = sfp_page_config_tool_reken(
     array(
         'q1' => 'x',
         'q2' => 'x',
-        'q3' => 'x'
+        'q3' => 'x',
     )
 ); // a2 b1 c0
 ok( 'ab' === $r['uitslag'], 'paar met vertaal: ' . $r['uitslag'] );
@@ -368,15 +368,15 @@ $t3 = sfp_page_config_tool_normaliseer(
                 'regels' => array(
                     array(
                         'als' => array( array( 'totaal', '>=', 3 ) ),
-                        'dan' => 'hoog'
-                    )
+                        'dan' => 'hoog',
+                    ),
                 ),
                 'anders' => array(
                     'regel'  => 'paar',
                     'paren'  => array( 'a+b' => 'ab' ),
-                    'anders' => 'niets'
-                )
-            )
+                    'anders' => 'niets',
+                ),
+            ),
         )
     )
 );
@@ -385,7 +385,7 @@ $r  = sfp_page_config_tool_reken(
     array(
         'q1' => 'x',
         'q2' => 'x',
-        'q3' => 'x'
+        'q3' => 'x',
     )
 ); // totaal 3 -> hoog
 ok( 'hoog' === $r['uitslag'], 'regels: totaal' );
@@ -394,7 +394,7 @@ $r = sfp_page_config_tool_reken(
     array(
         'q1' => 'x',
         'q2' => 'y',
-        'q3' => 'x'
+        'q3' => 'x',
     )
 ); // a1 b1 c2 totaal 4 -> hoog
 ok( 'hoog' === $r['uitslag'], 'regels: totaal 4' );
@@ -407,15 +407,15 @@ $t3b = sfp_page_config_tool_normaliseer(
                 'regels' => array(
                     array(
                         'als' => array( array( 'totaal', '>=', 10 ) ),
-                        'dan' => 'hoog'
-                    )
+                        'dan' => 'hoog',
+                    ),
                 ),
                 'anders' => array(
                     'regel'  => 'paar',
                     'paren'  => array( 'a+b' => 'ab' ),
-                    'anders' => 'niets'
-                )
-            )
+                    'anders' => 'niets',
+                ),
+            ),
         )
     )
 );
@@ -424,7 +424,7 @@ $r   = sfp_page_config_tool_reken(
     array(
         'q1' => 'x',
         'q2' => 'x',
-        'q3' => 'x'
+        'q3' => 'x',
     )
 ); // a2 b1 -> paar a+b -> ab
 ok( 'ab' === $r['uitslag'], 'geneste anders paar: ' . $r['uitslag'] );
@@ -433,7 +433,7 @@ $r = sfp_page_config_tool_reken(
     array(
         'q1' => 'y',
         'q2' => 'y',
-        'q3' => 'y'
+        'q3' => 'y',
     )
 ); // b1 c3 -> b+c niet in paren -> niets
 ok( 'niets' === $r['uitslag'], 'geneste anders vangnet: ' . $r['uitslag'] );
@@ -447,15 +447,15 @@ $t4 = sfp_page_config_tool_normaliseer(
                     array(
                         'vanaf'   => 3,
                         'tekst'   => 'Hoog',
-                        'sleutel' => 'hoog'
+                        'sleutel' => 'hoog',
                     ),
                     array(
                         'vanaf'   => 0,
                         'tekst'   => 'Laag',
-                        'sleutel' => 'laag'
-                    )
-                )
-            )
+                        'sleutel' => 'laag',
+                    ),
+                ),
+            ),
         )
     )
 );
@@ -464,7 +464,7 @@ $r  = sfp_page_config_tool_reken(
     array(
         'q1' => 'x',
         'q2' => 'y',
-        'q3' => 'y'
+        'q3' => 'y',
     )
 ); // a1 c3 = 4
 ok( 'hoog' === $r['uitslag'], 'totaal met eigen labels' );
@@ -475,8 +475,8 @@ $t5 = sfp_page_config_tool_normaliseer(
             'uitkomst' => array(
                 'regel'    => 'hoogste',
                 'minimaal' => 3,
-                'anders'   => 'niets'
-            )
+                'anders'   => 'niets',
+            ),
         )
     )
 );
@@ -485,7 +485,7 @@ $r  = sfp_page_config_tool_reken(
     array(
         'q1' => 'x',
         'q2' => 'x',
-        'q3' => 'x'
+        'q3' => 'x',
     )
 );
 ok( 'niets' === $r['uitslag'], 'minimaal' );
@@ -497,13 +497,13 @@ $t6 = sfp_page_config_tool_normaliseer(
             'labels'   => array(
                 array(
                     'vanaf' => 2,
-                    'tekst' => 'Sterk'
+                    'tekst' => 'Sterk',
                 ),
                 array(
                     'vanaf' => 0,
-                    'tekst' => 'Zwak'
-                )
-            )
+                    'tekst' => 'Zwak',
+                ),
+            ),
         )
     )
 );
@@ -512,7 +512,7 @@ $r  = sfp_page_config_tool_reken(
     array(
         'q1' => 'x',
         'q2' => 'x',
-        'q3' => 'x'
+        'q3' => 'x',
     )
 );
 ok( 'Sterk' === $r['niveaus']['a'] && 'Zwak' === $r['niveaus']['c'], 'drempels' );
@@ -530,7 +530,7 @@ $u = sfp_page_config_tool_uitvoer_schoon(
         'type'           => 'alle',
         'selectie'       => 'laagste',
         'zonder_hoogste' => true,
-        'leeg'           => 'Niets'
+        'leeg'           => 'Niets',
     )
 );
 ok( true === $u['zonder_hoogste'] && 'Niets' === $u['leeg'], 'zonder_hoogste en leeg blijven bewaard' );
@@ -539,7 +539,7 @@ ok(
         sfp_page_config_tool_uitvoer_schoon(
             array(
                 'type'           => 'alle',
-                'zonder_hoogste' => false
+                'zonder_hoogste' => false,
             )
         )['zonder_hoogste']
     ),
@@ -559,15 +559,15 @@ $c = sfp_page_config_tool_controleer_tekst(
                     'id'       => 'x',
                     'type'     => 'likert',
                     'dimensie' => 'b',
-                    'tekst'    => 'x'
+                    'tekst'    => 'x',
                 ),
                 array(
                     'id'       => 'x',
                     'type'     => 'likert',
                     'dimensie' => 'a',
-                    'tekst'    => 'x'
-                )
-            )
+                    'tekst'    => 'x',
+                ),
+            ),
         )
     )
 );
@@ -688,7 +688,7 @@ foreach ( array(
     't3b'  => $t3b,
     't4'   => $t4,
     't5'   => $t5,
-    't6'   => $t6
+    't6'   => $t6,
 ) as $naam => $bx ) {
     vergelijk_js( $naam, $bx, maak_sets( $bx, 40 ) );
 }
@@ -706,7 +706,7 @@ foreach ( array( 'a', 'b' ) as $d ) {
             'id'       => $d . $i,
             'type'     => 'likert',
             'dimensie' => $d,
-            'tekst'    => 'x'
+            'tekst'    => 'x',
         );
     }
 }
@@ -715,14 +715,14 @@ $rond = sfp_page_config_tool_normaliseer(
         'soort'     => 'test',
         'dimensies' => array(
             'a' => 'A',
-            'b' => 'B'
+            'b' => 'B',
         ),
         'vragen'    => $likert,
         'score'     => array( 'per_dimensie' => 'percentage' ),
         'uitslagen' => array(
             'a' => 'A',
-            'b' => 'B'
-        )
+            'b' => 'B',
+        ),
     )
 );
 $set  = array();
@@ -743,26 +743,26 @@ $cijfers = sfp_page_config_tool_normaliseer(
         'dimensies' => array(
             'b' => 'B',
             '2' => 'Twee',
-            '1' => 'Een'
+            '1' => 'Een',
         ),
         'vragen'    => array(
             array(
                 'id'       => 'q1',
                 'type'     => 'likert',
                 'dimensie' => 'b',
-                'tekst'    => 'x'
+                'tekst'    => 'x',
             ),
             array(
                 'id'       => 'q2',
                 'type'     => 'likert',
                 'dimensie' => '2',
-                'tekst'    => 'x'
+                'tekst'    => 'x',
             ),
             array(
                 'id'       => 'q3',
                 'type'     => 'likert',
                 'dimensie' => '1',
-                'tekst'    => 'x'
+                'tekst'    => 'x',
             ),
         ),
         'uitkomst'  => array( 'regel' => 'paar' ),
@@ -772,7 +772,7 @@ $cijfers = sfp_page_config_tool_normaliseer(
             '1'   => '1',
             'b+2' => 'b2',
             'b+1' => 'b1',
-            '2+1' => '21'
+            '2+1' => '21',
         ),
     )
 );
@@ -781,7 +781,7 @@ $r       = sfp_page_config_tool_reken(
     array(
         'q1' => 3,
         'q2' => 3,
-        'q3' => 3
+        'q3' => 3,
     )
 );
 ok( 'b+2' === $r['uitslag'] && array( 'b', '2', '1' ) === $r['volgorde'], 'cijferdimensies: volgorde van de beschrijving (' . $r['uitslag'] . ')' );
@@ -793,8 +793,8 @@ vergelijk_js(
             array(
                 'q1' => 3,
                 'q2' => 3,
-                'q3' => 3
-            )
+                'q3' => 3,
+            ),
         ),
         maak_sets( $cijfers, 30 )
     )
@@ -810,21 +810,21 @@ $genest = sfp_page_config_tool_normaliseer(
                 'regels' => array(
                     array(
                         'als' => array( array( 'totaal', '>=', 99 ) ),
-                        'dan' => 'hoog'
-                    )
+                        'dan' => 'hoog',
+                    ),
                 ),
                 'anders' => array(
                     'regel'  => 'totaal',
                     'labels' => array(
                         array(
                             'vanaf' => 0,
-                            'tekst' => 'laag'
+                            'tekst' => 'laag',
                         ),
                         array(
                             'vanaf' => 3,
-                            'tekst' => 'hoog'
-                        )
-                    )
+                            'tekst' => 'hoog',
+                        ),
+                    ),
                 ),
             ),
         )
@@ -836,7 +836,7 @@ $r = sfp_page_config_tool_reken(
     array(
         'q1' => 'x',
         'q2' => 'y',
-        'q3' => 'y'
+        'q3' => 'y',
     )
 ); // a1 c3 = 4
 ok( 'hoog' === $r['uitslag'], 'geneste labels: hoog (' . $r['uitslag'] . ')' );
@@ -856,19 +856,19 @@ $gelijk = sfp_page_config_tool_normaliseer(
                     array(
                         'waarde' => '1.0',
                         'tekst'  => 'x',
-                        'punten' => array( 'a' => 1 )
+                        'punten' => array( 'a' => 1 ),
                     ),
                     array(
                         'waarde' => '1',
                         'tekst'  => 'y',
-                        'punten' => array( 'a' => 2 )
-                    )
-                )
+                        'punten' => array( 'a' => 2 ),
+                    ),
+                ),
             ),
             array(
                 'id'    => 'vrij',
                 'type'  => 'tekst',
-                'tekst' => 'q'
+                'tekst' => 'q',
             ),
         ),
         'uitkomst'  => array(
@@ -876,19 +876,19 @@ $gelijk = sfp_page_config_tool_normaliseer(
             'regels' => array(
                 array(
                     'als' => array( array( 'vraag.q1', '==', '1.0' ) ),
-                    'dan' => 'punt'
+                    'dan' => 'punt',
                 ),
                 array(
                     'als' => array( array( 'vraag.vrij', '==', 'ja' ) ),
-                    'dan' => 'vrij'
-                )
+                    'dan' => 'vrij',
+                ),
             ),
             'anders' => 'geen',
         ),
         'uitslagen' => array(
             'punt' => 'P',
             'geen' => 'G',
-            'vrij' => 'V'
+            'vrij' => 'V',
         ),
     )
 );
@@ -899,7 +899,7 @@ ok(
         $gelijk,
         array(
             'q1'   => '1',
-            'vrij' => 'ja'
+            'vrij' => 'ja',
         )
     )['uitslag'],
     'vrije tekst telt niet in regels'
@@ -915,8 +915,8 @@ vergelijk_js(
         array( 'q1' => true ),
         array(
             'q1'   => '1',
-            'vrij' => 'ja'
-        )
+            'vrij' => 'ja',
+        ),
     )
 );
 
@@ -931,7 +931,7 @@ $r = sfp_page_config_tool_reken(
         'a5' => 3.0,
         'a6' => '3',
         'a7' => ' 3',
-        'a8' => 6
+        'a8' => 6,
     )
 );
 ok( array( 'a1', 'a2', 'a3', 'a4', 'a7', 'a8' ) === array_values( array_intersect( $r['ontbreekt'], array( 'a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8' ) ) ), 'likert: vreemde waarden ontbreken, 3 en 3.0 tellen (' . implode( ',', $r['ontbreekt'] ) . ')' );
@@ -949,8 +949,8 @@ vergelijk_js(
             'a7'  => ' 3',
             'a8'  => 6,
             'a9'  => null,
-            'a10' => false
-        )
+            'a10' => false,
+        ),
     )
 );
 
@@ -963,8 +963,8 @@ $paar = sfp_page_config_tool_normaliseer(
                 'regel'    => 'paar',
                 'anders'   => null,
                 'minimaal' => null,
-                'vertaal'  => array( 'a+b' => null )
-            )
+                'vertaal'  => array( 'a+b' => null ),
+            ),
         )
     )
 );
@@ -982,15 +982,15 @@ $kw = sfp_page_config_tool_normaliseer(
                     'assen' => array(
                         'x' => array(
                             'plus' => 'denker',
-                            'min'  => 'doener'
+                            'min'  => 'doener',
                         ),
                         'y' => array(
                             'plus' => array( 'doener' ),
-                            'min'  => 'dromer'
-                        )
-                    )
+                            'min'  => 'dromer',
+                        ),
+                    ),
                 )
-            )
+            ),
         )
     )
 );
@@ -1005,20 +1005,20 @@ $uv = sfp_page_config_tool_normaliseer(
             'uitvoer' => array(
                 array(
                     'type'  => 'vast',
-                    'lijst' => 'een'
+                    'lijst' => 'een',
                 ),
                 array(
                     'type'    => 'alle',
                     'lijsten' => 'tips',
-                    'koppen'  => 'Eerst'
+                    'koppen'  => 'Eerst',
                 ),
                 array(
                     'type' => 'tabel',
-                    'bron' => 'lijsten.rijen'
+                    'bron' => 'lijsten.rijen',
                 ),
                 array(
                     'type'  => 'laagste',
-                    'lijst' => 'tips'
+                    'lijst' => 'tips',
                 ),
             ),
             'lijsten' => array( 'rijen' => array( array( 'a', 'b' ), array( 'c', 2 ) ) ),
@@ -1034,7 +1034,7 @@ $tekst = sfp_page_config_tool_tekst_uitvoer(
         array(
             'q1' => 'x',
             'q2' => 'x',
-            'q3' => 'x'
+            'q3' => 'x',
         )
     ),
     'T'
@@ -1048,13 +1048,13 @@ $link = sfp_page_config_tool_normaliseer(
         array(
             'bron'      => array(
                 'model' => 'M',
-                'link'  => '</script><script>alert(1)</script>'
+                'link'  => '</script><script>alert(1)</script>',
             ),
             'uitslagen' => array(
                 'a' => array( 'artikel' => 'javascript:alert(1)' ),
                 'b' => array( 'artikel' => '/blog/x' ),
-                'c' => array( 'artikel' => 'https://example.org/y' )
-            )
+                'c' => array( 'artikel' => 'https://example.org/y' ),
+            ),
         )
     )
 );
@@ -1094,16 +1094,16 @@ $ids = sfp_page_config_tool_normaliseer(
                 'id'       => 'Q1',
                 'type'     => 'likert',
                 'dimensie' => 'a',
-                'tekst'    => 'x'
+                'tekst'    => 'x',
             ),
             array(
                 'id'       => 'rol.1',
                 'type'     => 'likert',
                 'dimensie' => 'a',
-                'tekst'    => 'x'
-            )
+                'tekst'    => 'x',
+            ),
         ),
-        'uitslagen' => array( 'a' => 'A' )
+        'uitslagen' => array( 'a' => 'A' ),
     )
 );
 ok(
@@ -1111,7 +1111,7 @@ ok(
         $ids,
         array(
             'Q1'    => '4',
-            'rol.1' => 5
+            'rol.1' => 5,
         )
     )['compleet'],
     'id Q1 en rol.1'
@@ -1126,9 +1126,9 @@ $vast  = sfp_page_config_tool_normaliseer(
                 array(
                     'type'    => 'balken',
                     'sorteer' => 'vast',
-                    'kop'     => 'S'
-                )
-            )
+                    'kop'     => 'S',
+                ),
+            ),
         )
     )
 );
@@ -1139,7 +1139,7 @@ $tekst = sfp_page_config_tool_tekst_uitvoer(
         array(
             'q1' => 'y',
             'q2' => 'y',
-            'q3' => 'y'
+            'q3' => 'y',
         )
     ),
     'T'
@@ -1154,9 +1154,9 @@ $accent = sfp_page_config_tool_normaliseer(
             'uitslagen' => array(
                 'a' => array( 'titel' => 'Eén pijler' ),
                 'b' => 'B',
-                'c' => 'C'
+                'c' => 'C',
             ),
-            'uitvoer'   => array( array( 'type' => 'profiel' ) )
+            'uitvoer'   => array( array( 'type' => 'profiel' ) ),
         )
     )
 );
@@ -1169,7 +1169,7 @@ ok(
                 array(
                     'q1' => 'x',
                     'q2' => 'x',
-                    'q3' => 'x'
+                    'q3' => 'x',
                 )
             ),
             'T'
@@ -1187,8 +1187,8 @@ $paren = sfp_page_config_tool_normaliseer(
             'uitkomst' => array(
                 'regel'  => 'paar',
                 'paren'  => array( 'a+b' => 'ab' ),
-                'anders' => 'niets'
-            )
+                'anders' => 'niets',
+            ),
         )
     )
 );

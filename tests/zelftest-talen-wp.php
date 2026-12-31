@@ -74,7 +74,7 @@ $GLOBALS['locale'] = 'nl_NL'; // phpcs:ignore WordPress.WP.GlobalVariablesOverri
 $beheerder = get_users(
     array(
         'role'   => 'administrator',
-        'number' => 1
+        'number' => 1,
     )
 );
 wp_set_current_user( $beheerder ? $beheerder[0]->ID : 1 );
@@ -99,7 +99,7 @@ $nl_pagina = wp_insert_post(
         'post_type'    => 'page',
         'post_status'  => 'publish',
         'post_title'   => 'Test nl',
-        'post_content' => '<!-- wp:sfp/zelftest {"test":"proeftalen"} /-->'
+        'post_content' => '<!-- wp:sfp/zelftest {"test":"proeftalen"} /-->',
     )
 );
 $en_pagina = wp_insert_post(
@@ -107,7 +107,7 @@ $en_pagina = wp_insert_post(
         'post_type'    => 'page',
         'post_status'  => 'publish',
         'post_title'   => 'Test en',
-        'post_content' => '<!-- wp:sfp/zelftest {"test":"proeftalen"} /-->'
+        'post_content' => '<!-- wp:sfp/zelftest {"test":"proeftalen"} /-->',
     )
 );
 ztt_is( is_wp_error( sfp_zelftest_instellingen_bewaar( 'proeftalen', array( 'talen' => array( 'en' => array( 'pdf_pad' => 'https://x.nl/a b' ) ) ) ) ), 'ongeldig pad voor een taal wordt geweigerd' );
@@ -121,11 +121,11 @@ ztt_is(
             'talen'      => array(
                 'en' => array(
                     'testpagina' => $en_pagina,
-                    'pdf_pad'    => '/en/test/result/'
+                    'pdf_pad'    => '/en/test/result/',
                 ),
                 'X!' => array(
                     'testpagina' => 5,
-                    'pdf_pad'    => 'kapot'
+                    'pdf_pad'    => 'kapot',
                 ),
             ),
         )
@@ -137,7 +137,7 @@ ztt_is( array( 'en' ) === array_keys( $inst['talen'] ) && 'en/test/result' === $
 ztt_is(
     array(
         ''   => 'proeftest/resultaat',
-        'en' => 'en/test/result'
+        'en' => 'en/test/result',
     ) === sfp_zelftest_pdf_paden( 'proeftalen' ),
     'beide pdf-adressen bekend'
 );
@@ -164,7 +164,7 @@ $r = ztt_rest(
         'voornaam' => 'Ann',
         'email'    => 'ann@example.com',
         'lengte'   => 'long',
-        'taal'     => 'en'
+        'taal'     => 'en',
     )
 );
 ztt_is( 200 === $r->get_status(), 'start in het Engels: 200' );
@@ -178,7 +178,7 @@ $r      = ztt_rest(
         'voornaam' => 'Bo',
         'email'    => 'bo@example.com',
         'lengte'   => 'long',
-        'taal'     => 'fr'
+        'taal'     => 'fr',
     )
 );
 $rij_fr = sfp_zelftest_rij_op( 'sessie', $r->get_data()['sessie'] );
@@ -189,7 +189,7 @@ $r         = ztt_rest(
     array(
         'voornaam' => 'Cas',
         'email'    => 'cas@example.com',
-        'lengte'   => 'long'
+        'lengte'   => 'long',
     )
 );
 $sessie_nl = $r->get_data()['sessie'];
@@ -201,7 +201,7 @@ $fout = ztt_rest(
         'voornaam' => 'Ann',
         'email'    => 'geen',
         'lengte'   => 'long',
-        'taal'     => 'en'
+        'taal'     => 'en',
     )
 );
 ztt_is( 0 === strpos( (string) $fout->get_data()['message'], 'EN ' ), 'foutmelding in de taal van de test' );
@@ -215,9 +215,9 @@ $uitkomst = array(
     'crm'     => array(
         'weakest_pillar' => 'presence',
         'tried_before'   => 'yes',
-        'urgency'        => 'this month'
+        'urgency'        => 'this month',
     ),
-    'notitie' => array( array( 'Version', 'long' ) )
+    'notitie' => array( array( 'Version', 'long' ) ),
 );
 $r_en     = ztt_rest(
     'POST',
@@ -225,7 +225,7 @@ $r_en     = ztt_rest(
     array(
         'sessie'     => $sessie_en,
         'antwoorden' => $antwoorden,
-        'uitkomst'   => $uitkomst
+        'uitkomst'   => $uitkomst,
     )
 );
 ztt_is( 200 === $r_en->get_status() && false !== strpos( $r_en->get_data()['result_url'], '/en/test/result/' ), 'Engelse rij: pdf-adres in het Engels' );
@@ -235,7 +235,7 @@ $r_nl = ztt_rest(
     array(
         'sessie'     => $sessie_nl,
         'antwoorden' => $antwoorden,
-        'uitkomst'   => $uitkomst
+        'uitkomst'   => $uitkomst,
     )
 );
 ztt_is( 200 === $r_nl->get_status() && false !== strpos( $r_nl->get_data()['result_url'], '/proeftest/resultaat/' ), 'Nederlandse rij: gewone pdf-adres' );
@@ -297,7 +297,7 @@ $r = ztt_rest(
         'antwoorden'  => $antwoorden,
         'alleen_html' => 1,
         'taal'        => 'en',
-        'naam'        => 'Ann'
+        'naam'        => 'Ann',
     )
 );
 ztt_is( 200 === $r->get_status() && false !== strpos( $r->get_data()['html'], '"taal":"en"' ), 'proef in het Engels' );

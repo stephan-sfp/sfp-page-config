@@ -40,11 +40,11 @@ add_filter( 'sfp_page_config_blokken_extra', 'sfp_page_config_incompany_blokken'
  * @return array
  */
 function sfp_page_config_incompany_blokken( $alle ) {
-    $tekst = array(
+    $tekst                      = array(
         'type'    => 'string',
         'default' => '',
     );
-    $alle['sfp/onderwerpen'] = array(
+    $alle['sfp/onderwerpen']    = array(
         'title'        => 'Onderwerpenregel',
         'description'  => 'De onderwerppagina\'s onder deze pagina (soort pagina Incompany) als links met pijl. Een nieuwe onderwerppagina staat er vanzelf bij.',
         'icon'         => 'tag',
@@ -82,7 +82,8 @@ function sfp_page_config_incompany_blokken( $alle ) {
     return $alle;
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * I1 Portfolio (vorm van Tabs)
  * ====================================================================== */
 
@@ -185,7 +186,7 @@ function sfp_page_config_incompany_portfolio( $attrs, $block ) {
         $knoppen .= '<button type="button" role="tab" id="' . esc_attr( $id ) . '-k" aria-controls="' . esc_attr( $id ) . '" aria-selected="' . ( $open ? 'true' : 'false' ) . '"' . ( $open ? '' : ' tabindex="-1"' ) . '>'
             . ( '' !== $beeld ? $beeld : '<span class="sfp-portfolio__naam">' . esc_html( $naam ) . '</span>' ) . '</button>';
 
-        $tekst = '' !== $naam ? '<p class="is-style-sfp-label">' . esc_html( $naam ) . '</p>' : '';
+        $tekst  = '' !== $naam ? '<p class="is-style-sfp-label">' . esc_html( $naam ) . '</p>' : '';
         $rechts = '';
         foreach ( $tab->inner_blocks as $binnen ) {
             $html = $binnen->render();
@@ -206,7 +207,8 @@ function sfp_page_config_incompany_portfolio( $attrs, $block ) {
         . '<div ' . sfp_page_config_blok_omhulling( array( 'sfp-tabs', 'sfp-tabs--portfolio' ) ) . '>' . $lijst . $panelen . '</div>';
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * I2 Onderwerpenregel
  * ====================================================================== */
 
@@ -263,7 +265,7 @@ function sfp_page_config_onderwerpen( $ouder ) {
             'suppress_filters' => false,
         )
     );
-    $uit = array();
+    $uit     = array();
     foreach ( $paginas as $p ) {
         $titel = html_entity_decode( get_the_title( $p ), ENT_QUOTES, 'UTF-8' );
         $uit[] = array(
@@ -307,7 +309,8 @@ function sfp_page_config_render_onderwerpen( $attrs ) {
         . '<ul ' . sfp_page_config_blok_omhulling( array( 'sfp-onderwerpen' ) ) . '>' . $items . '</ul>';
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * I4 Keuzehulp vorm
  * ====================================================================== */
 
@@ -327,8 +330,8 @@ function sfp_page_config_kv_vormen() {
  * @return array{v1: string, v2: string, v3: string, opties: string[], ja: string, nee: string, start: string, gekozen: string, vraag2: string}
  */
 function sfp_page_config_kv_vragen( $ruw ) {
-    $ruw = is_array( $ruw ) ? $ruw : array();
-    $s   = function ( $sleutel, $tekst_sleutel ) use ( $ruw ) {
+    $ruw    = is_array( $ruw ) ? $ruw : array();
+    $s      = function ( $sleutel, $tekst_sleutel ) use ( $ruw ) {
         $eigen = isset( $ruw[ $sleutel ] ) && is_scalar( $ruw[ $sleutel ] ) ? trim( wp_strip_all_tags( (string) $ruw[ $sleutel ] ) ) : '';
         return '' !== $eigen ? $eigen : sfp_page_config_tekst( $tekst_sleutel );
     };
@@ -362,11 +365,11 @@ function sfp_page_config_kv_vragen( $ruw ) {
  * @return array{label: string, titel: string, feiten: string[], extra: string, actie: string, tekst: string, doel: string, tekst2: string, doel2: string}
  */
 function sfp_page_config_kv_kaart( $vorm, $ruw ) {
-    $ruw  = is_array( $ruw ) && isset( $ruw[ $vorm ] ) && is_array( $ruw[ $vorm ] ) ? $ruw[ $vorm ] : array();
-    $los  = function ( $sleutel ) use ( $ruw ) {
+    $ruw    = is_array( $ruw ) && isset( $ruw[ $vorm ] ) && is_array( $ruw[ $vorm ] ) ? $ruw[ $vorm ] : array();
+    $los    = function ( $sleutel ) use ( $ruw ) {
         return isset( $ruw[ $sleutel ] ) && is_scalar( $ruw[ $sleutel ] ) ? trim( wp_strip_all_tags( (string) $ruw[ $sleutel ] ) ) : '';
     };
-    $met  = function ( $sleutel, $tekst_sleutel ) use ( $los ) {
+    $met    = function ( $sleutel, $tekst_sleutel ) use ( $los ) {
         $eigen = $los( $sleutel );
         return '' !== $eigen ? $eigen : sfp_page_config_tekst( $tekst_sleutel );
     };
@@ -391,8 +394,8 @@ function sfp_page_config_kv_kaart( $vorm, $ruw ) {
         'coaching'  => 'tekstlink',
         'elearning' => 'geen',
     );
-    $actie = $los( 'actie' );
-    $actie = in_array( $actie, array( 'knop', 'tekstlink', 'geen' ), true ) ? $actie : $standaard_actie[ $vorm ];
+    $actie           = $los( 'actie' );
+    $actie           = in_array( $actie, array( 'knop', 'tekstlink', 'geen' ), true ) ? $actie : $standaard_actie[ $vorm ];
     return array(
         'label'  => $met( 'label', 'kv_' . $vorm . '_label' ),
         'titel'  => $met( 'titel', 'kv_' . $vorm . '_titel' ),
@@ -414,16 +417,16 @@ function sfp_page_config_kv_kaart( $vorm, $ruw ) {
  * @return string
  */
 function sfp_page_config_render_keuzehulp_vorm( $attrs ) {
-    $v      = sfp_page_config_kv_vragen( $attrs['vragen'] ?? array() );
-    $basis  = wp_unique_id( 'sfp-kv-' );
-    $vraag  = function ( $nr, $legend, $naam, array $opties ) use ( $basis ) {
+    $v     = sfp_page_config_kv_vragen( $attrs['vragen'] ?? array() );
+    $basis = wp_unique_id( 'sfp-kv-' );
+    $vraag = function ( $nr, $legend, $naam, array $opties ) use ( $basis ) {
         $html = '';
         foreach ( $opties as $waarde => $tekst ) {
             $html .= '<label><input type="radio" name="' . esc_attr( $basis . '-' . $naam ) . '" value="' . esc_attr( $waarde ) . '"><span>' . esc_html( $tekst ) . '</span></label>';
         }
         return '<fieldset class="sfp-kv__vraag"><legend><span class="sfp-kv__nr" aria-hidden="true">' . (int) $nr . '</span>' . esc_html( $legend ) . '</legend><div class="sfp-kv__opties">' . $html . '</div></fieldset>';
     };
-    $jn     = array(
+    $jn    = array(
         'ja'  => $v['ja'],
         'nee' => $v['nee'],
     );
@@ -500,7 +503,8 @@ function sfp_page_config_kv_js() {
     }
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Gegevens voor Google: Service en ItemList (I2)
  * ====================================================================== */
 
@@ -639,7 +643,8 @@ function sfp_page_config_incompany_schema() {
     }
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Editor: script en standaardteksten
  * ====================================================================== */
 

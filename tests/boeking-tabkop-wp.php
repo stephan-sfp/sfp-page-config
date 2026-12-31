@@ -8,7 +8,12 @@
  * pagina's en verwijdert ze aan het eind.
  */
 
-add_filter( 'locale', function () { return 'nl_NL'; } );
+add_filter(
+    'locale',
+    function () {
+        return 'nl_NL';
+    }
+);
 
 $fouten = 0;
 $aantal = 0;
@@ -20,20 +25,27 @@ $ok     = function ( $voorwaarde, $naam ) use ( &$fouten, &$aantal ) {
     }
 };
 
-$tabs = function ( $extra1 = '', $extra2 = '', $anker1 = 'offerte', $anker2 = 'adviesgesprek' ) {
+$tabs    = function ( $extra1 = '', $extra2 = '', $anker1 = 'offerte', $anker2 = 'adviesgesprek' ) {
     return '<!-- wp:sfp/kolom --><!-- wp:sfp/tabs {"label":"Adviesgesprek of offerte"} -->'
         . '<!-- wp:sfp/tab {"titel":"Vraag offerte aan","anker":"' . $anker1 . '"' . $extra1 . '} --><!-- wp:paragraph --><p>Formulier</p><!-- /wp:paragraph --><!-- /wp:sfp/tab -->'
         . '<!-- wp:sfp/tab {"titel":"Plan een gesprek","anker":"' . $anker2 . '"' . $extra2 . '} --><!-- wp:paragraph --><p>Agenda</p><!-- /wp:paragraph --><!-- /wp:sfp/tab -->'
         . '<!-- /wp:sfp/tabs --><!-- /wp:sfp/kolom -->';
 };
-$links = function ( $kernzin ) {
+$links   = function ( $kernzin ) {
     return '<!-- wp:sfp/kolom --><!-- wp:paragraph {"className":"is-style-sfp-label"} --><p class="is-style-sfp-label">Adviesgesprek of offerte</p><!-- /wp:paragraph -->'
         . '<!-- wp:heading --><h2 class="wp-block-heading">Sparren over de groei van je team?</h2><!-- /wp:heading -->'
         . ( $kernzin ? '<!-- wp:paragraph {"className":"is-style-sfp-kernzin"} --><p class="is-style-sfp-kernzin">Oude kernzin.</p><!-- /wp:paragraph -->' : '<!-- wp:paragraph --><p>Gewone alinea.</p><!-- /wp:paragraph -->' )
         . '<!-- /wp:sfp/kolom -->';
 };
-$toon = function ( $inhoud ) {
-    $id = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Boeking ' . wp_rand(), 'post_content' => $inhoud ) );
+$toon    = function ( $inhoud ) {
+    $id              = wp_insert_post(
+        array(
+            'post_type'    => 'page',
+            'post_status'  => 'publish',
+            'post_title'   => 'Boeking ' . wp_rand(),
+            'post_content' => $inhoud,
+        )
+    );
     $GLOBALS['post'] = get_post( $id );
     setup_postdata( $GLOBALS['post'] );
     $uit = do_blocks( $GLOBALS['post']->post_content );
@@ -45,9 +57,9 @@ $boeking = function ( $binnen ) {
     return '<!-- wp:sfp/sectie --><!-- wp:sfp/kolommen {"indeling":"boeking"} -->' . $binnen . '<!-- /wp:sfp/kolommen --><!-- /wp:sfp/sectie -->';
 };
 
-$t_ok = sfp_page_config_tekst( 'boeking_offerte_kop' );
+$t_ok    = sfp_page_config_tekst( 'boeking_offerte_kop' );
 $t_ok_kz = sfp_page_config_tekst( 'boeking_offerte_kernzin' );
-$t_gk = sfp_page_config_tekst( 'boeking_gesprek_kop' );
+$t_gk    = sfp_page_config_tekst( 'boeking_gesprek_kop' );
 $t_gk_kz = sfp_page_config_tekst( 'boeking_gesprek_kernzin' );
 $ok( 'Een offerte op maat?' === $t_ok && 'Eerst even sparren?' === $t_gk, 'standaardkoppen nl' );
 $ok( 'Plan een gratis adviesgesprek van 30 minuten met Stephan.' === $t_gk_kz, 'kernzin gesprek nl' );

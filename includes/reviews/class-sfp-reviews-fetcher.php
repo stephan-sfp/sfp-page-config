@@ -120,7 +120,14 @@ class SFP_Reviews_Fetcher {
         delete_transient( $cache_key . '_fout' );
         // Sinds 3.41.2: ook een vaste kopie in de database (niet automatisch
         // geladen), die een geleegde objectcache overleeft.
-        update_option( 'sfp_reviews_laatste', array( 'place' => md5( $place_id ), 'data' => $data ), false );
+        update_option(
+            'sfp_reviews_laatste',
+            array(
+                'place' => md5( $place_id ),
+                'data'  => $data,
+            ),
+            false
+        );
 
         return $data;
     }

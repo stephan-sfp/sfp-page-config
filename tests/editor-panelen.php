@@ -42,7 +42,7 @@ $GLOBALS['aan']        = array(
     'reviews'      => true,
     'berichttypes' => true,
     'tools'        => false,
-    'artikel'      => true
+    'artikel'      => true,
 );
 
 class WP_Error {
@@ -192,9 +192,9 @@ function sfp_page_config_artikel_aan() {
 
 function same( $verwacht, $echt, $tekst ) {
     global $fouten, $tel;
-    $tel++;
+    ++$tel;
     if ( $verwacht !== $echt ) {
-        $fouten++;
+        ++$fouten;
         echo "FOUT: $tekst\n  verwacht: " . var_export( $verwacht, true ) . "\n  kreeg:    " . var_export( $echt, true ) . "\n";
     }
 }
@@ -226,9 +226,9 @@ function stub_functies( $bestand, array $namen ) {
         $len  = strlen( $code );
         for ( ; $i < $len; $i++ ) {
             if ( '{' === $code[ $i ] ) {
-                $diep++;
+                ++$diep;
             } elseif ( '}' === $code[ $i ] ) {
-                $diep--;
+                --$diep;
                 if ( 0 === $diep ) {
                     break;
                 }
@@ -258,7 +258,7 @@ SFP_Reviews_Manual::save_all(
             'datum'      => '2026-01-02',
             'text'       => 'Goed.',
             'vermelding' => 'Vertaald',
-            'photo'      => ''
+            'photo'      => '',
         ),
         array(
             'id'     => 'mr_2',
@@ -266,7 +266,7 @@ SFP_Reviews_Manual::save_all(
             'rating' => 4,
             'time'   => '6 maanden geleden',
             'text'   => 'Fijn.',
-            'photo'  => ''
+            'photo'  => '',
         ),
     )
 );
@@ -282,7 +282,7 @@ same( true, sfp_page_config_reviews_eigen_args( true )['id']['required'], 'bijwe
 $r = sfp_page_config_reviews_eigen_bewaar(
     array(
         'id'   => 'mr_1',
-        'text' => 'Heel goed.'
+        'text' => 'Heel goed.',
     ),
     true
 );
@@ -296,7 +296,7 @@ $r = sfp_page_config_reviews_eigen_bewaar(
         'id'     => 'mr_2',
         'author' => 'Bas',
         'text'   => 'Fijn.',
-        'rating' => '3'
+        'rating' => '3',
     )
 );
 same( 3, $r['rating'], 'beheer: sterren als tekst worden een getal' );
@@ -306,7 +306,7 @@ $e = sfp_page_config_reviews_eigen_bewaar(
     array(
         'id'     => 'mr_bestaat_niet',
         'author' => 'X',
-        'text'   => 'Y'
+        'text'   => 'Y',
     )
 );
 same( 404, is_wp_error( $e ) ? $e->get_error_data()['status'] : 0, 'onbekend id: 404' );
@@ -315,7 +315,7 @@ same( 2, count( SFP_Reviews_Manual::get_all() ), 'onbekend id: niets toegevoegd'
 $e = sfp_page_config_reviews_eigen_bewaar(
     array(
         'author' => '  ',
-        'text'   => 'Y'
+        'text'   => 'Y',
     )
 );
 same( 400, is_wp_error( $e ) ? $e->get_error_data()['status'] : 0, 'lege naam: 400' );
@@ -324,7 +324,7 @@ $nieuw = sfp_page_config_reviews_eigen_bewaar(
     array(
         'author' => 'Cor',
         'text'   => 'Top.',
-        'rating' => 5
+        'rating' => 5,
     )
 );
 same( true, is_array( $nieuw ) && 0 === strpos( $nieuw['id'], 'mr_' ), 'toevoegen geeft de nieuwe review met id' );
@@ -354,7 +354,7 @@ same( 3, $l['aantal'], 'list: drie' );
 $u = sfp_page_config_reviews_ability_bijwerken(
     array(
         'id'         => 'mr_1',
-        'vermelding' => ''
+        'vermelding' => '',
     )
 );
 same( 'Heel goed.', $u['review']['text'], 'ability update: tekst blijft' );
@@ -365,7 +365,7 @@ same( 3, count( SFP_Reviews_Manual::get_all() ), 'delete zonder akkoord: niets w
 $w = sfp_page_config_reviews_ability_weg(
     array(
         'id'              => $nieuw['id'],
-        'akkoord_stephan' => true
+        'akkoord_stephan' => true,
     )
 );
 same( $nieuw['id'], $w['weggehaald'] ?? '', 'delete met akkoord' );
@@ -385,17 +385,17 @@ zet_aan( 'reviews', true );
 $GLOBALS['paginas'][964]   = array(
     'uri'    => 'presentation-self-assessment',
     'status' => 'publish',
-    'type'   => 'page'
+    'type'   => 'page',
 );
 $GLOBALS['paginas'][32218] = array(
     'uri'    => 'presentatietest',
     'status' => 'publish',
-    'type'   => 'page'
+    'type'   => 'page',
 );
 $GLOBALS['paginas'][77]    = array(
     'uri'    => 'ouder/teste',
     'status' => 'publish',
-    'type'   => 'page'
+    'type'   => 'page',
 );
 same( 'presentation-self-assessment/result', sfp_zelftest_pdf_pad_vanzelf( 964, 'en' ), 'SwS: gelijk aan het huidige adres' );
 same( 'presentatietest/resultaat', sfp_zelftest_pdf_pad_vanzelf( 32218, 'nl' ), 'DPS: gelijk aan het huidige adres' );
@@ -410,7 +410,7 @@ $GLOBALS['types']['begrippen']               = (object) array(
     'label'   => 'Begrippen',
     'labels'  => (object) array(
         'name'          => 'Begrippen',
-        'singular_name' => 'Begrip'
+        'singular_name' => 'Begrip',
     ),
     'rewrite' => array( 'slug' => 'glossary' ),
 );
@@ -419,7 +419,7 @@ $GLOBALS['types']['tool']                    = (object) array(
     'label'        => 'Tools',
     'labels'       => (object) array(
         'name'          => 'Tools',
-        'singular_name' => 'Tool'
+        'singular_name' => 'Tool',
     ),
     'rewrite'      => array( 'slug' => 'tools' ),
     'show_in_menu' => true,
@@ -446,14 +446,14 @@ update_option(
                 'rest_base'  => 'begrippen',
                 'labels'     => array(
                     'name'          => 'Begrippen',
-                    'singular_name' => 'Begrip'
-                )
+                    'singular_name' => 'Begrip',
+                ),
             ),
             'tool'      => array(
                 'slug'       => 'tools',
                 'with_front' => false,
                 'rest_base'  => 'tool',
-                'labels'     => array( 'name' => 'Tools' )
+                'labels'     => array( 'name' => 'Tools' ),
             ),
         ),
         'eigen_sleutel' => 'blijft',
@@ -463,7 +463,7 @@ update_option(
 same(
     array(
         'nu'   => 'begrippen',
-        'norm' => 'glossary'
+        'norm' => 'glossary',
     ),
     sfp_page_config_berichttype_afwijking( 'begrippen' ),
     'SLB: adres wijkt af'
@@ -517,11 +517,11 @@ $instellingen = array(
         'color'      => array(
             'text'       => true,
             'background' => true,
-            'palette'    => array( 'theme' => array( 1 ) )
+            'palette'    => array( 'theme' => array( 1 ) ),
         ),
         'typography' => array(
             'fontSizes'      => array( 'theme' => array( 1 ) ),
-            'customFontSize' => true
+            'customFontSize' => true,
         ),
         'blocks'     => array( 'core/button' => array( 'color' => array( 'text' => true ) ) ),
     ),
@@ -549,12 +549,12 @@ same( array( 'sfp-lead', 'sfp-pijl', 'sfp-klein', 'sfp-kaderkop' ), sfp_page_con
 $GLOBALS['paginas'][31] = array(
     'uri'    => 'facts',
     'status' => 'publish',
-    'type'   => 'page'
+    'type'   => 'page',
 );
 $GLOBALS['paginas'][32] = array(
     'uri'    => 'oud',
     'status' => 'draft',
-    'type'   => 'page'
+    'type'   => 'page',
 );
 same( 31, sfp_page_config_beheer_eigen_pagina( 'https://example.test/facts/' ), 'eigen link wordt de pagina' );
 same( 0, sfp_page_config_beheer_eigen_pagina( 'https://elders.test/facts/' ), 'link van een andere site blijft een link' );
@@ -567,7 +567,7 @@ same( array( 'sfp/definitie', 'sfp/in-een-talk', 'sfp/begrip-check' ), array_col
 same(
     array(
         'move'   => true,
-        'remove' => true
+        'remove' => true,
     ),
     $sjabloon[0][1]['lock'],
     'Definitie vast bovenaan'

@@ -16,7 +16,8 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Constants
  * ====================================================================== */
 
@@ -25,7 +26,8 @@ define( 'SFP_PAGE_CONFIG_FILE', __FILE__ );
 define( 'SFP_PAGE_CONFIG_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SFP_PAGE_CONFIG_URL', plugin_dir_url( __FILE__ ) );
 
-/* =========================================================================
+/*
+=========================================================================
  * Brand configuration per site
  *
  * Since v2.9.0 the plugin carries no brand values of its own. Every colour
@@ -257,7 +259,8 @@ function sfp_page_config_get_brand() {
     return $resolved;
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Supported post types
  * ====================================================================== */
 
@@ -275,7 +278,8 @@ function sfp_page_config_post_types() {
     return $types;
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Shared utility function for Dutch date formatting
  *
  * Defined BEFORE includes so that modules (shortcodes, date-injector)
@@ -316,7 +320,7 @@ function sfp_page_config_format_date_nl( $date_string, $format = 'short' ) {
         'sep',
         'okt',
         'nov',
-        'dec'
+        'dec',
     );
     $months_long  = array(
         1 => 'januari',
@@ -330,7 +334,7 @@ function sfp_page_config_format_date_nl( $date_string, $format = 'short' ) {
         'september',
         'oktober',
         'november',
-        'december'
+        'december',
     );
     $days_short   = array(
         'Monday'    => 'ma',
@@ -339,7 +343,7 @@ function sfp_page_config_format_date_nl( $date_string, $format = 'short' ) {
         'Thursday'  => 'do',
         'Friday'    => 'vr',
         'Saturday'  => 'za',
-        'Sunday'    => 'zo'
+        'Sunday'    => 'zo',
     );
     $days_long    = array(
         'Monday'    => 'maandag',
@@ -348,7 +352,7 @@ function sfp_page_config_format_date_nl( $date_string, $format = 'short' ) {
         'Thursday'  => 'donderdag',
         'Friday'    => 'vrijdag',
         'Saturday'  => 'zaterdag',
-        'Sunday'    => 'zondag'
+        'Sunday'    => 'zondag',
     );
 
     $ts = strtotime( $date_string );
@@ -437,7 +441,8 @@ function sfp_page_config_format_date_nl( $date_string, $format = 'short' ) {
     return strtr( $formatted, $map );
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Time helpers for cursus lestijden
  *
  * Defined BEFORE includes so shortcodes.php and dashboard.php can call
@@ -483,7 +488,8 @@ function sfp_page_config_sanitize_time( $value ) {
     return sprintf( '%02d:%02d', $hours, $minutes );
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * WP Rocket delay-JS exclusions
  *
  * dropdown.js must load before SureForms/Tom Select to populate options.
@@ -492,7 +498,8 @@ function sfp_page_config_sanitize_time( $value ) {
  * delay-JS has no measurable impact on page load performance.
  * ====================================================================== */
 
-/* =========================================================================
+/*
+=========================================================================
  * Include modules
  *
  * Each file is self-contained: it registers its own hooks on inclusion.
@@ -650,7 +657,8 @@ function sfp_page_config_tool_motor() {
     }
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * GitHub auto-updater
  * ====================================================================== */
 
@@ -658,7 +666,8 @@ if ( class_exists( 'SFP_Page_Config_Updater' ) ) {
     new SFP_Page_Config_Updater( SFP_PAGE_CONFIG_FILE, SFP_PAGE_CONFIG_VERSION );
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Settings link in plugin overview
  * ====================================================================== */
 
@@ -679,7 +688,8 @@ function sfp_page_config_action_links( $links ) {
     return $links;
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Activation / Deactivation
  * ====================================================================== */
 

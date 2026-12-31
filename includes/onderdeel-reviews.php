@@ -122,7 +122,7 @@ function sfp_page_config_reviews_opties() {
  * @return bool
  */
 function sfp_page_config_reviews_aantal_tonen( $aantal ) {
-    $opts   = sfp_page_config_reviews_opties();
+    $opts    = sfp_page_config_reviews_opties();
     $drempel = isset( $opts['aantal_vanaf'] ) ? max( 0, (int) $opts['aantal_vanaf'] ) : 25;
     return (int) $aantal > 0 && (int) $aantal >= $drempel;
 }
@@ -465,7 +465,8 @@ function sfp_page_config_reviews_achtergrond() {
     $fetcher->get( (string) $opts['place_id'], true );
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Eigen reviews bewaren (beheer en abilities; sinds 3.22.0 hier, niet in
  * beheer.php, dat alleen in wp-admin en bij REST laadt)
  * ====================================================================== */

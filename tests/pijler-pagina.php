@@ -52,12 +52,12 @@ class WP_Term {
 }
 class WP_Error {}
 
-$GLOBALS['pp_posts']   = array();
-$GLOBALS['pp_meta']    = array();
-$GLOBALS['pp_terms']   = array();
-$GLOBALS['pp_filters'] = array();
-$GLOBALS['pp_actions'] = array();
-$GLOBALS['pp_trans']   = array();
+$GLOBALS['pp_posts']    = array();
+$GLOBALS['pp_meta']     = array();
+$GLOBALS['pp_terms']    = array();
+$GLOBALS['pp_filters']  = array();
+$GLOBALS['pp_actions']  = array();
+$GLOBALS['pp_trans']    = array();
 $GLOBALS['pp_meta_reg'] = array();
 
 function add_action( $hook, $cb, $prio = 10, $n = 1 ) {
@@ -148,19 +148,68 @@ function sfp_page_config_artikel_aan() {
 /* ---------- Gegevens ---------- */
 $GLOBALS['pp_aan']   = true;
 $GLOBALS['pp_terms'] = array(
-    76 => new WP_Term( array( 'term_id' => 76, 'slug' => 'spreekangst', 'name' => 'Spreekangst' ) ),
-    80 => new WP_Term( array( 'term_id' => 80, 'slug' => 'storytelling', 'name' => 'Storytelling' ) ),
+    76 => new WP_Term(
+        array(
+            'term_id' => 76,
+            'slug'    => 'spreekangst',
+            'name'    => 'Spreekangst',
+        )
+    ),
+    80 => new WP_Term(
+        array(
+            'term_id' => 80,
+            'slug'    => 'storytelling',
+            'name'    => 'Storytelling',
+        )
+    ),
 );
 $GLOBALS['pp_posts'] = array(
-    22138 => new WP_Post( array( 'ID' => 22138, 'post_type' => 'page', 'post_status' => 'publish', 'slug' => 'spreekangst' ) ),
-    33036 => new WP_Post( array( 'ID' => 33036, 'post_type' => 'post', 'post_status' => 'draft', 'slug' => 'spreekangst-2' ) ),
-    500   => new WP_Post( array( 'ID' => 500, 'post_type' => 'page', 'post_status' => 'publish', 'slug' => 'contact' ) ),
-    600   => new WP_Post( array( 'ID' => 600, 'post_type' => 'page', 'post_status' => 'draft', 'slug' => 'storytelling' ) ),
+    22138 => new WP_Post(
+        array(
+            'ID'          => 22138,
+            'post_type'   => 'page',
+            'post_status' => 'publish',
+            'slug'        => 'spreekangst',
+        )
+    ),
+    33036 => new WP_Post(
+        array(
+            'ID'          => 33036,
+            'post_type'   => 'post',
+            'post_status' => 'draft',
+            'slug'        => 'spreekangst-2',
+        )
+    ),
+    500   => new WP_Post(
+        array(
+            'ID'          => 500,
+            'post_type'   => 'page',
+            'post_status' => 'publish',
+            'slug'        => 'contact',
+        )
+    ),
+    600   => new WP_Post(
+        array(
+            'ID'          => 600,
+            'post_type'   => 'page',
+            'post_status' => 'draft',
+            'slug'        => 'storytelling',
+        )
+    ),
 );
-$GLOBALS['pp_meta'] = array(
-    22138 => array( 'sfp_vorm' => 'pijler', 'sfp_gids_van' => 76 ),
-    33036 => array( 'sfp_vorm' => 'pijler', 'sfp_gids_van' => 76 ),
-    600   => array( 'sfp_vorm' => 'pijler', 'sfp_gids_van' => 80 ),
+$GLOBALS['pp_meta']  = array(
+    22138 => array(
+        'sfp_vorm'     => 'pijler',
+        'sfp_gids_van' => 76,
+    ),
+    33036 => array(
+        'sfp_vorm'     => 'pijler',
+        'sfp_gids_van' => 76,
+    ),
+    600   => array(
+        'sfp_vorm'     => 'pijler',
+        'sfp_gids_van' => 80,
+    ),
 );
 
 require dirname( __DIR__ ) . '/includes/vormen.php';

@@ -159,7 +159,7 @@ function sfp_page_config_printkaarten_normaliseer( array $uit, array $b ) {
     if ( ! empty( $uit['acties']['formulier'] ) ) {
         $genegeerd[] = 'Printkaarten: een formulier hoort niet bij deze variant en wordt genegeerd.';
     }
-    $uit['acties'] = array(
+    $uit['acties']    = array(
         'pdf_bestandsnaam' => mb_substr( $naam, 0, 80 ),
         'pdf'              => true,
         'word'             => false,

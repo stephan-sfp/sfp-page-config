@@ -32,7 +32,7 @@ function same( $e, $a, $m ) {
 
 $js = file_get_contents( SFP_PAGE_CONFIG_DIR . 'assets/tool/generator-bouw.js' );
 preg_match( '/var ICONEN = \{(.*?)\n\s*\};/s', $js, $blok );
-preg_match_all( "/^\s*([a-z]+):/m", $blok[1], $m );
+preg_match_all( '/^\s*([a-z]+):/m', $blok[1], $m );
 $iconen = sfp_page_config_tool_iconen();
 same( $m[1], array_keys( $iconen ), 'zelfde namen als de motor' );
 same( true, count( $iconen ) >= 10, 'minstens tien pictogrammen' );

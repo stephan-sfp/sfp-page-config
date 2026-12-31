@@ -29,10 +29,10 @@ $check  = function ( $naam, $ok, $detail = '' ) use ( &$fouten, &$goed ) {
     ++$fouten;
     echo "FOUT: $naam" . ( '' !== $detail ? ' (' . $detail . ')' : '' ) . "\n";
 };
-$houd = isset( $args[0] ) && 'houd' === $args[0];
+$houd   = isset( $args[0] ) && 'houd' === $args[0];
 
-$bewaard = get_option( 'sfp_settings', array() );
-$s       = is_array( $bewaard ) ? $bewaard : array();
+$bewaard                   = get_option( 'sfp_settings', array() );
+$s                         = is_array( $bewaard ) ? $bewaard : array();
 $s['artikel_aan']          = '1';
 $s['onderdelen']['tools']  = '1';
 $s['onderdelen']['begrip'] = '1';
@@ -48,21 +48,71 @@ $beschrijving = wp_json_encode(
         'soort'     => 'test',
         'dimensies' => array( 'a' => 'Alpha' ),
         'vragen'    => array(
-            array( 'id' => 'q1', 'type' => 'likert', 'dimensie' => 'a', 'tekst' => 'Ik ben a.' ),
-            array( 'id' => 'q2', 'type' => 'likert', 'dimensie' => 'a', 'tekst' => 'Ik ben ook a.' ),
+            array(
+                'id'       => 'q1',
+                'type'     => 'likert',
+                'dimensie' => 'a',
+                'tekst'    => 'Ik ben a.',
+            ),
+            array(
+                'id'       => 'q2',
+                'type'     => 'likert',
+                'dimensie' => 'a',
+                'tekst'    => 'Ik ben ook a.',
+            ),
         ),
-        'uitslag'   => array( 'regel' => 'hoogste', 'profielen' => array( 'a' => array( 'titel' => 'Alpha', 'tekst' => 'Je bent a.' ) ) ),
+        'uitslag'   => array(
+            'regel'     => 'hoogste',
+            'profielen' => array(
+                'a' => array(
+                    'titel' => 'Alpha',
+                    'tekst' => 'Je bent a.',
+                ),
+            ),
+        ),
     )
 );
 
 // Restanten van een eerdere run.
-foreach ( get_posts( array( 'post_type' => array( 'tool', 'post', 'begrippen' ), 'post_status' => 'any', 'posts_per_page' => 50, 's' => 'Proef alleen-artikel', 'suppress_filters' => true ) ) as $oud ) {
+foreach ( get_posts(
+    array(
+        'post_type'        => array( 'tool', 'post', 'begrippen' ),
+        'post_status'      => 'any',
+        'posts_per_page'   => 50,
+        's'                => 'Proef alleen-artikel',
+        'suppress_filters' => true,
+    )
+) as $oud ) {
     wp_delete_post( $oud->ID, true );
 }
 
-$tool_a = wp_insert_post( array( 'post_type' => 'tool', 'post_status' => 'publish', 'post_title' => 'Proef alleen-artikel tool A', 'post_name' => 'proef-alleen-artikel-a', 'post_content' => '' ) );
-$tool_b = wp_insert_post( array( 'post_type' => 'tool', 'post_status' => 'publish', 'post_title' => 'Proef alleen-artikel tool B', 'post_name' => 'proef-alleen-artikel-b', 'post_content' => '' ) );
-$tool_c = wp_insert_post( array( 'post_type' => 'tool', 'post_status' => 'draft', 'post_title' => 'Proef alleen-artikel tool C concept', 'post_name' => 'proef-alleen-artikel-c', 'post_content' => '' ) );
+$tool_a = wp_insert_post(
+    array(
+        'post_type'    => 'tool',
+        'post_status'  => 'publish',
+        'post_title'   => 'Proef alleen-artikel tool A',
+        'post_name'    => 'proef-alleen-artikel-a',
+        'post_content' => '',
+    )
+);
+$tool_b = wp_insert_post(
+    array(
+        'post_type'    => 'tool',
+        'post_status'  => 'publish',
+        'post_title'   => 'Proef alleen-artikel tool B',
+        'post_name'    => 'proef-alleen-artikel-b',
+        'post_content' => '',
+    )
+);
+$tool_c = wp_insert_post(
+    array(
+        'post_type'    => 'tool',
+        'post_status'  => 'draft',
+        'post_title'   => 'Proef alleen-artikel tool C concept',
+        'post_name'    => 'proef-alleen-artikel-c',
+        'post_content' => '',
+    )
+);
 update_post_meta( $tool_a, 'sfp_tool', $beschrijving );
 update_post_meta( $tool_b, 'sfp_tool', $beschrijving );
 update_post_meta( $tool_c, 'sfp_tool', $beschrijving );
@@ -106,12 +156,30 @@ $andere = sfp_page_config_tool_andere( get_post( $tool_b ) );
 $check( 'Andere tools zonder A', false === strpos( $andere, 'proef-alleen-artikel-a' ) );
 
 /* Een lijstquery van tools (archief, berichtenraster). */
-$q = new WP_Query( array( 'post_type' => 'tool', 'post_status' => 'publish', 'posts_per_page' => 50, 'sfp_voorkant' => true ) );
+$q  = new WP_Query(
+    array(
+        'post_type'      => 'tool',
+        'post_status'    => 'publish',
+        'posts_per_page' => 50,
+        'sfp_voorkant'   => true,
+    )
+);
 $qi = wp_list_pluck( $q->posts, 'ID' );
 $check( 'WP_Query tool: A eruit, B erin', ! in_array( $tool_a, $qi, true ) && in_array( $tool_b, $qi, true ), implode( ',', $qi ) );
-$q2 = new WP_Query( array( 'post_type' => 'tool', 'p' => $tool_a ) );
+$q2 = new WP_Query(
+    array(
+        'post_type' => 'tool',
+        'p'         => $tool_a,
+    )
+);
 $check( 'WP_Query enkel bericht A blijft bereikbaar', 1 === count( $q2->posts ) );
-$q3 = new WP_Query( array( 'post_type' => 'tool', 'post_status' => 'publish', 'posts_per_page' => 50 ) );
+$q3 = new WP_Query(
+    array(
+        'post_type'      => 'tool',
+        'post_status'    => 'publish',
+        'posts_per_page' => 50,
+    )
+);
 $check( 'WP_Query in het beheer (WP-CLI, REST): A erin', in_array( $tool_a, wp_list_pluck( $q3->posts, 'ID' ), true ) );
 
 /* Sitemapfilters. */
@@ -138,7 +206,14 @@ sfp_page_config_voorbeeld_geldig( 0 );
 
 /* Beheer: de stand noemt het vinkje. */
 $stand = sfp_page_config_tool_beheer_stand();
-$rij   = array_values( array_filter( $stand['tools'], function ( $r ) use ( $tool_a ) { return (int) $r['id'] === (int) $tool_a; } ) );
+$rij   = array_values(
+    array_filter(
+        $stand['tools'],
+        function ( $r ) use ( $tool_a ) {
+            return (int) $r['id'] === (int) $tool_a;
+        }
+    )
+);
 $check( 'beheer stand: alleen_artikel', $rij && ! empty( $rij[0]['alleen_artikel'] ) );
 
 /* Zijkolom van een begrip: inhoudsopgave bij drie hoofdstukken. */

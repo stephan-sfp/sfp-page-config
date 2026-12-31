@@ -44,8 +44,8 @@ function sfp_page_config_tekst( $sleutel ) {
 
 require dirname( __DIR__ ) . '/includes/sws-home.php';
 
-$sws  = 'speakwithsteve.com';
-$rijen = array(
+$sws    = 'speakwithsteve.com';
+$rijen  = array(
     // Domein, pagina, voorpagina, beheer, verwachte weergave.
     array( $sws, 377, true, false, 'home' ),
     array( 'www.' . $sws, 377, true, false, 'home' ),

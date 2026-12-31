@@ -62,8 +62,8 @@ for ( $i = 0; $i < 6; $i++ ) {
         )
     );
 }
-$opruimen   = array_merge( $opruimen, $artikelen );
-$lead       = trim( str_repeat( 'woord ', 60 ) );
+$opruimen = array_merge( $opruimen, $artikelen );
+$lead     = trim( str_repeat( 'woord ', 60 ) );
 // Een pijler is een pagina (3.33.0).
 $maak_gids  = function ( $titel, $status, $inhoud, $term_id ) {
     $id = wp_insert_post(
@@ -133,7 +133,7 @@ if ( post_type_exists( 'begrippen' ) ) {
 // Hoofdpijler gegroepeerd.
 $hoofdgids  = $maak_gids( 'Hoofdgids', 'publish', '<!-- wp:paragraph --><p>' . $lead . '</p><!-- /wp:paragraph -->', $hoofd['term_id'] );
 $opruimen[] = $hoofdgids;
-$kaart = sfp_page_config_gids_kaart( get_post( $hoofdgids ) );
+$kaart      = sfp_page_config_gids_kaart( get_post( $hoofdgids ) );
 $check( 'hoofdpijler gegroepeerd', false !== strpos( $kaart, 'sfp-gids--groepen' ) );
 $check( 'hoogstens vier per groep', 4 === substr_count( $kaart, '<li>' ) );
 $check( 'link alle in pijler', false !== strpos( $kaart, 'sfp-gids__alle' ) );
@@ -202,7 +202,7 @@ $thermo = '<!-- wp:sfp/thermometer ' . wp_json_encode(
         'laag'       => 'Calm.',
         'midden'     => 'Some nerves.',
         'hoog'       => 'Nerves rule.',
-        'hoog_anker' => 'nerves'
+        'hoog_anker' => 'nerves',
     )
 ) . ' -->'
     . $stel( 'I sleep badly before a talk.' ) . $stel( 'My hands shake.' ) . $stel( 'I avoid speaking.' ) . $stel( 'My mind goes blank.' )
@@ -211,7 +211,7 @@ $check( 'pijler zonder thermometer: melding', in_array( 'pijler-thermometer', wp
 wp_update_post(
     array(
         'ID'           => $gids,
-        'post_content' => get_post( $gids )->post_content . $thermo
+        'post_content' => get_post( $gids )->post_content . $thermo,
     )
 );
 $check( 'pijler met thermometer: geen melding', ! in_array( 'pijler-thermometer', wp_list_pluck( sfp_page_config_pijler_controle( get_post( $gids ) ), 'code' ), true ) );
@@ -224,8 +224,8 @@ $paneel = sfp_page_config_thermometer_paneel(
     array(
         array(
             'id'    => 'nerves',
-            'titel' => 'Start with your nerves'
-        )
+            'titel' => 'Start with your nerves',
+        ),
     )
 );
 $check( 'paneel: vier stellingen, drie knoppen elk', 4 === substr_count( $paneel, 'sfp-art-thermo__stelling' ) && 12 === substr_count( $paneel, 'data-punt=' ) );
@@ -236,8 +236,8 @@ $kop = sfp_page_config_artikel_kopkaart(
     array(
         array(
             'id'    => 'nerves',
-            'titel' => 'Start with your nerves'
-        )
+            'titel' => 'Start with your nerves',
+        ),
     )
 );
 $check( 'kopkaart pijler: thermometer', false !== strpos( $kop, 'sfp-art-paneel-thermo' ) );
@@ -262,7 +262,7 @@ if ( post_type_exists( 'begrippen' ) && function_exists( 'sfp_page_config_begrip
     $def      = '<!-- wp:sfp/definitie ' . wp_json_encode(
         array(
             'zin'    => $zin,
-            'uitleg' => 'Uitleg.'
+            'uitleg' => 'Uitleg.',
         )
     ) . ' /-->';
     $talk     = '<!-- wp:sfp/in-een-talk {"zin":"Zin.","uitleg":"Uitleg."} /-->';
@@ -271,7 +271,7 @@ if ( post_type_exists( 'begrippen' ) && function_exists( 'sfp_page_config_begrip
             'post_type'    => 'begrippen',
             'post_status'  => 'publish',
             'post_title'   => 'Testterm',
-            'post_content' => $def . $talk
+            'post_content' => $def . $talk,
         )
     );
     $b2       = wp_insert_post(
@@ -279,7 +279,7 @@ if ( post_type_exists( 'begrippen' ) && function_exists( 'sfp_page_config_begrip
             'post_type'    => 'begrippen',
             'post_status'  => 'publish',
             'post_title'   => 'Testterm zonder',
-            'post_content' => '<!-- wp:paragraph --><p>Los.</p><!-- /wp:paragraph -->'
+            'post_content' => '<!-- wp:paragraph --><p>Los.</p><!-- /wp:paragraph -->',
         )
     );
     $b3       = wp_insert_post(
@@ -287,7 +287,7 @@ if ( post_type_exists( 'begrippen' ) && function_exists( 'sfp_page_config_begrip
             'post_type'    => 'begrippen',
             'post_status'  => 'draft',
             'post_title'   => 'Testterm concept',
-            'post_content' => $def
+            'post_content' => $def,
         )
     );
     $opruimen = array_merge( $opruimen, array( $b1, $b2, $b3 ) );
@@ -316,7 +316,7 @@ if ( post_type_exists( 'begrippen' ) && function_exists( 'sfp_page_config_begrip
             'post_type'    => 'begrippen',
             'post_status'  => 'publish',
             'post_title'   => 'Anders',
-            'post_content' => '<!-- wp:sfp/definitie {"zin":"Te kort."} /-->' . $talk . $talk . '<!-- wp:sfp/faq-vraag /-->'
+            'post_content' => '<!-- wp:sfp/definitie {"zin":"Te kort."} /-->' . $talk . $talk . '<!-- wp:sfp/faq-vraag /-->',
         )
     );
     $opruimen[] = $kort;
@@ -335,7 +335,7 @@ if ( post_type_exists( 'begrippen' ) && function_exists( 'sfp_page_config_begrip
         array(
             'post_title'   => 'Noemt testterm',
             'post_status'  => 'publish',
-            'post_content' => '<!-- wp:paragraph --><p><span class="sfp-begrip" data-sfp-begrip="' . $b1 . '">x</span></p><!-- /wp:paragraph -->'
+            'post_content' => '<!-- wp:paragraph --><p><span class="sfp-begrip" data-sfp-begrip="' . $b1 . '">x</span></p><!-- /wp:paragraph -->',
         )
     );
     $opruimen[] = $noemer;
@@ -353,7 +353,7 @@ if ( post_type_exists( 'begrippen' ) && function_exists( 'sfp_page_config_begrip
         'optie2' => 'Emotion',
         'optie3' => 'Logic',
         'juist'  => 1,
-        'uitleg' => 'Ethos is about the speaker.'
+        'uitleg' => 'Ethos is about the speaker.',
     );
     $zonder_stijl = function ( $html ) {
         return preg_replace( '#<style[^>]*>.*?</style>#s', '', $html );
@@ -371,7 +371,7 @@ if ( post_type_exists( 'begrippen' ) && function_exists( 'sfp_page_config_begrip
                         'vraag'  => 'Q',
                         'optie1' => 'a',
                         'optie2' => 'b',
-                        'juist'  => 0
+                        'juist'  => 0,
                     )
                 ) . '<!-- /wp:sfp/begrip-check -->'
             )
@@ -386,7 +386,7 @@ if ( post_type_exists( 'begrippen' ) && function_exists( 'sfp_page_config_begrip
                         'vraag'  => 'Q',
                         'optie1' => 'a',
                         'optie2' => 'b',
-                        'juist'  => 3
+                        'juist'  => 3,
                     )
                 ) . '<!-- /wp:sfp/begrip-check -->'
             )
@@ -405,7 +405,7 @@ if ( post_type_exists( 'begrippen' ) && function_exists( 'sfp_page_config_begrip
     $GLOBALS['wp_query']     = new WP_Query(
         array(
             'p'         => $b1,
-            'post_type' => 'begrippen'
+            'post_type' => 'begrippen',
         )
     );
     $GLOBALS['wp_the_query'] = $GLOBALS['wp_query'];

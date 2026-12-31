@@ -46,43 +46,135 @@ foreach ( array( 1, 3, 4, 8, 9, 10, 11, 16, 17, 30, 33, 40, 41 ) as $n ) {
     $scenarios[ 'aantal ' . $n . ', 1 dag' ]   = $a( $n, 1 );
     $scenarios[ 'aantal ' . $n . ', 2 dagen' ] = $a( $n, 2 );
 }
-$scenarios['marge 6 tot 14, 2 dagen']           = array( 'route' => 'A', 'mensen' => array( 'soort' => 'marge', 'van' => 6, 'tot' => 14 ), 'vorm' => 2 );
-$scenarios['marge 20 tot 12 (omgedraaid), 3']   = array( 'route' => 'A', 'mensen' => array( 'soort' => 'marge', 'van' => 20, 'tot' => 12 ), 'vorm' => 3 );
-$scenarios['onbekend, 2 dagen met begeleiding'] = array( 'route' => 'A', 'mensen' => array( 'soort' => 'onbekend' ), 'vorm' => 2, 'begeleiding' => true );
-$scenarios['8, 2 dagen met begeleiding']        = $a( 8, 2, array( 'begeleiding' => true ) );
-$scenarios['8, 3 dagen alle extras']            = $a(
+$scenarios['marge 6 tot 14, 2 dagen']               = array(
+    'route'  => 'A',
+    'mensen' => array(
+        'soort' => 'marge',
+        'van'   => 6,
+        'tot'   => 14,
+    ),
+    'vorm'   => 2,
+);
+$scenarios['marge 20 tot 12 (omgedraaid), 3']       = array(
+    'route'  => 'A',
+    'mensen' => array(
+        'soort' => 'marge',
+        'van'   => 20,
+        'tot'   => 12,
+    ),
+    'vorm'   => 3,
+);
+$scenarios['onbekend, 2 dagen met begeleiding']     = array(
+    'route'       => 'A',
+    'mensen'      => array( 'soort' => 'onbekend' ),
+    'vorm'        => 2,
+    'begeleiding' => true,
+);
+$scenarios['8, 2 dagen met begeleiding']            = $a( 8, 2, array( 'begeleiding' => true ) );
+$scenarios['8, 3 dagen alle extras']                = $a(
     8,
     3,
     array(
         'extras' => array(
-            'coachuren' => array( 'deelnemers' => 8, 'uren' => 4 ),
+            'coachuren' => array(
+                'deelnemers' => 8,
+                'uren'       => 4,
+            ),
             'acteur'    => 2,
             'terugkom'  => 'dagdeel',
-            'lotj'      => array( 'deelnemers' => 8, 'uren' => 4 ),
+            'lotj'      => array(
+                'deelnemers' => 8,
+                'uren'       => 4,
+            ),
             'scan'      => 'team',
         ),
     )
 );
-$scenarios['7, 1 dag clinic boek scan individueel'] = $a( 7, 1, array( 'extras' => array( 'clinic' => true, 'boek' => true, 'scan' => 'individueel', 'terugkom' => 'online' ) ) );
-$scenarios['32, 2 dagen voordeel korting']      = $a( 32, 2, array( 'groepsvoordeel' => 'korting' ) );
-$scenarios['32, 3 dagen voordeel coachuren']    = $a( 32, 3, array( 'groepsvoordeel' => 'coachuren', 'extras' => array( 'coachuren' => array( 'deelnemers' => 5, 'uren' => 12 ) ) ) );
-$scenarios['17, 2 dagen 3 deelnemers 8 uur']    = $a( 17, 2, array( 'extras' => array( 'coachuren' => array( 'deelnemers' => 3, 'uren' => 8 ), 'lotj' => array( 'deelnemers' => 40, 'uren' => 5 ) ) ) );
-$scenarios['10, 2 dagen acteur te veel']        = $a( 10, 2, array( 'extras' => array( 'acteur' => 9 ) ) );
-$scenarios['route B']                           = array( 'route' => 'B', 'sprekers' => 6 );
-$scenarios['route C wordt A']                   = array( 'route' => 'C', 'mensen' => array( 'soort' => 'getal', 'aantal' => 8 ), 'vorm' => 1 );
-$scenarios['0 mensen']                          = $a( 0, 2 );
-$scenarios['geen vorm']                         = $a( 8, '' );
-$scenarios['24, 3 dagen boek clinic voordeel']  = $a( 24, 3, array( 'extras' => array( 'boek' => true, 'clinic' => true ) ) );
+$scenarios['7, 1 dag clinic boek scan individueel'] = $a(
+    7,
+    1,
+    array(
+        'extras' => array(
+            'clinic'   => true,
+            'boek'     => true,
+            'scan'     => 'individueel',
+            'terugkom' => 'online',
+        ),
+    )
+);
+$scenarios['32, 2 dagen voordeel korting']          = $a( 32, 2, array( 'groepsvoordeel' => 'korting' ) );
+$scenarios['32, 3 dagen voordeel coachuren']        = $a(
+    32,
+    3,
+    array(
+        'groepsvoordeel' => 'coachuren',
+        'extras'         => array(
+            'coachuren' => array(
+                'deelnemers' => 5,
+                'uren'       => 12,
+            ),
+        ),
+    )
+);
+$scenarios['17, 2 dagen 3 deelnemers 8 uur']        = $a(
+    17,
+    2,
+    array(
+        'extras' => array(
+            'coachuren' => array(
+                'deelnemers' => 3,
+                'uren'       => 8,
+            ),
+            'lotj'      => array(
+                'deelnemers' => 40,
+                'uren'       => 5,
+            ),
+        ),
+    )
+);
+$scenarios['10, 2 dagen acteur te veel']            = $a( 10, 2, array( 'extras' => array( 'acteur' => 9 ) ) );
+$scenarios['route B']                               = array(
+    'route'    => 'B',
+    'sprekers' => 6,
+);
+$scenarios['route C wordt A']                       = array(
+    'route'  => 'C',
+    'mensen' => array(
+        'soort'  => 'getal',
+        'aantal' => 8,
+    ),
+    'vorm'   => 1,
+);
+$scenarios['0 mensen']                              = $a( 0, 2 );
+$scenarios['geen vorm']                             = $a( 8, '' );
+$scenarios['24, 3 dagen boek clinic voordeel']      = $a(
+    24,
+    3,
+    array(
+        'extras' => array(
+            'boek'   => true,
+            'clinic' => true,
+        ),
+    )
+);
 
 $fout = 0;
 if ( count( $scenarios ) < 40 ) {
     fwrite( STDERR, "Minder dan 40 scenario's.\n" );
-    $fout++;
+    ++$fout;
 }
 
 // JavaScript draaien.
 $tmp = sys_get_temp_dir() . '/sfp-calc-' . getmypid() . '.json';
-file_put_contents( $tmp, json_encode( array( 'norm' => $norm, 'scenarios' => $scenarios ) ) );
+file_put_contents(
+    $tmp,
+    json_encode(
+        array(
+            'norm'      => $norm,
+            'scenarios' => $scenarios,
+        )
+    )
+);
 $js  = 'const m=require(' . json_encode( $dir . '/assets/calculator/motor.js' ) . ');'
     . 'const d=JSON.parse(require("fs").readFileSync(' . json_encode( $tmp ) . ',"utf8"));'
     . 'const u={};for(const [k,s] of Object.entries(d.scenarios)){u[k]=m.reken(s,d.norm);}'
@@ -121,7 +213,7 @@ foreach ( $scenarios as $naam => $s ) {
     $j                = json_encode( sfp_t_norm( $js_uit[ $naam ] ) );
     if ( $p !== $j ) {
         fwrite( STDERR, "Verschil bij '$naam':\n PHP $p\n JS  $j\n" );
-        $fout++;
+        ++$fout;
     }
 }
 
@@ -129,7 +221,7 @@ foreach ( $scenarios as $naam => $s ) {
 $t = function ( $naam, $wel, $tekst ) use ( &$fout ) {
     if ( ! $wel ) {
         fwrite( STDERR, "Fout: $naam: $tekst\n" );
-        $fout++;
+        ++$fout;
     }
 };
 $u = function ( $naam ) use ( $php_uit ) {

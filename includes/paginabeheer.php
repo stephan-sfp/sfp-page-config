@@ -67,18 +67,18 @@ if ( ! class_exists( 'SFP_Content_MCP', false ) && function_exists( 'sfp_page_co
             }
             $id    = array(
                 'type'    => 'integer',
-                'minimum' => 1
+                'minimum' => 1,
             );
             $write = array(
                 'page_id'           => $id,
                 'expected_site_url' => array(
                     'type'        => 'string',
-                    'description' => 'Exacte site_url uit get-status of get-page.'
+                    'description' => 'Exacte site_url uit get-status of get-page.',
                 ),
                 'expected_hash'     => array(
                     'type'        => 'string',
                     'pattern'     => '^[a-f0-9]{64}$',
-                    'description' => 'Huidige version_hash uit get-page. Lees opnieuw na een conflict.'
+                    'description' => 'Huidige version_hash uit get-page. Lees opnieuw na een conflict.',
                 ),
             );
             self::register( 'get-status', 'Status paginabeheer', 'Lees de site, de versie van deze uitbreiding en de beschikbare rechten.', 'status', array() );
@@ -91,35 +91,35 @@ if ( ! class_exists( 'SFP_Content_MCP', false ) && function_exists( 'sfp_page_co
                     'post_type' => array(
                         'type'    => 'string',
                         'enum'    => self::POST_TYPES,
-                        'default' => 'page'
+                        'default' => 'page',
                     ),
                     'search'    => array(
                         'type'      => 'string',
-                        'maxLength' => 200
+                        'maxLength' => 200,
                     ),
                     'slug'      => array(
                         'type'      => 'string',
-                        'maxLength' => 200
+                        'maxLength' => 200,
                     ),
                     'parent'    => array(
                         'type'    => 'integer',
-                        'minimum' => 0
+                        'minimum' => 0,
                     ),
                     'status'    => array(
                         'type'    => 'string',
                         'enum'    => array( 'publish', 'private', 'draft', 'pending', 'future' ),
-                        'default' => 'publish'
+                        'default' => 'publish',
                     ),
                     'page'      => array(
                         'type'    => 'integer',
                         'minimum' => 1,
-                        'default' => 1
+                        'default' => 1,
                     ),
                     'per_page'  => array(
                         'type'    => 'integer',
                         'minimum' => 1,
                         'maximum' => 100,
-                        'default' => 50
+                        'default' => 50,
                     ),
                 )
             );
@@ -135,7 +135,7 @@ if ( ! class_exists( 'SFP_Content_MCP', false ) && function_exists( 'sfp_page_co
                         'type'    => 'integer',
                         'minimum' => 1,
                         'maximum' => 100,
-                        'default' => 20
+                        'default' => 20,
                     ),
                 ),
                 array( 'page_id' )
@@ -152,7 +152,7 @@ if ( ! class_exists( 'SFP_Content_MCP', false ) && function_exists( 'sfp_page_co
                             'type'        => 'string',
                             'minLength'   => 1,
                             'maxLength'   => self::MAX_CONTENT_BYTES,
-                            'description' => 'Volledige nieuwe Gutenberg-inhoud, maximaal 1 MiB UTF-8.'
+                            'description' => 'Volledige nieuwe Gutenberg-inhoud, maximaal 1 MiB UTF-8.',
                         ),
                     )
                 ),
@@ -165,7 +165,7 @@ if ( ! class_exists( 'SFP_Content_MCP', false ) && function_exists( 'sfp_page_co
         private static function register( $name, $label, $description, $callback, $properties, $required = array(), $readonly = true ) {
             $schema = array(
                 'type'                 => 'object',
-                'additionalProperties' => false
+                'additionalProperties' => false,
             );
             if ( $properties ) {
                 $schema['properties'] = $properties;
@@ -185,13 +185,13 @@ if ( ! class_exists( 'SFP_Content_MCP', false ) && function_exists( 'sfp_page_co
                     'meta'                => array(
                         'mcp'         => array(
                             'public' => true,
-                            'type'   => 'tool'
+                            'type'   => 'tool',
                         ),
                         'annotations' => array(
                             'readonly'      => $readonly,
                             'destructive'   => ! $readonly,
                             'idempotent'    => $readonly,
-                            'openWorldHint' => false
+                            'openWorldHint' => false,
                         ),
                     ),
                 )
@@ -280,7 +280,7 @@ if ( ! class_exists( 'SFP_Content_MCP', false ) && function_exists( 'sfp_page_co
                 'wordpress_version'        => get_bloginfo( 'version' ),
                 'page_revisions_supported' => post_type_supports( 'page', 'revisions' ),
                 'post_types'               => $types,
-                'can_edit_pages'           => true
+                'can_edit_pages'           => true,
             );
         }
 
@@ -323,7 +323,7 @@ if ( ! class_exists( 'SFP_Content_MCP', false ) && function_exists( 'sfp_page_co
                 'items'       => $items,
                 'page'        => $args['paged'],
                 'total'       => (int) $query->found_posts,
-                'total_pages' => (int) $query->max_num_pages
+                'total_pages' => (int) $query->max_num_pages,
             );
         }
 
@@ -345,14 +345,14 @@ if ( ! class_exists( 'SFP_Content_MCP', false ) && function_exists( 'sfp_page_co
                         'revision_id' => (int) $revision->ID,
                         'page_id'     => (int) $revision->post_parent,
                         'date_gmt'    => $revision->post_date_gmt,
-                        'content'     => $revision->post_content
+                        'content'     => $revision->post_content,
                     );
                 }
             }
             return array(
                 'site_url' => self::site_url(),
                 'page_id'  => (int) $post->ID,
-                'items'    => $items
+                'items'    => $items,
             );
         }
 
@@ -363,7 +363,7 @@ if ( ! class_exists( 'SFP_Content_MCP', false ) && function_exists( 'sfp_page_co
                 $wpdb->options,
                 array(
                     'option_name'  => $key,
-                    'option_value' => $value
+                    'option_value' => $value,
                 ),
                 array( '%s', '%s' )
             );
@@ -458,7 +458,7 @@ if ( ! class_exists( 'SFP_Content_MCP', false ) && function_exists( 'sfp_page_co
                         'changed'            => false,
                         'exact_match'        => true,
                         'backup_revision_id' => null,
-                        'page'               => self::describe( $post, ! $compact )
+                        'page'               => self::describe( $post, ! $compact ),
                     );
                 }
                 // Force an exact snapshot. wp_save_post_revision may skip whitespace-only differences.
@@ -479,7 +479,7 @@ if ( ! class_exists( 'SFP_Content_MCP', false ) && function_exists( 'sfp_page_co
                     wp_slash(
                         array(
                             'ID'           => $post->ID,
-                            'post_content' => $content
+                            'post_content' => $content,
                         )
                     ),
                     true
@@ -490,7 +490,7 @@ if ( ! class_exists( 'SFP_Content_MCP', false ) && function_exists( 'sfp_page_co
                         'WordPress meldt een opslagfout. Lees het item opnieuw; herhaal de schrijfactie niet blind.',
                         array(
                             'status'             => 500,
-                            'backup_revision_id' => (int) $backup_id
+                            'backup_revision_id' => (int) $backup_id,
                         )
                     );
                 }
@@ -504,7 +504,7 @@ if ( ! class_exists( 'SFP_Content_MCP', false ) && function_exists( 'sfp_page_co
                         array(
                             'status'             => 500,
                             'changed'            => true,
-                            'backup_revision_id' => (int) $backup_id
+                            'backup_revision_id' => (int) $backup_id,
                         )
                     );
                 }

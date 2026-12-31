@@ -10,13 +10,13 @@ $root = dirname( __DIR__ );
 $ok   = 0;
 $fout = 0;
 function ru_check( $v, $wat ) {
-	global $ok, $fout;
-	if ( $v ) {
-		++$ok;
-	} else {
-		++$fout;
-		echo "FOUT: $wat\n";
-	}
+    global $ok, $fout;
+    if ( $v ) {
+        ++$ok;
+    } else {
+        ++$fout;
+        echo "FOUT: $wat\n";
+    }
 }
 $uitklap = file_get_contents( $root . '/assets/blokken/uitklap.css' );
 ru_check( false !== strpos( $uitklap, ':root .sfp-sectie__binnen>h2+.sfp-uitklap--groot{margin-top:32px}' ), 'grote uitklap na h2 krijgt 32 px' );

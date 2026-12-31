@@ -81,7 +81,7 @@ function sfp_zelftest_editor_gegevens() {
         'window.sfpZelftestTests=' . wp_json_encode(
             array(
                 'tests' => $tests,
-                'aan'   => sfp_page_config_onderdeel_aan( 'zelftest' )
+                'aan'   => sfp_page_config_onderdeel_aan( 'zelftest' ),
             )
         ) . ';',
         'before'
@@ -122,7 +122,7 @@ function sfp_zelftest_shortcode( $atts ) {
     $atts   = shortcode_atts(
         array(
             'test' => '',
-            'taal' => ''
+            'taal' => '',
         ),
         (array) $atts,
         'sfp_zelftest'

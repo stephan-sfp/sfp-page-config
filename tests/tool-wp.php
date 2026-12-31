@@ -36,20 +36,20 @@ $json = '' !== $pad && is_readable( $pad ) ? file_get_contents( $pad ) : wp_json
         'soort'     => 'test',
         'dimensies' => array(
             'a' => 'Alpha',
-            'b' => 'Beta'
+            'b' => 'Beta',
         ),
         'vragen'    => array(
             array(
                 'id'       => 'q1',
                 'type'     => 'likert',
                 'dimensie' => 'a',
-                'tekst'    => 'Ik ben a.'
+                'tekst'    => 'Ik ben a.',
             ),
             array(
                 'id'       => 'q2',
                 'type'     => 'likert',
                 'dimensie' => 'b',
-                'tekst'    => 'Ik ben b.'
+                'tekst'    => 'Ik ben b.',
             ),
         ),
         'score'     => array( 'per_dimensie' => 'percentage' ),
@@ -57,16 +57,16 @@ $json = '' !== $pad && is_readable( $pad ) ? file_get_contents( $pad ) : wp_json
         'uitslagen' => array(
             'a' => array(
                 'titel' => 'Alpha',
-                'tekst' => 'Je bent alpha.'
+                'tekst' => 'Je bent alpha.',
             ),
             'b' => array(
                 'titel' => 'Beta',
-                'tekst' => 'Je bent beta.'
-            )
+                'tekst' => 'Je bent beta.',
+            ),
         ),
         'mail'      => array(
             'onderwerp' => 'Jouw uitslag: {uitslag.titel}',
-            'intro'     => 'Hierbij.'
+            'intro'     => 'Hierbij.',
         ),
         'acties'    => array( 'formulier' => 0 ),
     )
@@ -96,8 +96,8 @@ update_option(
     array(
         'proef-tool' => array(
             'omhoog' => 7,
-            'omlaag' => 2
-        )
+            'omlaag' => 2,
+        ),
     ),
     false
 );
@@ -115,7 +115,7 @@ foreach ( get_posts(
         'post_status'    => 'any',
         'posts_per_page' => 50,
         's'              => 'Proef tool',
-        'fields'         => 'ids'
+        'fields'         => 'ids',
     )
 ) as $rest ) {
     wp_delete_post( $rest, true );
@@ -240,7 +240,7 @@ $m->set_body_params(
         'tool'       => $id,
         'email'      => 'test@example.test',
         'antwoorden' => $antwoorden,
-        'website'    => ''
+        'website'    => '',
     )
 );
 $res = sfp_page_config_tool_rest_mail( $m );
@@ -256,7 +256,7 @@ $m->set_body_params(
         'tool'       => $id,
         'email'      => 'test@example.test',
         'antwoorden' => array(),
-        'website'    => ''
+        'website'    => '',
     )
 );
 $check( 'mail: onvolledig is 400', 400 === sfp_page_config_tool_rest_mail( $m )->get_status() );
@@ -265,7 +265,7 @@ $m->set_body_params(
         'tool'       => $id,
         'email'      => 'nee',
         'antwoorden' => $antwoorden,
-        'website'    => ''
+        'website'    => '',
     )
 );
 $check( 'mail: fout adres is 400', 400 === sfp_page_config_tool_rest_mail( $m )->get_status() );
@@ -274,7 +274,7 @@ $m->set_body_params(
         'tool'       => $id,
         'email'      => 'bot@example.test',
         'antwoorden' => $antwoorden,
-        'website'    => 'spam'
+        'website'    => 'spam',
     )
 );
 $check( 'mail: honeypot doet alsof', 200 === sfp_page_config_tool_rest_mail( $m )->get_status() && 1 === count( $gemaild ) );
@@ -284,7 +284,7 @@ for ( $i = 0; $i < 6; $i++ ) {
             'tool'       => $id,
             'email'      => 'limiet@example.test',
             'antwoorden' => $antwoorden,
-            'website'    => ''
+            'website'    => '',
         )
     );
     $laatste = sfp_page_config_tool_rest_mail( $m )->get_status();
@@ -295,7 +295,7 @@ $m->set_body_params(
         'tool'       => $id,
         'email'      => 'limiet+7@example.test',
         'antwoorden' => $antwoorden,
-        'website'    => ''
+        'website'    => '',
     )
 );
 $check( 'mail: +label telt als hetzelfde adres', 429 === sfp_page_config_tool_rest_mail( $m )->get_status() );
@@ -306,14 +306,14 @@ $d->set_body_params(
     array(
         'tool'    => 'proef-tool',
         'stem'    => 'omhoog',
-        'website' => ''
+        'website' => '',
     )
 );
 $antwoord = sfp_page_config_tool_rest_duim( $d );
 $check( 'duim: 200', 200 === $antwoord->get_status() );
 // Sinds de beveiliging van de wissel: zonder bewijs van de vorige stem gaat er niets af.
 $bewijs = isset( $antwoord->get_data()['bewijs'] ) ? (string) $antwoord->get_data()['bewijs'] : '';
-$tel = get_option( 'sfp_page_config_tool_feedback' );
+$tel    = get_option( 'sfp_page_config_tool_feedback' );
 $check( 'duim: oude telling overgenomen plus één (8)', isset( $tel['proef-tool']['omhoog'] ) && 8 === (int) $tel['proef-tool']['omhoog'] && 2 === (int) $tel['proef-tool']['omlaag'] );
 $voor = count( $gemaild );
 $d->set_body_params(
@@ -322,7 +322,7 @@ $d->set_body_params(
         'stem'    => 'omlaag',
         'tekst'   => 'Kan beter.',
         'email'   => 'iemand@example.test',
-        'website' => ''
+        'website' => '',
     )
 );
 sfp_page_config_tool_rest_duim( $d );
@@ -332,7 +332,7 @@ $d->set_body_params(
     array(
         'tool'    => 'proef-tool',
         'stem'    => 'zijwaarts',
-        'website' => ''
+        'website' => '',
     )
 );
 $check( 'duim: foute stem is 400', 400 === sfp_page_config_tool_rest_duim( $d )->get_status() );
@@ -340,7 +340,7 @@ $d->set_body_params(
     array(
         'tool'    => 'verzonnen-tool',
         'stem'    => 'omhoog',
-        'website' => ''
+        'website' => '',
     )
 );
 $check( 'duim: onbekende tool is 404', 404 === sfp_page_config_tool_rest_duim( $d )->get_status() && ! isset( get_option( 'sfp_page_config_tool_feedback' )['verzonnen-tool'] ) );
@@ -350,7 +350,7 @@ $d->set_body_params(
         'stem'    => 'omlaag',
         'vorige'  => 'omhoog',
         'bewijs'  => $bewijs,
-        'website' => ''
+        'website' => '',
     )
 );
 sfp_page_config_tool_rest_duim( $d );
@@ -379,7 +379,7 @@ $check( 'pagina: makerskaart, geen kopkaart', false !== strpos( $pagina, 'sfp-to
 wp_update_post(
     array(
         'ID'          => $id,
-        'post_status' => 'draft'
+        'post_status' => 'draft',
     )
 );
 wp_set_current_user( 0 );
@@ -391,7 +391,7 @@ wp_update_post(
     array(
         'ID'            => $id,
         'post_status'   => 'publish',
-        'post_password' => 'geheim'
+        'post_password' => 'geheim',
     )
 );
 $check( 'wachtwoord: geen tool', '' === sfp_page_config_tool_html( $id ) );
@@ -400,14 +400,14 @@ $m->set_body_params(
         'tool'       => $id,
         'email'      => 'ander@example.test',
         'antwoorden' => $antwoorden,
-        'website'    => ''
+        'website'    => '',
     )
 );
 $check( 'wachtwoord: geen mail', 404 === sfp_page_config_tool_rest_mail( $m )->get_status() );
 wp_update_post(
     array(
         'ID'            => $id,
-        'post_password' => ''
+        'post_password' => '',
     )
 );
 $een  = sfp_page_config_tool_html( $id );
@@ -439,7 +439,7 @@ remove_shortcode( 'cvd_tool_auto' );
 $vies                              = json_decode( $json, true );
 $vies['bron']                      = array(
     'model' => 'Model',
-    'link'  => '</script><script>alert(1)</script>'
+    'link'  => '</script><script>alert(1)</script>',
 );
 $vies['uitslagen']['a']['artikel'] = 'javascript:alert(1)';
 update_post_meta( $id, 'sfp_tool', wp_slash( wp_json_encode( $vies ) ) );

@@ -75,9 +75,9 @@ function stub_blokken( $html, &$pos, $eind ) {
             'innerHTML'   => '',
         );
         if ( ! ( isset( $m[4] ) && $m[4][1] >= 0 ) ) {
-            $voor                 = $pos;
-            $blok['innerBlocks']  = stub_blokken( $html, $pos, $naam );
-            $blok['innerHTML']    = $blok['innerBlocks'] ? '' : (string) $GLOBALS['stub_rest'];
+            $voor                = $pos;
+            $blok['innerBlocks'] = stub_blokken( $html, $pos, $naam );
+            $blok['innerHTML']   = $blok['innerBlocks'] ? '' : (string) $GLOBALS['stub_rest'];
         }
         $uit[] = $blok;
     }
@@ -90,9 +90,9 @@ $fouten = 0;
 $checks = 0;
 function sv_is( $v, $wat ) {
     global $fouten, $checks;
-    $checks++;
+    ++$checks;
     if ( ! $v ) {
-        $fouten++;
+        ++$fouten;
         echo "FOUT: $wat\n";
     }
 }
@@ -125,7 +125,7 @@ sv_is( sfp_page_config_citation_door_snippet(), 'snippet Bronvermeldingen herken
 sv_is( sfp_page_config_aanbod_door_snippet(), 'snippet Trainingsaanbod herkend (naam per site)' );
 
 // Aanbod op de homepage: de opbouw van SwS 377.
-$home = '<!-- wp:sfp/sectie {"anker":"intro"} --><!-- wp:heading --><h2>Intro</h2><!-- /wp:heading --><!-- /wp:sfp/sectie -->'
+$home               = '<!-- wp:sfp/sectie {"anker":"intro"} --><!-- wp:heading --><h2>Intro</h2><!-- /wp:heading --><!-- /wp:sfp/sectie -->'
     . '<!-- wp:sfp/sectie {"achtergrond":"tint","anker":"services"} -->'
     . '<!-- wp:heading --><h2 class="wp-block-heading">Three ways to work together</h2><!-- /wp:heading -->'
     . '<!-- wp:sfp/kolommen {"indeling":"drie"} -->'
@@ -169,11 +169,20 @@ sv_is( false !== strpos( $main, "'includes/schema-vormen.php'" ), 'bestand wordt
 $weergave = (string) file_get_contents( $basis . 'includes/zelftest-weergave.php' );
 preg_match( '/function sfp_zelftest_starttitel\(.*?\n}\n/s', $weergave, $f );
 eval( $f[0] ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- alleen in de test.
-$pakket = array( 'inhoud' => array( 'start' => array( 'kop' => array( 'en' => 'How effective are you when you speak to a group?', 'nl' => 'Hoe effectief spreek jij voor groepen?' ) ) ) );
+$pakket = array(
+    'inhoud' => array(
+        'start' => array(
+            'kop' => array(
+                'en' => 'How effective are you when you speak to a group?',
+                'nl' => 'Hoe effectief spreek jij voor groepen?',
+            ),
+        ),
+    ),
+);
 sv_is( 'How effective are you when you speak to a group?' === sfp_zelftest_starttitel( $pakket, 'en' ), 'titel in de taal van de test' );
 sv_is( '' === sfp_zelftest_starttitel( $pakket, 'pt' ), 'geen titel in die taal: leeg' );
 sv_is( 'Losse kop' === sfp_zelftest_starttitel( array( 'inhoud' => array( 'start' => array( 'kop' => 'Losse kop' ) ) ), 'en' ), 'titel als tekst' );
-sv_is( false !== strpos( $weergave, '<h1 class="sfp-zt-h1 sfp-zt-sr">' ) && false !== strpos( $weergave, "data-pagina=\"1\"" ), 'serverHTML: H1 en kenmerk paginamodus' );
+sv_is( false !== strpos( $weergave, '<h1 class="sfp-zt-h1 sfp-zt-sr">' ) && false !== strpos( $weergave, 'data-pagina="1"' ), 'serverHTML: H1 en kenmerk paginamodus' );
 $js = (string) file_get_contents( $basis . 'assets/zelftest/zelftest.js' );
 sv_is( false !== strpos( $js, "wortel.getAttribute('data-pagina') === '1' ? 'h1' : 'h2'" ), 'startscherm: H1 op de testpagina, anders H2' );
 sv_is( 1 === substr_count( $js, 'kopStart' ) - 2, 'alleen de titel van het startscherm wisselt' );
@@ -197,9 +206,12 @@ foreach ( $it as $bestand ) {
         $namen[ strtolower( $naam ) ][] = substr( $pad, strlen( $basis ) );
     }
 }
-$dubbel = array_filter( $namen, function ( $plekken ) {
-    return count( $plekken ) > 1;
-} );
+$dubbel = array_filter(
+    $namen,
+    function ( $plekken ) {
+        return count( $plekken ) > 1;
+    }
+);
 foreach ( $dubbel as $naam => $plekken ) {
     echo "Dubbel: $naam in " . implode( ', ', $plekken ) . "\n";
 }

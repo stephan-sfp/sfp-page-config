@@ -94,9 +94,18 @@ $review = array(
     'time'   => '8 maanden geleden',
     'photo'  => '',
 );
-$r = new SFP_Reviews_Renderer();
+$r      = new SFP_Reviews_Renderer();
 foreach ( array( 'grid', 'slider', 'banner' ) as $layout ) {
-    $html = $r->render( array( $review ), array( 'layout' => $layout, 'auto' => 'false', 'interval' => 5000, 'cols_mobile' => 1, 'cols_desktop' => 3 ) );
+    $html = $r->render(
+        array( $review ),
+        array(
+            'layout'       => $layout,
+            'auto'         => 'false',
+            'interval'     => 5000,
+            'cols_mobile'  => 1,
+            'cols_desktop' => 3,
+        )
+    );
     $waar( false !== strpos( $html, 'Anna' ), "$layout: naam staat er" );
     $waar( false === strpos( $html, 'sfp-review__time' ), "$layout: geen sfp-review__time" );
     $waar( false === strpos( $html, 'geleden' ), "$layout: geen relatieve tijd" );

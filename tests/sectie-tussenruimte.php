@@ -11,13 +11,13 @@ $root = dirname( __DIR__ );
 $ok   = 0;
 $fout = 0;
 function st_check( $v, $wat ) {
-	global $ok, $fout;
-	if ( $v ) {
-		++$ok;
-	} else {
-		++$fout;
-		echo "FOUT: $wat\n";
-	}
+    global $ok, $fout;
+    if ( $v ) {
+        ++$ok;
+    } else {
+        ++$fout;
+        echo "FOUT: $wat\n";
+    }
 }
 $css = preg_replace( '#/\*.*?\*/#s', '', file_get_contents( $root . '/assets/blokken/ruimte.css' ) );
 $ct  = '[class*="wp-container-core-group-is-layout-"]:is(.is-layout-flow,.is-layout-constrained)';

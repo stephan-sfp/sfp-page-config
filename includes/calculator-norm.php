@@ -25,7 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 function sfp_calculator_norm() {
     // Sinds 3.76.0 komen de bedragen uit de prijstabel; de getallen hieronder
     // zijn het vangnet als die er niet is (bijvoorbeeld in de tests).
-    $p = function ( $sleutel, $terugval ) {
+    $p    = function ( $sleutel, $terugval ) {
         return function_exists( 'sfp_prijs_euro' ) ? sfp_prijs_euro( $sleutel, $terugval ) : $terugval;
     };
     $boek = function_exists( 'sfp_prijs' ) && null !== sfp_prijs( 'boek' ) ? (int) sfp_prijs( 'boek' ) : 1995;
@@ -112,20 +112,20 @@ function sfp_calculator_evenement_sites() {
  */
 function sfp_calculator_prijs_paden() {
     return array(
-        'vormen.1.prijs'     => '1 dag per groep',
-        'vormen.2.prijs'     => '2 dagen per groep',
-        'vormen.3.prijs'     => '3 dagen per groep',
-        'begeleiding_prijs'  => 'Persoonlijke begeleiding per groep',
-        'blok_prijs'         => 'Blok van 4 uur per deelnemer',
-        'clinic_prijs'       => 'Presentation Clinic per deelnemer',
-        'boek_centen'        => 'Boek per stuk (centen)',
-        'acteur_prijs'       => 'Trainingsacteur per dag',
-        'terugkom.dagdeel'   => 'Terugkomsessie dagdeel',
-        'terugkom.online'    => 'Terugkomsessie online',
-        'scan_individueel'   => 'Scan per deelnemer',
-        'scan_team'          => 'Teamscan per groep',
-        'voordeel_bedrag'    => 'Groepsvoordeel per groep',
-        'evenement_prijs'    => 'Evenement per coach per dag',
+        'vormen.1.prijs'    => '1 dag per groep',
+        'vormen.2.prijs'    => '2 dagen per groep',
+        'vormen.3.prijs'    => '3 dagen per groep',
+        'begeleiding_prijs' => 'Persoonlijke begeleiding per groep',
+        'blok_prijs'        => 'Blok van 4 uur per deelnemer',
+        'clinic_prijs'      => 'Presentation Clinic per deelnemer',
+        'boek_centen'       => 'Boek per stuk (centen)',
+        'acteur_prijs'      => 'Trainingsacteur per dag',
+        'terugkom.dagdeel'  => 'Terugkomsessie dagdeel',
+        'terugkom.online'   => 'Terugkomsessie online',
+        'scan_individueel'  => 'Scan per deelnemer',
+        'scan_team'         => 'Teamscan per groep',
+        'voordeel_bedrag'   => 'Groepsvoordeel per groep',
+        'evenement_prijs'   => 'Evenement per coach per dag',
     );
 }
 
@@ -155,8 +155,8 @@ function sfp_calculator_pad( array $bron, $pad ) {
  * @return void
  */
 function sfp_calculator_pad_zet( array &$doel, $pad, $waarde ) {
-    $plek  = &$doel;
-    $delen = explode( '.', $pad );
+    $plek    = &$doel;
+    $delen   = explode( '.', $pad );
     $laatste = array_pop( $delen );
     foreach ( $delen as $deel ) {
         if ( ! isset( $plek[ $deel ] ) || ! is_array( $plek[ $deel ] ) ) {
@@ -175,9 +175,9 @@ function sfp_calculator_pad_zet( array &$doel, $pad, $waarde ) {
  * @return array
  */
 function sfp_calculator_site_norm( $inst = null ) {
-    $norm = sfp_calculator_norm();
-    $inst = is_array( $inst ) ? $inst : ( function_exists( 'sfp_calculator_instellingen' ) ? sfp_calculator_instellingen() : array() );
-    $afk  = function_exists( 'sfp_calculator_site_afk' ) ? sfp_calculator_site_afk() : '';
+    $norm                    = sfp_calculator_norm();
+    $inst                    = is_array( $inst ) ? $inst : ( function_exists( 'sfp_calculator_instellingen' ) ? sfp_calculator_instellingen() : array() );
+    $afk                     = function_exists( 'sfp_calculator_site_afk' ) ? sfp_calculator_site_afk() : '';
     $norm['routes_aan']['B'] = in_array( $afk, sfp_calculator_evenement_sites(), true );
 
     $eigen = isset( $inst['prijzen'] ) && is_array( $inst['prijzen'] ) ? $inst['prijzen'] : array();

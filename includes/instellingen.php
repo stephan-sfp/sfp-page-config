@@ -29,7 +29,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 require_once __DIR__ . '/bestanden.php';
 
-/* =========================================================================
+/*
+=========================================================================
  * Lezen
  * ====================================================================== */
 
@@ -59,7 +60,8 @@ function sfp_page_config_paginasoorten() {
     return array( 'coaching', 'training', 'incompany', 'home', 'over' );
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Onderdelen
  * ====================================================================== */
 
@@ -72,77 +74,77 @@ function sfp_page_config_paginasoorten() {
  */
 function sfp_page_config_onderdelen() {
     return array(
-        'knop'         => array(
+        'knop'                  => array(
             'naam'   => 'Knop onderaan',
             'uitleg' => 'Op een telefoon blijft op een dienstpagina één knop in beeld.',
             'detail' => true,
         ),
-        'artikel'      => array(
+        'artikel'               => array(
             'naam'   => 'Artikelen',
             'uitleg' => 'Kopkaart, inhoudsopgave, auteurskaart en vervolg bij elk artikel.',
             'detail' => true,
         ),
-        'reviews'      => array(
+        'reviews'               => array(
             'naam'   => 'Reviews',
             'uitleg' => 'Reviews van Google en je eigen reviews.',
             'detail' => true,
         ),
-        'tooltips'     => array(
+        'tooltips'              => array(
             'naam'   => 'Tooltips',
             'uitleg' => 'Uitleg bij een woord, die verschijnt bij aanwijzen of aantikken.',
             'detail' => true,
         ),
-        'footer'       => array(
+        'footer'                => array(
             'naam'   => 'Footerlinks',
             'uitleg' => 'De groepen met links onderaan de site.',
             'detail' => true,
         ),
-        'voortgang'    => array(
+        'voortgang'             => array(
             'naam'   => 'Voortgangsbalk',
             'uitleg' => 'Een dunne balk bovenaan die meeloopt terwijl de lezer scrolt.',
             'detail' => false,
         ),
-        'whatsapp'     => array(
+        'whatsapp'              => array(
             'naam'   => 'WhatsApp-knop',
             'uitleg' => 'Een zwevende knop op de pagina\'s waar je hem aanzet.',
             'detail' => true,
         ),
-        'cursusdata'   => array(
+        'cursusdata'            => array(
             'naam'   => 'Cursusdata',
             'uitleg' => 'Startmomenten van trainingen, op de pagina en in het aanmeldformulier.',
             'detail' => true,
         ),
-        'zelftest'     => array(
+        'zelftest'              => array(
             'naam'   => 'Zelftest',
             'uitleg' => 'Een zelftest voor bezoekers, met het resultaat als pdf per e-mail via het CRM.',
             'detail' => true,
         ),
-        'pijler'       => array(
+        'pijler'                => array(
             'naam'   => 'Pijler',
             'uitleg' => 'Een pagina kan de gids van een categorie zijn: in de artikelopmaak, met de kaart van alle artikelen en begrippen erin. Links naar de categorie gaan naar die pagina.',
             'detail' => false,
         ),
-        'begrip'       => array(
+        'begrip'                => array(
             'naam'   => 'Begrip',
             'uitleg' => 'Begrippen krijgen de vorm van de woordenlijst: een definitie bovenaan, verwante begrippen eronder en de definitie als tooltip in artikelen.',
             'detail' => false,
         ),
-        'tools'        => array(
+        'tools'                 => array(
             'naam'   => 'Online tools',
             'uitleg' => 'Kleine online tools voor bezoekers: tests, generatoren, rekenaars, checklists en tekstanalyses. Met pdf, Word, deellink, mail naar jezelf en duimpjes.',
             'detail' => true,
         ),
-        'kleurrollen'  => array(
+        'kleurrollen'           => array(
             'naam'   => 'Kleurrollen',
             'uitleg' => 'Welke kleur van het Astra-palet elke merkrol draagt (primair, secundair, links en knoppen en de rest). Bouwstenen en opmaak gebruiken die rollen.',
             'detail' => true,
         ),
-        'kopfont'      => array(
+        'kopfont'               => array(
             'naam'   => 'Kopfont als variabele',
             'uitleg' => 'Het lettertype van H1 en van de andere koppen als variabele, zodat kaarten, reviews en tools het kopfont krijgen.',
             'detail' => false,
         ),
-        'infographics' => array(
+        'infographics'          => array(
             'naam'   => 'Infographics',
             'uitleg' => 'Infographics als eigen soort bericht: een archief dat zichzelf vult, een eigen pagina per infographic met delen, pdf en tekstversie, en het blok Infographic voor in een artikel.',
             'detail' => false,
@@ -152,97 +154,97 @@ function sfp_page_config_onderdelen() {
             'uitleg' => 'De knop Pdf bij een infographic: de bezoeker vult zijn e-mailadres in en krijgt één mail met tijdelijke links naar de downloadbestanden. Geen nieuwsbrief en geen opvolging. Uit: geen knop Pdf en geen mail.',
             'detail' => false,
         ),
-        'berichttypes' => array(
+        'berichttypes'          => array(
             'naam'   => 'Berichttypes',
             'uitleg' => 'Begrippen en online tools als eigen soort bericht, met hun adres, namen en menu-icoon.',
             'detail' => false,
         ),
-        'paginabeheer' => array(
+        'paginabeheer'          => array(
             'naam'   => 'Paginabeheer voor AI',
             'uitleg' => 'Pagina\'s, berichten, begrippen en tools lezen, bijwerken en herstellen via de MCP-koppeling, met revisiecontrole.',
             'detail' => false,
         ),
-        'banner'       => array(
+        'banner'                => array(
             'naam'   => 'Banner',
             'uitleg' => 'Eén regel boven de header: een boek of e-course in een periode die je kiest, anders vanzelf de eerstvolgende groep uit de cursusdata.',
             'detail' => true,
         ),
-        'netwerk'      => array(
+        'netwerk'               => array(
             'naam'   => 'Netwerk',
             'uitleg' => 'De labels van het netwerk voor het blok Netwerk (bijvoorbeeld op de Over-pagina): naam, adres, zin en icoon. De eigen site valt vanzelf weg.',
             'detail' => true,
         ),
-        'logostrook'   => array(
+        'logostrook'            => array(
             'naam'   => 'Logostrook',
             'uitleg' => 'De logo\'s van opdrachtgevers voor elke logostrook van de site: één lijst in een vaste volgorde, met een label en per logo eventueel een Engelse variant. Gaat voor de lijst in het blok.',
             'detail' => true,
         ),
-        'latepoint'    => array(
+        'latepoint'             => array(
             'naam'   => 'LatePoint-opmaak',
             'uitleg' => 'Leesbare knoppen en het lettertype van de site op de pagina waar een klant zijn afspraak beheert of annuleert (link uit de bevestigingsmail).',
             'detail' => false,
         ),
-        'bedrijf'      => array(
+        'bedrijf'               => array(
             'naam'   => 'Bedrijfsgegevens',
             'uitleg' => 'Juridische naam, rechtsvorm, KvK, btw-nummer, IBAN en adres van deze site, met de labelnaam erbij. De begroting van de incompanycalculator leest ze hier; later ook de footer en de feitelijke verantwoording.',
             'detail' => true,
         ),
-        'prijzen'      => array(
+        'prijzen'               => array(
             'naam'   => 'Prijzen',
             'uitleg' => 'De prijstabel van het netwerk. Je bewerkt hem op de bronsite (SFP); de andere sites halen hem elk uur op. De calculator, Cursusdata, de offertebouwer en de korte code [sfp_prijs] lezen hieruit.',
             'detail' => true,
         ),
-        'calculator'   => array(
+        'calculator'            => array(
             'naam'   => 'Incompanycalculator',
             'uitleg' => 'Een begroting voor een incompanytraining: de bezoeker kiest vorm, groepen en extra\'s en ontvangt de begroting als pdf. De gegevens gaan via een SureForms-formulier.',
             'detail' => true,
         ),
-        'contact'      => array(
+        'contact'               => array(
             'naam'   => 'Contact',
             'uitleg' => 'Telefoon, e-mail en adres voor het blok Contactgegevens (bijvoorbeeld op de contactpagina). Leeg: het nummer en het e-mailadres van het netwerk.',
             'detail' => true,
         ),
-        'formulierregel' => array(
+        'formulierregel'        => array(
             'naam'   => 'Formulierregel',
             'uitleg' => 'Onder de gekozen formulieren de regel Bel ... of mail naar ..., met het nummer en het adres uit Contact. Zolang het snippet Formulieren: mail-link als fallback aan staat, doet dat het.',
             'detail' => true,
         ),
-        'uspstrook'    => array(
+        'uspstrook'             => array(
             'naam'   => 'USP-strook',
             'uitleg' => 'Eén regel onder de header op trainings- en coachpagina\'s: drie redenen om te kiezen, het Google-cijfer en een belknop. Niet op een telefoon.',
             'detail' => true,
         ),
-        'kopieerblok'  => array(
+        'kopieerblok'           => array(
             'naam'   => 'Kopieerblok',
             'uitleg' => 'Tekst die de lezer met één klik kopieert, zoals een prompt. Lange tekst staat ingeklapt met Toon alles.',
             'detail' => false,
         ),
-        'bronnenlijst' => array(
+        'bronnenlijst'          => array(
             'naam'   => 'Bronnenlijst',
             'uitleg' => 'Alle bronnen uit de tooltips op alfabet, met een zoekveld en de artikelen waarin ze staan. Voor de bibliografiepagina.',
             'detail' => false,
         ),
-        'praktijkblok' => array(
+        'praktijkblok'          => array(
             'naam'   => 'Praktijkblok',
             'uitleg' => 'Een citaat in de stijl Uit de trainingspraktijk: een ervaring van de trainer, met naam en merk eronder.',
             'detail' => false,
         ),
-        'auteursbio'   => array(
+        'auteursbio'            => array(
             'naam'   => 'Auteursbio',
             'uitleg' => 'Opmaak en links in de biografie van een auteur, en regels die met een vinkje beginnen als lijst met vinkjes.',
             'detail' => false,
         ),
-        'merkwaarden'  => array(
+        'merkwaarden'           => array(
             'naam'   => 'Merkwaarden',
             'uitleg' => 'De merkwaarden voor bezoekers, live uit de merkbron, met per taal een slotzin en een knop.',
             'detail' => true,
         ),
-        'formulierbewaking' => array(
+        'formulierbewaking'     => array(
             'naam'   => 'Formulierbewaking',
             'uitleg' => 'De dagelijkse formuliercontrole: de testinzending onzichtbaar houden en opruimen, een mail als een formulier bij een bezoeker misgaat, en de logs voor de cloudcontrole. Zolang de snippets nog aan staan, doen die het.',
             'detail' => false,
         ),
-        'snippets'     => array(
+        'snippets'              => array(
             'naam'   => 'Snippets beheren op afstand',
             'uitleg' => 'Claude leest, maakt en wijzigt de codefragmenten van ASE Pro en zet ze aan of uit, zonder browser. Alleen voor onderhoud.',
             'detail' => false,
@@ -391,7 +393,8 @@ function sfp_page_config_onderdeel_aan( $id ) {
     return sfp_page_config_onderdeel_standaard( $id );
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Links naar eigen pagina's
  * ====================================================================== */
 
@@ -418,7 +421,8 @@ function sfp_page_config_link_instelling( $basis ) {
     return isset( $alle[ $basis . '_url' ] ) ? (string) $alle[ $basis . '_url' ] : '';
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Knop onderaan: instelling per soort pagina
  * ====================================================================== */
 
@@ -485,7 +489,8 @@ function sfp_page_config_sticky_cta_vorm( $tekst, $doel, $href ) {
     );
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Netwerknorm en afwijkingen
  * ====================================================================== */
 
@@ -668,7 +673,8 @@ function sfp_page_config_afwijkingen() {
     return $uit;
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Opslaan
  * ====================================================================== */
 
@@ -908,9 +914,9 @@ function sfp_page_config_instellingen_bewaar( array $wijzigingen ) {
 
             case 'knop_wachtlijst_anker':
                 // Sinds 3.38.0: waar de knop onderaan in de wachtlijststand heen gaat.
-                $anker                 = function_exists( 'sfp_page_config_anker_schoon' ) ? sfp_page_config_anker_schoon( (string) $ruw ) : '';
-                $alle[ $sleutel ]      = function_exists( 'sfp_page_config_knop_wachtlijst_anker_norm' ) && sfp_page_config_knop_wachtlijst_anker_norm() === $anker ? '' : $anker;
-                $bewaard[]             = $sleutel;
+                $anker            = function_exists( 'sfp_page_config_anker_schoon' ) ? sfp_page_config_anker_schoon( (string) $ruw ) : '';
+                $alle[ $sleutel ] = function_exists( 'sfp_page_config_knop_wachtlijst_anker_norm' ) && sfp_page_config_knop_wachtlijst_anker_norm() === $anker ? '' : $anker;
+                $bewaard[]        = $sleutel;
                 break;
 
             case 'logostrook':
@@ -986,7 +992,7 @@ function sfp_page_config_instellingen_bewaar( array $wijzigingen ) {
                 if ( ! is_array( $ruw ) || ! isset( $ruw['slot'] ) ) {
                     break;
                 }
-                $oud = isset( $alle['merkwaarden'] ) && is_array( $alle['merkwaarden'] ) ? $alle['merkwaarden'] : array();
+                $oud   = isset( $alle['merkwaarden'] ) && is_array( $alle['merkwaarden'] ) ? $alle['merkwaarden'] : array();
                 $nieuw = function_exists( 'sfp_page_config_merkwaarden_slot_schoon' ) ? sfp_page_config_merkwaarden_slot_schoon( $ruw['slot'] ) : array();
                 // Talen die niet zijn meegestuurd, blijven zoals ze waren.
                 $slot = isset( $oud['slot'] ) && is_array( $oud['slot'] ) ? $oud['slot'] : array();

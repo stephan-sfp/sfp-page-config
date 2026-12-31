@@ -140,7 +140,19 @@ function sanitize_text_field( $s ) {
 }
 function sanitize_title( $s ) {
     $s = strtolower( (string) $s );
-    $s = strtr( $s, array( 'í' => 'i', 'é' => 'e', 'ê' => 'e', 'ó' => 'o', 'ú' => 'u', 'á' => 'a', 'ã' => 'a', 'ç' => 'c' ) );
+    $s = strtr(
+        $s,
+        array(
+            'í' => 'i',
+            'é' => 'e',
+            'ê' => 'e',
+            'ó' => 'o',
+            'ú' => 'u',
+            'á' => 'a',
+            'ã' => 'a',
+            'ç' => 'c',
+        )
+    );
     return trim( preg_replace( '/[^a-z0-9]+/', '-', $s ), '-' );
 }
 function sanitize_html_class( $s ) {
@@ -178,9 +190,9 @@ $fouten = 0;
 $checks = 0;
 function check( $voorwaarde, $wat ) {
     global $fouten, $checks;
-    $checks++;
+    ++$checks;
     if ( ! $voorwaarde ) {
-        $fouten++;
+        ++$fouten;
         echo "FOUT: $wat\n";
     }
 }
@@ -300,7 +312,7 @@ foreach ( array( 'nl', 'en', 'pt' ) as $taal ) {
 /* ---------- 3. Verversen ---------- */
 
 reset_stand();
-$nieuw = str_replace( 'Onze merkwaarden', 'Onze merkwaarden (nieuw)', $branding );
+$nieuw                                       = str_replace( 'Onze merkwaarden', 'Onze merkwaarden (nieuw)', $branding );
 $GLOBALS['antwoorden'][ $bron['nl']['api'] ] = array( 200, $nieuw );
 $GLOBALS['antwoorden'][ $bron['nl']['raw'] ] = array( 200, $branding );
 $GLOBALS['antwoorden'][ $bron['en']['api'] ] = 'fout';
@@ -381,7 +393,7 @@ $GLOBALS['options']['sfp_settings'] = array(
         ),
     ),
 );
-$html = sfp_page_config_merkwaarden_render( array( 'taal' => 'nl' ) );
+$html                               = sfp_page_config_merkwaarden_render( array( 'taal' => 'nl' ) );
 check( false !== strpos( $html, 'href="https://voorbeeld.test/pagina-77/"' ) && false !== strpos( $html, 'Klaar om te bouwen?' ), 'slot nl: pagina als bestemming' );
 $GLOBALS['locale'] = 'en_GB';
 $html              = sfp_page_config_merkwaarden_render( array() );

@@ -107,12 +107,12 @@ function sfp_page_config_reken_ontleed( array $d, &$i, $niveau ) {
             0 => array( 'of' ),
             1 => array( 'en' ),
             4 => array( '+', '-' ),
-            5 => array( '*', '/' )
+            5 => array( '*', '/' ),
         );
         $l   = sfp_page_config_reken_ontleed( $d, $i, $niveau + 1 );
         while ( null !== $l && isset( $d[ $i ] ) && 'o' === $d[ $i ][0] && in_array( $d[ $i ][1], $ops[ $niveau ], true ) ) {
             $op = $d[ $i ][1];
-            $i++;
+            ++$i;
             $r = sfp_page_config_reken_ontleed( $d, $i, $niveau + 1 );
             if ( null === $r ) {
                 return null;
@@ -123,7 +123,7 @@ function sfp_page_config_reken_ontleed( array $d, &$i, $niveau ) {
     }
     if ( 2 === $niveau ) {
         if ( $is( 'niet' ) ) {
-            $i++;
+            ++$i;
             $x = sfp_page_config_reken_ontleed( $d, $i, 2 );
             return null === $x ? null : array( 'niet', $x );
         }
@@ -133,7 +133,7 @@ function sfp_page_config_reken_ontleed( array $d, &$i, $niveau ) {
         $l = sfp_page_config_reken_ontleed( $d, $i, 4 );
         if ( null !== $l && isset( $d[ $i ] ) && 'o' === $d[ $i ][0] && in_array( $d[ $i ][1], array( '=', '!=', '<', '<=', '>', '>=' ), true ) ) {
             $op = $d[ $i ][1];
-            $i++;
+            ++$i;
             $r = sfp_page_config_reken_ontleed( $d, $i, 4 );
             return null === $r ? null : array( 'op', $op, $l, $r );
         }
@@ -141,7 +141,7 @@ function sfp_page_config_reken_ontleed( array $d, &$i, $niveau ) {
     }
     if ( 6 === $niveau ) {
         if ( $is( '-' ) ) {
-            $i++;
+            ++$i;
             $x = sfp_page_config_reken_ontleed( $d, $i, 6 );
             return null === $x ? null : array( 'neg', $x );
         }
@@ -152,29 +152,29 @@ function sfp_page_config_reken_ontleed( array $d, &$i, $niveau ) {
     }
     $t = $d[ $i ];
     if ( 'g' === $t[0] ) {
-        $i++;
+        ++$i;
         return array( 'w', $t[1] );
     }
     if ( 't' === $t[0] ) {
-        $i++;
+        ++$i;
         return array( 'w', $t[1] );
     }
     if ( $is( '(' ) ) {
-        $i++;
+        ++$i;
         $x = sfp_page_config_reken_ontleed( $d, $i, 0 );
         if ( null === $x || ! $is( ')' ) ) {
             return null;
         }
-        $i++;
+        ++$i;
         return $x;
     }
     if ( 'n' === $t[0] ) {
-        $i++;
+        ++$i;
         if ( $is( '(' ) ) {
             if ( ! in_array( $t[1], sfp_page_config_reken_functies(), true ) ) {
                 return null;
             }
-            $i++;
+            ++$i;
             $args = array();
             if ( ! $is( ')' ) ) {
                 while ( true ) {
@@ -184,7 +184,7 @@ function sfp_page_config_reken_ontleed( array $d, &$i, $niveau ) {
                     }
                     $args[] = $x;
                     if ( $is( ',' ) ) {
-                        $i++;
+                        ++$i;
                         continue;
                     }
                     break;
@@ -193,7 +193,7 @@ function sfp_page_config_reken_ontleed( array $d, &$i, $niveau ) {
             if ( ! $is( ')' ) ) {
                 return null;
             }
-            $i++;
+            ++$i;
             return array( 'f', $t[1], $args );
         }
         return array( 'n', $t[1] );
@@ -321,7 +321,7 @@ function sfp_page_config_reken_woorden( $s ) {
     $n = 0;
     foreach ( preg_split( '/[ \t\r\n\f\x0B\x{00A0}]+/u', (string) $s ) as $w ) {
         if ( preg_match( '/[\p{L}\p{N}]/u', $w ) ) {
-            $n++;
+            ++$n;
         }
     }
     return $n;
@@ -443,7 +443,7 @@ function sfp_page_config_reken_functie( $f, array $args ) {
             $c   = 0;
             foreach ( sfp_page_config_reken_platte_getallen( array( isset( $args[0] ) ? $args[0] : null ) ) as $g ) {
                 if ( ( null === $van || $g >= $van ) && ( null === $tot || $g <= $tot ) ) {
-                    $c++;
+                    ++$c;
                 }
             }
             return (float) $c;

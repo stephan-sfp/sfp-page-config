@@ -68,7 +68,7 @@ function same( $verwacht, $echt, $wat ) {
 
 /* ---------- Bronnen uit tooltips ---------- */
 
-$b = sfp_page_config_bronnen_uit_tooltip( "Angst neemt af door herhaling.<br>Bron: Barlow, D. H. (2002). Anxiety and its disorders, p. 45." );
+$b = sfp_page_config_bronnen_uit_tooltip( 'Angst neemt af door herhaling.<br>Bron: Barlow, D. H. (2002). Anxiety and its disorders, p. 45.' );
 same( 'Barlow, D. H. (2002). Anxiety and its disorders', $b['bron'], 'paginanummer weg uit de bron' );
 same( 'Barlow, D. H. (2002). Anxiety and its disorders.', $b['bron_display'], 'weergave eindigt op een punt' );
 same( 'Angst neemt af door herhaling.', $b['samenvatting'], 'samenvatting voor de bronregel' );
@@ -152,21 +152,21 @@ $GLOBALS['wp_filter'] = array(
             10 => array(
                 'dps_bronnenlijst_css'    => array(
                     'function'      => function () {},
-                    'accepted_args' => 1
+                    'accepted_args' => 1,
                 ),
                 'dps_bibliografie_schema' => array(
                     'function'      => function () {},
-                    'accepted_args' => 1
+                    'accepted_args' => 1,
                 ),
                 'sfp_gtm_container'       => array(
                     'function'      => function () {},
-                    'accepted_args' => 1
+                    'accepted_args' => 1,
                 ),
             ),
             21 => array(
                 'sfp_page_config_inhoud_head' => array(
                     'function'      => 'sfp_page_config_inhoud_head',
-                    'accepted_args' => 1
+                    'accepted_args' => 1,
                 ),
             ),
         ),

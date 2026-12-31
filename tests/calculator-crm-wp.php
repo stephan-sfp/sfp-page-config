@@ -25,7 +25,12 @@ $ok( 'crm_status' === $kolom, 'kolom crm_status bestaat' );
 $oud = get_option( 'sfp_calculator', array() );
 
 // Instellingen: adres zetten, leeg bewaart, http weigert, - wist.
-sfp_calculator_instellingen_bewaar( array( 'code' => 'DPS', 'webhook' => 'https://example.test/hook' ) );
+sfp_calculator_instellingen_bewaar(
+    array(
+        'code'    => 'DPS',
+        'webhook' => 'https://example.test/hook',
+    )
+);
 $ok( 'https://example.test/hook' === sfp_calculator_instellingen()['webhook'], 'adres bewaard' );
 sfp_calculator_instellingen_bewaar( array( 'webhook' => '' ) );
 $ok( 'https://example.test/hook' === sfp_calculator_instellingen()['webhook'], 'leeg bewaart' );
@@ -46,7 +51,12 @@ $maak = function ( $extra ) use ( $wpdb, $tabel ) {
                 'sleutel'     => md5( $kenmerk ),
                 'taal'        => 'nl',
                 'route'       => 'A',
-                'keuzes'      => wp_json_encode( array( 'fase' => 'intern', 'vorm' => '2' ) ),
+                'keuzes'      => wp_json_encode(
+                    array(
+                        'fase' => 'intern',
+                        'vorm' => '2',
+                    )
+                ),
                 'berekening'  => wp_json_encode( array() ),
                 'situatie'    => wp_json_encode( array( 'doel' => 'Korter presenteren' ) ),
                 'email'       => 'test@example.test',
@@ -71,8 +81,19 @@ add_filter(
         if ( false === strpos( (string) $url, 'example.test' ) ) {
             return $pre;
         }
-        $gezien[] =array( 'url' => $url, 'body' => json_decode( $args['body'], true ) );
-        return array( 'headers' => array(), 'body' => '', 'response' => array( 'code' => $status, 'message' => '' ), 'cookies' => array() );
+        $gezien[] = array(
+            'url'  => $url,
+            'body' => json_decode( $args['body'], true ),
+        );
+        return array(
+            'headers'  => array(),
+            'body'     => '',
+            'response' => array(
+                'code'    => $status,
+                'message' => '',
+            ),
+            'cookies'  => array(),
+        );
     },
     10,
     3
@@ -98,7 +119,15 @@ $ok( '' === $b['utm_source'] && '' === $b['utm_medium'] && '' === $b['utm_campai
 $id5 = $maak(
     array(
         'lead_source_url' => home_url( '/incompany/presentatietraining/' ),
-        'utm'             => wp_json_encode( array( 'source' => 'google', 'medium' => 'cpc', 'campaign' => 'incompany-q4', 'gclid' => 'abc', 'herkomst' => home_url( '/incompany/presentatietraining/' ) ) ),
+        'utm'             => wp_json_encode(
+            array(
+                'source'   => 'google',
+                'medium'   => 'cpc',
+                'campaign' => 'incompany-q4',
+                'gclid'    => 'abc',
+                'herkomst' => home_url( '/incompany/presentatietraining/' ),
+            )
+        ),
     )
 );
 sfp_calculator_crm_verwerk( $id5 );
@@ -112,18 +141,57 @@ $ok( '' !== $b5['budget_url'] && 'approval' === $b5['budget_phase'], 'budget_url
 $id6 = $maak(
     array(
         'lead_source_url' => home_url( '/incompany/calculator/' ),
-        'utm'             => wp_json_encode( array( 'source' => '', 'medium' => '', 'campaign' => '', 'gclid' => '', 'herkomst' => '' ) ),
+        'utm'             => wp_json_encode(
+            array(
+                'source'   => '',
+                'medium'   => '',
+                'campaign' => '',
+                'gclid'    => '',
+                'herkomst' => '',
+            )
+        ),
     )
 );
 sfp_calculator_crm_verwerk( $id6 );
 $ok( '' === end( $gezien )['body']['lead_source_url'], 'directe landing: geen herkomst verzonnen' );
 
 // Rij van voor 3.84.0 (geen herkomst-sleutel): de calculatorpagina telt niet als herkomst, een andere pagina wel.
-$calc_id = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Calculator test', 'post_name' => 'calculator-test-' . wp_rand( 1000, 9999 ) ) );
+$calc_id = wp_insert_post(
+    array(
+        'post_type'   => 'page',
+        'post_status' => 'publish',
+        'post_title'  => 'Calculator test',
+        'post_name'   => 'calculator-test-' . wp_rand( 1000, 9999 ),
+    )
+);
 sfp_calculator_instellingen_bewaar( array( 'calculatorpagina' => $calc_id ) );
-$ok( '' === sfp_calculator_crm_herkomst( array( 'utm' => '{"source":""}', 'lead_source_url' => get_permalink( $calc_id ) ) ), 'oude rij, calculatorpagina: leeg' );
-$ok( '' === sfp_calculator_crm_herkomst( array( 'utm' => '{}', 'lead_source_url' => admin_url() ) ), 'oude rij, wp-admin: leeg' );
-$ok( home_url( '/blog/x/' ) === sfp_calculator_crm_herkomst( array( 'utm' => '{}', 'lead_source_url' => home_url( '/blog/x/' ) ) ), 'oude rij, andere pagina: mee' );
+$ok(
+    '' === sfp_calculator_crm_herkomst(
+        array(
+            'utm'             => '{"source":""}',
+            'lead_source_url' => get_permalink( $calc_id ),
+        )
+    ),
+    'oude rij, calculatorpagina: leeg'
+);
+$ok(
+    '' === sfp_calculator_crm_herkomst(
+        array(
+            'utm'             => '{}',
+            'lead_source_url' => admin_url(),
+        )
+    ),
+    'oude rij, wp-admin: leeg'
+);
+$ok(
+    home_url( '/blog/x/' ) === sfp_calculator_crm_herkomst(
+        array(
+            'utm'             => '{}',
+            'lead_source_url' => home_url( '/blog/x/' ),
+        )
+    ),
+    'oude rij, andere pagina: mee'
+);
 wp_delete_post( $calc_id, true );
 
 // Schoonmaak van de herkomst.

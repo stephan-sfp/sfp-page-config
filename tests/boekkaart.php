@@ -18,9 +18,9 @@ $fouten = 0;
 $checks = 0;
 function boek_is( $v, $wat ) {
     global $fouten, $checks;
-    $checks++;
+    ++$checks;
     if ( ! $v ) {
-        $fouten++;
+        ++$fouten;
         echo "FOUT: $wat\n";
     }
 }

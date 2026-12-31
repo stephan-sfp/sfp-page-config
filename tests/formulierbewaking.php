@@ -44,7 +44,10 @@ function add_action( $hook, $cb, $prio = 10, $args = 1 ) {
     if ( ! isset( $GLOBALS['wp_filter'][ $hook ] ) ) {
         $GLOBALS['wp_filter'][ $hook ] = new WP_Hook_Stub();
     }
-    $GLOBALS['wp_filter'][ $hook ]->callbacks[ $prio ][] = array( 'function' => $cb, 'accepted_args' => $args );
+    $GLOBALS['wp_filter'][ $hook ]->callbacks[ $prio ][] = array(
+        'function'      => $cb,
+        'accepted_args' => $args,
+    );
 }
 function remove_action( $hook, $cb, $prio = 10 ) {
     if ( empty( $GLOBALS['wp_filter'][ $hook ]->callbacks[ $prio ] ) ) {
@@ -131,7 +134,8 @@ class Verzoek_Stub {
     }
 }
 
-/* SureForms en SureContact, zo klein mogelijk. */
+/*
+SureForms en SureContact, zo klein mogelijk. */
 // phpcs:disable
 eval( 'namespace SRFM\Inc; class Client_Logger { public static $pad = ""; public static function is_enabled() { return true; } public static function get_failures() { return array( "submission" => array( "count" => 2 ) ); } public static function get_log_path( $x ) { return self::$pad; } public function reset_fault_streak() {} }' );
 eval( 'namespace SRFM\Inc\Database\Tables; class Entries { public static $weg = array(); public static function delete( $id ) { self::$weg[] = $id; return true; } }' );
@@ -146,9 +150,9 @@ $fouten = 0;
 $checks = 0;
 function controleer( $voorwaarde, $wat ) {
     global $fouten, $checks;
-    $checks++;
+    ++$checks;
     if ( ! $voorwaarde ) {
-        $fouten++;
+        ++$fouten;
         echo "FOUT: $wat\n";
     }
 }
@@ -186,7 +190,14 @@ $pad                                       = tempnam( sys_get_temp_dir(), 'srfm'
 file_put_contents( $pad, "{\"a\":1}\nkapot\n{\"a\":3}\n" );
 \SRFM\Inc\Client_Logger::$pad = $pad;
 
-$uit = sfp_page_config_formulierbewaking_lezen( new Verzoek_Stub( array( 'bron' => 'alles', 'regels' => 50 ) ) );
+$uit = sfp_page_config_formulierbewaking_lezen(
+    new Verzoek_Stub(
+        array(
+            'bron'   => 'alles',
+            'regels' => 50,
+        )
+    )
+);
 controleer( array( 'versie', 'site', 'host', 'tijd', 'formulierfouten', 'vangnet', 'monitor' ) === array_keys( $uit ), 'sleutels in dezelfde volgorde als het snippet' );
 controleer( '1.0' === $uit['versie'], 'versie 1.0' );
 controleer( 'www.depresenteerschool.nl' === $uit['host'], 'host uit home_url' );
@@ -196,12 +207,33 @@ controleer( array( array( 'a' => 3 ), array( 'ruw' => 'kapot' ), array( 'a' => 1
 controleer( 7 === $uit['vangnet']['totaal'] && 7 === count( $uit['vangnet']['regels'] ), 'vangnet blijft in de route' );
 controleer( 3 === $uit['monitor']['totaal'], 'monitorlog' );
 
-$uit = sfp_page_config_formulierbewaking_lezen( new Verzoek_Stub( array( 'bron' => 'vangnet', 'regels' => 0 ) ) );
+$uit = sfp_page_config_formulierbewaking_lezen(
+    new Verzoek_Stub(
+        array(
+            'bron'   => 'vangnet',
+            'regels' => 0,
+        )
+    )
+);
 controleer( ! isset( $uit['formulierfouten'] ) && ! isset( $uit['monitor'] ) && 1 === count( $uit['vangnet']['regels'] ), 'alleen vangnet, minimaal 1 regel' );
-$uit = sfp_page_config_formulierbewaking_lezen( new Verzoek_Stub( array( 'bron' => 'monitor', 'regels' => 9999 ) ) );
+$uit = sfp_page_config_formulierbewaking_lezen(
+    new Verzoek_Stub(
+        array(
+            'bron'   => 'monitor',
+            'regels' => 9999,
+        )
+    )
+);
 controleer( 3 === count( $uit['monitor']['regels'] ), 'regels begrensd' );
 \SRFM\Inc\Client_Logger::$pad = '';
-$uit                          = sfp_page_config_formulierbewaking_lezen( new Verzoek_Stub( array( 'bron' => 'formulierfouten', 'regels' => 5 ) ) );
+$uit                          = sfp_page_config_formulierbewaking_lezen(
+    new Verzoek_Stub(
+        array(
+            'bron'   => 'formulierfouten',
+            'regels' => 5,
+        )
+    )
+);
 controleer( 'Nog geen logbestand aangemaakt.' === $uit['formulierfouten']['opmerking'], 'zonder logbestand dezelfde opmerking' );
 unlink( $pad );
 
@@ -214,13 +246,21 @@ add_action( 'srfm_form_submit', array( $crm, 'handle_form_submission' ), 10 );
 add_action( 'srfm_form_submit', array( $teller, 'reset_fault_streak' ), 10 );
 add_action( 'srfm_form_submit', 'iets_anders', 10 );
 
-$echt = array( 'entry_id' => 5, 'form_id' => 9, 'data' => array( 'email' => 'iemand@voorbeeld.nl' ) );
+$echt = array(
+    'entry_id' => 5,
+    'form_id'  => 9,
+    'data'     => array( 'email' => 'iemand@voorbeeld.nl' ),
+);
 sfp_page_config_formulierbewaking_afschermen( $echt );
 controleer( 3 === count( $GLOBALS['wp_filter']['srfm_form_submit']->callbacks[10] ), 'echte inzending: niets weggehaald' );
 sfp_page_config_formulierbewaking_opruimen( $echt );
 controleer( array() === \SRFM\Inc\Database\Tables\Entries::$weg, 'echte inzending blijft staan' );
 
-$test = array( 'entry_id' => 77, 'form_id' => 9, 'data' => array( 'email' => 'FormMonitor@schoolforprofessionals.com' ) );
+$test = array(
+    'entry_id' => 77,
+    'form_id'  => 9,
+    'data'     => array( 'email' => 'FormMonitor@schoolforprofessionals.com' ),
+);
 sfp_page_config_formulierbewaking_afschermen( $test );
 $over = array_values( $GLOBALS['wp_filter']['srfm_form_submit']->callbacks[10] );
 controleer( 1 === count( $over ) && 'iets_anders' === $over[0]['function'], 'monitor: SureContact en de foutenteller weg, de rest blijft' );
@@ -237,7 +277,16 @@ controleer( array( 'tijd', 'entry_id', 'form_id', 'opgeruimd', 'afgeschermd' ) =
 $GLOBALS['mails'] = array();
 sfp_page_config_formulierbewaking_fout_melden( array( 'submission' => array( 'count' => 2 ) ), array( 'submission' => array( 'count' => 2 ) ) );
 controleer( array() === $GLOBALS['mails'], 'gelijke teller: geen mail' );
-sfp_page_config_formulierbewaking_fout_melden( array( 'submission' => array( 'count' => 2 ) ), array( 'submission' => array( 'count' => 3, 'form_title' => 'Contact', 'form_id' => 12 ) ) );
+sfp_page_config_formulierbewaking_fout_melden(
+    array( 'submission' => array( 'count' => 2 ) ),
+    array(
+        'submission' => array(
+            'count'      => 3,
+            'form_title' => 'Contact',
+            'form_id'    => 12,
+        ),
+    )
+);
 controleer( 1 === count( $GLOBALS['mails'] ), 'stijgende teller: een mail' );
 $m = $GLOBALS['mails'][0];
 controleer( 'info@depresenteerschool.nl' === $m['aan'], 'naar info@ van het domein zonder www' );

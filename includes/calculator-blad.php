@@ -84,7 +84,7 @@ function sfp_calculator_blad_dagen( $tekst ) {
             continue;
         }
         if ( preg_match( '/^(?:dag|day|dia)\s*(\d+)\s*[,:\-]?\s*(.*)$/iu', $regel, $m ) ) {
-            $rest                    = trim( $m[2] );
+            $rest                   = trim( $m[2] );
             $dagen[ (int) $m[1] ][] = '' !== $rest ? mb_strtoupper( mb_substr( $rest, 0, 1 ) ) . mb_substr( $rest, 1 ) : '';
         } else {
             $dagen[0][] = $regel;
@@ -112,8 +112,8 @@ function sfp_calculator_blad_stijl( $vars, $kop_font, $tekst_font ) {
     $ff = function ( $f ) {
         return '' !== $f ? '"' . str_replace( '"', '', $f ) . '",' : '';
     };
-    $k = $ff( $kop_font ) . 'system-ui,sans-serif';
-    $b = $ff( $tekst_font ) . 'system-ui,sans-serif';
+    $k  = $ff( $kop_font ) . 'system-ui,sans-serif';
+    $b  = $ff( $tekst_font ) . 'system-ui,sans-serif';
     return '@page{size:A4;margin:16mm 17mm 18mm}'
         . ':root{--primair:#222;--secundair:#222;--links:#222;--tint-1:#ddd;--tint-2:#eee;--tint-3:#f7f7f7;--body:#575757;' . $vars . '--rand:color-mix(in srgb,var(--primair) 16%,#fff);--r:6px}'
         . '*{box-sizing:border-box}html,body{margin:0;padding:0}'
@@ -232,7 +232,15 @@ function sfp_calculator_blad_stijl( $vars, $kop_font, $tekst_font ) {
  */
 function sfp_calculator_blad_vinken( array $regels, $e, $klas = '' ) {
     $regels = array_values( array_filter( array_map( 'trim', $regels ), 'strlen' ) );
-    return $regels ? '<ul class="vink ' . esc_attr( $klas ) . '">' . implode( '', array_map( function ( $r ) use ( $e ) { return '<li>' . $e( $r ) . '</li>'; }, $regels ) ) . '</ul>' : '';
+    return $regels ? '<ul class="vink ' . esc_attr( $klas ) . '">' . implode(
+        '',
+        array_map(
+            function ( $r ) use ( $e ) {
+                return '<li>' . $e( $r ) . '</li>';
+            },
+            $regels
+        )
+    ) . '</ul>' : '';
 }
 
 /**
@@ -301,7 +309,13 @@ function sfp_calculator_blad_html( array $rij ) {
     $m   = isset( $u['mensen'] ) ? $u['mensen'] : array();
     $wie = $t( 'pdf_wie_onbekend' );
     if ( 'marge' === ( $m['soort'] ?? '' ) ) {
-        $wie = $t( 'pdf_wie_marge', array( 'van' => $m['van'], 'tot' => $m['tot'] ) );
+        $wie = $t(
+            'pdf_wie_marge',
+            array(
+                'van' => $m['van'],
+                'tot' => $m['tot'],
+            )
+        );
     } elseif ( ! empty( $m['aantal'] ) ) {
         $wie = $t( 'deelnemers_n', array( 'n' => (int) $m['aantal'] ) );
     }
@@ -325,9 +339,9 @@ function sfp_calculator_blad_html( array $rij ) {
     $boek = sfp_calculator_url( 'boekpagina' );
     $boek = '' !== $boek ? add_query_arg( array( 'kenmerk' => $rij['kenmerk'] ), $boek ) : '';
 
-    $nr  = 0;
-    $kop = function ( $tekst, $inleiding = '' ) use ( &$nr, $e ) {
-        $nr++;
+    $nr      = 0;
+    $kop     = function ( $tekst, $inleiding = '' ) use ( &$nr, $e ) {
+        ++$nr;
         return '<div class="kop"><h2><span class="nr">' . $nr . '</span>' . $e( $tekst ) . '</h2>' . ( '' !== $inleiding ? '<p>' . $e( $inleiding ) . '</p>' : '' ) . '</div>';
     };
     $paginas = array();
@@ -341,7 +355,20 @@ function sfp_calculator_blad_html( array $rij ) {
         $kernzin = '';
         if ( $o ) {
             $vorm    = $t( 'vorm_' . (int) $keuzes['vorm'] );
-            $kernzin = (int) $o['groepen'] > 1 ? $t( 'pdf_kernzin', array( 'vorm' => $vorm, 'wie' => $wie, 'groepen' => $groepen ) ) : $t( 'pdf_kernzin_een', array( 'vorm' => $vorm, 'wie' => $wie ) );
+            $kernzin = (int) $o['groepen'] > 1 ? $t(
+                'pdf_kernzin',
+                array(
+                    'vorm'    => $vorm,
+                    'wie'     => $wie,
+                    'groepen' => $groepen,
+                )
+            ) : $t(
+                'pdf_kernzin_een',
+                array(
+                    'vorm' => $vorm,
+                    'wie'  => $wie,
+                )
+            );
         }
     }
     $meta = '<div class="meta"><span class="lab">' . $e( $t( 'begroting' ) . ' ' . $rij['kenmerk'] ) . '</span><span class="lab licht">' . $e( $datum( $vandaag ) ) . '</span></div>';
@@ -355,7 +382,7 @@ function sfp_calculator_blad_html( array $rij ) {
     } else {
         $som = '';
     }
-    $doel = '' !== ( $sit['doel'] ?? '' ) && ! $route_b
+    $doel      = '' !== ( $sit['doel'] ?? '' ) && ! $route_b
         ? '<div class="blok"><span class="lab">' . $e( $t( 'pdf_h_doel' ) ) . '</span><p class="zin">' . nl2br( $e( $sit['doel'] ) ) . '</p></div>'
         : '';
     $paginas[] = '<section class="pagina voorblad">'
@@ -414,13 +441,29 @@ function sfp_calculator_blad_html( array $rij ) {
     if ( ! empty( $keuzes['fase'] ) ) {
         $gaven[] = array( $t( 'pdf_fase' ), $t( 'fase_' . $keuzes['fase'] ) );
     }
-    foreach ( sfp_calculator_intern_regels( array( 'intern' => array( 'beslist' => $keuzes['intern']['beslist'] ?? array(), 'budget' => $keuzes['intern']['budget'] ?? '' ) ), $taal, $valuta ) as $l => $w ) {
+    foreach ( sfp_calculator_intern_regels(
+        array(
+            'intern' => array(
+                'beslist' => $keuzes['intern']['beslist'] ?? array(),
+                'budget'  => $keuzes['intern']['budget'] ?? '',
+            ),
+        ),
+        $taal,
+        $valuta
+    ) as $l => $w ) {
         $gaven[] = array( $l, $w );
     }
     $gaven_html = ( $gaven ? '<div class="gaven">'
-        . implode( '', array_map( function ( $a ) use ( $e ) { return '<div class="kolom"><h3>' . $e( $a[0] ) . '</h3><p>' . $e( $a[1] ) . '</p></div>'; }, $gaven ) ) . '</div>' : '' )
+        . implode(
+            '',
+            array_map(
+                function ( $a ) use ( $e ) {
+                    return '<div class="kolom"><h3>' . $e( $a[0] ) . '</h3><p>' . $e( $a[1] ) . '</p></div>'; },
+                $gaven
+            )
+        ) . '</div>' : '' )
         . '<p>' . $e( $t( 'pdf_aankondiging' ) ) . '</p>';
-    $paginas[] = '<section class="pagina">'
+    $paginas[]  = '<section class="pagina">'
         . $prog
         . $kop( $t( 'pdf_h_intern' ), $t( 'pdf_intern_zin' ) )
         . $stappen . $gaven_html
@@ -440,7 +483,10 @@ function sfp_calculator_blad_html( array $rij ) {
     }
     if ( $inkoop ) {
         $hun = '';
-        foreach ( array( 'pdf_organisatie' => $org, 'pdf_afdeling' => $afd ) as $l => $w ) {
+        foreach ( array(
+            'pdf_organisatie' => $org,
+            'pdf_afdeling'    => $afd,
+        ) as $l => $w ) {
             if ( '' !== $w ) {
                 $hun .= '<tr><td>' . $e( $t( $l ) ) . '</td><td>' . $e( $w ) . '</td></tr>';
             }
@@ -502,11 +548,22 @@ function sfp_calculator_blad_volgende( array $inst, $boek, $t, $e ) {
 function sfp_calculator_blad_cijfers( array $inst, $label, $t, $e ) {
     $bron   = '' !== trim( (string) ( $inst['feiten'] ?? '' ) ) ? (string) $inst['feiten'] : $t( 'pdf_feiten_norm' );
     $feiten = array_values( array_filter( array_map( 'trim', preg_split( '/\r\n|\r|\n/', $bron ) ), 'strlen' ) );
-    $feiten = array_map( function ( $f ) { return mb_strtolower( mb_substr( $f, 0, 1 ) ) . mb_substr( $f, 1 ); }, $feiten );
+    $feiten = array_map(
+        function ( $f ) {
+            return mb_strtolower( mb_substr( $f, 0, 1 ) ) . mb_substr( $f, 1 );
+        },
+        $feiten
+    );
     $laatst = count( $feiten ) > 1 ? array_pop( $feiten ) : '';
     $lijst  = implode( ', ', $feiten ) . ( '' !== $laatst ? $t( 'pdf_en' ) . $laatst : '' );
     $zin    = 'SFP' !== sfp_calculator_site_afk()
-        ? $t( '' !== $lijst ? 'pdf_bewijs' : 'pdf_partner', array( 'label' => $label, 'feiten' => $lijst ) )
+        ? $t(
+            '' !== $lijst ? 'pdf_bewijs' : 'pdf_partner',
+            array(
+                'label'  => $label,
+                'feiten' => $lijst,
+            )
+        )
         : ( '' !== $lijst ? $t( 'pdf_bewijs_sfp', array( 'feiten' => $lijst ) ) : '' );
     return '<p class="bewijs">' . $e( trim( $zin . ' ' . $t( 'pdf_referenties' ) ) ) . '</p>';
 }

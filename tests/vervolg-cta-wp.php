@@ -98,7 +98,7 @@ $toon = function ( $id ) {
     $wp_query                = new WP_Query(
         'page' === $type ? array( 'page_id' => $id ) : array(
             'p'         => $id,
-            'post_type' => $type
+            'post_type' => $type,
         )
     );
     $GLOBALS['wp_the_query'] = $wp_query;
@@ -143,7 +143,7 @@ if ( ! post_type_exists( 'begrippen' ) ) {
         'begrippen',
         array(
             'public'     => true,
-            'taxonomies' => array( 'category' )
+            'taxonomies' => array( 'category' ),
         )
     );
 }
@@ -165,7 +165,7 @@ global $wp_query;
 $wp_query                = new WP_Query(
     array(
         'post_type'      => 'post',
-        'posts_per_page' => 1
+        'posts_per_page' => 1,
     )
 );
 $GLOBALS['wp_the_query'] = $wp_query;

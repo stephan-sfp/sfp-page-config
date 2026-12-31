@@ -31,7 +31,7 @@ $opruimen = array();
 $admin    = get_users(
     array(
         'role'   => 'administrator',
-        'number' => 1
+        'number' => 1,
     )
 )[0];
 wp_set_current_user( $admin->ID );
@@ -53,7 +53,7 @@ $pagina     = wp_insert_post(
         'post_type'    => 'page',
         'post_status'  => 'publish',
         'post_title'   => 'Proef knop',
-        'post_content' => '<!-- wp:paragraph --><p>x</p><!-- /wp:paragraph -->'
+        'post_content' => '<!-- wp:paragraph --><p>x</p><!-- /wp:paragraph -->',
     )
 );
 $opruimen[] = $pagina;
@@ -77,7 +77,7 @@ $artikel    = wp_insert_post(
     array(
         'post_status'  => 'publish',
         'post_title'   => 'Proef affiliate',
-        'post_content' => '<!-- wp:paragraph --><p><a href="https://www.managementboek.nl/boek/1?affiliate=2">boek</a></p><!-- /wp:paragraph -->'
+        'post_content' => '<!-- wp:paragraph --><p><a href="https://www.managementboek.nl/boek/1?affiliate=2">boek</a></p><!-- /wp:paragraph -->',
     )
 );
 $opruimen[] = $artikel;
@@ -118,8 +118,8 @@ $verzoek->set_body_params(
             'sfp_cta_href'     => '',
             'sfp_hero_focal_y' => 50,
             'sfp_cta_pagina'   => 0,
-            'sfp_longread'     => ''
-        )
+            'sfp_longread'     => '',
+        ),
     )
 );
 rest_do_request( $verzoek );
@@ -138,7 +138,7 @@ $gast = wp_insert_user(
     array(
         'user_login' => 'sfp-proef-' . wp_rand(),
         'user_pass'  => wp_generate_password(),
-        'role'       => 'contributor'
+        'role'       => 'contributor',
     )
 );
 wp_set_current_user( $gast );
@@ -162,8 +162,8 @@ update_post_meta(
             array(
                 'data'  => array( '2020-01-06', '2020-01-13' ),
                 'start' => '09:30',
-                'eind'  => '16:30'
-            )
+                'eind'  => '16:30',
+            ),
         )
     )
 );
@@ -188,8 +188,8 @@ update_post_meta(
             array(
                 'data'  => array( $jaar . '-01-06', $jaar . '-01-13' ),
                 'start' => '09:30',
-                'eind'  => '16:30'
-            )
+                'eind'  => '16:30',
+            ),
         )
     )
 );
@@ -211,7 +211,7 @@ $zelf            = wp_insert_post(
     array(
         'post_status'  => 'publish',
         'post_title'   => 'Proef leestijd',
-        'post_content' => 'Tekst [mijn_leestijd] tekst'
+        'post_content' => 'Tekst [mijn_leestijd] tekst',
     )
 );
 $opruimen[]      = $zelf;
@@ -257,8 +257,8 @@ update_post_meta(
             array(
                 'data'  => array( '2020-01-06', '2020-01-13' ),
                 'start' => '09:30',
-                'eind'  => '16:30'
-            )
+                'eind'  => '16:30',
+            ),
         )
     )
 );
@@ -289,8 +289,8 @@ $groepen = apply_filters(
     array(
         array(
             'slug'  => 'text',
-            'title' => 'Tekst'
-        )
+            'title' => 'Tekst',
+        ),
     ),
     null
 );

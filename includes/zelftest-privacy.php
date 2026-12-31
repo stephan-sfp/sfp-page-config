@@ -46,7 +46,7 @@ function sfp_zelftest_dagelijks() {
     global $wpdb;
     $uit = array(
         'pdf'            => 0,
-        'geanonimiseerd' => 0
+        'geanonimiseerd' => 0,
     );
     if ( ! sfp_zelftest_tabel_klaar() ) {
         return $uit;
@@ -69,7 +69,7 @@ function sfp_zelftest_dagelijks() {
                 (int) $rij['id'],
                 array(
                     'pdf_bestand' => '',
-                    'pdf_status'  => 'gewist'
+                    'pdf_status'  => 'gewist',
                 )
             );
             ++$uit['pdf'];
@@ -210,7 +210,8 @@ function sfp_zelftest_wis_email( $email ) {
     return count( (array) $rijen );
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Privacygereedschap van WordPress
  * ====================================================================== */
 
@@ -263,43 +264,43 @@ function sfp_zelftest_privacy_exporteur( $exporteurs ) {
                         'data'        => array(
                             array(
                                 'name'  => 'Test',
-                                'value' => $rij['test']
+                                'value' => $rij['test'],
                             ),
                             array(
                                 'name'  => 'Voornaam',
-                                'value' => $rij['voornaam']
+                                'value' => $rij['voornaam'],
                             ),
                             array(
                                 'name'  => 'E-mailadres',
-                                'value' => $rij['email']
+                                'value' => $rij['email'],
                             ),
                             array(
                                 'name'  => 'Versie',
-                                'value' => $rij['lengte']
+                                'value' => $rij['lengte'],
                             ),
                             array(
                                 'name'  => 'Gestart',
-                                'value' => (string) $rij['gestart_op']
+                                'value' => (string) $rij['gestart_op'],
                             ),
                             array(
                                 'name'  => 'Afgerond',
-                                'value' => (string) $rij['afgerond_op']
+                                'value' => (string) $rij['afgerond_op'],
                             ),
                             array(
                                 'name'  => 'Resultaatcode',
-                                'value' => (string) $rij['code']
+                                'value' => (string) $rij['code'],
                             ),
                             array(
                                 'name'  => 'Antwoorden',
-                                'value' => (string) $rij['antwoorden']
+                                'value' => (string) $rij['antwoorden'],
                             ),
                             array(
                                 'name'  => 'Nieuwsbrief',
-                                'value' => $rij['nieuwsbrief'] ? 'ja' : 'nee'
+                                'value' => $rij['nieuwsbrief'] ? 'ja' : 'nee',
                             ),
                             array(
                                 'name'  => 'Herkomstpagina',
-                                'value' => $rij['lead_source_url']
+                                'value' => $rij['lead_source_url'],
                             ),
                         ),
                     );
@@ -307,7 +308,7 @@ function sfp_zelftest_privacy_exporteur( $exporteurs ) {
             }
             return array(
                 'data' => $data,
-                'done' => true
+                'done' => true,
             );
         },
     );

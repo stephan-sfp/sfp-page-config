@@ -20,7 +20,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 
-/* =========================================================================
+/*
+=========================================================================
  * Inject data in wp_footer
  * ====================================================================== */
 
@@ -48,7 +49,8 @@ function sfp_page_config_inject_course_data() {
 
     $output = '';
 
-    /* -----------------------------------------------------------------
+    /*
+    -----------------------------------------------------------------
      * 1. sfpCourseData: all startmomenten for THIS page.
      *    Used by the dropdown populator script.
      * --------------------------------------------------------------- */
@@ -77,7 +79,7 @@ function sfp_page_config_inject_course_data() {
             if ( ! empty( $dates_formatted ) ) {
                 // De lestijd van dit startmoment, als die is ingevuld. De
                 // standaardtijd van de site komt hier niet: die staat al op de pagina.
-                $tijd            = sfp_page_config_format_lestijd(
+                $tijd  = sfp_page_config_format_lestijd(
                     isset( $sm['start'] ) ? $sm['start'] : '',
                     isset( $sm['eind'] ) ? $sm['eind'] : ''
                 );
@@ -128,7 +130,8 @@ function sfp_page_config_inject_course_data() {
     }
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Enqueue the dropdown populator script on training pages
  * ====================================================================== */
 
@@ -165,11 +168,11 @@ function sfp_page_config_enqueue_dropdown_script() {
         'sfp-page-config-dropdown',
         'sfpDropdownConfig',
         array(
-            'ctaColor'  => $brand['cta_bg'],
+            'ctaColor'   => $brand['cta_bg'],
             // Teksten in de taal van de site (includes/teksten.php).
-            'kiesGroep' => sfp_page_config_tekst( 'kies_groep' ),
-            'geenData'  => sfp_page_config_tekst( 'geen_data' ),
-            'groep'     => sfp_page_config_tekst( 'groep' ),
+            'kiesGroep'  => sfp_page_config_tekst( 'kies_groep' ),
+            'geenData'   => sfp_page_config_tekst( 'geen_data' ),
+            'groep'      => sfp_page_config_tekst( 'groep' ),
             // Sinds 3.30.0: de laatste keuze naast de groepen (alleen met Groepskaarten op de pagina).
             'wachtlijst' => sfp_page_config_tekst( 'groep_wachtlijst_optie' ),
         )
@@ -188,7 +191,10 @@ function sfp_page_config_variant_data_tekst( array $data ) {
     $en      = ' ' . sfp_page_config_tekst( 'lijst_en' ) . ' ';
     $maanden = array();
     foreach ( $data as $d ) {
-        $deel = function_exists( 'sfp_page_config_nlvorm_datum' ) ? sfp_page_config_nlvorm_datum( (string) $d ) : array( 'nr' => '', 'maand' => '' );
+        $deel = function_exists( 'sfp_page_config_nlvorm_datum' ) ? sfp_page_config_nlvorm_datum( (string) $d ) : array(
+            'nr'    => '',
+            'maand' => '',
+        );
         if ( '' === $deel['nr'] ) {
             continue;
         }

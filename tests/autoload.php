@@ -78,13 +78,13 @@ class Nep_WPDB {
         $b  = 0;
         foreach ( $GLOBALS['db'] as $naam => $o ) {
             if ( in_array( $o[1], $on, true ) ) {
-                $n++;
+                ++$n;
                 $b += strlen( $o[0] );
             }
         }
         return (object) array(
             'total_count' => $n,
-            'total_bytes' => $b
+            'total_bytes' => $b,
         );
     }
     public function get_results( $q ) {
@@ -97,7 +97,7 @@ class Nep_WPDB {
                 'option_name'  => $naam,
                 'size'         => strlen( $o[0] ),
                 'autoload'     => $o[1],
-                'option_value' => $o[0]
+                'option_value' => $o[0],
             );
             if ( false !== strpos( $sql, 'option_name IN' ) ) {
                 if ( in_array( $naam, $args, true ) ) {
@@ -130,9 +130,9 @@ $fouten = 0;
 $aantal = 0;
 function zelfde( $verwacht, $echt, $wat ) {
     global $fouten, $aantal;
-    $aantal++;
+    ++$aantal;
     if ( $verwacht !== $echt ) {
-        $fouten++;
+        ++$fouten;
         echo "FOUT: $wat\n  verwacht: " . var_export( $verwacht, true ) . "\n  kreeg:    " . var_export( $echt, true ) . "\n";
     }
 }
@@ -319,7 +319,7 @@ zelfde(
     array(
         'naam'     => 'acf_version',
         'autoload' => 'off',
-        'waarde'   => '6.0'
+        'waarde'   => '6.0',
     ),
     $exp['opties'][0],
     'back-up bevat ruwe waarde en autoload'

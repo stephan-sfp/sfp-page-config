@@ -27,7 +27,7 @@ if ( ! in_array( 'raw', $argv ?? array(), true ) ) {
 
 // Execute the actual production brand functions without unrelated WP hooks.
 $source = file_get_contents( dirname( __DIR__ ) . '/sfp-page-config.php' );
-$end    = strpos( $source, '/* =========================================================================', strpos( $source, 'function sfp_page_config_get_brand' ) );
+$end    = strpos( $source, 'function sfp_page_config_post_types()', strpos( $source, 'function sfp_page_config_get_brand' ) );
 if ( false === $end ) {
     throw new RuntimeException( 'Brand section not found' ); }
 eval( '?>' . substr( $source, 0, $end ) );
@@ -50,7 +50,7 @@ function configure( $host, $heading = 'var(--ast-global-color-2)' ) {
             'headings-font-family' => "'Rubik', sans-serif",
             'headings-font-weight' => '900',
             'body-font-family'     => 'Roboto, sans-serif',
-        )
+        ),
     );
 }
 
@@ -93,7 +93,7 @@ $GLOBALS['options']['astra-settings']['button-bg-color'] = '#123456';
 same( '#123456', sfp_page_config_get_brand()['lr_bar_bg'], 'Astra changes apply without release' );
 $GLOBALS['options']['sfp_settings'] = array(
     'lr_sidebar_text' => '#abcdef',
-    'lr_bar_bg'       => 'red;}body{display:none'
+    'lr_bar_bg'       => 'red;}body{display:none',
 );
 // Sinds 3.0.0 zijn er geen kleurvelden meer: een bewaarde waarde telt niet mee.
 same( 'var(--ast-global-color-2)', sfp_page_config_get_brand()['lr_sidebar_text'], 'Stored colour field is ignored' );

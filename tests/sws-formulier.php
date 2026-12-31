@@ -17,7 +17,10 @@ function sfp_page_config_sws_pagina() {
     return $GLOBALS['sfp_test_pagina'];
 }
 function sfp_page_config_tekst( $key ) {
-    return array( 'sws_telefoon' => 'Phone number (optional)', 'sws_verzend' => 'Send message' )[ $key ];
+    return array(
+        'sws_telefoon' => 'Phone number (optional)',
+        'sws_verzend'  => 'Send message',
+    )[ $key ];
 }
 function esc_attr( $input ) {
     return htmlspecialchars( $input, ENT_QUOTES, 'UTF-8' );

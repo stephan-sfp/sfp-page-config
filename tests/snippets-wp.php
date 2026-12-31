@@ -63,7 +63,7 @@ $aantal = function () {
                 'post_type'      => 'asenha_code_snippet',
                 'post_status'    => 'any',
                 'posts_per_page' => -1,
-                'fields'         => 'ids'
+                'fields'         => 'ids',
             )
         )
     );
@@ -106,7 +106,7 @@ list( $code, $data ) = $rest(
     '/snippets',
     array(
         'titel' => 'Proef fout',
-        'code'  => 'echo "x"'
+        'code'  => 'echo "x"',
     ),
     $claude
 );
@@ -120,7 +120,7 @@ list( $code, $data ) = $rest(
     '/snippets',
     array(
         'titel' => 'Proef dubbel',
-        'code'  => 'function sfp_snippet_proef_bestaat_al() {}'
+        'code'  => 'function sfp_snippet_proef_bestaat_al() {}',
     ),
     $claude
 );
@@ -135,7 +135,7 @@ list( $code, $data ) = $rest(
     '/snippets',
     array(
         'titel' => '',
-        'code'  => 'x();'
+        'code'  => 'x();',
     ),
     $claude
 );
@@ -148,7 +148,7 @@ list( $code, $data ) = $rest(
     array(
         'titel' => 'Proef',
         'code'  => 'x();',
-        'waar'  => 'overal'
+        'waar'  => 'overal',
     ),
     $claude
 );
@@ -176,7 +176,7 @@ list( $code, $s ) = $rest(
     array(
         'titel'        => 'Proef kop',
         'code'         => $v1,
-        'beschrijving' => 'Test 3.3.0'
+        'beschrijving' => 'Test 3.3.0',
     ),
     $claude
 );
@@ -233,7 +233,7 @@ list( $code, $s ) = $rest(
     array(
         'code'       => "<?php\n" . $v2,
         'hook'       => 'init',
-        'prioriteit' => 20
+        'prioriteit' => 20,
     ),
     $claude
 );
@@ -291,7 +291,7 @@ $pagina       = wp_insert_post(
     array(
         'post_type'   => 'page',
         'post_status' => 'publish',
-        'post_title'  => 'Geen snippet'
+        'post_title'  => 'Geen snippet',
     )
 );
 list( $code ) = $rest( 'GET', '/snippets/' . $pagina, null, $claude );
@@ -305,7 +305,7 @@ $css        = wp_insert_post(
         'post_type'    => 'asenha_code_snippet',
         'post_status'  => 'publish',
         'post_title'   => 'Proef css',
-        'post_content' => 'body{}'
+        'post_content' => 'body{}',
     )
 );
 $opruimen[] = $css;
@@ -323,7 +323,7 @@ $weg_id     = wp_insert_post(
         'post_type'    => 'asenha_code_snippet',
         'post_status'  => 'publish',
         'post_title'   => 'Proef prullenbak',
-        'post_content' => "<?php\n// leeg"
+        'post_content' => "<?php\n// leeg",
     )
 );
 $opruimen[] = $weg_id;

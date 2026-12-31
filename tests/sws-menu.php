@@ -91,13 +91,13 @@ function sfp_test_sws_menu() {
         );
     };
 
-    $menu   = $GLOBALS['sfp_menu_filters']['wp_nav_menu_objects'];
-    $namen  = $GLOBALS['sfp_menu_filters']['wp_nav_menu_items'];
-    $coach  = home_url( '/presentation-coaching/' );
-    $boek   = home_url( '/faster-method/' );
-    $bel    = home_url( '/#discovery-call' );
-    $ids    = array();
-    $menus  = array(
+    $menu  = $GLOBALS['sfp_menu_filters']['wp_nav_menu_objects'];
+    $namen = $GLOBALS['sfp_menu_filters']['wp_nav_menu_items'];
+    $coach = home_url( '/presentation-coaching/' );
+    $boek  = home_url( '/faster-method/' );
+    $bel   = home_url( '/#discovery-call' );
+    $ids   = array();
+    $menus = array(
         array( 'primary', 'ast-hf-menu-1' ),
         array( 'mobile_menu', 'ast-hf-mobile-menu' ),
         array( 'primary', 'ast-hf-menu-1-sticky' ),
@@ -153,7 +153,7 @@ function sfp_test_sws_menu() {
         $check( $verwacht === WP_HTML_Tag_Processor::$attributen, $id . ' toegankelijke namen.' );
     }
 
-    $args = (object) array(
+    $args  = (object) array(
         'theme_location' => 'primary',
         'menu_id'        => 'ast-hf-menu-1',
     );

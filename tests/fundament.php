@@ -153,7 +153,7 @@ same(
     array(
         'primair' => 2,
         'tint-3'  => 8,
-        'wit'     => 5
+        'wit'     => 5,
     ),
     sfp_page_config_kleurrollen_schoon(
         array(
@@ -164,7 +164,7 @@ same(
             'hover'   => '',
             'links'   => 9,
             'body'    => -1,
-            'pijl'    => 'x'
+            'pijl'    => 'x',
         )
     ),
     'Schoon: alleen bekende rollen, slot 0-8, leeg valt weg'
@@ -194,7 +194,7 @@ $GLOBALS['snippet_slots'] = array(
     'tint-2'    => 6,
     'hover'     => 7,
     'tint-3'    => 8,
-    'pijl'      => 0
+    'pijl'      => 0,
 );
 
 same( gesorteerd( $GLOBALS['snippet_slots'] ), gesorteerd( sfp_page_config_kleurrollen_slots() ), 'Uit: volgt het snippet' );
@@ -236,15 +236,15 @@ $bewaard = sfp_page_config_instellingen_bewaar(
         'kleurrollen' => array(
             'primair' => '3',
             'hover'   => 12,
-            'wit'     => 5
-        )
+            'wit'     => 5,
+        ),
     )
 );
 same( array( 'kleurrollen' ), $bewaard, 'Opslaan kleurrollen' );
 same(
     array(
         'primair' => 3,
-        'wit'     => 5
+        'wit'     => 5,
     ),
     sfp_page_config_kleurrollen_slots(),
     'Opslaan: slot buiten het palet valt weg'
@@ -270,7 +270,7 @@ $GLOBALS['astra'] = array(
 same(
     array(
         'display' => '"Rubik Mono One", sans-serif',
-        'kop'     => 'Rubik, sans-serif'
+        'kop'     => 'Rubik, sans-serif',
     ),
     sfp_page_config_kopfont_ux(),
     'UX: H1 en koppen uit Astra'
@@ -285,22 +285,37 @@ same( false, strpos( sfp_page_config_kopfont_ux_declaraties(), '<' ), 'UX: geen 
 zet( 'kopfont', true );
 $GLOBALS['astra'] = array(
     'headings-font-family' => "'Nunito', sans-serif",
-    'font-family-h1'       => "'Nunito', sans-serif"
+    'font-family-h1'       => "'Nunito', sans-serif",
 );
 same( '--ux-display-font:Nunito, sans-serif;--ux-heading-font:Nunito, sans-serif;', sfp_page_config_kopfont_ux_declaraties(), 'UX aan: declaraties voor het blok sfp-kopfont' );
 same( false, function_exists( 'sfp_page_config_kopfont_ux_head' ), 'UX: geen eigen blok meer in de head' );
 
 /* ---------- H1-gewicht uit Astra (3.26.1) ---------- */
 
-$GLOBALS['astra'] = array( 'font-weight-h1' => '400', 'headings-font-weight' => '900' );
+$GLOBALS['astra'] = array(
+    'font-weight-h1'       => '400',
+    'headings-font-weight' => '900',
+);
 same( '400', sfp_page_config_h1_gewicht(), 'H1: eigen gewicht uit Astra (SwS, SLB, SFP)' );
-$GLOBALS['astra'] = array( 'font-weight-h1' => '900', 'headings-font-weight' => '900' );
+$GLOBALS['astra'] = array(
+    'font-weight-h1'       => '900',
+    'headings-font-weight' => '900',
+);
 same( '900', sfp_page_config_h1_gewicht(), 'H1: 900 (DPS, CVD)' );
-$GLOBALS['astra'] = array( 'font-weight-h1' => 'inherit', 'headings-font-weight' => '900' );
+$GLOBALS['astra'] = array(
+    'font-weight-h1'       => 'inherit',
+    'headings-font-weight' => '900',
+);
 same( '900', sfp_page_config_h1_gewicht(), 'H1: volgt de koppen bij inherit' );
-$GLOBALS['astra'] = array( 'font-weight-h1' => 'inherit', 'headings-font-weight' => 'inherit' );
+$GLOBALS['astra'] = array(
+    'font-weight-h1'       => 'inherit',
+    'headings-font-weight' => 'inherit',
+);
 same( '', sfp_page_config_h1_gewicht(), 'H1: geen vast gewicht, geen variabele' );
-$GLOBALS['astra'] = array( 'font-weight-h1' => '400;}</style><script>', 'headings-font-weight' => '700' );
+$GLOBALS['astra'] = array(
+    'font-weight-h1'       => '400;}</style><script>',
+    'headings-font-weight' => '700',
+);
 same( '700', sfp_page_config_h1_gewicht(), 'H1: kapotte waarde valt weg' );
 $css = file_get_contents( dirname( __DIR__ ) . '/assets/artikel.css' );
 same( 1, preg_match( '/\.sfp-art-titel\{[^}]*font-weight:var\(--sfp-h1-gewicht,inherit\)/', $css ), 'H1 van de vormen volgt --sfp-h1-gewicht' );
@@ -312,7 +327,7 @@ same( true, in_array( 'sfp-infographic', sfp_page_config_rocket_rucss_ids(), tru
 // Elk eigen stijlblok met een id staat op de lijst (3.91.3).
 $rucss_bron = '';
 foreach ( glob( dirname( __DIR__ ) . '/includes/*.php' ) as $rucss_bestand ) {
-	$rucss_bron .= file_get_contents( $rucss_bestand );
+    $rucss_bron .= file_get_contents( $rucss_bestand );
 }
 preg_match_all( '/<style id="(sfp-[a-z0-9-]+)"/', $rucss_bron, $rucss_ids );
 same( array(), array_values( array_diff( array_unique( $rucss_ids[1] ), sfp_page_config_rocket_rucss_ids() ) ), 'RUCSS: elk eigen stijlblok staat op de lijst' );
@@ -362,11 +377,11 @@ register_post_type(
             'name'          => 'Glossario',
             'singular_name' => 'Termo',
             'add_new'       => 'Add New Post',
-            'edit_item'     => 'Editar termo'
+            'edit_item'     => 'Editar termo',
         ),
         'rewrite'   => array(
             'slug'       => 'glossario',
-            'with_front' => true
+            'with_front' => true,
         ),
         'rest_base' => false,
     )
@@ -381,7 +396,7 @@ same(
     array(
         'name'          => 'Glossario',
         'singular_name' => 'Termo',
-        'edit_item'     => 'Editar termo'
+        'edit_item'     => 'Editar termo',
     ),
     $over['labels'],
     'Overname: alleen eigen labels, geen WordPress-standaard'
@@ -420,8 +435,8 @@ same(
             'slug'   => 'Tools<script>',
             'labels' => array(
                 'name'         => '<b>Tools</b>',
-                'Rare Sleutel' => 'x'
-            )
+                'Rare Sleutel' => 'x',
+            ),
         )
     )['slug'] === 'toolsscript' ? 'tools' : 'fout',
     'Schoon: slug zonder tekens'
@@ -433,8 +448,8 @@ same(
             'slug'   => 'tools',
             'labels' => array(
                 'name'         => '<b>Tools</b>',
-                'Rare Sleutel' => 'x'
-            )
+                'Rare Sleutel' => 'x',
+            ),
         )
     )['labels'],
     'Schoon: labels zonder HTML en rare sleutels'

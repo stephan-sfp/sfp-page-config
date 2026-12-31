@@ -23,7 +23,8 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Menu
  * ====================================================================== */
 
@@ -99,7 +100,8 @@ function sfp_page_config_beheer_scherm() {
     echo '<div class="wrap sfpb-wrap"><h1 class="screen-reader-text">SFP Beheer</h1><div id="sfp-beheer" class="sfpb"><p class="sfpb-laden">SFP Beheer wordt geladen.</p></div><noscript><p>SFP Beheer heeft JavaScript nodig.</p></noscript></div>';
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Bestanden
  * ====================================================================== */
 
@@ -202,7 +204,8 @@ function sfp_page_config_beheer_fonts_url() {
     return 'https://fonts.googleapis.com/css2?' . implode( '&', $delen ) . '&display=swap';
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Stand: alles wat het beheer nodig heeft
  * ====================================================================== */
 
@@ -358,12 +361,12 @@ function sfp_page_config_beheer_stand() {
     $reviews = array(
         'oud'       => false,
         'opties'    => array(
-            'layout'    => (string) $opts['layout'],
-            'min_stars' => (int) $opts['min_stars'],
-            'summary'   => (bool) filter_var( $opts['summary'], FILTER_VALIDATE_BOOLEAN ),
+            'layout'       => (string) $opts['layout'],
+            'min_stars'    => (int) $opts['min_stars'],
+            'summary'      => (bool) filter_var( $opts['summary'], FILTER_VALIDATE_BOOLEAN ),
             'aantal_vanaf' => (int) $opts['aantal_vanaf'],
-            'place_id'  => (string) $opts['place_id'],
-            'sleutel'   => '' !== (string) $opts['api_key'],
+            'place_id'     => (string) $opts['place_id'],
+            'sleutel'      => '' !== (string) $opts['api_key'],
         ),
         'stand'     => sfp_page_config_reviews_stand(),
         'eigen'     => class_exists( 'SFP_Reviews_Manual' ) ? SFP_Reviews_Manual::get_all() : array(),
@@ -416,25 +419,25 @@ function sfp_page_config_beheer_stand() {
     );
 
     return array(
-        'versie'           => SFP_PAGE_CONFIG_VERSION,
-        'functiebeheer'    => function_exists( 'sfp_page_config_functies_site' ) && 'sfp' === sfp_page_config_functies_site(),
-        'site'             => array(
+        'versie'            => SFP_PAGE_CONFIG_VERSION,
+        'functiebeheer'     => function_exists( 'sfp_page_config_functies_site' ) && 'sfp' === sfp_page_config_functies_site(),
+        'site'              => array(
             'host' => preg_replace( '/^www\./', '', (string) wp_parse_url( home_url(), PHP_URL_HOST ) ),
             'taal' => sfp_page_config_taal(),
             'home' => home_url( '/' ),
         ),
-        'onderdelen'       => $onderdelen,
-        'zelftest'         => function_exists( 'sfp_zelftest_stand' ) ? sfp_zelftest_stand() : null,
-        'tools'            => function_exists( 'sfp_page_config_tool_beheer_stand' ) ? sfp_page_config_tool_beheer_stand() : null,
-        'afwijkingen'      => sfp_page_config_afwijkingen(),
-        'knop'             => $knop,
-        'teksten'          => $teksten,
-        'paginakeuze'      => sfp_page_config_beheer_paginakeuze(),
-        'soorten'          => sfp_page_config_soorten(),
-        'artikel'          => $artikel,
-        'vervolg'          => function_exists( 'sfp_page_config_vervolg_overzicht' ) ? sfp_page_config_vervolg_overzicht() : array(),
-        'vervolg_css'      => sfp_page_config_beheer_blok_css( array( 'sfp/vervolg' ) ),
-        'vervolg_algemeen' => function_exists( 'sfp_page_config_vervolg_astra_layouts' ) ? array_values(
+        'onderdelen'        => $onderdelen,
+        'zelftest'          => function_exists( 'sfp_zelftest_stand' ) ? sfp_zelftest_stand() : null,
+        'tools'             => function_exists( 'sfp_page_config_tool_beheer_stand' ) ? sfp_page_config_tool_beheer_stand() : null,
+        'afwijkingen'       => sfp_page_config_afwijkingen(),
+        'knop'              => $knop,
+        'teksten'           => $teksten,
+        'paginakeuze'       => sfp_page_config_beheer_paginakeuze(),
+        'soorten'           => sfp_page_config_soorten(),
+        'artikel'           => $artikel,
+        'vervolg'           => function_exists( 'sfp_page_config_vervolg_overzicht' ) ? sfp_page_config_vervolg_overzicht() : array(),
+        'vervolg_css'       => sfp_page_config_beheer_blok_css( array( 'sfp/vervolg' ) ),
+        'vervolg_algemeen'  => function_exists( 'sfp_page_config_vervolg_astra_layouts' ) ? array_values(
             array_column(
                 array_filter(
                     sfp_page_config_vervolg_astra_layouts(),
@@ -445,21 +448,21 @@ function sfp_page_config_beheer_stand() {
                 'titel'
             )
         ) : array(),
-        'reviews'          => $reviews,
-        'tooltips'         => array(
+        'reviews'           => $reviews,
+        'tooltips'          => array(
             'oud' => false,
         ),
-        'whatsapp'         => array(
+        'whatsapp'          => array(
             'nummer'    => isset( $alle['whatsapp_number'] ) ? (string) $alle['whatsapp_number'] : '',
             'norm'      => sfp_page_config_whatsapp_norm(),
             'bericht'   => sfp_page_config_tekst_eigen( 'whatsapp_bericht' ) ? sfp_page_config_tekst_eigen( 'whatsapp_bericht' ) : (string) sfp_page_config_get_setting( 'whatsapp_message', '' ),
             'standaard' => sfp_page_config_tekst_standaard( 'whatsapp_bericht' ),
         ),
-        'footer'           => $footer,
-        'kleurrollen'      => function_exists( 'sfp_page_config_kleurrollen_stand' ) ? sfp_page_config_kleurrollen_stand() : array(),
-        'berichttypes'     => function_exists( 'sfp_page_config_berichttypes_stand' ) ? sfp_page_config_berichttypes_stand() : array(),
-        'onderhoud'        => $onderhoud,
-        'cursusdata'       => array(
+        'footer'            => $footer,
+        'kleurrollen'       => function_exists( 'sfp_page_config_kleurrollen_stand' ) ? sfp_page_config_kleurrollen_stand() : array(),
+        'berichttypes'      => function_exists( 'sfp_page_config_berichttypes_stand' ) ? sfp_page_config_berichttypes_stand() : array(),
+        'onderhoud'         => $onderhoud,
+        'cursusdata'        => array(
             'paginas'              => null,
             'start'                => isset( $alle['cursus_tijd_default_start'] ) ? (string) $alle['cursus_tijd_default_start'] : '',
             'eind'                 => isset( $alle['cursus_tijd_default_eind'] ) ? (string) $alle['cursus_tijd_default_eind'] : '',
@@ -468,31 +471,31 @@ function sfp_page_config_beheer_stand() {
             'wachtlijst_formulier' => isset( $alle['wachtlijst_formulier'] ) ? (int) $alle['wachtlijst_formulier'] : 0,
             'formulieren'          => sfp_page_config_beheer_formulieren(),
         ),
-        'banner'           => function_exists( 'sfp_page_config_banner_stand' ) ? sfp_page_config_banner_stand() : array(),
-        'uspstrook'        => function_exists( 'sfp_page_config_uspstrook_instelling' ) ? sfp_page_config_uspstrook_instelling() : array(),
-        'netwerk'          => function_exists( 'sfp_page_config_netwerk_beheer' ) ? sfp_page_config_netwerk_beheer() : array(),
-        'logostrook'       => function_exists( 'sfp_page_config_logostrook_beheer' ) ? sfp_page_config_logostrook_beheer() : array(),
-        'contact'          => function_exists( 'sfp_page_config_contact_beheer' ) ? sfp_page_config_contact_beheer() : array(),
-        'formulierregel'   => function_exists( 'sfp_page_config_formulierregel_beheer' ) ? sfp_page_config_formulierregel_beheer() : array(),
-        'knop_wachtlijst'  => array(
-            'text'  => function_exists( 'sfp_page_config_tekst_eigen' ) ? sfp_page_config_tekst_eigen( 'knop_wachtlijst' ) : '',
-            'norm'  => sfp_page_config_tekst_standaard( 'knop_wachtlijst' ),
-            'anker' => (string) sfp_page_config_get_setting( 'knop_wachtlijst_anker', '' ),
+        'banner'            => function_exists( 'sfp_page_config_banner_stand' ) ? sfp_page_config_banner_stand() : array(),
+        'uspstrook'         => function_exists( 'sfp_page_config_uspstrook_instelling' ) ? sfp_page_config_uspstrook_instelling() : array(),
+        'netwerk'           => function_exists( 'sfp_page_config_netwerk_beheer' ) ? sfp_page_config_netwerk_beheer() : array(),
+        'logostrook'        => function_exists( 'sfp_page_config_logostrook_beheer' ) ? sfp_page_config_logostrook_beheer() : array(),
+        'contact'           => function_exists( 'sfp_page_config_contact_beheer' ) ? sfp_page_config_contact_beheer() : array(),
+        'formulierregel'    => function_exists( 'sfp_page_config_formulierregel_beheer' ) ? sfp_page_config_formulierregel_beheer() : array(),
+        'knop_wachtlijst'   => array(
+            'text'       => function_exists( 'sfp_page_config_tekst_eigen' ) ? sfp_page_config_tekst_eigen( 'knop_wachtlijst' ) : '',
+            'norm'       => sfp_page_config_tekst_standaard( 'knop_wachtlijst' ),
+            'anker'      => (string) sfp_page_config_get_setting( 'knop_wachtlijst_anker', '' ),
             'anker_norm' => function_exists( 'sfp_page_config_knop_wachtlijst_anker_norm' ) ? sfp_page_config_knop_wachtlijst_anker_norm() : '',
         ),
-        'bedrijf'          => function_exists( 'sfp_page_config_bedrijf_beheer' ) ? sfp_page_config_bedrijf_beheer() : array(),
-        'calculator'       => function_exists( 'sfp_calculator_stand' ) ? sfp_calculator_stand() : null,
-        'prijzen'          => function_exists( 'sfp_prijzen_beheer' ) ? sfp_prijzen_beheer() : null,
-        'coach'            => array(
+        'bedrijf'           => function_exists( 'sfp_page_config_bedrijf_beheer' ) ? sfp_page_config_bedrijf_beheer() : array(),
+        'calculator'        => function_exists( 'sfp_calculator_stand' ) ? sfp_calculator_stand() : null,
+        'prijzen'           => function_exists( 'sfp_prijzen_beheer' ) ? sfp_prijzen_beheer() : null,
+        'coach'             => array(
             'url'  => (string) sfp_page_config_get_setting( 'coach_persoon', '' ),
             'norm' => function_exists( 'sfp_page_config_coach_norm' ) ? sfp_page_config_coach_norm() : '',
         ),
-        'merkwaarden'      => function_exists( 'sfp_page_config_merkwaarden_stand' ) ? sfp_page_config_merkwaarden_stand() : null,
+        'merkwaarden'       => function_exists( 'sfp_page_config_merkwaarden_stand' ) ? sfp_page_config_merkwaarden_stand() : null,
         'formulierbewaking' => function_exists( 'sfp_page_config_formulierbewaking_stand' ) ? sfp_page_config_formulierbewaking_stand() : null,
         // Sinds 3.22.0 alleen wat het overzicht nodig heeft: de pagina's die
         // aandacht vragen en per soort een voorbeeld. De hele lijst haalt het
         // scherm Pagina's zelf op, per 50.
-        'controle'         => sfp_page_config_paginas_samenvatting(),
+        'controle'          => sfp_page_config_paginas_samenvatting(),
     );
 }
 
@@ -588,7 +591,8 @@ function sfp_page_config_beheer_reviews_voorbeeld() {
     return $schoon;
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * REST
  * ====================================================================== */
 
@@ -924,6 +928,7 @@ function sfp_page_config_beheer_formulieren() {
     return $uit;
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Eigen reviews: invoerschema en bewaren (sinds 3.19.0)
  * ====================================================================== */

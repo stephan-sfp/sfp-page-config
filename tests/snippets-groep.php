@@ -10,47 +10,82 @@ if ( 'cli' !== PHP_SAPI ) {
     exit( 1 );
 }
 error_reporting( E_ALL );
-set_error_handler( function ( $s, $m, $f, $l ) { throw new ErrorException( $m, 0, $s, $f, $l ); } );
+set_error_handler(
+    function ( $s, $m, $f, $l ) {
+        throw new ErrorException( $m, 0, $s, $f, $l );
+    }
+);
 define( 'ABSPATH', __DIR__ . '/' );
 
 class WP_Error {
     public $code;
     public $data;
-    function __construct( $c, $m = '', $d = array() ) { $this->code = $c; $this->data = $d; }
+    function __construct( $c, $m = '', $d = array() ) {
+        $this->code = $c;
+        $this->data = $d; }
 }
 class WP_Post {
     public $ID;
-    public $post_type = 'asenha_code_snippet';
+    public $post_type   = 'asenha_code_snippet';
     public $post_status = 'publish';
-    function __construct( $id ) { $this->ID = $id; }
+    function __construct( $id ) {
+        $this->ID = $id; }
 }
-$GLOBALS['routes']  = array();
-$GLOBALS['taxen']   = array( 'asenha_code_snippet_category' );
-$GLOBALS['termen']  = array( 'Formulieren' => 5, 'Beheer' => 6 );
-$GLOBALS['gezet']   = array();
-$GLOBALS['opties']  = array();
+$GLOBALS['routes'] = array();
+$GLOBALS['taxen']  = array( 'asenha_code_snippet_category' );
+$GLOBALS['termen'] = array(
+    'Formulieren' => 5,
+    'Beheer'      => 6,
+);
+$GLOBALS['gezet']  = array();
+$GLOBALS['opties'] = array();
 function add_action() {}
-function is_wp_error( $x ) { return $x instanceof WP_Error; }
-function get_post( $id ) { return 7 === (int) $id ? new WP_Post( 7 ) : null; }
-function get_object_taxonomies( $t ) { return $GLOBALS['taxen']; }
+function is_wp_error( $x ) {
+    return $x instanceof WP_Error; }
+function get_post( $id ) {
+    return 7 === (int) $id ? new WP_Post( 7 ) : null; }
+function get_object_taxonomies( $t ) {
+    return $GLOBALS['taxen']; }
 function get_term_by( $veld, $naam, $tax ) {
-    return isset( $GLOBALS['termen'][ $naam ] ) ? (object) array( 'term_id' => $GLOBALS['termen'][ $naam ], 'name' => $naam ) : false;
+    return isset( $GLOBALS['termen'][ $naam ] ) ? (object) array(
+        'term_id' => $GLOBALS['termen'][ $naam ],
+        'name'    => $naam,
+    ) : false;
 }
-function get_terms( $a ) { return array_keys( $GLOBALS['termen'] ); }
-function wp_set_object_terms( $id, $ids, $tax, $toevoegen ) { $GLOBALS['gezet'][ $id ] = array( $ids, $tax, $toevoegen ); return $ids; }
+function get_terms( $a ) {
+    return array_keys( $GLOBALS['termen'] ); }
+function wp_set_object_terms( $id, $ids, $tax, $toevoegen ) {
+    $GLOBALS['gezet'][ $id ] = array( $ids, $tax, $toevoegen );
+    return $ids; }
 function get_the_terms( $id, $tax ) {
     if ( empty( $GLOBALS['gezet'][ $id ] ) ) {
         return false;
     }
     $namen = array_flip( $GLOBALS['termen'] );
-    return array_map( function ( $t ) use ( $namen ) { return (object) array( 'name' => $namen[ $t ] ); }, $GLOBALS['gezet'][ $id ][0] );
+    return array_map(
+        function ( $t ) use ( $namen ) {
+            return (object) array( 'name' => $namen[ $t ] );
+        },
+        $GLOBALS['gezet'][ $id ][0]
+    );
 }
-function wp_list_pluck( $l, $v ) { return array_map( function ( $o ) use ( $v ) { return $o->$v; }, $l ); }
-function get_option( $k, $d = false ) { return $GLOBALS['opties'][ $k ] ?? $d; }
-function update_option( $k, $v ) { $GLOBALS['opties'][ $k ] = $v; }
-function wp_date( $f ) { return '2026-11-01 20:00:00'; }
-function wp_get_current_user() { return (object) array( 'user_login' => 'claude-api' ); }
-function register_rest_route( $ns, $r, $a ) { $GLOBALS['routes'][ $r ] = $a; }
+function wp_list_pluck( $l, $v ) {
+    return array_map(
+        function ( $o ) use ( $v ) {
+            return $o->$v;
+        },
+        $l
+    ); }
+function get_option( $k, $d = false ) {
+    return $GLOBALS['opties'][ $k ] ?? $d; }
+function update_option( $k, $v ) {
+    $GLOBALS['opties'][ $k ] = $v; }
+function wp_date( $f ) {
+    return '2026-11-01 20:00:00'; }
+function wp_get_current_user() {
+    return (object) array( 'user_login' => 'claude-api' ); }
+function register_rest_route( $ns, $r, $a ) {
+    $GLOBALS['routes'][ $r ] = $a; }
 
 require dirname( __DIR__ ) . '/includes/snippets.php';
 

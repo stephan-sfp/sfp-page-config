@@ -18,7 +18,8 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Normaliseren
  * ====================================================================== */
 
@@ -182,13 +183,13 @@ function sfp_page_config_tool_normaliseer( array $b ) {
             array(
                 'type' => 'profiel',
                 'kop'  => '',
-                'bron' => ''
+                'bron' => '',
             ),
             array(
                 'type' => 'balken',
                 'kop'  => '',
-                'bron' => ''
-            )
+                'bron' => '',
+            ),
         );
     }
     $b['uitvoer'] = $uitvoer;
@@ -493,7 +494,8 @@ function sfp_page_config_tool_labels_schoon( $ruw ) {
     return $labels;
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Controleren
  * ====================================================================== */
 
@@ -563,7 +565,7 @@ function sfp_page_config_tool_controleer( array $b ) {
             $fouten[] = 'Vraag "' . $v['id'] . '" heeft geen tekst.';
         }
         if ( 'likert' === $v['type'] ) {
-            $scorend++;
+            ++$scorend;
             if ( '' === $v['dimensie'] ) {
                 $fouten[] = 'Vraag "' . $v['id'] . '" (likert) hoort bij geen dimensie.';
             } elseif ( ! isset( $b['dimensies'][ $v['dimensie'] ] ) ) {
@@ -589,7 +591,7 @@ function sfp_page_config_tool_controleer( array $b ) {
                     }
                 }
                 if ( 'keuze' === $v['type'] && $o['punten'] ) {
-                    $scorend++;
+                    ++$scorend;
                 }
             }
             if ( 'context' === $v['type'] ) {
@@ -610,11 +612,11 @@ function sfp_page_config_tool_controleer( array $b ) {
     $punten = 0;
     foreach ( $b['vragen'] as $v ) {
         if ( 'likert' === $v['type'] ) {
-            $likert++;
+            ++$likert;
         } elseif ( 'keuze' === $v['type'] ) {
             foreach ( $v['opties'] as $o ) {
                 if ( $o['punten'] ) {
-                    $punten++;
+                    ++$punten;
                     break;
                 }
             }
@@ -811,7 +813,7 @@ function sfp_page_config_tool_samenvatting( array $b ) {
     $scorend = 0;
     foreach ( $b['vragen'] as $v ) {
         if ( 'likert' === $v['type'] || 'keuze' === $v['type'] ) {
-            $scorend++;
+            ++$scorend;
         }
     }
     return array(
@@ -832,7 +834,8 @@ function sfp_page_config_tool_samenvatting( array $b ) {
     );
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Rekenen (soort test). Gelijk aan assets/tool/test.js.
  * ====================================================================== */
 
@@ -888,7 +891,7 @@ function sfp_page_config_tool_reken( array $b, array $antwoorden ) {
                 continue;
             }
             $g = isset( $gewicht[ $dim ] ) ? (float) $gewicht[ $dim ] : 1.0;
-            $n[ $dim ]++;
+            ++$n[ $dim ];
             $maxsom[ $dim ] += 5;
             // Alleen 1 tot 5; een waarde uit een deellink kan van alles zijn.
             if ( null === $w || ! preg_match( '/^[1-5]$/', $w ) ) {
@@ -916,7 +919,7 @@ function sfp_page_config_tool_reken( array $b, array $antwoorden ) {
         foreach ( $perdim as $dim => $p ) {
             if ( isset( $maxsom[ $dim ] ) ) {
                 $maxsom[ $dim ] += $p;
-                $telmax[ $dim ]++;
+                ++$telmax[ $dim ];
             }
         }
         $gekozen = null;
@@ -938,7 +941,7 @@ function sfp_page_config_tool_reken( array $b, array $antwoorden ) {
             }
             $som[ $dim ] += $p;
             if ( $p > 0 ) {
-                $telling[ $dim ]++;
+                ++$telling[ $dim ];
             }
             $bijdragen[ $id ][ $dim ] = (float) $p;
         }
@@ -1062,7 +1065,7 @@ function sfp_page_config_tool_uitkomst( array $b, array $uitkomst, array $stand 
         'uitslag' => '',
         'top'     => array_slice( $volgorde, 0, 1 ),
         'niveaus' => array(),
-        'assen'   => array()
+        'assen'   => array(),
     );
     $anders   = function () use ( $b, $uitkomst, $stand, $uit ) {
         if ( isset( $uitkomst['anders'] ) && is_array( $uitkomst['anders'] ) ) {
@@ -1294,7 +1297,7 @@ function sfp_page_config_tool_label( array $b, $waarde, $max, $procent = false, 
     if ( ! $labels ) {
         return array(
             'tekst'   => '',
-            'sleutel' => ''
+            'sleutel' => '',
         );
     }
     $op = $waarde;
@@ -1305,18 +1308,19 @@ function sfp_page_config_tool_label( array $b, $waarde, $max, $procent = false, 
         if ( $op >= $l['vanaf'] ) {
             return array(
                 'tekst'   => $l['tekst'],
-                'sleutel' => $l['sleutel']
+                'sleutel' => $l['sleutel'],
             );
         }
     }
     $laatste = $labels[ count( $labels ) - 1 ];
     return array(
         'tekst'   => $laatste['tekst'],
-        'sleutel' => $laatste['sleutel']
+        'sleutel' => $laatste['sleutel'],
     );
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Bronnen in de uitvoer
  * ====================================================================== */
 
@@ -1336,7 +1340,7 @@ function sfp_page_config_tool_uitslagtekst( array $b, $sleutel ) {
         'titel'   => '',
         'tekst'   => '',
         'lijsten' => array(),
-        'artikel' => ''
+        'artikel' => '',
     );
 }
 
@@ -1539,7 +1543,7 @@ function sfp_page_config_tool_tekst_uitvoer( array $b, array $r, $titel ) {
                     }
                     $i = 0;
                     foreach ( $lijst as $item ) {
-                        $i++;
+                        ++$i;
                         $regels[] = ( 'afvinklijst' === $u['type'] ? '[ ] ' : $i . '. ' ) . sfp_page_config_tool_item( $item );
                     }
                     $regels[] = '';

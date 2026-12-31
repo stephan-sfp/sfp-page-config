@@ -75,9 +75,9 @@ require dirname( __DIR__ ) . '/includes/reviews/class-sfp-reviews-renderer.php';
 $checks = 0;
 $fouten = 0;
 $waar   = function ( $echt, $wat ) use ( &$checks, &$fouten ) {
-    $checks++;
+    ++$checks;
     if ( ! $echt ) {
-        $fouten++;
+        ++$fouten;
         echo "FOUT: $wat\n";
     }
 };
@@ -108,18 +108,38 @@ $GLOBALS['opties']['sfp_reviews_options'] = array();
 
 $r = new SFP_Reviews_Renderer();
 
-$weinig = $r->samenvatting( array( 'rating' => 5.0, 'total' => 2 ) );
+$weinig = $r->samenvatting(
+    array(
+        'rating' => 5.0,
+        'total'  => 2,
+    )
+);
 $waar( false !== strpos( $weinig, 'Uitstekend' ), 'onder drempel: oordeel blijft' );
 $waar( false !== strpos( $weinig, 'sfp-reviews-summary__stars' ), 'onder drempel: sterren blijven' );
 $waar( false === strpos( $weinig, 'sfp-reviews-summary__total' ), 'onder drempel: geen regel met aantal' );
 $waar( false === strpos( $weinig, 'Op basis van' ), 'onder drempel: geen "Op basis van"' );
 
-$veel = $r->samenvatting( array( 'rating' => 4.9, 'total' => 62 ) );
+$veel = $r->samenvatting(
+    array(
+        'rating' => 4.9,
+        'total'  => 62,
+    )
+);
 $waar( false !== strpos( $veel, 'Op basis van 62 reviews' ), 'boven drempel: aantal staat er' );
 
-$t = $r->samenvatting_teksten( array( 'rating' => 5.0, 'total' => 2 ) );
+$t = $r->samenvatting_teksten(
+    array(
+        'rating' => 5.0,
+        'total'  => 2,
+    )
+);
 $waar( 'Uitstekend' === $t['oordeel'] && '' === $t['basis'], 'reviewkop onder drempel: alleen oordeel' );
-$t = $r->samenvatting_teksten( array( 'rating' => 4.9, 'total' => 62 ) );
+$t = $r->samenvatting_teksten(
+    array(
+        'rating' => 4.9,
+        'total'  => 62,
+    )
+);
 $waar( 'Op basis van 62 reviews' === $t['basis'], 'reviewkop boven drempel: met aantal' );
 
 echo "\n$checks controles, $fouten fouten\n";

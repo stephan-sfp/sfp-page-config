@@ -126,7 +126,8 @@ function sfp_page_config_artikel_schema() {
     echo sfp_page_config_json_ld( $gegevens, 'sfp-artikel-schema' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON met JSON_HEX_TAG.
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Homepage: aanbod
  * ====================================================================== */
 

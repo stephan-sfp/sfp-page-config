@@ -43,17 +43,17 @@ function sfp_page_config_blokken_gegevens() {
             'attributes'   => array(
                 'groep'    => array(
                     'type'    => 'integer',
-                    'default' => 0
+                    'default' => 0,
                 ),
                 'toon'     => array(
                     'type'    => 'string',
                     'default' => 'alle',
-                    'enum'    => array( 'alle', 'eerste' )
+                    'enum'    => array( 'alle', 'eerste' ),
                 ),
                 'indeling' => array(
                     'type'    => 'string',
                     'default' => 'regel',
-                    'enum'    => array( 'regel', 'lijst' )
+                    'enum'    => array( 'regel', 'lijst' ),
                 ),
             ),
             'render'       => 'sfp_page_config_render_cursusdatum',
@@ -82,12 +82,12 @@ function sfp_page_config_blokken_gegevens() {
             'attributes'   => array(
                 'groep'    => array(
                     'type'    => 'integer',
-                    'default' => 0
+                    'default' => 0,
                 ),
                 'indeling' => array(
                     'type'    => 'string',
                     'default' => 'regel',
-                    'enum'    => array( 'regel', 'lijst' )
+                    'enum'    => array( 'regel', 'lijst' ),
                 ),
             ),
             'render'       => 'sfp_page_config_render_lestijd',
@@ -113,12 +113,12 @@ function sfp_page_config_blokken_gegevens() {
                 'weergave'     => array(
                     'type'    => 'string',
                     'default' => '',
-                    'enum'    => array( '', 'slider', 'grid', 'banner', 'cijfer' )
+                    'enum'    => array( '', 'slider', 'grid', 'banner', 'cijfer' ),
                 ),
                 'samenvatting' => array(
                     'type'    => 'string',
                     'default' => '',
-                    'enum'    => array( '', 'ja', 'nee' )
+                    'enum'    => array( '', 'ja', 'nee' ),
                 ),
             ),
             'render'       => 'sfp_page_config_render_reviews_blok',

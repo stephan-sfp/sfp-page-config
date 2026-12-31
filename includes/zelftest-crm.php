@@ -32,7 +32,7 @@ function sfp_zelftest_wachttijd( $poging ) {
         1 => 60,
         2 => 300,
         3 => 1800,
-        4 => 7200
+        4 => 7200,
     );
     return isset( $tijden[ $poging ] ) ? $tijden[ $poging ] : null;
 }
@@ -230,7 +230,7 @@ function sfp_zelftest_crm_verwerk( $id ) {
                 array(
                     $kolom         => 'proef',
                     'crm_pogingen' => 0,
-                    'crm_volgende' => null
+                    'crm_volgende' => null,
                 )
             );
             $rij[ $kolom ] = 'proef';
@@ -244,7 +244,7 @@ function sfp_zelftest_crm_verwerk( $id ) {
                 array(
                     $kolom         => 'mislukt',
                     'crm_pogingen' => 0,
-                    'crm_volgende' => null
+                    'crm_volgende' => null,
                 )
             );
             $rij[ $kolom ] = 'mislukt';
@@ -257,7 +257,7 @@ function sfp_zelftest_crm_verwerk( $id ) {
                 array(
                     $kolom         => 'verstuurd',
                     'crm_pogingen' => 0,
-                    'crm_volgende' => null
+                    'crm_volgende' => null,
                 )
             );
             $rij[ $kolom ] = 'verstuurd';
@@ -272,7 +272,7 @@ function sfp_zelftest_crm_verwerk( $id ) {
                 array(
                     $kolom         => 'mislukt',
                     'crm_pogingen' => 0,
-                    'crm_volgende' => null
+                    'crm_volgende' => null,
                 )
             );
             $rij[ $kolom ] = 'mislukt';
@@ -282,14 +282,15 @@ function sfp_zelftest_crm_verwerk( $id ) {
             (int) $rij['id'],
             array(
                 'crm_pogingen' => $poging,
-                'crm_volgende' => sfp_zelftest_nu( $wacht )
+                'crm_volgende' => sfp_zelftest_nu( $wacht ),
             )
         );
         return;
     }
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Cron: de wachtrij
  * ====================================================================== */
 

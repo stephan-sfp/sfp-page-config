@@ -45,8 +45,8 @@ foreach ( $bestanden as $taal => $pad ) {
         fwrite( STDERR, $tekst->get_error_message() . "\n" );
         exit( 1 );
     }
-    $tekst['hash']  = substr( md5( json_encode( array( $tekst['titel'], $tekst['kernzin'], $tekst['inleiding'], $tekst['waarden'], $tekst['samen'] ) ) ), 0, 10 );
-    $uit[ $taal ] = $tekst;
+    $tekst['hash'] = substr( md5( json_encode( array( $tekst['titel'], $tekst['kernzin'], $tekst['inleiding'], $tekst['waarden'], $tekst['samen'] ) ) ), 0, 10 );
+    $uit[ $taal ]  = $tekst;
 }
 $doel = dirname( __DIR__ ) . '/assets/merkwaarden/terugval.json';
 if ( ! is_dir( dirname( $doel ) ) ) {

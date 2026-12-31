@@ -86,9 +86,9 @@ function sfp_page_config_formulierregel_html() {
     if ( ! function_exists( 'sfp_page_config_contact' ) ) {
         return '';
     }
-    $c    = sfp_page_config_contact();
-    $tel  = $c['telefoon'];
-    $mail = (string) $c['email'];
+    $c         = sfp_page_config_contact();
+    $tel       = $c['telefoon'];
+    $mail      = (string) $c['email'];
     $mail_html = '' !== $mail ? '<a href="mailto:' . esc_attr( antispambot( $mail ) ) . '">' . esc_html( antispambot( $mail ) ) . '</a>' : '';
     if ( '' !== $tel['tekst'] && '' !== $mail_html ) {
         $tel_html = '<a href="tel:' . esc_attr( $tel['tel'] ) . '">' . esc_html( $tel['tekst'] ) . '</a>';
@@ -154,7 +154,7 @@ function sfp_page_config_formulierregel_overnemen() {
             'no_found_rows'  => true,
         )
     );
-    $host = preg_replace( '/^www\./i', '', strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) ) );
+    $host     = preg_replace( '/^www\./i', '', strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) ) );
     foreach ( $snippets as $s ) {
         $code = (string) $s->post_content;
         if ( '' === $host || ! preg_match( "/'" . preg_quote( $host, '/' ) . "'\s*=>\s*array\(([^)]*)\)/", $code, $m ) ) {

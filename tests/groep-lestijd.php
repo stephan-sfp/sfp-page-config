@@ -8,19 +8,33 @@
 $fout = 0;
 $goed = 0;
 $is   = function ( $verwacht, $echt, $wat ) use ( &$fout, &$goed ) {
-	if ( $verwacht === $echt ) { ++$goed; } else { ++$fout; echo "FOUT: $wat\n  verwacht: " . var_export( $verwacht, true ) . "\n  kreeg:    " . var_export( $echt, true ) . "\n"; }
+    if ( $verwacht === $echt ) {
+        ++$goed;
+    } else {
+        ++$fout;
+        echo "FOUT: $wat\n  verwacht: " . var_export( $verwacht, true ) . "\n  kreeg:    " . var_export( $echt, true ) . "\n"; }
 };
 
 // Stubs.
 $GLOBALS['inst']    = array();
-$GLOBALS['teksten'] = array( 'tijd_teken' => '.', 'tijd_uur' => 'uur', 'groep_tijd_scheiding' => '·', 'groep_rij_tijd' => 'Tijd', 'groep_rij_waar' => 'Waar' );
-function sfp_page_config_get_setting( $k, $d = '' ) { return $GLOBALS['inst'][ $k ] ?? $d; }
-function sfp_page_config_tekst( $k ) { return $GLOBALS['teksten'][ $k ] ?? ''; }
-function esc_html( $t ) { return htmlspecialchars( (string) $t, ENT_QUOTES ); }
+$GLOBALS['teksten'] = array(
+    'tijd_teken'           => '.',
+    'tijd_uur'             => 'uur',
+    'groep_tijd_scheiding' => '·',
+    'groep_rij_tijd'       => 'Tijd',
+    'groep_rij_waar'       => 'Waar',
+);
+function sfp_page_config_get_setting( $k, $d = '' ) {
+    return $GLOBALS['inst'][ $k ] ?? $d; }
+function sfp_page_config_tekst( $k ) {
+    return $GLOBALS['teksten'][ $k ] ?? ''; }
+function esc_html( $t ) {
+    return htmlspecialchars( (string) $t, ENT_QUOTES ); }
 function sfp_page_config_sanitize_time( $v ) {
-	$v = str_replace( '.', ':', trim( (string) $v ) );
-	if ( ! preg_match( '/^(\d{1,2}):(\d{2})$/', $v, $m ) || (int) $m[1] > 23 || (int) $m[2] > 59 ) { return ''; }
-	return sprintf( '%02d:%02d', $m[1], $m[2] );
+    $v = str_replace( '.', ':', trim( (string) $v ) );
+    if ( ! preg_match( '/^(\d{1,2}):(\d{2})$/', $v, $m ) || (int) $m[1] > 23 || (int) $m[2] > 59 ) {
+        return ''; }
+    return sprintf( '%02d:%02d', $m[1], $m[2] );
 }
 
 // Alleen de lestijdfuncties uit nlvorm.php laden.
@@ -37,7 +51,10 @@ $is( '', sfp_page_config_lestijd_kort( 'x', '17:00', '.', 'uur' ), 'ongeldig beg
 
 $is( '09.00-17.00 uur', sfp_page_config_groep_lestijd( '09:00', '17:00' ), 'groep met lestijd' );
 $is( '', sfp_page_config_groep_lestijd( '', '' ), 'geen groepstijd en geen standaard: geen tijd' );
-$GLOBALS['inst'] = array( 'cursus_tijd_default_start' => '09:00', 'cursus_tijd_default_eind' => '17:00' );
+$GLOBALS['inst'] = array(
+    'cursus_tijd_default_start' => '09:00',
+    'cursus_tijd_default_eind'  => '17:00',
+);
 $is( '09.00-17.00 uur', sfp_page_config_groep_lestijd( '', '' ), 'terugval op standaardlestijd' );
 $is( '10.00-16.00 uur', sfp_page_config_groep_lestijd( '10:00', '16:00' ), 'groepstijd gaat voor standaard' );
 $is( '09.00-17.00 uur', sfp_page_config_groep_lestijd( '10:00', '' ), 'halve groepstijd: standaard' );
@@ -63,7 +80,7 @@ $is( 0, substr_count( $s, "<p class=\"sfp-groep__meta\">' . esc_html( \$info['pl
 // Tekst bestaat in drie talen.
 $t = file_get_contents( dirname( __DIR__ ) . '/includes/teksten.php' );
 foreach ( array( 'groep_tijd_scheiding', 'groep_rij_tijd', 'groep_rij_waar' ) as $k ) {
-	$is( 1, preg_match( "/'$k'\\s*=> array\\([^)]*'nl'\\s*=> '[^']+',[^)]*'en'\\s*=> '[^']+',[^)]*'pt'\\s*=> '[^']+'/s", $t ), "$k in nl, en, pt" );
+    $is( 1, preg_match( "/'$k'\\s*=> array\\([^)]*'nl'\\s*=> '[^']+',[^)]*'en'\\s*=> '[^']+',[^)]*'pt'\\s*=> '[^']+'/s", $t ), "$k in nl, en, pt" );
 }
 $is( 1, preg_match( "/'tijd_teken'\\s*=> array\\([^)]*'nl'\\s*=> '\\.',[^)]*'en'\\s*=> ':',[^)]*'pt'\\s*=> ':'/s", $t ), 'tijd_teken in nl, en, pt' );
 

@@ -10,13 +10,13 @@ $root = dirname( __DIR__ );
 $ok   = 0;
 $fout = 0;
 function vts_check( $voorwaarde, $wat ) {
-	global $ok, $fout;
-	if ( $voorwaarde ) {
-		++$ok;
-	} else {
-		++$fout;
-		echo "FOUT: $wat\n";
-	}
+    global $ok, $fout;
+    if ( $voorwaarde ) {
+        ++$ok;
+    } else {
+        ++$fout;
+        echo "FOUT: $wat\n";
+    }
 }
 $tabs   = file_get_contents( $root . '/assets/blokken/tabs.css' );
 $inhoud = file_get_contents( $root . '/assets/blokken/nlvorm-inhoud.css' );

@@ -197,25 +197,25 @@ $GLOBALS['posts'] = array(
         'status' => 'publish',
         'type'   => 'page',
         'slug'   => 'contact',
-        'titel'  => 'Contact'
+        'titel'  => 'Contact',
     ),
     5 => array(
         'status' => 'draft',
         'type'   => 'page',
         'slug'   => 'concept',
-        'titel'  => 'Concept'
+        'titel'  => 'Concept',
     ),
     6 => array(
         'status' => 'publish',
         'type'   => 'page',
         'slug'   => 'privacy',
-        'titel'  => 'Privacyverklaring'
+        'titel'  => 'Privacyverklaring',
     ),
     7 => array(
         'status' => 'publish',
         'type'   => 'post',
         'slug'   => 'artikel',
-        'titel'  => 'Artikel'
+        'titel'  => 'Artikel',
     ),
 );
 
@@ -296,8 +296,8 @@ sfp_page_config_instellingen_bewaar(
     array(
         'onderdelen' => array(
             'artikel'  => false,
-            'whatsapp' => '0'
-        )
+            'whatsapp' => '0',
+        ),
     )
 );
 same( false, sfp_page_config_onderdeel_aan( 'artikel' ), 'Artikelen uit' );
@@ -343,7 +343,7 @@ same(
         'text'   => 'Plan je proefsessie',
         'doel'   => 'form',
         'href'   => '',
-        'target' => '_self'
+        'target' => '_self',
     ),
     sfp_page_config_get_sticky_cta( 'coaching' ),
     'Zonder instelling: standaardtekst en naar het formulier'
@@ -353,9 +353,9 @@ $GLOBALS['options']['sfp_settings'] = array(
     'sticky_cta' => array(
         'coaching' => array(
             'text' => 'Oud',
-            'href' => '#aanvragen'
-        )
-    )
+            'href' => '#aanvragen',
+        ),
+    ),
 );
 same( 'form', sfp_page_config_get_sticky_cta( 'coaching' )['doel'], 'Oud anker wordt het formulier' );
 same( 'Oud', sfp_page_config_get_sticky_cta( 'coaching' )['text'], 'Oude tekst blijft' );
@@ -365,7 +365,7 @@ same(
         'text'   => 'Plan je proefsessie',
         'doel'   => 'link',
         'href'   => 'https://elders.test/boek',
-        'target' => '_blank'
+        'target' => '_blank',
     ),
     sfp_page_config_get_sticky_cta( 'coaching' ),
     'Oud adres wordt een link in een nieuw venster'
@@ -376,9 +376,9 @@ sfp_page_config_instellingen_bewaar(
             'training' => array(
                 'text'   => ' Schrijf je in ',
                 'doel'   => 'pagina',
-                'pagina' => 4
-            )
-        )
+                'pagina' => 4,
+            ),
+        ),
     )
 );
 same(
@@ -386,7 +386,7 @@ same(
         'text'   => 'Schrijf je in',
         'doel'   => 'pagina',
         'href'   => 'https://example.test/contact/',
-        'target' => '_self'
+        'target' => '_self',
     ),
     sfp_page_config_get_sticky_cta( 'training' ),
     'Knop naar een pagina van de site'
@@ -396,9 +396,9 @@ sfp_page_config_instellingen_bewaar(
         'sticky_cta' => array(
             'training' => array(
                 'doel'   => 'pagina',
-                'pagina' => 5
-            )
-        )
+                'pagina' => 5,
+            ),
+        ),
     )
 );
 same( 'form', sfp_page_config_get_sticky_cta( 'training' )['doel'], 'Een pagina die niet gepubliceerd is, valt terug op het formulier' );
@@ -407,9 +407,9 @@ sfp_page_config_instellingen_bewaar(
         'sticky_cta' => array(
             'incompany' => array(
                 'doel' => 'link',
-                'link' => 'javascript:alert(1)'
-            )
-        )
+                'link' => 'javascript:alert(1)',
+            ),
+        ),
     )
 );
 same( 'form', sfp_page_config_get_sticky_cta( 'incompany' )['doel'], 'Een onveilig adres wordt niet bewaard' );
@@ -418,9 +418,9 @@ sfp_page_config_instellingen_bewaar(
         'sticky_cta' => array(
             'incompany' => array(
                 'doel' => 'link',
-                'link' => 'https://example.test/offerte/'
-            )
-        )
+                'link' => 'https://example.test/offerte/',
+            ),
+        ),
     )
 );
 same( '_self', sfp_page_config_get_sticky_cta( 'incompany' )['target'], 'Een link naar de eigen site opent in hetzelfde venster' );
@@ -429,7 +429,7 @@ same( '_self', sfp_page_config_get_sticky_cta( 'incompany' )['target'], 'Een lin
 sfp_page_config_instellingen_bewaar(
     array(
         'artikel_redactie_pagina' => 6,
-        'artikel_redactie_url'    => 'https://example.test/oud/'
+        'artikel_redactie_url'    => 'https://example.test/oud/',
     )
 );
 same( 'https://example.test/privacy/', sfp_page_config_link_instelling( 'artikel_redactie' ), 'Gekozen pagina gaat voor het oude adres' );
@@ -444,13 +444,13 @@ $schoon = sfp_page_config_cursusdata_schoon(
             'data'   => array( '2027-03-11', '2027-03-04', '2027-03-04', 'geen-datum' ),
             'start'  => '09:30',
             'eind'   => '25:00',
-            'vreemd' => 'x'
+            'vreemd' => 'x',
         ),
         array( 'data' => array() ),
         array(
             'data'  => array( '2027-01-14' ),
             'start' => '',
-            'eind'  => '16:30'
+            'eind'  => '16:30',
         ),
         'geen-array',
     )
@@ -459,11 +459,11 @@ same(
     array(
         array(
             'data' => array( '2027-01-14' ),
-            'eind' => '16:30'
+            'eind' => '16:30',
         ),
         array(
             'data'  => array( '2027-03-04', '2027-03-11' ),
-            'start' => '09:30'
+            'start' => '09:30',
         ),
     ),
     $schoon,
@@ -482,26 +482,26 @@ $footer = sfp_page_config_footer_schoon(
                     array(
                         'soort' => 'pagina',
                         'id'    => '6',
-                        'label' => 'Privacy'
+                        'label' => 'Privacy',
                     ),
                     array(
                         'soort' => 'pagina',
-                        'id'    => 0
+                        'id'    => 0,
                     ),
                     array(
                         'soort' => 'link',
                         'url'   => 'https://example.test/sitemap_index.xml',
-                        'label' => 'Sitemap'
+                        'label' => 'Sitemap',
                     ),
                     array(
                         'soort' => 'link',
                         'url'   => 'javascript:alert(1)',
-                        'label' => 'Fout'
+                        'label' => 'Fout',
                     ),
                     array(
                         'soort' => 'link',
                         'url'   => 'https://example.test/zonder-tekst/',
-                        'label' => ''
+                        'label' => '',
                     ),
                 ),
             ),
@@ -510,13 +510,13 @@ $footer = sfp_page_config_footer_schoon(
                 'links' => array(
                     array(
                         'soort' => 'pagina',
-                        'id'    => 4
-                    )
-                )
+                        'id'    => 4,
+                    ),
+                ),
             ),
             array(
                 'naam'  => 'Leeg',
-                'links' => array()
+                'links' => array(),
             ),
         ),
     )
@@ -535,22 +535,22 @@ sfp_page_config_instellingen_bewaar(
                         array(
                             'soort' => 'pagina',
                             'id'    => 4,
-                            'label' => ''
+                            'label' => '',
                         ),
                         array(
                             'soort' => 'pagina',
                             'id'    => 5,
-                            'label' => 'Concept'
+                            'label' => 'Concept',
                         ),
                         array(
                             'soort' => 'link',
                             'url'   => 'https://example.test/a?b=1&c=2',
-                            'label' => 'A & B'
-                        )
-                    )
-                )
-            )
-        )
+                            'label' => 'A & B',
+                        ),
+                    ),
+                ),
+            ),
+        ),
     )
 );
 $groepen = sfp_page_config_footer_groepen();
@@ -574,7 +574,7 @@ same(
     array(
         'soort' => 'pagina',
         'id'    => 6,
-        'label' => 'Privacy'
+        'label' => 'Privacy',
     ),
     $over['groepen'][0]['links'][0],
     'Widget: link naar een pagina wordt een pagina, eigen tekst blijft'
@@ -584,7 +584,7 @@ same(
     array(
         'soort' => 'pagina',
         'id'    => 4,
-        'label' => ''
+        'label' => '',
     ),
     $over['groepen'][1]['links'][1],
     'Widget: tekst gelijk aan de titel wordt niet apart bewaard'
@@ -611,7 +611,7 @@ $r = SFP_Reviews_Manual::schoon(
         'rating' => 9,
         'datum'  => '2026-13-45',
         'text'   => "Regel 1\nRegel 2",
-        'photo'  => 'https://x.test/a.jpg'
+        'photo'  => 'https://x.test/a.jpg',
     )
 );
 same( 'Anna', $r['author'], 'Review: naam zonder HTML' );
@@ -625,14 +625,14 @@ SFP_Reviews_Manual::add(
         'author' => 'Tom',
         'rating' => 5,
         'text'   => 'Goed',
-        'datum'  => '2026-06-01'
+        'datum'  => '2026-06-01',
     )
 );
 SFP_Reviews_Manual::add(
     array(
         'author' => 'Eva',
         'rating' => 3,
-        'text'   => 'Matig'
+        'text'   => 'Matig',
     )
 );
 $alle = SFP_Reviews_Manual::get_all();
@@ -644,7 +644,7 @@ same(
         array(
             'author' => 'Tom B',
             'rating' => 4,
-            'text'   => 'Prima'
+            'text'   => 'Prima',
         )
     ),
     'Review: bijwerken'
@@ -657,7 +657,7 @@ same(
         'bestaat-niet',
         array(
             'author' => 'x',
-            'text'   => 'y'
+            'text'   => 'y',
         )
     ),
     'Review: onbekend id'
@@ -677,9 +677,9 @@ $GLOBALS['options']['sfp_settings'] = array(
             'text'   => 'Oud',
             'anchor' => '#data',
             'hero'   => '.mijn-held',
-            'href'   => '#Inschrijf_Blok'
-        )
-    )
+            'href'   => '#Inschrijf_Blok',
+        ),
+    ),
 );
 $knop                               = sfp_page_config_knop_voor_pagina( 4, 'training' );
 same( 'form', $knop['doel'], 'Oude gegevens: de knop gaat naar het formulier' );
@@ -692,9 +692,9 @@ sfp_page_config_instellingen_bewaar(
         'sticky_cta' => array(
             'incompany' => array(
                 'doel' => 'link',
-                'link' => '#offerte'
-            )
-        )
+                'link' => '#offerte',
+            ),
+        ),
     )
 );
 $knop = sfp_page_config_knop_voor_pagina( 4, 'incompany' );
@@ -712,7 +712,7 @@ same( 'Nieuw', sfp_page_config_get_sticky_cta( 'coaching' )['text'], 'Alleen tek
 $GLOBALS['options']['sfp_settings'] = array();
 $GLOBALS['meta'][4]                 = array(
     'sfp_cta_text'   => 'Eigen tekst',
-    'sfp_cta_pagina' => 6
+    'sfp_cta_pagina' => 6,
 );
 $knop                               = sfp_page_config_knop_voor_pagina( 4, 'coaching' );
 same( 'https://example.test/privacy/', $knop['href'], 'Per pagina: de gekozen pagina' );

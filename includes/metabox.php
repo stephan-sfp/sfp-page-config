@@ -18,7 +18,8 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Register the metabox + hide Custom Fields
  * ====================================================================== */
 
@@ -48,7 +49,8 @@ function sfp_page_config_register_metabox() {
     }
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Register plugin meta via WP REST API
  *
  * The metabox still writes via the classic save_post path (see bottom of this
@@ -80,7 +82,7 @@ function sfp_page_config_register_meta_for_rest() {
     // Writing one of the CTA overrides is an edit of that specific post, so
     // the capability is checked against the post and not against the post
     // type as a whole.
-    $cta_auth = function( $allowed, $meta_key, $post_id ) {
+    $cta_auth = function ( $allowed, $meta_key, $post_id ) {
         return current_user_can( 'edit_post', $post_id );
     };
 
@@ -92,7 +94,7 @@ function sfp_page_config_register_meta_for_rest() {
                 'type'          => 'string',
                 'single'        => true,
                 'show_in_rest'  => true,
-                'auth_callback' => function() {
+                'auth_callback' => function () {
                     return current_user_can( 'edit_posts' );
                 },
             )
@@ -151,7 +153,8 @@ function sfp_page_config_sanitize_cta_href( $value ) {
     return esc_url_raw( $value );
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Render the metabox
  * ====================================================================== */
 
@@ -263,8 +266,8 @@ function sfp_page_config_render_metabox( $post ) {
 
     <!-- Sticky CTA overrides (only relevant when page type is set) -->
     <?php
-    $cta_text = get_post_meta( $post->ID, 'sfp_cta_text', true );
-    $cta_href = get_post_meta( $post->ID, 'sfp_cta_href', true );
+    $cta_text  = get_post_meta( $post->ID, 'sfp_cta_text', true );
+    $cta_href  = get_post_meta( $post->ID, 'sfp_cta_href', true );
     $cta_style = $page_type ? '' : ' style="display:none;"';
     ?>
     <div class="sfp-mb-field sfp-cta-override"<?php echo $cta_style; ?>>
@@ -303,7 +306,8 @@ function sfp_page_config_render_metabox( $post ) {
     </script>
 
     <?php
-    /* =====================================================================
+    /*
+    =====================================================================
      * Longread navigation toggle
      *
      * Available on all posts and pages EXCEPT sales pages (paginatype set
@@ -335,11 +339,11 @@ function sfp_page_config_render_metabox( $post ) {
 
     <script>
     /* Hide the longread toggle when a salespage type is selected,
-       show it again when the editor reverts to "Geen". Keeps the
-       stored meta intact; hidden checkbox posts no value so the
-       save handler will delete the flag. That is the desired
-       behaviour since longread would be ignored on salespages
-       anyway. */
+        show it again when the editor reverts to "Geen". Keeps the
+        stored meta intact; hidden checkbox posts no value so the
+        save handler will delete the flag. That is the desired
+        behaviour since longread would be ignored on salespages
+        anyway. */
     (function(){
         var lrToggle = document.querySelector('.sfp-lr-toggle');
         if (!lrToggle) return;
@@ -369,7 +373,8 @@ function sfp_page_config_render_metabox( $post ) {
     </div>
 
     <?php
-    /* =====================================================================
+    /*
+    =====================================================================
      * Affiliate toggle - posts only
      * =================================================================== */
     // Alleen waar het vinkje in gebruik is (sinds 3.22.0, zie affiliate.php).
@@ -377,7 +382,7 @@ function sfp_page_config_render_metabox( $post ) {
         && function_exists( 'sfp_page_config_affiliate_vinkje_toont' ) && sfp_page_config_affiliate_vinkje_toont();
     if ( $affiliate_vinkje ) :
         $has_affiliate = get_post_meta( $post->ID, '_has_affiliate_links', true );
-    ?>
+        ?>
     <div class="sfp-mb-field">
         <input type="hidden" name="sfp_has_affiliate_veld" value="1" />
         <label>
@@ -394,12 +399,13 @@ function sfp_page_config_render_metabox( $post ) {
     <?php endif; ?>
 
     <?php
-    /* =====================================================================
+    /*
+    =====================================================================
      * Cursusdata section - pages only
      * =================================================================== */
     if ( $is_page ) :
         $cursusdata = get_post_meta( $post->ID, 'sfp_cursusdata', true );
-    ?>
+        ?>
     <hr class="sfp-mb-separator" />
 
     <div class="sfp-mb-field">
@@ -452,18 +458,21 @@ function sfp_page_config_render_metabox( $post ) {
     <?php endif; ?>
 
     <?php
-    /* =====================================================================
+    /*
+    =====================================================================
      * Hero focal point - only on posts/pages with "pijler" tag
      * =================================================================== */
     $terms = wp_get_object_terms( $post->ID, 'post_tag', array( 'fields' => 'slugs' ) );
     if ( in_array( 'pijler', (array) $terms, true ) ) :
         $focal_x = (int) get_post_meta( $post->ID, 'sfp_hero_focal_x', true );
         $focal_y = (int) get_post_meta( $post->ID, 'sfp_hero_focal_y', true );
-        if ( ! $focal_x ) { $focal_x = 50; }
-        if ( ! $focal_y ) { $focal_y = 50; }
+        if ( ! $focal_x ) {
+            $focal_x = 50; }
+        if ( ! $focal_y ) {
+            $focal_y = 50; }
         $thumbnail_id  = get_post_thumbnail_id( $post->ID );
         $thumbnail_url = $thumbnail_id ? wp_get_attachment_image_url( $thumbnail_id, 'medium' ) : '';
-    ?>
+        ?>
     <hr class="sfp-mb-separator" />
 
     <div class="sfp-mb-field">
@@ -512,7 +521,8 @@ function sfp_page_config_render_metabox( $post ) {
     <?php
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Save the metabox fields
  * ====================================================================== */
 

@@ -24,20 +24,33 @@ $GLOBALS['home']         = 'https://deschrijftrainers.nl/';
 $GLOBALS['taal']         = 'nl';
 $GLOBALS['uit']          = '';
 
-function get_option( $n, $d = false ) { return array_key_exists( $n, $GLOBALS['opties'] ) ? $GLOBALS['opties'][ $n ] : $d; }
-function update_option( $n, $w, $a = null ) { $GLOBALS['opties'][ $n ] = $w; return true; }
-function home_url( $p = '' ) { return $GLOBALS['home']; }
-function wp_parse_url( $u, $c = -1 ) { return parse_url( $u, $c ); }
-function trailingslashit( $s ) { return rtrim( $s, '/\\' ) . '/'; }
-function sfp_page_config_get_setting( $k, $d = '' ) { return isset( $GLOBALS['instellingen'][ $k ] ) ? $GLOBALS['instellingen'][ $k ] : $d; }
-function sfp_page_config_taal() { return $GLOBALS['taal']; }
+function get_option( $n, $d = false ) {
+    return array_key_exists( $n, $GLOBALS['opties'] ) ? $GLOBALS['opties'][ $n ] : $d; }
+function update_option( $n, $w, $a = null ) {
+    $GLOBALS['opties'][ $n ] = $w;
+    return true; }
+function home_url( $p = '' ) {
+    return $GLOBALS['home']; }
+function wp_parse_url( $u, $c = -1 ) {
+    return parse_url( $u, $c ); }
+function trailingslashit( $s ) {
+    return rtrim( $s, '/\\' ) . '/'; }
+function sfp_page_config_get_setting( $k, $d = '' ) {
+    return isset( $GLOBALS['instellingen'][ $k ] ) ? $GLOBALS['instellingen'][ $k ] : $d; }
+function sfp_page_config_taal() {
+    return $GLOBALS['taal']; }
 function add_action() {}
 function add_shortcode() {}
-function shortcode_exists() { return false; }
-function sanitize_text_field( $s ) { return trim( (string) $s ); }
-function sanitize_key( $s ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $s ) ); }
-function esc_html( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES, 'UTF-8' ); }
-function shortcode_atts( $d, $a, $c = '' ) { return array_merge( $d, array_intersect_key( (array) $a, $d ) ); }
+function shortcode_exists() {
+    return false; }
+function sanitize_text_field( $s ) {
+    return trim( (string) $s ); }
+function sanitize_key( $s ) {
+    return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $s ) ); }
+function esc_html( $s ) {
+    return htmlspecialchars( (string) $s, ENT_QUOTES, 'UTF-8' ); }
+function shortcode_atts( $d, $a, $c = '' ) {
+    return array_merge( $d, array_intersect_key( (array) $a, $d ) ); }
 function shortcode_parse_atts( $t ) {
     preg_match_all( '/([\w-]+)\s*=\s*"([^"]*)"/', (string) $t, $m, PREG_SET_ORDER );
     $uit = array();
@@ -46,15 +59,28 @@ function shortcode_parse_atts( $t ) {
     }
     return $uit;
 }
-function wp_kses( $s, $toegestaan ) { return strip_tags( (string) $s, '<' . implode( '><', array_keys( $toegestaan ) ) . '>' ); }
-function wp_strip_all_tags( $s ) { return trim( strip_tags( (string) $s ) ); }
-function is_admin() { return false; }
-function is_singular() { return true; }
-function sanitize_title( $s ) { return strtolower( preg_replace( '/\W+/', '-', (string) $s ) ); }
-function get_block_wrapper_attributes( $e ) { return 'class="' . $e['class'] . '"'; }
-function sfp_page_config_blok_attr( $a, $k, $d = '' ) { return isset( $a[ $k ] ) ? $a[ $k ] : $d; }
-function sfp_page_config_blok_titel_kses() { return array( 'em' => array(), 'strong' => array() ); }
-function sfp_page_config_json_ld( $schema, $id ) { $GLOBALS['uit'] = $schema; return ''; }
+function wp_kses( $s, $toegestaan ) {
+    return strip_tags( (string) $s, '<' . implode( '><', array_keys( $toegestaan ) ) . '>' ); }
+function wp_strip_all_tags( $s ) {
+    return trim( strip_tags( (string) $s ) ); }
+function is_admin() {
+    return false; }
+function is_singular() {
+    return true; }
+function sanitize_title( $s ) {
+    return strtolower( preg_replace( '/\W+/', '-', (string) $s ) ); }
+function get_block_wrapper_attributes( $e ) {
+    return 'class="' . $e['class'] . '"'; }
+function sfp_page_config_blok_attr( $a, $k, $d = '' ) {
+    return isset( $a[ $k ] ) ? $a[ $k ] : $d; }
+function sfp_page_config_blok_titel_kses() {
+    return array(
+        'em'     => array(),
+        'strong' => array(),
+    ); }
+function sfp_page_config_json_ld( $schema, $id ) {
+    $GLOBALS['uit'] = $schema;
+    return ''; }
 
 $dir = dirname( __DIR__ );
 require $dir . '/includes/prijzen.php';

@@ -62,7 +62,7 @@ sfp_ajax_lean_maybe_sync();
 same( false, file_exists( sfp_ajax_lean_mu_target() ), 'no mu-plugin when disabled' );
 $GLOBALS['options']['sfp_settings'] = array(
     'ajax_lean_enabled' => '1',
-    'ajax_lean_skip'    => sfp_ajax_lean_default_skip()
+    'ajax_lean_skip'    => sfp_ajax_lean_default_skip(),
 );
 sfp_ajax_lean_maybe_sync();
 same( true, file_exists( sfp_ajax_lean_mu_target() ), 'mu-plugin placed when enabled' );

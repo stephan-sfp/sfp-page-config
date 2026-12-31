@@ -68,19 +68,20 @@ check( false !== strpos( $ep, "'promo'     =>" ), 'stand geeft de promokaart' );
 $tc = $lees( 'assets/editor/tool-canvas.js' );
 check( '' !== $tc, 'tool-canvas.js bestaat' );
 check( ! preg_match( '/\.innerText\b(?!:)/', preg_replace( '#/\*.*?\*/#s', '', $tc ) ), 'tool-canvas leest geen innerText (hoofdletters van de opmaak)' );
-check( false !== strpos( $tc, "editPost( { meta: { sfp_tool: tekstNu } } )" ), 'schrijft alleen het metaveld sfp_tool' );
+check( false !== strpos( $tc, 'editPost( { meta: { sfp_tool: tekstNu } } )' ), 'schrijft alleen het metaveld sfp_tool' );
 check( false !== strpos( $tc, "'string' !== typeof x[ laatste ]" ), 'vervangt alleen een bestaande tekst' );
 check( false !== strpos( $tc, 'Vangnet' ), 'vangnet per scherm' );
 $tw = $lees( 'includes/editor.php' );
 check( (bool) preg_match( "/function sfp_page_config_tool_canvas_editor\(\).*?'tool' !== \\\$scherm->post_type/s", $tw ), 'canvas alleen op een toolpagina' );
-check( (bool) preg_match( "/function sfp_page_config_tool_canvas_css\(\).*?is_admin\(\)/s", $tw ), 'canvasopmaak alleen in het beheer' );
+check( (bool) preg_match( '/function sfp_page_config_tool_canvas_css\(\).*?is_admin\(\)/s', $tw ), 'canvasopmaak alleen in het beheer' );
 $dp = $lees( 'assets/editor/deze-pagina.js' );
 check( false === strpos( $dp, 'claude/tools-motor-ontwerp' ), 'geen verwijzing naar een projectbestand in het paneel' );
 check( false !== strpos( $dp, "'Geavanceerd'" ), 'beschrijving onder Geavanceerd' );
 
-/* Restpunten 3.18.0. */
+/*
+Restpunten 3.18.0. */
 // Elk CSS-bestand van de blokken staat in de editorlijst (zelftest-cta ontbrak).
-preg_match( "/function sfp_page_config_blokken_editor_bestanden\(\).*?return array\(([^)]*)\)/s", $blokken, $lijst );
+preg_match( '/function sfp_page_config_blokken_editor_bestanden\(\).*?return array\(([^)]*)\)/s', $blokken, $lijst );
 $in_lijst = isset( $lijst[1] ) ? array_map(
     function ( $x ) {
         return trim( $x, " '\t\n" );
@@ -103,7 +104,7 @@ check( false !== strpos( $tc, "className: 'sfp-tool__balk sfp-tc-voortgangsbalk'
 check( false !== strpos( $tc, "'alles' === W.modus ) { return -1; }" ), 'canvas: geen balk bij alles op één pagina' );
 check( false !== strpos( $tc, "el( 'details', { className: 'sfp-tool__hoe' }" ) && false === strpos( $tc, "'details', { className: 'sfp-tool__hoe', open" ), 'canvas: Hoe deze test rekent, dicht' );
 check( false !== strpos( $tc, "'test' === ( b.soort || 'test' ) ? el( Hoe ) : null" ), 'canvas: Hoe deze test rekent alleen bij een test' );
-check( false !== strpos( $tc, "editPost( { excerpt: nieuw } )" ), 'ondertitel schrijft naar de samenvatting' );
+check( false !== strpos( $tc, 'editPost( { excerpt: nieuw } )' ), 'ondertitel schrijft naar de samenvatting' );
 check( false !== strpos( $tc, 'S.ondertitel ? el( Ondertitel ) : null' ), 'ondertitel in het canvas' );
 $tcc = $lees( 'assets/editor/tool-canvas.css' );
 check( false !== strpos( $tcc, '.sfp-met-tool-ondertitel #sfp-vanzelf-kop .sfp-tool-lead{display:none}' ), 'ondertitel niet dubbel in Komt vanzelf' );

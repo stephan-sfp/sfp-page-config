@@ -24,24 +24,24 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 function sfp_calculator_leeg() {
     return array(
-        'code'              => '',
-        'proefmodus'        => '1',
-        'calculatorpagina'  => 0,
-        'boekpagina'        => 0,
-        'formulier'         => 0,
-        'webhook'           => '',
-        'voorwaarden'       => 0,
-        'coaching_pagina'   => 0,
-        'open_pagina'       => 0,
-        'logo'              => 0,
-        'methode'           => '',
-        'feiten'            => '',
-        'programma'         => array(
+        'code'             => '',
+        'proefmodus'       => '1',
+        'calculatorpagina' => 0,
+        'boekpagina'       => 0,
+        'formulier'        => 0,
+        'webhook'          => '',
+        'voorwaarden'      => 0,
+        'coaching_pagina'  => 0,
+        'open_pagina'      => 0,
+        'logo'             => 0,
+        'methode'          => '',
+        'feiten'           => '',
+        'programma'        => array(
             '1' => '',
             '2' => '',
             '3' => '',
         ),
-        'doelgroepzin'      => array(
+        'doelgroepzin'     => array(
             'starters'      => '',
             'ervaren'       => '',
             'senioren'      => '',
@@ -49,7 +49,7 @@ function sfp_calculator_leeg() {
             'gemengd'       => '',
             'anders'        => '',
         ),
-        'uitleg'            => array(
+        'uitleg'           => array(
             'begeleiding' => '',
             'coachuren'   => '',
             'clinic'      => '',
@@ -60,7 +60,7 @@ function sfp_calculator_leeg() {
             'scan'        => '',
             'voordeel'    => '',
         ),
-        'contact'           => array(
+        'contact'          => array(
             'naam'     => '',
             'functie'  => '',
             'profiel'  => '',
@@ -68,15 +68,15 @@ function sfp_calculator_leeg() {
             'telefoon' => '',
             'email'    => '',
         ),
-        'referentie'        => array(
+        'referentie'       => array(
             'citaat'  => '',
             'naam'    => '',
             'functie' => '',
         ),
-        'valuta'            => '',
-        'prijzen'           => array(),
-        'extras'            => array(),
-        'routes'            => array(),
+        'valuta'           => '',
+        'prijzen'          => array(),
+        'extras'           => array(),
+        'routes'           => array(),
     );
 }
 
@@ -265,8 +265,8 @@ function sfp_calculator_instellingen_schoon( array $ruw ) {
 function sfp_calculator_instellingen_bewaar( array $ruw ) {
     $inst = sfp_calculator_instellingen_schoon( $ruw );
     // Een keuze voor een extra of route die gelijk is aan de norm valt weg.
-    $norm            = sfp_calculator_norm();
-    $norm_routes     = $norm['routes_aan'];
+    $norm             = sfp_calculator_norm();
+    $norm_routes      = $norm['routes_aan'];
     $norm_routes['B'] = in_array( $inst['code'], sfp_calculator_evenement_sites(), true );
     foreach ( (array) $inst['extras'] as $k => $w ) {
         if ( ( '1' === $w ) === (bool) $norm['extras_aan'][ $k ] ) {
@@ -296,7 +296,8 @@ function sfp_calculator_url( $sleutel ) {
     return (string) get_permalink( $id );
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Bedrijfsgegevens (sinds 3.36.0)
  * ====================================================================== */
 
@@ -307,13 +308,13 @@ function sfp_calculator_url( $sleutel ) {
  */
 function sfp_page_config_bedrijf_velden() {
     return array(
-        'label'          => 'Labelnaam',
+        'label'           => 'Labelnaam',
         'juridische_naam' => 'Juridische naam',
-        'rechtsvorm'     => 'Rechtsvorm',
-        'kvk'            => 'KvK-nummer',
-        'btw'            => 'Btw-nummer',
-        'iban'           => 'IBAN',
-        'adres'          => 'Adres',
+        'rechtsvorm'      => 'Rechtsvorm',
+        'kvk'             => 'KvK-nummer',
+        'btw'             => 'Btw-nummer',
+        'iban'            => 'IBAN',
+        'adres'           => 'Adres',
     );
 }
 

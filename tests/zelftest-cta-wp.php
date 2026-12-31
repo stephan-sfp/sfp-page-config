@@ -59,8 +59,8 @@ file_put_contents(
             'talen'         => array( 'en', 'nl' ),
             'lengtes'       => array(
                 'long'  => array( 'vragen' => array( 1, 2, 3 ) ),
-                'short' => array( 'vragen' => array( 1 ) )
-            )
+                'short' => array( 'vragen' => array( 1 ) ),
+            ),
         )
     )
 );
@@ -71,10 +71,10 @@ file_put_contents(
             'algemeen' => array(
                 'testnaam' => array(
                     'en' => 'Speaker test',
-                    'nl' => 'Sprekerstest'
-                )
+                    'nl' => 'Sprekerstest',
+                ),
             ),
-            'vragen'   => array()
+            'vragen'   => array(),
         )
     )
 );
@@ -86,7 +86,7 @@ $pagina   = wp_insert_post(
         'post_type'   => 'page',
         'post_title'  => 'Testpagina',
         'post_name'   => 'proef-testpagina',
-        'post_status' => 'draft'
+        'post_status' => 'draft',
     )
 );
 $training = wp_insert_post(
@@ -94,7 +94,7 @@ $training = wp_insert_post(
         'post_type'   => 'page',
         'post_title'  => 'Training',
         'post_name'   => 'proef-training',
-        'post_status' => 'publish'
+        'post_status' => 'publish',
     )
 );
 $opruimen = array( $pagina, $training );
@@ -106,7 +106,7 @@ $check( 'testpagina concept: geen oproep', null === sfp_zelftest_cta_gegevens() 
 wp_update_post(
     array(
         'ID'          => $pagina,
-        'post_status' => 'publish'
+        'post_status' => 'publish',
     )
 );
 $check( 'test van de site', 'cta-proef' === sfp_zelftest_site_test() );
@@ -123,7 +123,7 @@ sfp_zelftest_instellingen_bewaar(
     array(
         'cta_kop'  => 'How strong is your presence?',
         'cta_zin'  => '<b>Twelve</b> questions.',
-        'cta_knop' => str_repeat( 'x', 80 )
+        'cta_knop' => str_repeat( 'x', 80 ),
     )
 );
 $g = sfp_zelftest_cta_gegevens();
@@ -141,7 +141,7 @@ $html = render_block(
         'attrs'        => array(),
         'innerBlocks'  => array(),
         'innerHTML'    => '',
-        'innerContent' => array()
+        'innerContent' => array(),
     )
 );
 $check( 'blok toont oproep', false !== strpos( $html, 'sfp-zt-cta' ) && false !== strpos( $html, 'How strong is your presence?' ) );
@@ -154,7 +154,7 @@ $html = render_block(
         'attrs'        => array( 'icoon' => true ),
         'innerBlocks'  => array(),
         'innerHTML'    => '',
-        'innerContent' => array()
+        'innerContent' => array(),
     )
 );
 $check( 'blok met icoon als instelling (3.13.0)', false !== strpos( $html, '<span class="sfp-zt-cta__icoon"' ) && preg_match( '/<aside[^>]*sfp-zt-cta--icoon/', $html ) );
@@ -170,7 +170,7 @@ if ( post_type_exists( 'tool' ) ) {
         array(
             'post_type'   => 'tool',
             'post_title'  => 'Proeftool',
-            'post_status' => 'publish'
+            'post_status' => 'publish',
         )
     );
     $opruimen[]      = $tool;

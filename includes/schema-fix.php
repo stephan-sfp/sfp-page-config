@@ -39,7 +39,8 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Hook registration
  *
  * Two filters cover the same problem at different layers:
@@ -257,9 +258,9 @@ function sfp_page_config_extract_faq_from_dom( $html ) {
     $xpath = new DOMXPath( $doc );
 
     // Spectra FAQ structure:
-    //   .wp-block-uagb-faq-child (or any class containing "uagb-faq-child")
-    //     .uagb-question    = question text
-    //     .uagb-faq-content = answer HTML
+    // .wp-block-uagb-faq-child (or any class containing "uagb-faq-child")
+    // .uagb-question    = question text
+    // .uagb-faq-content = answer HTML
     $faq_items = $xpath->query( '//*[contains(@class, "uagb-faq-child")]' );
 
     if ( $faq_items instanceof DOMNodeList && $faq_items->length > 0 ) {

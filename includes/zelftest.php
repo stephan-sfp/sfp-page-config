@@ -27,7 +27,8 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Map
  * ====================================================================== */
 
@@ -134,7 +135,8 @@ function sfp_zelftest_map_weg( $pad ) {
     @rmdir( $pad );
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Instellingen
  * ====================================================================== */
 
@@ -228,7 +230,7 @@ function sfp_zelftest_instellingen_bewaar( $test, array $wijzigingen ) {
         $nu['logo'] = ( $logo > 0 && ( wp_attachment_is_image( $logo ) || 'image/svg+xml' === get_post_mime_type( $logo ) ) ) ? $logo : 0;
     }
     if ( array_key_exists( 'cta_beeld', $wijzigingen ) ) {
-        $beeld          = absint( $wijzigingen['cta_beeld'] );
+        $beeld           = absint( $wijzigingen['cta_beeld'] );
         $nu['cta_beeld'] = $beeld > 0 && wp_attachment_is_image( $beeld ) ? $beeld : 0;
     }
     if ( array_key_exists( 'pdf_pad', $wijzigingen ) ) {
@@ -259,7 +261,7 @@ function sfp_zelftest_instellingen_bewaar( $test, array $wijzigingen ) {
     foreach ( array(
         'cta_kop'  => 90,
         'cta_zin'  => 220,
-        'cta_knop' => 40
+        'cta_knop' => 40,
     ) as $sleutel => $max ) {
         if ( array_key_exists( $sleutel, $wijzigingen ) ) {
             $tekst          = trim( sanitize_text_field( (string) $wijzigingen[ $sleutel ] ) );
@@ -374,7 +376,8 @@ function sfp_zelftest_cloudflare_bewaar( array $wijzigingen ) {
     return true;
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Testpakket
  * ====================================================================== */
 
@@ -486,7 +489,7 @@ function sfp_zelftest_pakket_controle( array $bestanden ) {
         return array(
             'fouten'   => $fouten,
             'let_op'   => $let_op,
-            'manifest' => null
+            'manifest' => null,
         );
     }
 
@@ -502,7 +505,7 @@ function sfp_zelftest_pakket_controle( array $bestanden ) {
         return array(
             'fouten'   => $fouten,
             'let_op'   => $let_op,
-            'manifest' => null
+            'manifest' => null,
         );
     }
 
@@ -643,7 +646,7 @@ function sfp_zelftest_pakket_controle( array $bestanden ) {
     return array(
         'fouten'   => array_values( array_unique( $fouten ) ),
         'let_op'   => $let_op,
-        'manifest' => $fouten ? null : $manifest
+        'manifest' => $fouten ? null : $manifest,
     );
 }
 
@@ -668,7 +671,7 @@ function sfp_zelftest_pakket_inlezen( $test, array $bestanden ) {
             array(
                 'status' => 400,
                 'fouten' => $controle['fouten'],
-                'let_op' => $controle['let_op']
+                'let_op' => $controle['let_op'],
             )
         );
     }
@@ -770,7 +773,8 @@ function sfp_zelftest_pakket_uit_zip( $pad ) {
     return $bestanden;
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Teksten uit het pakket
  * ====================================================================== */
 
@@ -896,7 +900,8 @@ function sfp_zelftest_testpagina_url( $test ) {
     return home_url( '/' );
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Meer talen op één site (sinds 3.11.0)
  * ====================================================================== */
 
@@ -925,7 +930,7 @@ function sfp_zelftest_inst_taal( $test, $taal = null ) {
     return array(
         'testpagina' => (int) $inst['testpagina'],
         'pdf_pad'    => $eerst,
-        'taal'       => ''
+        'taal'       => '',
     );
 }
 
@@ -1027,7 +1032,7 @@ function sfp_zelftest_datum( $formaat, $ts, array $pakket ) {
         'en'    => 'en_US',
         'pt'    => 'pt_BR',
         'pt-br' => 'pt_BR',
-        'pt-pt' => 'pt_PT'
+        'pt-pt' => 'pt_PT',
     );
     $doel    = isset( $locales[ $taal ] ) ? $locales[ $taal ] : ( isset( $locales[ substr( $taal, 0, 2 ) ] ) ? $locales[ substr( $taal, 0, 2 ) ] : '' );
     if ( '' === $doel ) {

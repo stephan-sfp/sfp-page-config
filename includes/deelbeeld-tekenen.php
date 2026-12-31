@@ -33,7 +33,7 @@ function sfp_page_config_db_rgb( $hex ) {
 /** Dezelfde kleur, een deel donkerder (0..1): 0.12 is 12% naar zwart. Besluit Stephan 7-11-2026 voor het rechter vlak. */
 function sfp_page_config_db_donkerder( $hex, $deel ) {
     list( $r, $g, $b ) = sfp_page_config_db_rgb( $hex );
-    $k = static function ( $v ) use ( $deel ) {
+    $k                 = static function ( $v ) use ( $deel ) {
         return (int) round( $v * ( 1 - $deel ) );
     };
     return sprintf( '#%02x%02x%02x', $k( $r ), $k( $g ), $k( $b ) );

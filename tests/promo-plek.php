@@ -32,9 +32,9 @@ $fouten = 0;
 $checks = 0;
 function pp_is( $v, $wat ) {
     global $fouten, $checks;
-    $checks++;
+    ++$checks;
     if ( ! $v ) {
-        $fouten++;
+        ++$fouten;
         echo "FOUT: $wat\n";
     }
 }
@@ -65,7 +65,7 @@ pp_is( 'p p h2:Een p p p p K h2:Twee p p p p h2:Conclusie p' === pp_volgorde( sf
 
 // 2. Te weinig tekst vóór de tweede H2: eerstvolgende punt dat voldoet.
 $html = '<h2>Een</h2>' . $p( 1 ) . $u . $p( 1 ) . '<h2>Twee</h2>' . $p( 1 ) . '<h3>a</h3>' . $p( 2 ) . '<h3>b</h3>' . $p( 3 ) . $u . '<h2>Conclusie</h2>' . $p( 1 );
-$v = pp_volgorde( sfp_page_config_artikel_promo_in_tekst( $html, $K ) );
+$v    = pp_volgorde( sfp_page_config_artikel_promo_in_tekst( $html, $K ) );
 pp_is( 'h2:Een p u p h2:Twee p h3:a p K p h3:b p p p u h2:Conclusie p' === $v, 'eerstvolgend punt dat voldoet, niet tussen kop en alinea: ' . $v );
 
 // 3. Nergens ruimte: direct vóór de tweede H2, nooit na de conclusie of FAQ.
@@ -85,9 +85,39 @@ $v    = pp_volgorde( sfp_page_config_artikel_promo_in_tekst( $html, $K ) );
 pp_is( strpos( $v, 'K' ) < strpos( $v, 'Conclus' ), 'pt: niet na de conclusie: ' . $v );
 
 // 6. Een kop met een slotwoord als deel van een ander woord is geen slot.
-pp_is( ! sfp_page_config_artikel_is_slot( array( 'attr' => '', 'html' => '<h2>Faqtoren van succes</h2>' ), 'kop', 2 ), 'geen slot op een deel van een woord' );
-pp_is( sfp_page_config_artikel_is_slot( array( 'attr' => '', 'html' => '<h2>Tot slot: oefen</h2>' ), 'kop', 2 ), 'tot slot' );
-pp_is( ! sfp_page_config_artikel_is_slot( array( 'attr' => '', 'html' => '<h3>Conclusie</h3>' ), 'kop', 3 ), 'H3 is geen grens' );
+pp_is(
+    ! sfp_page_config_artikel_is_slot(
+        array(
+            'attr' => '',
+            'html' => '<h2>Faqtoren van succes</h2>',
+        ),
+        'kop',
+        2
+    ),
+    'geen slot op een deel van een woord'
+);
+pp_is(
+    sfp_page_config_artikel_is_slot(
+        array(
+            'attr' => '',
+            'html' => '<h2>Tot slot: oefen</h2>',
+        ),
+        'kop',
+        2
+    ),
+    'tot slot'
+);
+pp_is(
+    ! sfp_page_config_artikel_is_slot(
+        array(
+            'attr' => '',
+            'html' => '<h3>Conclusie</h3>',
+        ),
+        'kop',
+        3
+    ),
+    'H3 is geen grens'
+);
 
 // 7. Geen H2: onderaan (zoals voorheen).
 $html = $p( 4 );

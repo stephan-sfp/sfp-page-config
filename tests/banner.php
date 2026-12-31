@@ -27,12 +27,12 @@ $GLOBALS['meta']    = array();
 $GLOBALS['types']   = array(
     501 => 'sureforms_form',
     502 => 'sureforms_form',
-    503 => 'page'
+    503 => 'page',
 );
 $GLOBALS['status']  = array(
     501 => 'publish',
     502 => 'publish',
-    503 => 'publish'
+    503 => 'publish',
 );
 $GLOBALS['vandaag'] = '2026-10-28';
 $GLOBALS['pagina']  = 0;
@@ -145,9 +145,9 @@ $fouten = 0;
 $tests  = 0;
 function same( $verwacht, $echt, $wat ) {
     global $fouten, $tests;
-    $tests++;
+    ++$tests;
     if ( $verwacht !== $echt ) {
-        $fouten++;
+        ++$fouten;
         echo "FOUT: $wat\n  verwacht: " . var_export( $verwacht, true ) . "\n  kreeg:    " . var_export( $echt, true ) . "\n";
     }
 }
@@ -205,7 +205,7 @@ function ctx( $pagina = 0, $front = false, $inhoud = false ) {
     return array(
         'pagina' => $pagina,
         'front'  => $front,
-        'inhoud' => $inhoud
+        'inhoud' => $inhoud,
     );
 }
 function instel( $w ) {
@@ -226,23 +226,23 @@ $s = sfp_page_config_banner_schoon(
         'cursus' => array(
             'aan'  => '0',
             'waar' => 'raar',
-            'niet' => '5, 6 ,x'
+            'niet' => '5, 6 ,x',
         ),
         'aanbod' => array(
             array(
                 'titel'  => '',
-                'pagina' => 3
+                'pagina' => 3,
             ),
             array(
                 'titel'  => 'Boek',
                 'pagina' => 0,
-                'link'   => 'geen adres'
+                'link'   => 'geen adres',
             ),
             array(
                 'titel'  => '<b>De FASTER-methode</b>',
                 'pagina' => 31375,
                 'van'    => '2026-13-45',
-                'tot'    => '2026-11-30'
+                'tot'    => '2026-11-30',
             ),
         ),
     )
@@ -287,7 +287,7 @@ instel(
                     'linktekst' => 'Zet jezelf op de wachtlijst',
                     'pagina'    => 31375,
                     'tot'       => '2026-11-30',
-                    'niet'      => array( 31382 )
+                    'niet'      => array( 31382 ),
                 ),
                 array(
                     'label'     => 'Nieuw boek',
@@ -296,7 +296,7 @@ instel(
                     'pagina'    => 31375,
                     'van'       => '2026-12-01',
                     'waar'      => 'inhoud',
-                    'ook'       => array( 381 )
+                    'ook'       => array( 381 ),
                 ),
             ),
         ),
@@ -326,7 +326,7 @@ same( array(), sfp_page_config_banner_kandidaten( ctx( 1 ), '2026-10-29' ), 'Cur
 instel(
     array(
         'banner'     => array(),
-        'onderdelen' => array( 'cursusdata' => '0' )
+        'onderdelen' => array( 'cursusdata' => '0' ),
     )
 );
 same( array(), sfp_page_config_banner_kandidaten( ctx( 1 ), '2026-10-29' ), 'Cursusdata uit: geen cursusbanner' );

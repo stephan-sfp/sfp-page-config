@@ -12,16 +12,37 @@
 define( 'ABSPATH', __DIR__ . '/' );
 
 $GLOBALS['hb_meta'] = array(
-    927  => array( 'width' => 2560, 'height' => 1443, 'sizes' => array( 'large' => array( 'width' => 1024 ), 'x2' => array( 'width' => 2048 ) ) ),
-    2316 => array( 'width' => 428, 'height' => 926, 'sizes' => array() ),
-    500  => array( 'width' => 1200, 'height' => 1600, 'sizes' => array( 'large' => array( 'width' => 768 ) ) ),
+    927  => array(
+        'width'  => 2560,
+        'height' => 1443,
+        'sizes'  => array(
+            'large' => array( 'width' => 1024 ),
+            'x2'    => array( 'width' => 2048 ),
+        ),
+    ),
+    2316 => array(
+        'width'  => 428,
+        'height' => 926,
+        'sizes'  => array(),
+    ),
+    500  => array(
+        'width'  => 1200,
+        'height' => 1600,
+        'sizes'  => array( 'large' => array( 'width' => 768 ) ),
+    ),
 );
-function esc_attr( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); }
-function wp_get_attachment_metadata( $id ) { return $GLOBALS['hb_meta'][ $id ] ?? false; }
-function wp_attachment_is_image( $id ) { return isset( $GLOBALS['hb_meta'][ $id ] ); }
-function wp_get_attachment_image_srcset( $id ) { return isset( $GLOBALS['hb_meta'][ $id ] ) ? 'm-' . $id . '.jpg 1200w' : false; }
-function wp_get_attachment_image_url( $id ) { return 'm-' . $id . '.jpg'; }
-function parse_blocks( $c ) { return $GLOBALS['hb_blokken']; }
+function esc_attr( $s ) {
+    return htmlspecialchars( (string) $s, ENT_QUOTES ); }
+function wp_get_attachment_metadata( $id ) {
+    return $GLOBALS['hb_meta'][ $id ] ?? false; }
+function wp_attachment_is_image( $id ) {
+    return isset( $GLOBALS['hb_meta'][ $id ] ); }
+function wp_get_attachment_image_srcset( $id ) {
+    return isset( $GLOBALS['hb_meta'][ $id ] ) ? 'm-' . $id . '.jpg 1200w' : false; }
+function wp_get_attachment_image_url( $id ) {
+    return 'm-' . $id . '.jpg'; }
+function parse_blocks( $c ) {
+    return $GLOBALS['hb_blokken']; }
 
 require dirname( __DIR__ ) . '/includes/held-beeld.php';
 
@@ -29,7 +50,11 @@ $goed = 0;
 $fout = 0;
 function hb_check( $ok, $naam ) {
     global $goed, $fout;
-    if ( $ok ) { $goed++; } else { $fout++; echo "FOUT: $naam\n"; }
+    if ( $ok ) {
+        ++$goed;
+    } else {
+        ++$fout;
+        echo "FOUT: $naam\n"; }
 }
 
 $a = 2560 / 1443;
@@ -77,15 +102,29 @@ hb_check( 2076 === sfp_page_config_held_nodig_telefoon( 'gesplitst', $a ), 'nodi
 hb_check( 1170 === sfp_page_config_held_nodig_telefoon( 'foto', 428 / 926 ), 'nodig foto met staande telefoonfoto 1170' );
 
 // Melding in de paginacontrole.
-$post = (object) array( 'post_content' => '<!-- wp:sfp/held -->' );
-$GLOBALS['hb_blokken'] = array( array( 'blockName' => 'sfp/held', 'attrs' => array( 'variant' => 'foto', 'mobielId' => 2316 ), 'innerBlocks' => array( array( 'blockName' => 'core/image', 'attrs' => array( 'id' => 927 ) ) ) ) );
-$m = sfp_page_config_held_beeld_controle( $post );
+$post                  = (object) array( 'post_content' => '<!-- wp:sfp/held -->' );
+$GLOBALS['hb_blokken'] = array(
+    array(
+        'blockName'   => 'sfp/held',
+        'attrs'       => array(
+            'variant'  => 'foto',
+            'mobielId' => 2316,
+        ),
+        'innerBlocks' => array(
+            array(
+                'blockName' => 'core/image',
+                'attrs'     => array( 'id' => 927 ),
+            ),
+        ),
+    ),
+);
+$m                     = sfp_page_config_held_beeld_controle( $post );
 hb_check( 1 === count( $m ) && 'heldbeeld:2316' === $m[0]['code'] && false !== strpos( $m[0]['tekst'], 'telefoonfoto in de held is 428 px' ), 'melding: telefoonfoto te klein' );
 $GLOBALS['hb_blokken'][0]['attrs'] = array( 'variant' => 'gesplitst' );
-$m = sfp_page_config_held_beeld_controle( $post );
+$m                                 = sfp_page_config_held_beeld_controle( $post );
 hb_check( array() === $m, 'geen melding: 2560 px is genoeg voor 2076' );
 $GLOBALS['hb_blokken'][0]['attrs'] = array( 'variant' => 'foto' );
-$m = sfp_page_config_held_beeld_controle( $post );
+$m                                 = sfp_page_config_held_beeld_controle( $post );
 hb_check( 1 === count( $m ) && false !== strpos( $m[0]['tekst'], 'staande foto voor de telefoon' ), 'melding: liggende foto in de foto-held' );
 hb_check( array() === sfp_page_config_held_beeld_controle( (object) array( 'post_content' => '<p>x</p>' ) ), 'geen held: geen melding' );
 

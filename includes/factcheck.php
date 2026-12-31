@@ -151,7 +151,8 @@ function sfp_page_config_factcheck_laatste( $post ) {
     return $controles ? end( $controles ) : null;
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Geschiedenis van Inhoudelijk herzien
  * ====================================================================== */
 
@@ -196,8 +197,8 @@ function sfp_page_config_factcheck_geschiedenis( $post ) {
     if ( ! $post ) {
         return array();
     }
-    $zone   = wp_timezone();
-    $moment = function ( $datum ) use ( $zone ) {
+    $zone      = wp_timezone();
+    $moment    = function ( $datum ) use ( $zone ) {
         $d = date_create_immutable( $datum . ' 12:00:00', $zone );
         return $d ? $d->getTimestamp() : 0;
     };
@@ -251,7 +252,8 @@ function sfp_page_config_factcheck_geschiedenis( $post ) {
     return $regels;
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Weergave
  * ====================================================================== */
 
@@ -304,15 +306,15 @@ function sfp_page_config_factcheck_paneel( $post, $id = 'sfp-art-paneel-check' )
     if ( ! $laatste ) {
         return '';
     }
-    $t       = 'sfp_page_config_artikel_tekst';
-    $door    = (int) $laatste['door'];
-    $naam    = (string) get_the_author_meta( 'display_name', $door );
-    $zone    = wp_timezone();
-    $datum   = function ( $iso ) use ( $zone ) {
+    $t     = 'sfp_page_config_artikel_tekst';
+    $door  = (int) $laatste['door'];
+    $naam  = (string) get_the_author_meta( 'display_name', $door );
+    $zone  = wp_timezone();
+    $datum = function ( $iso ) use ( $zone ) {
         $d = date_create_immutable( $iso . ' 12:00:00', $zone );
         return $d ? wp_date( 'j M Y', $d->getTimestamp() ) : $iso;
     };
-    $foto    = get_avatar(
+    $foto  = get_avatar(
         $door,
         64,
         '',
@@ -322,9 +324,9 @@ function sfp_page_config_factcheck_paneel( $post, $id = 'sfp-art-paneel-check' )
             'loading' => 'lazy',
         )
     );
-    $vink    = sfp_page_config_artikel_icoon( 'vink' );
-    $link    = sfp_page_config_factcheck_link();
-    $rijen   = '';
+    $vink  = sfp_page_config_artikel_icoon( 'vink' );
+    $link  = sfp_page_config_factcheck_link();
+    $rijen = '';
     foreach ( sfp_page_config_factcheck_geschiedenis( $post ) as $r ) {
         $tijd = '<time datetime="' . esc_attr( $r[3] ) . '">' . esc_html( $datum( $r[3] ) ) . '</time>';
         if ( 'controle' === $r[1] ) {
@@ -348,7 +350,8 @@ function sfp_page_config_factcheck_paneel( $post, $id = 'sfp-art-paneel-check' )
         . '</div></div>';
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Controleurs
  * ====================================================================== */
 
@@ -407,7 +410,8 @@ function sfp_page_config_factcheck_onthoud( $meta_id, $post_id, $sleutel, $waard
     }
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Beheer: lijst, controle per artikel en de startvulling
  * ====================================================================== */
 

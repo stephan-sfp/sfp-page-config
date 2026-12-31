@@ -37,7 +37,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 require_once __DIR__ . '/bestanden.php';
 
-/* =========================================================================
+/*
+=========================================================================
  * Aan of uit
  * ====================================================================== */
 
@@ -78,7 +79,8 @@ function sfp_page_config_artikel_actief() {
     return is_page() && function_exists( 'sfp_page_config_is_pijlerpagina' ) && sfp_page_config_is_pijlerpagina( get_queried_object_id() );
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Sjabloon en Astra
  * ====================================================================== */
 
@@ -148,7 +150,8 @@ function sfp_page_config_artikel_body_class( $klassen ) {
     return $klassen;
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * CSS en script
  * ====================================================================== */
 
@@ -222,7 +225,8 @@ function sfp_page_config_artikel_js() {
     sfp_page_config_script_tag( 'sfp-artikel-js', 'artikel.js' );
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Rol van de auteur (gebruikersprofiel)
  * ====================================================================== */
 
@@ -289,7 +293,8 @@ function sfp_page_config_artikel_rol_opslaan( $user_id ) {
     update_user_meta( $user_id, 'sfp_rol', sanitize_text_field( wp_unslash( $_POST['sfp_rol'] ) ) );
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Gegevens
  * ====================================================================== */
 
@@ -497,7 +502,7 @@ function sfp_page_config_artikel_hoofdstukken( $html, $alleen = null, $sub = arr
         $gebruikt[ $anker ] = true;
         return array( $anker, $attrs . ' id="' . esc_attr( $anker ) . '"' );
     };
-    $html = preg_replace_callback(
+    $html         = preg_replace_callback(
         '#<h([23])\b([^>]*)>(.*?)</h\1>#is',
         function ( $m ) use ( &$hoofdstukken, &$wijzer, &$subwijzer, $alleen, $sub, $anker_van ) {
             $titel = trim( wp_strip_all_tags( $m[3] ) );
@@ -512,8 +517,8 @@ function sfp_page_config_artikel_hoofdstukken( $html, $alleen = null, $sub = arr
                     return $m[0];
                 }
                 ++$subwijzer;
-                list( $anker, $attrs )           = $anker_van( $m[2], $titel, 'onderdeel' );
-                $hoofdstukken[ $nr ]['sub'][]    = array(
+                list( $anker, $attrs )        = $anker_van( $m[2], $titel, 'onderdeel' );
+                $hoofdstukken[ $nr ]['sub'][] = array(
                     'id'    => $anker,
                     'titel' => $leesbaar,
                 );
@@ -808,10 +813,10 @@ function sfp_page_config_artikel_promo_plek( array $delen, $lengte ) {
         }
     }
     $ervoor[ $aantal ] = $teller;
-    $erna     = array_fill( 0, $aantal + 1, 0 );
-    $ux_volgt = array_fill( 0, $aantal + 1, false );
-    $teller   = 0;
-    $ux       = false;
+    $erna              = array_fill( 0, $aantal + 1, 0 );
+    $ux_volgt          = array_fill( 0, $aantal + 1, false );
+    $teller            = 0;
+    $ux                = false;
     for ( $i = $aantal - 1; $i >= 0; $i-- ) {
         if ( 'tekst' === $delen[ $i ]['soort'] ) {
             ++$teller;
@@ -911,7 +916,8 @@ function sfp_page_config_artikel_auteur_url( $auteur ) {
     return '' !== $url ? $url : get_author_posts_url( $auteur );
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Onderdelen
  * ====================================================================== */
 
@@ -941,7 +947,7 @@ function sfp_page_config_artikel_kopkaart( $post, array $hoofdstukken ) {
             $naam,
             array(
                 'class'   => 'sfp-art-kop__foto',
-                'loading' => 'eager'
+                'loading' => 'eager',
             )
         );
         $wie  = '<div class="sfp-art-kop__naam">' . sprintf( esc_html( $t( 'door' ) ), '<a href="' . esc_url( sfp_page_config_artikel_auteur_url( $auteur ) ) . '">' . esc_html( $naam ) . '</a>' )
@@ -951,7 +957,7 @@ function sfp_page_config_artikel_kopkaart( $post, array $hoofdstukken ) {
     // get_post_timestamp() werkt ook bij een concept, dat nog geen GMT-datum heeft.
     $gepubliceerd = (int) get_post_timestamp( $post, 'date' );
     // Sinds 3.40.0: de laatste inhoudelijke herziening (veld), anders de laatste opslag.
-    $bijgewerkt   = function_exists( 'sfp_page_config_herzien' ) ? sfp_page_config_herzien( $post ) : (int) get_post_timestamp( $post, 'modified' );
+    $bijgewerkt = function_exists( 'sfp_page_config_herzien' ) ? sfp_page_config_herzien( $post ) : (int) get_post_timestamp( $post, 'modified' );
     if ( ! $gepubliceerd ) {
         $gepubliceerd = time();
     }
@@ -1002,7 +1008,11 @@ function sfp_page_config_artikel_kopkaart( $post, array $hoofdstukken ) {
     // later het voorlezen. Het kleine script zet de keuze al vóór de inhoud.
     $toegang  = '';
     $groottes = '';
-    foreach ( array( '' => 'tekst_normaal', 'groter' => 'tekst_groter', 'grootst' => 'tekst_grootst' ) as $waarde => $sleutel ) {
+    foreach ( array(
+        ''        => 'tekst_normaal',
+        'groter'  => 'tekst_groter',
+        'grootst' => 'tekst_grootst',
+    ) as $waarde => $sleutel ) {
         $groottes .= '<button type="button" data-sfp-tekstgrootte="' . esc_attr( $waarde ) . '" aria-pressed="' . ( '' === $waarde ? 'true' : 'false' ) . '">' . esc_html( $t( $sleutel ) ) . '</button>';
     }
     $toegang .= '<button type="button" class="sfp-art-actie sfp-art-actie--icoon" aria-expanded="false" aria-controls="sfp-art-paneel-toegang" data-sfp-paneel data-sfp-groep="kop" aria-label="' . esc_attr( $t( 'toegankelijkheid' ) ) . '" title="' . esc_attr( $t( 'toegankelijkheid' ) ) . '">' . sfp_page_config_artikel_icoon( 'toegang' ) . '</button>';
@@ -1026,7 +1036,7 @@ function sfp_page_config_artikel_kopkaart( $post, array $hoofdstukken ) {
         foreach ( $hoofdstukken as $h ) {
             $titels[ $h['id'] ] = $h['titel'];
         }
-        $aantal  = count( $vragen );
+        $aantal = count( $vragen );
         // Sinds 3.29.2 het korte label op elk scherm (de rij past dan op één regel); het aantal vragen staat in het paneel.
         $acties .= str_replace( 'class="sfp-art-actie"', 'class="sfp-art-actie" aria-label="' . esc_attr( sprintf( $t( 'warm' ), $aantal ) ) . '"', $knop( 'sfp-art-paneel-warm', 'vraag', esc_html( $t( 'warm_kort' ) ) ) );
         // Een klik op een antwoord gaat door naar de volgende vraag. Na de
@@ -1208,7 +1218,7 @@ function sfp_page_config_artikel_voetregels( $post ) {
     $links = '';
     foreach ( array(
         'artikel_redactie'     => 'redactiebeleid',
-        'artikel_bibliografie' => 'bibliografie'
+        'artikel_bibliografie' => 'bibliografie',
     ) as $sleutel => $tekst ) {
         $url = sfp_page_config_link_instelling( $sleutel );
         if ( '' !== $url ) {
@@ -1234,7 +1244,8 @@ function sfp_page_config_artikel_voetregels( $post ) {
     return '<div class="sfp-art-voet">' . $rijen . '</div>';
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Het artikel
  * ====================================================================== */
 
@@ -1312,7 +1323,8 @@ function sfp_page_config_artikel_render( $post ) {
     return $html;
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Instellingen en stand via REST
  * ====================================================================== */
 

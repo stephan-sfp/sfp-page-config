@@ -108,7 +108,12 @@ function sfp_calculator_crm_payload( array $rij ) {
  * @return int|null    Seconden.
  */
 function sfp_calculator_crm_wachttijd( $poging ) {
-    $tijden = array( 1 => 60, 2 => 300, 3 => 900, 4 => 3600 );
+    $tijden = array(
+        1 => 60,
+        2 => 300,
+        3 => 900,
+        4 => 3600,
+    );
     return isset( $tijden[ $poging ] ) ? $tijden[ $poging ] : null;
 }
 
@@ -168,25 +173,52 @@ function sfp_calculator_crm_verwerk( $id ) {
     }
     // Een proefbegroting uit SFP Beheer gaat nooit naar het CRM.
     if ( ! empty( $rij['proef'] ) || '' === (string) $rij['email'] ) {
-        sfp_calculator_rij_bij( (int) $rij['id'], array( 'crm_status' => 'overslaan', 'crm_volgende' => null ) );
+        sfp_calculator_rij_bij(
+            (int) $rij['id'],
+            array(
+                'crm_status'   => 'overslaan',
+                'crm_volgende' => null,
+            )
+        );
         return;
     }
     $url = (string) sfp_calculator_instellingen()['webhook'];
     if ( '' === $url ) {
         sfp_calculator_log( 'fout', 'Niet naar SureContact gestuurd: geen webhookadres ingesteld (' . $rij['kenmerk'] . ').' );
-        sfp_calculator_rij_bij( (int) $rij['id'], array( 'crm_status' => 'geen', 'crm_pogingen' => 0, 'crm_volgende' => null ) );
+        sfp_calculator_rij_bij(
+            (int) $rij['id'],
+            array(
+                'crm_status'   => 'geen',
+                'crm_pogingen' => 0,
+                'crm_volgende' => null,
+            )
+        );
         return;
     }
     $uitkomst = sfp_calculator_crm_stuur( $url, sfp_calculator_crm_payload( $rij ) );
     if ( true === $uitkomst ) {
-        sfp_calculator_rij_bij( (int) $rij['id'], array( 'crm_status' => 'verstuurd', 'crm_pogingen' => 0, 'crm_volgende' => null ) );
+        sfp_calculator_rij_bij(
+            (int) $rij['id'],
+            array(
+                'crm_status'   => 'verstuurd',
+                'crm_pogingen' => 0,
+                'crm_volgende' => null,
+            )
+        );
         return;
     }
     $poging = (int) $rij['crm_pogingen'] + 1;
     $wacht  = sfp_calculator_crm_wachttijd( $poging );
     if ( null === $wacht ) {
         sfp_calculator_log( 'fout', 'Niet naar SureContact gestuurd na 5 pogingen (' . $rij['kenmerk'] . '): ' . $uitkomst );
-        sfp_calculator_rij_bij( (int) $rij['id'], array( 'crm_status' => 'mislukt', 'crm_pogingen' => 0, 'crm_volgende' => null ) );
+        sfp_calculator_rij_bij(
+            (int) $rij['id'],
+            array(
+                'crm_status'   => 'mislukt',
+                'crm_pogingen' => 0,
+                'crm_volgende' => null,
+            )
+        );
         return;
     }
     sfp_calculator_rij_bij(

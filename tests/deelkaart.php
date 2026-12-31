@@ -39,9 +39,9 @@ require SFP_PAGE_CONFIG_DIR . 'includes/deelkaart.php';
 
 // Logomaat: het portret is altijd 88; het logo is hooguit 88 hoog en 338 breed (zichtbare vorm).
 foreach ( array( array( 2000, 1136 ), array( 2000, 826 ), array( 2000, 1025 ), array( 2000, 501 ), array( 2000, 396 ) ) as $maat ) {
-    $h      = sfp_page_config_deelkaart_logohoogte( $maat[0], $maat[1] );
-    $ratio  = $maat[0] / $maat[1];
-    $breed  = $h / .76 * ( $ratio - .24 );
+    $h     = sfp_page_config_deelkaart_logohoogte( $maat[0], $maat[1] );
+    $ratio = $maat[0] / $maat[1];
+    $breed = $h / .76 * ( $ratio - .24 );
     same( true, $h <= 88.0001 && $breed <= 338.0001, "Logo $maat[0]x$maat[1] past naast het portret" );
     same( true, abs( $h - 88 ) < .001 || abs( $breed - 338 ) < .001, "Logo $maat[0]x$maat[1] gebruikt de ruimte" );
 }
@@ -51,13 +51,30 @@ same( 88.0, sfp_page_config_deelkaart_logohoogte( 0, 0 ), 'Onleesbaar bestand: g
 // De kop van de kaart van voor versie 7.
 same( '4 dingen om te weten over Een presentatie opbouwen: hoe doe je dat?', sfp_page_config_deelkaart_vorige_kop( 1, array(), 4 ), 'Vorige kop: label en titel' );
 same( '4 dingen om te weten over kaartjes', sfp_page_config_deelkaart_vorige_kop( 1, array( 'onderwerp' => 'kaartjes' ), 4 ), 'Vorige kop: eigen onderwerp' );
-same( 'Eigen kop & meer', sfp_page_config_deelkaart_vorige_kop( 1, array( 'kop' => 'Eigen kop &amp; meer', 'onderwerp' => 'x' ), 4 ), 'Vorige kop: eigen volledige kop' );
+same(
+    'Eigen kop & meer',
+    sfp_page_config_deelkaart_vorige_kop(
+        1,
+        array(
+            'kop'       => 'Eigen kop &amp; meer',
+            'onderwerp' => 'x',
+        ),
+        4
+    ),
+    'Vorige kop: eigen volledige kop'
+);
 
 // Past een bewaarde kaart nog?
 $punten = array( 'Een', 'Twee', 'Drie', 'Vier' );
 $titel  = $GLOBALS['titel'];
-$oud    = array( 'id' => 7, 'controle' => sfp_page_config_deelbeeld_controle( implode( "\n", $punten ) ) );
-$nieuw  = array( 'id' => 7, 'controle' => sfp_page_config_deelkaart_controle( $titel, $punten ) );
+$oud    = array(
+    'id'       => 7,
+    'controle' => sfp_page_config_deelbeeld_controle( implode( "\n", $punten ) ),
+);
+$nieuw  = array(
+    'id'       => 7,
+    'controle' => sfp_page_config_deelkaart_controle( $titel, $punten ),
+);
 $kop    = sfp_page_config_deelkaart_vorige_kop( 1, array(), 4 );
 $GLOBALS['meta'][7]['_wp_attachment_image_alt'] = $kop;
 same( true, sfp_page_config_deelkaart_past( $nieuw, $titel, $punten, $kop ), 'Versie 7: zelfde titel en punten' );
@@ -74,7 +91,14 @@ same( false, $oud['controle'] === $nieuw['controle'], 'Controlewaarde van versie
 $meet = static fn( $tekst, $px ) => $px * .6 * mb_strlen( $tekst ); // elk teken 0,6 em breed.
 $zin  = static fn( $t ) => preg_split( '/\s+/u', $t, -1, PREG_SPLIT_NO_EMPTY );
 $k    = sfp_page_config_deelkaart_titel_verdeel( $zin( 'Pitchen' ), $meet, 940 );
-same( array( 'breuk' => 1, 'px' => 58 ), $k, 'Korte titel: één regel op de grootste letter' );
+same(
+    array(
+        'breuk' => 1,
+        'px'    => 58,
+    ),
+    $k,
+    'Korte titel: één regel op de grootste letter'
+);
 $w = $zin( 'Een presentatie opbouwen: hoe doe je dat?' );
 $k = sfp_page_config_deelkaart_titel_verdeel( $w, $meet, 940 );
 same( 3, $k['breuk'], 'Breuk na de dubbele punt' );
@@ -90,7 +114,14 @@ foreach ( array( 60, 130, 200, 320 ) as $lengte ) {
     same( implode( ' ', $w ), trim( $a . ' ' . $b ), "Titel van $lengte tekens is volledig" );
 }
 $k = sfp_page_config_deelkaart_titel_verdeel( array( str_repeat( 'x', 80 ) ), $meet, 940 );
-same( array( 'breuk' => 1, 'px' => 19 ), $k, 'Eén te lang woord: kleinere letter, geen breuk in het woord' );
+same(
+    array(
+        'breuk' => 1,
+        'px'    => 19,
+    ),
+    $k,
+    'Eén te lang woord: kleinere letter, geen breuk in het woord'
+);
 same( null, sfp_page_config_deelkaart_titel_verdeel( $zin( str_repeat( 'woord ', 80 ) ), $meet, 940 ), 'Onder de kleinste letter: geen beeld' );
 same( null, sfp_page_config_deelkaart_titel_verdeel( array(), $meet, 940 ), 'Lege titel' );
 same( 'samenvatting-2', sfp_page_config_deelkaart_sleutel( 2, 'donker' ), 'Donker houdt de sleutel van voor de varianten' );

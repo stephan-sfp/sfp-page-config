@@ -45,7 +45,7 @@ function wp_style_is( $handle, $list ) {
 function wp_register_style( $handle, $src ) {
     $GLOBALS['styles'][ $handle ] = array(
         'src'    => $src,
-        'inline' => array()
+        'inline' => array(),
     );
 }
 function wp_enqueue_style( $handle ) {
@@ -171,12 +171,12 @@ same( 0, substr_count( $renderer, "esc_url( \$r['photo'] )" ), 'renderer always 
 // uitzonderingen mogen niet groeien; een nieuw bestand boven 10 KB faalt.
 $grens        = 10 * 1024;
 $uitzondering = array(
-    'tool/tool.css'         => 21000,
-    'artikel.css'           => 30000,
-    'zelftest/zelftest.css' => 26000,
-    'reviews/reviews.css'   => 15000,
+    'tool/tool.css'              => 21000,
+    'artikel.css'                => 30000,
+    'zelftest/zelftest.css'      => 26000,
+    'reviews/reviews.css'        => 15000,
     // Alleen op de calculatorpagina; zelftest-opbouw (besluit 10-11-2026).
-    'calculator/calculator.css' => 16000,
+    'calculator/calculator.css'  => 16000,
     // Alleen op de pagina van de kaartmaker; indeling voor telefoon en tablet (besluit 14-12-2026).
     'tool/tool-printkaarten.css' => 14000,
 );

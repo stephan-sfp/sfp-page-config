@@ -204,7 +204,7 @@ for ( $n = 1; $n <= 40; $n++ ) {
     $vragen[] = array(
         'nr'       => $n,
         'blok'     => 'A',
-        'meerdere' => 39 === $n ? true : null
+        'meerdere' => 39 === $n ? true : null,
     );
 }
 $lang = range( 1, 40 );
@@ -213,12 +213,12 @@ $pakket = array(
     'manifest' => array(
         'lengtes'  => array(
             'long'  => array( 'vragen' => $lang ),
-            'short' => array( 'vragen' => array( 3, 4, 5, 7, 9, 15, 16, 18, 20, 30, 31, 33, 10, 12, 38, 39 ) )
+            'short' => array( 'vragen' => array( 3, 4, 5, 7, 9, 15, 16, 18, 20, 30, 31, 33, 10, 12, 38, 39 ) ),
         ),
         'weergave' => array(
             'volgorde_vragen' => 'vast',
             'volgorde_opties' => 'vast',
-            'blokkop'         => 'ja'
+            'blokkop'         => 'ja',
         ),
     ),
     'inhoud'   => array( 'vragen' => $vragen ),

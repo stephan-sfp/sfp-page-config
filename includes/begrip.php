@@ -95,7 +95,8 @@ function sfp_page_config_begrip_meta() {
     );
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * De definitie
  * ====================================================================== */
 
@@ -159,7 +160,8 @@ function sfp_page_config_begrip_samenvatting( $samenvatting, $post = null ) {
     return '' !== $zin ? $zin : $samenvatting;
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Sjabloon voor een nieuw begrip (sinds 3.19.0)
  * ====================================================================== */
 
@@ -202,7 +204,8 @@ function sfp_page_config_begrip_sjabloon_blokken() {
     );
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Blokken
  * ====================================================================== */
 
@@ -382,7 +385,7 @@ function sfp_page_config_render_definitie( $attrs, $content ) {
         'ook'      => 'ook_wel',
         'herkomst' => 'herkomst',
         'eerst'    => 'eerst_beschreven',
-        'deel'     => 'deel_van'
+        'deel'     => 'deel_van',
     ) as $sleutel => $label ) {
         $hoofd = wp_kses( sfp_page_config_blok_attr( $attrs, $sleutel ), $k );
         if ( '' === trim( wp_strip_all_tags( $hoofd ) ) ) {
@@ -427,7 +430,8 @@ function sfp_page_config_render_in_een_talk( $attrs, $content ) {
         . '</aside>';
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Makersregel
  * ====================================================================== */
 
@@ -452,7 +456,7 @@ function sfp_page_config_begrip_makersregel( $post ) {
             $naam,
             array(
                 'class'   => 'sfp-art-maker__foto',
-                'loading' => 'eager'
+                'loading' => 'eager',
             )
         );
         $delen[] = '<span class="sfp-art-maker__wie">' . $foto . sprintf( esc_html( $t( 'door' ) ), '<a href="' . esc_url( sfp_page_config_artikel_auteur_url( $auteur ) ) . '">' . esc_html( $naam ) . '</a>' ) . ( '' !== $rol ? ', ' . esc_html( $rol ) : '' ) . '</span>';
@@ -474,7 +478,8 @@ function sfp_page_config_begrip_makersregel( $post ) {
     return '<p class="sfp-art-maker">' . implode( '', $delen ) . '</p>' . $paneel;
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Onder de tekst: verwant, Used in, vorige en volgende
  * ====================================================================== */
 
@@ -635,7 +640,8 @@ function sfp_page_config_begrip_pijlerregel( $post ) {
     return '<p class="sfp-art-pijler">' . $woord . '</p>';
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Tooltip met de definitie in artikelen
  * ====================================================================== */
 
@@ -677,7 +683,8 @@ function sfp_page_config_begrip_tooltips( $html ) {
     );
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Gegevens voor Google
  * ====================================================================== */
 
@@ -745,7 +752,8 @@ function sfp_page_config_maker_id( $auteur ) {
     return ( isset( $delen['scheme'] ) ? $delen['scheme'] : 'https' ) . '://' . $delen['host'] . '/#person';
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Controle
  * ====================================================================== */
 

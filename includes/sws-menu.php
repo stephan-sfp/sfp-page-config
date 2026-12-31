@@ -65,10 +65,10 @@ function sfp_page_config_sws_menu( $items, $args ) {
     }
 
     static $id = -37700;
-    $coaching = home_url( '/presentation-coaching/' );
-    $boek     = home_url( '/faster-method/' );
-    $bestaand = array();
-    $doelen   = array();
+    $coaching  = home_url( '/presentation-coaching/' );
+    $boek      = home_url( '/faster-method/' );
+    $bestaand  = array();
+    $doelen    = array();
     foreach ( $items as $item ) {
         $url = $item->url ?? '';
         if ( in_array( $url, array( $coaching, $boek ), true ) ) {

@@ -218,7 +218,7 @@ function sfp_zelftest_tellingen( $test ) {
         'crm_mislukt' => 0,
         'pdf_wacht'   => 0,
         'pdf_mislukt' => 0,
-        'pdf_klaar'   => 0
+        'pdf_klaar'   => 0,
     );
     if ( ! sfp_zelftest_tabel_klaar() ) {
         return $leeg;
@@ -251,7 +251,8 @@ function sfp_zelftest_tellingen( $test ) {
     return array_map( 'intval', array_merge( $leeg, array_filter( $rij, 'is_numeric' ) ) );
 }
 
-/* =========================================================================
+/*
+=========================================================================
  * Logboek (proefmodus en fouten), laatste 50 regels
  * ====================================================================== */
 
