@@ -1,6 +1,8 @@
 <?php
 /**
  * SwS: alleen de vaste homepage en de bijbehorende coachingpagina.
+ *
+ * @package SFP_Page_Config
  */
 
 defined( 'ABSPATH' ) || exit;

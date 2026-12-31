@@ -324,8 +324,8 @@ function sfp_page_config_tool_es_tekstanalyse( array $b ) {
 /**
  * Bouw het eerste scherm van de generator.
  *
- * @param  array $b  Beschrijving.
- * @param  int   $id Tool.
+ * @param array  $b     Beschrijving.
+ * @param int    $id    Tool.
  * @param string $titel Titel van de tool.
  * @return string
  */

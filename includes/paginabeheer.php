@@ -287,7 +287,7 @@ if ( ! class_exists( 'SFP_Content_MCP', false ) && function_exists( 'sfp_page_co
          * @param int $id Post ID.
          */
         private static function editor_locked( $id ) {
-            $lock   = explode( ':', (string) get_post_meta( $id, '_edit_lock', true ) );
+            $lock = explode( ':', (string) get_post_meta( $id, '_edit_lock', true ) );
             // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress-kernfilter voor de geldigheid van een bewerkingsslot.
             $window = (int) apply_filters( 'wp_check_post_lock_window', 150 );
             // Also respect another editor using the same administrator account.

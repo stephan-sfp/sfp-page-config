@@ -1917,7 +1917,6 @@ function sfp_ao_render_page() {
         wp_die( esc_html__( 'Geen toegang.', 'sfp-page-config' ), 403 );
     }
 
-    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Selecteert alleen de weergave, mutaties gebruiken admin-post met nonce.
     if ( isset( $_GET['stap'] ) && 'bevestig' === $_GET['stap'] ) {
         sfp_ao_render_confirm();
         return;
@@ -1938,7 +1937,6 @@ function sfp_ao_render_page() {
     $count_uit       = $analyse['tellingen']['uit'];
     $count_eigen     = $analyse['tellingen']['eigen'];
 
-    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Selecteert alleen de weergave, mutaties gebruiken admin-post met nonce.
     $filter = isset( $_GET['filter'] ) ? sanitize_key( wp_unslash( $_GET['filter'] ) ) : 'all';
     if ( ! in_array( $filter, array( 'all', 'large', 'orphan', 'unknown', 'transient', 'uit', 'eigen' ), true ) ) {
         $filter = 'all';
@@ -1968,10 +1966,8 @@ function sfp_ao_render_page() {
     // Sort. Default: size DESC. Clickable column headers set orderby +
     // order via the query string; a second click on the same column
     // flips the order.
-    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Selecteert alleen de weergave, mutaties gebruiken admin-post met nonce.
     $orderby = isset( $_GET['orderby'] ) ? sanitize_key( wp_unslash( $_GET['orderby'] ) ) : 'size';
-    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Selecteert alleen de weergave, mutaties gebruiken admin-post met nonce.
-    $order = isset( $_GET['order'] ) ? strtolower( sanitize_key( wp_unslash( $_GET['order'] ) ) ) : '';
+    $order   = isset( $_GET['order'] ) ? strtolower( sanitize_key( wp_unslash( $_GET['order'] ) ) ) : '';
 
     $valid_orderby = array( 'option_name', 'size', 'autoload', 'source', 'status' );
     if ( ! in_array( $orderby, $valid_orderby, true ) ) {

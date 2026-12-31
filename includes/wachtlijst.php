@@ -224,7 +224,7 @@ add_filter( 'render_block', 'sfp_page_config_wachtlijst_blokken', 10, 2 );
  * @return string
  */
 function sfp_page_config_wachtlijst_blokken( $html, $block ) {
-    $klassen = isset( $block['attrs']['className'] ) ? ' ' . (string) $block['attrs']['className'] . ' ' : '';
+    $klassen = is_string( $block['attrs']['className'] ?? null ) ? ' ' . $block['attrs']['className'] . ' ' : '';
     $met     = false !== strpos( $klassen, ' sfp-met-data ' );
     $zonder  = false !== strpos( $klassen, ' sfp-zonder-data ' );
     if ( ! $met && ! $zonder ) {
