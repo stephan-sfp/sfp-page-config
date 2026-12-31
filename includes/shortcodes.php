@@ -14,9 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-/*
- * [training_naam]
- */
+// Verwerking van de shortcode [training_naam].
 
 add_shortcode( 'training_naam', 'sfp_page_config_shortcode_training_naam' );
 
@@ -29,9 +27,7 @@ function sfp_page_config_shortcode_training_naam() {
     return esc_html( get_post_meta( get_the_ID(), 'training_naam', true ) );
 }
 
-/*
- * [cursus_datum]
- */
+// Verwerking van de shortcode [cursus_datum].
 
 // Only register if the shortcode hasn't already been registered by ASE.
 if ( ! shortcode_exists( 'cursus_datum' ) ) {
@@ -179,9 +175,7 @@ function sfp_page_config_shortcode_cursus_datum( $atts ) {
     return '';
 }
 
-/*
- * [cursus_tijd]
- */
+// Verwerking van de shortcode [cursus_tijd].
 
 // Only register if the shortcode hasn't already been registered by ASE.
 if ( ! shortcode_exists( 'cursus_tijd' ) ) {
