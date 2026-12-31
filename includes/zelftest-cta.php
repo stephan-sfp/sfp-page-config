@@ -168,9 +168,8 @@ function sfp_zelftest_cta_html( array $g, $extra = '', $icoon = false ) {
 }
 
 /*
-=========================================================================
  * Blok en code
- * ====================================================================== */
+ */
 
 add_filter( 'sfp_page_config_blokken_extra', 'sfp_zelftest_cta_blok' );
 
@@ -231,13 +230,13 @@ function sfp_zelftest_cta_standaard_bron() {
 }
 
 /**
- * sfp/zelftest-cta.
+ * Blok sfp/zelftest-cta.
  *
  * @param  array  $attrs   Attributen.
  * @param  string $content Niet gebruikt.
  * @return string
  */
-function sfp_zelftest_cta_render( $attrs, $content = '' ) {
+function sfp_zelftest_cta_render( $attrs, $content = '' ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- De openbare Gutenberg-rendercallback accepteert ook blokinhoud.
     if ( sfp_zelftest_cta_op_tool() ) {
         return '';
     }

@@ -29,9 +29,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /*
-=========================================================================
  * Instellingen
- * ====================================================================== */
+ */
 
 /**
  * De kleurrollen die een banner kan dragen (includes/fundament.php).
@@ -138,9 +137,8 @@ function sfp_page_config_banner_instelling() {
 }
 
 /*
-=========================================================================
  * Kandidaten
- * ====================================================================== */
+ */
 
 /**
  * De groepen van alle trainingen van de site met een eerste lesdag vandaag
@@ -236,6 +234,8 @@ foreach ( array( 'added_post_meta', 'updated_post_meta', 'deleted_post_meta' ) a
 }
 
 /**
+ * Wis de cursuscache bij gewijzigde cursusgegevens.
+ *
  * @param int    $meta_id Meta.
  * @param int    $post_id Pagina.
  * @param string $sleutel Metasleutel.
@@ -247,6 +247,8 @@ function sfp_page_config_komende_cursussen_meta( $meta_id, $post_id, $sleutel ) 
 }
 
 /**
+ * Wis de cursuscache bij een gewijzigde paginastatus.
+ *
  * @param string  $nieuw Nieuwe status.
  * @param string  $oud   Oude status.
  * @param WP_Post $post  Bericht.
@@ -384,9 +386,8 @@ function sfp_page_config_banner_keuze( array $kandidaten, $dag ) {
 }
 
 /*
-=========================================================================
  * Voorkant
- * ====================================================================== */
+ */
 
 add_action( 'astra_header_before', 'sfp_page_config_banner_toon', 5 );
 add_action( 'wp_body_open', 'sfp_page_config_banner_toon_zonder_astra', 5 );
@@ -459,9 +460,8 @@ function sfp_page_config_banner_toon() {
 }
 
 /*
-=========================================================================
  * Beheer
- * ====================================================================== */
+ */
 
 /**
  * De stand voor het scherm Banner in SFP Beheer.

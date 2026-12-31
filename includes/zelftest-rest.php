@@ -45,9 +45,8 @@ function sfp_zelftest_rest_bezoeker() {
 }
 
 /*
-=========================================================================
  * Hulpfuncties
- * ====================================================================== */
+ */
 
 /**
  * Het pakket van een test, als het onderdeel aan staat en de tabel er is.
@@ -290,9 +289,8 @@ function sfp_zelftest_email( array $in ) {
 }
 
 /*
-=========================================================================
  * Routes
- * ====================================================================== */
+ */
 
 /**
  * Start: een rij aanmaken en send 1 in de wachtrij.
@@ -500,9 +498,8 @@ function sfp_zelftest_rest_opnieuw( WP_REST_Request $verzoek ) {
 }
 
 /*
-=========================================================================
  * Werk na het antwoord
- * ====================================================================== */
+ */
 
 /**
  * Onthoud een rij om na het antwoord aan de bezoeker af te handelen, zodat

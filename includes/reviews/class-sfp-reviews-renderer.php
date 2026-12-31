@@ -13,7 +13,19 @@
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Bouw de HTML van de reviews en de samenvatting.
+ */
 class SFP_Reviews_Renderer {
+
+    /**
+     * Of het aantal reviews getoond wordt (drempel uit SFP Beheer, sinds 3.54.0).
+     *
+     * @param int $total Totaal aantal reviews.
+     */
+    private function aantal_tonen( int $total ): bool {
+        return function_exists( 'sfp_page_config_reviews_aantal_tonen' ) ? sfp_page_config_reviews_aantal_tonen( $total ) : $total > 0;
+    }
 
     /**
      * Een tekst in de taal van de site.
@@ -21,13 +33,6 @@ class SFP_Reviews_Renderer {
      * @param string $sleutel Sleutel in includes/teksten.php.
      * @param mixed  ...$args Waarden voor de invultekens.
      */
-    /**
-     * Of het aantal reviews getoond wordt (drempel uit SFP Beheer, sinds 3.54.0).
-     */
-    private function aantal_tonen( int $total ): bool {
-        return function_exists( 'sfp_page_config_reviews_aantal_tonen' ) ? sfp_page_config_reviews_aantal_tonen( $total ) : $total > 0;
-    }
-
     private function t( string $sleutel, ...$args ): string {
         return $args ? sfp_page_config_tekst_f( $sleutel, ...$args ) : sfp_page_config_tekst( $sleutel );
     }
@@ -43,6 +48,8 @@ class SFP_Reviews_Renderer {
 
     /**
      * Het oordeel bij een gemiddeld cijfer.
+     *
+     * @param float $rating Gemiddeld cijfer.
      */
     private function oordeel( float $rating ): string {
         if ( $rating >= 4.5 ) {
@@ -63,6 +70,8 @@ class SFP_Reviews_Renderer {
     /**
      * Alleen het cijfer met het oordeel en het aantal reviews (weergave
      * "cijfer", nieuw in 3.0.0).
+     *
+     * @param array $meta Totale aantal en gemiddelde beoordeling.
      */
     public function samenvatting( array $meta ): string {
         return $this->summary( $meta );
@@ -72,6 +81,7 @@ class SFP_Reviews_Renderer {
      * Het oordeel en de regel "Op basis van n reviews" als tekst, voor het
      * voorbeeld in het beheer.
      *
+     * @param array $meta Totale aantal en gemiddelde beoordeling.
      * @return array{oordeel: string, basis: string}
      */
     public function samenvatting_teksten( array $meta ): array {
@@ -82,15 +92,23 @@ class SFP_Reviews_Renderer {
         );
     }
 
+    /**
+     * Toon de gekozen indeling en optionele samenvatting.
+     *
+     * @param array $reviews Lijst met reviews.
+     * @param array $atts Weergaveopties.
+     * @param array $meta Totale aantal en gemiddelde beoordeling.
+     * @param bool  $show_summary Toon een samenvatting.
+     */
     public function render( array $reviews, array $atts, array $meta = array(), bool $show_summary = false ): string {
         $layout  = sanitize_key( $atts['layout'] );
         $summary = $show_summary ? $this->summary( $meta ) : '';
 
-        if ( $layout === 'banner' ) {
+        if ( 'banner' === $layout ) {
             return $summary . $this->banner_slider( $reviews, $atts );
         }
 
-        $widget = $layout === 'grid'
+        $widget = 'grid' === $layout
             ? $this->grid( $reviews )
             : $this->slider( $reviews, $atts );
 
@@ -101,6 +119,11 @@ class SFP_Reviews_Renderer {
     // SAMENVATTING
     // ─────────────────────────────────────────────
 
+    /**
+     * Maak de samenvatting van alle beoordelingen.
+     *
+     * @param array $meta Totale aantal en gemiddelde beoordeling.
+     */
     private function summary( array $meta ): string {
         $rating = $meta['rating'] ?? 0;
         $total  = $meta['total'] ?? 0;
@@ -134,6 +157,12 @@ class SFP_Reviews_Renderer {
     // SLIDER
     // ─────────────────────────────────────────────
 
+    /**
+     * Maak de carrousel met reviews.
+     *
+     * @param array $reviews Lijst met reviews.
+     * @param array $atts Weergaveopties.
+     */
     private function slider( array $reviews, array $atts ): string {
         $auto         = filter_var( $atts['auto'], FILTER_VALIDATE_BOOLEAN );
         $interval     = max( 2000, (int) $atts['interval'] );
@@ -146,12 +175,12 @@ class SFP_Reviews_Renderer {
             $slides .= $this->card( $r );
         }
 
-        // Aantal dots = aantal navigeerbare posities (rekening houdend met max cols)
+        // Aantal dots = aantal navigeerbare posities (rekening houdend met max cols).
         $max_cols  = max( $cols_mobile, $cols_desktop );
         $dot_count = max( 1, $count - $max_cols + 1 );
         $dots      = '';
         for ( $i = 0; $i < $dot_count; $i++ ) {
-            $active = $i === 0 ? ' sfp-reviews__dot--active' : '';
+            $active = 0 === $i ? ' sfp-reviews__dot--active' : '';
             $dots  .= '<button class="sfp-reviews__dot' . $active . '" aria-label="Review ' . ( $i + 1 ) . '" data-index="' . $i . '"></button>';
         }
 
@@ -179,6 +208,12 @@ class SFP_Reviews_Renderer {
     // BANNER SLIDER
     // ─────────────────────────────────────────────
 
+    /**
+     * Maak de carrousel voor de banner.
+     *
+     * @param array $reviews Lijst met reviews.
+     * @param array $atts Weergaveopties.
+     */
     private function banner_slider( array $reviews, array $atts ): string {
         $auto         = filter_var( $atts['auto'], FILTER_VALIDATE_BOOLEAN );
         $interval     = max( 2000, (int) $atts['interval'] );
@@ -218,7 +253,7 @@ class SFP_Reviews_Renderer {
         $dot_count = max( 1, $count - $max_cols + 1 );
         $dots      = '';
         for ( $i = 0; $i < $dot_count; $i++ ) {
-            $active = $i === 0 ? ' sfp-reviews__dot--active' : '';
+            $active = 0 === $i ? ' sfp-reviews__dot--active' : '';
             $dots  .= '<button class="sfp-reviews__dot' . $active . '" aria-label="Review ' . ( $i + 1 ) . '" data-index="' . $i . '"></button>';
         }
 
@@ -244,6 +279,11 @@ class SFP_Reviews_Renderer {
     // BANNER (statisch, legacy)
     // ─────────────────────────────────────────────
 
+    /**
+     * Bouw de reviewbanner.
+     *
+     * @param array $reviews Lijst met reviews.
+     */
     private function banner( array $reviews ): string {
         $items = '';
         foreach ( $reviews as $r ) {
@@ -288,6 +328,8 @@ class SFP_Reviews_Renderer {
      * Aantal kaarten in het raster (3.65.0): hooguit vier per rij en alleen
      * volle rijen. Eén tot drie blijven staan (de rij schaalt mee), vier tot
      * zeven worden er vier, acht of meer worden er acht.
+     *
+     * @param int $n Aantal beschikbare reviews.
      */
     public static function raster_aantal( int $n ): int {
         if ( $n < 4 ) {
@@ -296,6 +338,11 @@ class SFP_Reviews_Renderer {
         return $n >= 8 ? 8 : 4;
     }
 
+    /**
+     * Maak het raster met reviews.
+     *
+     * @param array $reviews Lijst met reviews.
+     */
     private function grid( array $reviews ): string {
         $reviews = array_slice( array_values( $reviews ), 0, self::raster_aantal( count( $reviews ) ) );
         $cards   = implode( '', array_map( array( $this, 'card' ), $reviews ) );
@@ -310,6 +357,11 @@ class SFP_Reviews_Renderer {
     // REVIEW CARD
     // ─────────────────────────────────────────────
 
+    /**
+     * Maak een kaart voor één review.
+     *
+     * @param array $r Gegevens van de review.
+     */
     private function card( array $r ): string {
         $stars = $this->stars( $r['rating'] );
         $photo = ! empty( $r['photo'] )
@@ -351,6 +403,11 @@ class SFP_Reviews_Renderer {
     // STERREN SVG
     // ─────────────────────────────────────────────
 
+    /**
+     * Teken het aantal sterren.
+     *
+     * @param int $rating Aantal sterren.
+     */
     private function stars( int $rating ): string {
         $out = '';
         for ( $i = 1; $i <= 5; $i++ ) {

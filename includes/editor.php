@@ -27,16 +27,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /*
-=========================================================================
  * Gegevens per pagina via REST (PC-11)
- * ====================================================================== */
+ */
 
 add_action( 'init', 'sfp_page_config_editor_meta', 11 );
 
 /**
  * Registreer de gegevens per pagina die het paneel leest en bewaart.
  *
- * sfp_page_type, sfp_cta_text en sfp_cta_href staan al in metabox.php.
+ * De velden sfp_page_type, sfp_cta_text en sfp_cta_href staan al in metabox.php.
  * De cursusdata worden alleen in SFP Beheer, Cursusdata, bewerkt en staan
  * hier niet bij.
  */
@@ -176,7 +175,7 @@ function sfp_page_config_editor_leeg_is_weg( $kort, $post_id, $sleutel, $waarde 
 add_filter( 'register_meta_args', 'sfp_page_config_editor_soort_args', 10, 4 );
 
 /**
- * sfp_page_type wordt in het paneel gekozen. Schrijven via REST kan alleen
+ * Het veld sfp_page_type wordt in het paneel gekozen. Schrijven via REST kan alleen
  * wie dit bericht mag bewerken, en alleen een bekende soort (of leeg).
  *
  * @param  array  $args      Argumenten.
@@ -199,9 +198,8 @@ function sfp_page_config_editor_soort_args( $args, $standaard, $type, $sleutel )
 }
 
 /*
-=========================================================================
  * Het paneel
- * ====================================================================== */
+ */
 
 add_action( 'enqueue_block_editor_assets', 'sfp_page_config_editor_paneel' );
 
@@ -292,9 +290,8 @@ function sfp_page_config_editor_gegevens( $post_type ) {
 }
 
 /*
-=========================================================================
  * REST: wat het paneel per pagina laat zien
- * ====================================================================== */
+ */
 
 add_action( 'rest_api_init', 'sfp_page_config_editor_rest' );
 
@@ -567,9 +564,8 @@ function sfp_page_config_editor_omlijsting( WP_Post $post ) {
 }
 
 /*
-=========================================================================
  * De opmaak van de artikelonderdelen in de editor
- * ====================================================================== */
+ */
 
 add_action( 'enqueue_block_assets', 'sfp_page_config_editor_artikel_css' );
 
@@ -604,9 +600,8 @@ function sfp_page_config_editor_begrip_maker( WP_Post $post ) {
 }
 
 /*
-=========================================================================
  * De tool in het canvas (sinds 3.16.0)
- * ====================================================================== */
+ */
 
 add_action( 'enqueue_block_editor_assets', 'sfp_page_config_tool_canvas_editor' );
 
@@ -699,9 +694,8 @@ function sfp_page_config_tool_canvas_css() {
 }
 
 /*
-=========================================================================
  * Artikel, begrip en tool: alleen de stijlen van de vorm (sinds 3.19.0)
- * ====================================================================== */
+ */
 
 /**
  * De alineastijlen die bij een artikel, begrip of tool horen. De andere

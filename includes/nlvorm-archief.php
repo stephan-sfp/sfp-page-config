@@ -104,9 +104,8 @@ function sfp_page_config_archief_blokken( $alle ) {
 }
 
 /*
-=========================================================================
  * Waar staan we
- * ====================================================================== */
+ */
 
 /**
  * Toont de editor een voorbeeld (ServerSideRender of de beheerkant)?
@@ -261,9 +260,8 @@ function sfp_page_config_archief_css( $naam ) {
 }
 
 /*
-=========================================================================
  * Archiefkop (R1)
- * ====================================================================== */
+ */
 
 /**
  * Label, titel (HTML) en kernzin van de archiefkop voor deze pagina.
@@ -354,9 +352,8 @@ function sfp_page_config_archief_zoekveld( $soort ) {
 }
 
 /*
-=========================================================================
  * Zoeken per context (3.39.0)
- * ====================================================================== */
+ */
 
 /**
  * De zoekcontext bij een soort archief: blog (ook categorie en tag),
@@ -430,10 +427,11 @@ function sfp_page_config_zoek_blog_where( $where, $query ) {
                 'post_type'      => 'page',
                 'post_status'    => 'publish',
                 'fields'         => 'ids',
+                // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- Uitsluitend de pijler-ID’s voor de zoekopdracht, zonder telling.
                 'posts_per_page' => 200,
                 'no_found_rows'  => true,
-                'meta_key'       => 'sfp_vorm', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_key -- kleine lijst, alleen bij zoeken.
-                'meta_value'     => 'pijler', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_value
+                'meta_key'       => 'sfp_vorm', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- kleine lijst, alleen bij zoeken.
+                'meta_value'     => 'pijler', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Alleen gepubliceerde pijlers bij de zoekopdracht, maximaal 200 ID’s.
             )
         )
         : array();
@@ -512,6 +510,7 @@ function sfp_page_config_archief_letters() {
             array(
                 'post_type'        => 'begrippen',
                 'post_status'      => 'publish',
+                // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- Alleen ID’s voor de gecachete beginletters van het hele begrippenarchief.
                 'posts_per_page'   => 2000,
                 'fields'           => 'ids',
                 'no_found_rows'    => true,
@@ -594,7 +593,7 @@ function sfp_page_config_archief_letter_filter( $where, $query ) {
 }
 
 /**
- * sfp/archiefkop.
+ * Blok sfp/archiefkop.
  *
  * @param  array $attrs Attributen.
  * @return string
@@ -617,9 +616,8 @@ function sfp_page_config_render_archiefkop( $attrs ) {
 }
 
 /*
-=========================================================================
  * Gidsen (R2)
- * ====================================================================== */
+ */
 
 /**
  * Is er op deze pagina al een Gidsen-blok met inhoud getoond? Het
@@ -715,7 +713,7 @@ function sfp_page_config_archief_icoon() {
 }
 
 /**
- * sfp/gidsen. Zonder gids: niets, ook geen sectie.
+ * Blok sfp/gidsen. Zonder gids: niets, ook geen sectie.
  *
  * @param  array $attrs Attributen.
  * @return string
@@ -744,9 +742,8 @@ function sfp_page_config_render_gidsen( $attrs ) {
 }
 
 /*
-=========================================================================
  * Artikelraster (R3)
- * ====================================================================== */
+ */
 
 /**
  * Het label boven de titel van een kaart: de categorie van een artikel, of
@@ -930,7 +927,7 @@ function sfp_page_config_archief_aantal( $aantal, $soort ) {
 }
 
 /**
- * sfp/artikelraster.
+ * Blok sfp/artikelraster.
  *
  * @param  array $attrs Attributen.
  * @return string
@@ -991,9 +988,8 @@ function sfp_page_config_render_artikelraster( $attrs ) {
 }
 
 /*
-=========================================================================
  * Auteurskop (R4)
- * ====================================================================== */
+ */
 
 /**
  * De gebruiker van de Auteurskop: de auteur van de pagina, in de editor de
@@ -1044,7 +1040,7 @@ function sfp_page_config_auteurskop_bio( WP_User $user ) {
 }
 
 /**
- * sfp/auteurskop. Alleen op een auteurspagina (en als voorbeeld in de editor).
+ * Blok sfp/auteurskop. Alleen op een auteurspagina (en als voorbeeld in de editor).
  * Sinds 3.55.0 (besluit Stephan 13-11-2026) de auteurskaart van de artikelen,
  * over de breedte van de inhoud: foto (veld Foto, anders de profielfoto),
  * label, naam als H1, rol, bio met vinkjes en LinkedIn.
@@ -1171,9 +1167,8 @@ function sfp_page_config_auteur_profiel_bewaar( $user_id ) {
 }
 
 /*
-=========================================================================
  * Contactgegevens (L1)
- * ====================================================================== */
+ */
 
 /**
  * Een telefoonnummer in de netwerknotatie (besluit Stephan 8-11-2026):
@@ -1299,7 +1294,7 @@ function sfp_page_config_contact_beheer() {
 }
 
 /**
- * sfp/contactgegevens. Een regel zonder waarde valt weg.
+ * Blok sfp/contactgegevens. Een regel zonder waarde valt weg.
  *
  * @return string
  */
@@ -1328,9 +1323,8 @@ function sfp_page_config_render_contactgegevens() {
 }
 
 /*
-=========================================================================
  * Editor
- * ====================================================================== */
+ */
 
 add_action( 'enqueue_block_editor_assets', 'sfp_page_config_archief_editor_data', 20 );
 

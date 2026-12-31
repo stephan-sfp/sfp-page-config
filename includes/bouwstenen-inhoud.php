@@ -62,9 +62,8 @@ function sfp_page_config_inhoud_aan( $id ) {
 }
 
 /*
-=========================================================================
  * CSS en script op de voorkant
- * ====================================================================== */
+ */
 
 /**
  * Houd bij wat al op de pagina staat en wat er nog nodig is.
@@ -170,9 +169,8 @@ function sfp_page_config_inhoud_js() {
 }
 
 /*
-=========================================================================
  * Kopieerblok (sfp/copy)
- * ====================================================================== */
+ */
 
 /**
  * Is het blok van de plugin? Ja als het onderdeel aan staat, of als er
@@ -347,7 +345,7 @@ function sfp_page_config_kopieer_lang( $html ) {
 }
 
 /**
- * sfp/copy op de site.
+ * Blok sfp/copy op de site.
  *
  * @param  array  $attrs   Attributen.
  * @param  string $content Opgeslagen binnenkant.
@@ -391,9 +389,8 @@ function sfp_page_config_kopieer_render( $attrs, $content ) {
 }
 
 /*
-=========================================================================
  * Bronnenlijst (sfp/bronnenlijst en [bronnenlijst])
- * ====================================================================== */
+ */
 
 /**
  * Is de bronnenlijst van de plugin? Ja als het onderdeel aan staat, of als
@@ -839,9 +836,8 @@ function sfp_page_config_bronnen_schema() {
 }
 
 /*
-=========================================================================
  * Praktijkblok
- * ====================================================================== */
+ */
 
 add_action( 'init', 'sfp_page_config_praktijkblok_registreer', 20 );
 
@@ -883,9 +879,8 @@ function sfp_page_config_praktijkblok_registreer() {
 }
 
 /*
-=========================================================================
  * Auteursbio
- * ====================================================================== */
+ */
 
 add_action( 'init', 'sfp_page_config_auteursbio_registreer', 20 );
 
@@ -952,9 +947,8 @@ function sfp_page_config_auteursbio_vinkjes( $html ) {
 }
 
 /*
-=========================================================================
  * Oude codes, als het snippet er niet meer is
- * ====================================================================== */
+ */
 
 add_action( 'init', 'sfp_page_config_oude_codes', 20 );
 
@@ -1022,6 +1016,7 @@ function sfp_page_config_code_dynamisch( $atts, $content = null, $tag = '' ) {
         }
     }
     ob_start();
+    // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- Uitsluitend de drie hierboven toegestane bestaande Astra-acties.
     do_action( $tag );
     return (string) ob_get_clean();
 }

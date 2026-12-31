@@ -38,9 +38,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once __DIR__ . '/bestanden.php';
 
 /*
-=========================================================================
  * Aan of uit
- * ====================================================================== */
+ */
 
 /**
  * Staat de artikelopmaak aan op deze site?
@@ -80,9 +79,8 @@ function sfp_page_config_artikel_actief() {
 }
 
 /*
-=========================================================================
  * Sjabloon en Astra
- * ====================================================================== */
+ */
 
 add_filter( 'template_include', 'sfp_page_config_artikel_sjabloon', 999 );
 
@@ -151,14 +149,13 @@ function sfp_page_config_artikel_body_class( $klassen ) {
 }
 
 /*
-=========================================================================
  * CSS en script
- * ====================================================================== */
+ */
 
 add_action( 'wp_head', 'sfp_page_config_artikel_viewport', 3 );
 
 /**
- * viewport-fit=cover, zodat de hoofdstukbalk op een iPhone tot de rand van
+ * Gebruik viewport-fit=cover, zodat de hoofdstukbalk op een iPhone tot de rand van
  * het scherm loopt (zelfde aanpak als de longread-navigatie). Zet ook een
  * klasse op html, voor browsers zonder :has() (zie assets/artikel.css).
  */
@@ -226,9 +223,8 @@ function sfp_page_config_artikel_js() {
 }
 
 /*
-=========================================================================
  * Rol van de auteur (gebruikersprofiel)
- * ====================================================================== */
+ */
 
 add_action( 'init', 'sfp_page_config_artikel_registreer_rol' );
 
@@ -294,9 +290,8 @@ function sfp_page_config_artikel_rol_opslaan( $user_id ) {
 }
 
 /*
-=========================================================================
  * Gegevens
- * ====================================================================== */
+ */
 
 /**
  * Leestijd in hele minuten.
@@ -497,7 +492,8 @@ function sfp_page_config_artikel_hoofdstukken( $html, $alleen = null, $sub = arr
         $anker = $basis;
         $nr    = 2;
         while ( isset( $gebruikt[ $anker ] ) ) {
-            $anker = $basis . '-' . $nr++;
+            $anker = $basis . '-' . $nr;
+            ++$nr;
         }
         $gebruikt[ $anker ] = true;
         return array( $anker, $attrs . ' id="' . esc_attr( $anker ) . '"' );
@@ -795,7 +791,7 @@ function sfp_page_config_artikel_promo_plek( array $delen, $lengte ) {
 
     // De eerste en de tweede H2 vóór de grens.
     $h2 = array();
-    for ( $i = 0; $i < $grens && count( $h2 ) < 2; $i++ ) {
+    for ( $i = 0; $i < $grens && ! isset( $h2[1] ); $i++ ) {
         if ( 'kop' === $delen[ $i ]['soort'] && 2 === $delen[ $i ]['niveau'] ) {
             $h2[] = $i;
         }
@@ -917,9 +913,8 @@ function sfp_page_config_artikel_auteur_url( $auteur ) {
 }
 
 /*
-=========================================================================
  * Onderdelen
- * ====================================================================== */
+ */
 
 /**
  * De kopkaart.
@@ -1245,9 +1240,8 @@ function sfp_page_config_artikel_voetregels( $post ) {
 }
 
 /*
-=========================================================================
  * Het artikel
- * ====================================================================== */
+ */
 
 /**
  * Bouw het hele artikel op. Aangeroepen vanuit includes/artikel-sjabloon.php,
@@ -1324,9 +1318,8 @@ function sfp_page_config_artikel_render( $post ) {
 }
 
 /*
-=========================================================================
  * Instellingen en stand via REST
- * ====================================================================== */
+ */
 
 /**
  * De instellingen van de artikelopmaak, met hun soort.

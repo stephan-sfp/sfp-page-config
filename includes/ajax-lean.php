@@ -16,6 +16,8 @@
  *
  * Gemeten op DPS (2026-10-08): ruim 5000 PHP-bestanden per aanroep, ongeveer
  * 850 ms serverrespons, waarvan LatePoint zelf ongeveer 95 ms.
+ *
+ * @package SFP_Page_Config
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -23,7 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Versie van het meegeleverde mu-plugin; ophogen bij elke wijziging van dat bestand. */
-define( 'SFP_AJAX_LEAN_MU_VERSION', '1.0.0' );
+define( 'SFP_AJAX_LEAN_MU_VERSION', '1.0.1' );
 
 /**
  * Plugins die bij een boekformulieraanroep standaard worden overgeslagen.
@@ -113,6 +115,7 @@ function sfp_ajax_lean_installed_version() {
     if ( ! is_readable( $target ) ) {
         return '';
     }
+    // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Leest uitsluitend de lokale versieheader van de MU-plugin.
     $head = (string) file_get_contents( $target, false, null, 0, 1024 );
     return preg_match( '/^\s*\*\s*Version:\s*([0-9.]+)/mi', $head, $m ) ? $m[1] : '';
 }
@@ -142,7 +145,7 @@ function sfp_ajax_lean_sync() {
     }
 
     $source = SFP_PAGE_CONFIG_DIR . 'mu-plugin/sfp-ajax-lean.php';
-    if ( ! wp_mkdir_p( WPMU_PLUGIN_DIR ) || ! is_readable( $source ) || ! @copy( $source, $target ) ) {
+    if ( ! wp_mkdir_p( WPMU_PLUGIN_DIR ) || ! is_readable( $source ) || ! wp_is_writable( file_exists( $target ) ? $target : WPMU_PLUGIN_DIR ) || ! copy( $source, $target ) ) {
         update_option( 'sfp_ajax_lean_error', 'Het mu-plugin kon niet in ' . WPMU_PLUGIN_DIR . ' geplaatst worden.', false );
         return;
     }

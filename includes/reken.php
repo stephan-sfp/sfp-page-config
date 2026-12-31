@@ -78,7 +78,7 @@ function sfp_page_config_reken_boom( $s ) {
     if ( $delen ) {
         $i    = 0;
         $boom = sfp_page_config_reken_ontleed( $delen, $i, 0 );
-        if ( $i !== count( $delen ) ) {
+        if ( count( $delen ) !== $i ) {
             $boom = null;
         }
     }

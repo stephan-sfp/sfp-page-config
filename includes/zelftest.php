@@ -28,9 +28,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /*
-=========================================================================
  * Map
- * ====================================================================== */
+ */
 
 /**
  * De werkmap van de zelftest, met slash aan het eind. Maakt hem aan als hij
@@ -54,7 +53,7 @@ function sfp_zelftest_map( $sub = '' ) {
     }
     if ( '' === $basis ) {
         foreach ( sfp_zelftest_map_plekken( $geheim ) as $plek ) {
-            if ( is_writable( dirname( untrailingslashit( $plek ) ) ) && wp_mkdir_p( $plek ) ) {
+            if ( wp_is_writable( dirname( untrailingslashit( $plek ) ) ) && wp_mkdir_p( $plek ) ) {
                 $basis = $plek;
                 break;
             }
@@ -131,14 +130,15 @@ function sfp_zelftest_map_weg( $pad ) {
             wp_delete_file( $vol );
         }
     }
-    // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- eigen werkmap.
-    @rmdir( $pad );
+    if ( wp_is_writable( dirname( $pad ) ) && array( '.', '..' ) === scandir( $pad ) ) {
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- Verwijder uitsluitend de lege eigen werkmap.
+        rmdir( $pad );
+    }
 }
 
 /*
-=========================================================================
  * Instellingen
- * ====================================================================== */
+ */
 
 /**
  * Geldige naam van een test: kleine letters, cijfers en streepje.
@@ -377,9 +377,8 @@ function sfp_zelftest_cloudflare_bewaar( array $wijzigingen ) {
 }
 
 /*
-=========================================================================
  * Testpakket
- * ====================================================================== */
+ */
 
 /**
  * De bestanden van een pakket. 'nodig' moet er zijn bij inlezen.
@@ -755,6 +754,7 @@ function sfp_zelftest_pakket_uit_zip( $pad ) {
         return new WP_Error( 'sfp_zelftest_zip', 'Dit is geen leesbare zip.', array( 'status' => 400 ) );
     }
     $bestanden = array();
+    // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- Vaste naam van de eigenschap in ZipArchive.
     for ( $i = 0; $i < $zip->numFiles; $i++ ) {
         $naam = basename( (string) $zip->getNameIndex( $i ) );
         if ( array_key_exists( $naam, sfp_zelftest_pakket_bestanden() ) ) {
@@ -774,9 +774,8 @@ function sfp_zelftest_pakket_uit_zip( $pad ) {
 }
 
 /*
-=========================================================================
  * Teksten uit het pakket
- * ====================================================================== */
+ */
 
 /**
  * Een geldige taalcode (nl, en, pt, pt-br), of ''.
@@ -901,9 +900,8 @@ function sfp_zelftest_testpagina_url( $test ) {
 }
 
 /*
-=========================================================================
  * Meer talen op één site (sinds 3.11.0)
- * ====================================================================== */
+ */
 
 /**
  * Testpagina en pdf-adres voor een taal. De eerste taal van het pakket (en

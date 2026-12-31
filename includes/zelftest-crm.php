@@ -290,10 +290,10 @@ function sfp_zelftest_crm_verwerk( $id ) {
 }
 
 /*
-=========================================================================
  * Cron: de wachtrij
- * ====================================================================== */
+ */
 
+// phpcs:ignore WordPress.WP.CronInterval.CronSchedulesInterval -- De wachtrij levert de zelftestresultaten binnen enkele minuten.
 add_filter( 'cron_schedules', 'sfp_zelftest_cron_schema' );
 
 /**

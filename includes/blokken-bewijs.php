@@ -94,9 +94,8 @@ function sfp_page_config_bewijs_blokken( $blokken ) {
 }
 
 /*
-=========================================================================
  * Logostrook
- * ====================================================================== */
+ */
 
 /**
  * De logo's die bestaan en een afbeelding zijn, in de bewaarde volgorde.
@@ -297,7 +296,7 @@ function sfp_page_config_logo_stijl( $html, $block ) {
 }
 
 /**
- * sfp/logostrook. Zonder logo's toont de site niets (ontwerpregel 14).
+ * Blok sfp/logostrook. Zonder logo's toont de site niets (ontwerpregel 14).
  *
  * @param  array $attrs Attributen.
  * @return string
@@ -399,7 +398,7 @@ function sfp_page_config_logostrook_direct() {
 }
 
 /**
- * sizes voor een logo uit zijn weergavemaat: computer de breedte uit
+ * Het attribuut sizes voor een logo uit zijn weergavemaat: computer de breedte uit
  * sfp_page_config_logostrook_maat(), telefoon (tot 600 px) 75 procent
  * daarvan, zoals in logostrook.css. Zonder maat de grenzen uit de CSS.
  *
@@ -441,9 +440,8 @@ function sfp_page_config_logostrook_js() {
 }
 
 /*
-=========================================================================
  * Review
- * ====================================================================== */
+ */
 
 /**
  * De Google-reviews van de site uit de bewaarde ophaling, met een vast id
@@ -592,7 +590,7 @@ function sfp_page_config_home_review_editor() {
 }
 
 /**
- * sfp/review. Geen review gekozen, review weg of onderdeel uit: de site
+ * Blok sfp/review. Geen review gekozen, review weg of onderdeel uit: de site
  * toont niets; de editor zegt waarom (ontwerpregel 14 en 15).
  *
  * @param  array $attrs Attributen.
@@ -690,9 +688,8 @@ function sfp_page_config_review_kaart_js() {
 }
 
 /*
-=========================================================================
  * Editor
- * ====================================================================== */
+ */
 
 add_action( 'enqueue_block_editor_assets', 'sfp_page_config_bewijs_editor_data' );
 

@@ -157,9 +157,8 @@ function sfp_page_config_wachtlijst_html() {
 }
 
 /*
-=========================================================================
  * Formulier wisselen
- * ====================================================================== */
+ */
 
 add_filter( 'render_block_data', 'sfp_page_config_wachtlijst_formulier_wissel', 10, 1 );
 
@@ -210,9 +209,8 @@ function sfp_page_config_wachtlijst_wisselt( $post_id ) {
 }
 
 /*
-=========================================================================
  * Blokken met data of zonder data
- * ====================================================================== */
+ */
 
 add_filter( 'render_block', 'sfp_page_config_wachtlijst_blokken', 10, 2 );
 
@@ -244,9 +242,8 @@ function sfp_page_config_wachtlijst_blokken( $html, $block ) {
 }
 
 /*
-=========================================================================
  * Paginaadres in verborgen velden van SureForms
- * ====================================================================== */
+ */
 
 add_filter( 'render_block', 'sfp_page_config_formulier_paginaadres', 10, 2 );
 

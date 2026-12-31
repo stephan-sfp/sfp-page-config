@@ -14,9 +14,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /*
-=========================================================================
  * Schedule the cron event
- * ====================================================================== */
+ */
 
 /**
  * Schedule the daily cursusdata check if not already scheduled.
@@ -34,9 +33,8 @@ function sfp_page_config_schedule_cron() {
 add_action( 'init', 'sfp_page_config_schedule_cron' );
 
 /*
-=========================================================================
  * Cron callback
- * ====================================================================== */
+ */
 
 // Only register if ASE snippet hasn't already hooked this action.
 if ( ! has_action( 'sfp_page_config_daily_check' ) && ! has_action( 'sfp_daily_check' ) ) {
@@ -84,6 +82,7 @@ function sfp_page_config_run_daily_check() {
             'post_type'      => 'page',
             'posts_per_page' => -1,
             'post_status'    => 'publish',
+            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Dagelijkse vervalcontrole van gepubliceerde trainingen, geen bezoekersverzoek.
             'meta_query'     => array(
                 array(
                     'key'   => 'sfp_page_type',
@@ -180,20 +179,22 @@ function sfp_page_config_run_daily_check() {
             if ( $days_left < 0 ) {
                 // Expired: all dates are in the past.
                 $should_notify     = true;
+                $datum             = sfp_page_config_format_datum( $latest_date, 'short' );
                 $message_line      = sprintf(
                     '- %s (laatste datum was %s, %d dagen geleden)',
                     $page->post_title,
-                    sfp_page_config_format_datum( $latest_date, 'short' ) ?: $latest_date,
+                    $datum ? $datum : $latest_date,
                     abs( $days_left )
                 );
                 $needs_new_dates[] = $message_line . $regel_link;
             } elseif ( $days_left <= 14 ) {
                 // Approaching expiry within 14 days.
                 $should_notify = true;
+                $datum         = sfp_page_config_format_datum( $latest_date, 'short' );
                 $message_line  = sprintf(
                     '- %s (laatste datum: %s, nog %d dagen)',
                     $page->post_title,
-                    sfp_page_config_format_datum( $latest_date, 'short' ) ?: $latest_date,
+                    $datum ? $datum : $latest_date,
                     $days_left
                 );
                 $upcoming[]    = $message_line . $regel_link;
@@ -236,16 +237,20 @@ function sfp_page_config_run_daily_check() {
 }
 
 /*
-=========================================================================
  * Reset notification state when cursusdata is saved.
  *
  * This hook fires from the AJAX save handler (dashboard.php) via
  * do_action( 'sfp_page_config_cursusdata_updated', $post_id ). We clear
  * the stored signature for that post so the next cron run can send a
  * fresh notification when appropriate.
- * ====================================================================== */
+ */
 add_action( 'sfp_page_config_cursusdata_updated', 'sfp_page_config_cron_reset_state' );
 
+/**
+ * Reset the notification state after a course date change.
+ *
+ * @param int $post_id ID of the updated page.
+ */
 function sfp_page_config_cron_reset_state( $post_id ) {
     $post_id = (int) $post_id;
     if ( ! $post_id ) {

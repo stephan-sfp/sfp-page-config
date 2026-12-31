@@ -38,9 +38,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /*
-=========================================================================
  * Aan of uit, en de vaste maten
- * ====================================================================== */
+ */
 
 /**
  * Staan de downloads per e-mail aan op deze site?
@@ -83,9 +82,8 @@ function sfp_page_config_infographic_download_max() {
 }
 
 /*
-=========================================================================
  * De kluis: bestanden zonder openbaar adres
- * ====================================================================== */
+ */
 
 /**
  * De map van de kluis. Bij voorkeur buiten de webmap (naast de map van
@@ -277,9 +275,8 @@ function sfp_page_config_infographic_download_opruimen( $post_id ) {
 }
 
 /*
-=========================================================================
  * De redactie: bestanden plaatsen in het vak Infographic
- * ====================================================================== */
+ */
 
 add_action( 'post_edit_form_tag', 'sfp_page_config_infographic_download_formtag' );
 
@@ -542,9 +539,8 @@ function sfp_page_config_infographic_download_bewaar( $post_id ) {
 }
 
 /*
-=========================================================================
  * De tijdelijke sleutel
- * ====================================================================== */
+ */
 
 /**
  * De naam waaronder een sleutel bewaard staat. De sleutel zelf staat nergens.
@@ -665,9 +661,8 @@ function sfp_page_config_infographic_download_link( $post, $soort, $sleutel ) {
 }
 
 /*
-=========================================================================
  * De aanvraag
- * ====================================================================== */
+ */
 
 /**
  * De mail met de tijdelijke links: platte tekst, in de taal van de
@@ -996,9 +991,8 @@ function sfp_page_config_infographic_download_zonder_script() {
 }
 
 /*
-=========================================================================
  * De downloadroute
- * ====================================================================== */
+ */
 
 add_action( 'init', 'sfp_page_config_infographic_download_adres', 13 );
 
@@ -1077,9 +1071,8 @@ function sfp_page_config_infographic_download_lever() {
 }
 
 /*
-=========================================================================
  * Het formulier op de pagina
- * ====================================================================== */
+ */
 
 /**
  * De uitkomst die het adres van de pagina meldt (?pdf=...), als die geldig is.

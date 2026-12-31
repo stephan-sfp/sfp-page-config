@@ -152,9 +152,8 @@ function sfp_page_config_factcheck_laatste( $post ) {
 }
 
 /*
-=========================================================================
  * Geschiedenis van Inhoudelijk herzien
- * ====================================================================== */
+ */
 
 add_action( 'update_postmeta', 'sfp_page_config_factcheck_herzien_bewaar', 10, 4 );
 
@@ -253,9 +252,8 @@ function sfp_page_config_factcheck_geschiedenis( $post ) {
 }
 
 /*
-=========================================================================
  * Weergave
- * ====================================================================== */
+ */
 
 /**
  * De pagina achter het label: de redactionele verantwoording, anders de
@@ -351,9 +349,8 @@ function sfp_page_config_factcheck_paneel( $post, $id = 'sfp-art-paneel-check' )
 }
 
 /*
-=========================================================================
  * Controleurs
- * ====================================================================== */
+ */
 
 /**
  * Wie een controle kan vastleggen: gebruikers die berichten mogen
@@ -411,9 +408,8 @@ function sfp_page_config_factcheck_onthoud( $meta_id, $post_id, $sleutel, $waard
 }
 
 /*
-=========================================================================
  * Beheer: lijst, controle per artikel en de startvulling
- * ====================================================================== */
+ */
 
 /**
  * De lijst voor het tabblad Factcheck in SFP Beheer.

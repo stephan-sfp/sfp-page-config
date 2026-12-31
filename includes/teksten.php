@@ -2184,9 +2184,8 @@ function sfp_page_config_berichttype_namen( $type, $taal = null ) {
 }
 
 /*
-=========================================================================
  * Incompanycalculator
- * ====================================================================== */
+ */
 
 /**
  * Vaste teksten van de incompanycalculator: scherm, pdf en notitie.

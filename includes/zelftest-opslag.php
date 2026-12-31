@@ -252,9 +252,8 @@ function sfp_zelftest_tellingen( $test ) {
 }
 
 /*
-=========================================================================
  * Logboek (proefmodus en fouten), laatste 50 regels
- * ====================================================================== */
+ */
 
 /**
  * Schrijf een regel in het logboek van de zelftest.

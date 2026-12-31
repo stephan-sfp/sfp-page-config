@@ -22,9 +22,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /*
-=========================================================================
  * Blokken
- * ====================================================================== */
+ */
 
 add_filter( 'sfp_page_config_blokken_extra', 'sfp_page_config_nlvorm_blokken' );
 
@@ -146,13 +145,12 @@ function sfp_page_config_nlvorm_groepen( $post_id ) {
 }
 
 /*
-=========================================================================
  * Cursusvarianten (3.43.0): 1, 2 of 3 dagen met een eigen prijs
  *
  * Aan zodra in Cursusdata een prijs per aantal dagen staat. Het aantal dagen
  * van een groep volgt uit het aantal data. Zonder prijs per aantal dagen
  * blijft alles zoals voor 3.43.0.
- * ====================================================================== */
+ */
 
 /**
  * Naam van een variant: "1 dag", "3 dagen", in de taal van de site.
@@ -394,7 +392,7 @@ function sfp_page_config_wachtlijst_rijen_html( $tijd, $plaats ) {
 }
 
 /**
- * sfp/groepskaarten.
+ * Blok sfp/groepskaarten.
  *
  * @param  array $attrs Attributen.
  * @return string
@@ -508,7 +506,7 @@ function sfp_page_config_render_groepskaarten( $attrs ) {
 }
 
 /**
- * sfp/founder.
+ * Blok sfp/founder.
  *
  * @param  array $attrs Attributen.
  * @return string
@@ -547,9 +545,8 @@ function sfp_page_config_render_founder( $attrs ) {
 }
 
 /*
-=========================================================================
  * Held, variant wit: feitenkaart, bewijsregel en kapcorrectie
- * ====================================================================== */
+ */
 
 /**
  * De feitenkaart van de held "wit": de eerstvolgende start uit de
@@ -794,6 +791,7 @@ function sfp_page_config_nlvorm_held( $attrs, $blok, $content ) {
  * @param  array         $attrs   Attributen.
  * @param  WP_Block|null $blok    Het blok.
  * @param  string        $content Binnenblokken als geheel (terugval).
+ * @param string        $vorm Vorm van de foto.
  * @return string
  */
 function sfp_page_config_nlvorm_held_foto( $attrs, $blok, $content, $vorm = 'foto' ) {
@@ -892,9 +890,8 @@ function sfp_page_config_nlvorm_kap_script() {
 }
 
 /*
-=========================================================================
  * Programma: twee dagen samen open
- * ====================================================================== */
+ */
 
 /**
  * Markeer dat het script van het programma nodig is.
@@ -934,9 +931,8 @@ function sfp_page_config_nlvorm_programma_script() {
 }
 
 /*
-=========================================================================
  * Opmaak NL-vorm laden
- * ====================================================================== */
+ */
 
 /**
  * Staat er een bouwsteen van de NL-vorm in deze inhoud?
@@ -1033,9 +1029,8 @@ function sfp_page_config_nlvorm_delen( $inhoud ) {
 }
 
 /*
-=========================================================================
  * USP-strook onder de header (onderdeel uspstrook)
- * ====================================================================== */
+ */
 
 /**
  * Schoon de instelling USP-strook op.
@@ -1183,9 +1178,8 @@ function sfp_page_config_uspstrook_css() {
 }
 
 /*
-=========================================================================
  * Course-schema uit de groepskaarten
- * ====================================================================== */
+ */
 
 /**
  * Bewaar de groepen voor het schema in de footer.
@@ -1349,9 +1343,8 @@ function sfp_page_config_schema_uren( array $g ) {
 }
 
 /*
-=========================================================================
  * Alleen de wachtlijst (3.31.0): Groepskaarten zonder geplande groep
- * ====================================================================== */
+ */
 
 /**
  * Staat er op deze trainingspagina Groepskaarten zonder geplande groep? Dan
@@ -1424,9 +1417,8 @@ function sfp_page_config_nlvorm_is_inschrijfformulier( $block, $html ) {
 }
 
 /*
-=========================================================================
  * Wachtlijststand op de pagina (3.38.0, nazorg 8)
- * ====================================================================== */
+ */
 
 /**
  * Is de kop boven de Groepskaarten in de wachtlijststand vervangen? Dan
@@ -1557,9 +1549,8 @@ function sfp_page_config_nlvorm_wachtlijst_kernzin( $html, $block ) {
 }
 
 /*
-=========================================================================
  * Rolregel uit de labelnaam (3.31.0, C9)
- * ====================================================================== */
+ */
 
 add_filter( 'render_block', 'sfp_page_config_nlvorm_labelnaam', 10, 2 );
 
@@ -1583,9 +1574,8 @@ function sfp_page_config_nlvorm_labelnaam( $html, $block ) {
 }
 
 /*
-=========================================================================
  * Service-schema voor coaching (3.31.0, C5)
- * ====================================================================== */
+ */
 
 add_action( 'wp_footer', 'sfp_page_config_nlvorm_service_schema', 30 );
 
@@ -1690,9 +1680,8 @@ function sfp_page_config_nlvorm_service_data( $post_id, $inhoud ) {
 }
 
 /*
-=========================================================================
  * Coach in de gegevens voor Google (sinds 3.31.1)
- * ====================================================================== */
+ */
 
 /**
  * De standaard van het netwerk voor de coach: de site van Stephan.
@@ -1719,14 +1708,13 @@ function sfp_page_config_coach_id() {
 }
 
 /*
-=========================================================================
  * Geen tweede aanbod van SureRank (sinds 3.31.1)
  *
  * Op een pagina waar deze plugin het Course- of Service-schema levert, haalt
  * de plugin de Course en de Service uit het schema van SureRank. Anders krijgt
  * Google twee beschrijvingen van hetzelfde aanbod die elkaar deels
  * tegenspreken. De rest van het schema van SureRank blijft staan.
- * ====================================================================== */
+ */
 
 add_action( 'surerank_print_meta', 'sfp_page_config_nlvorm_surerank_begin', 9 );
 add_action( 'surerank_print_meta', 'sfp_page_config_nlvorm_surerank_eind', 11 );
@@ -1824,13 +1812,12 @@ function sfp_page_config_nlvorm_zonder_aanbod( $html ) {
 }
 
 /*
-=========================================================================
  * Held wit in de editor: gegevens voor het voorbeeld (sinds 3.31.3)
  *
  * De feitenkaart en de bewijsregel maakt de plugin op de site. In de editor
  * tekent editor.js een voorbeeld; daarvoor de eerstvolgende start uit de
  * cursusdata van dit bericht en het Google-cijfer.
- * ====================================================================== */
+ */
 
 add_action( 'enqueue_block_editor_assets', 'sfp_page_config_nlvorm_editor_data' );
 

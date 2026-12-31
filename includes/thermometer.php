@@ -126,7 +126,7 @@ function sfp_page_config_thermometer( $thermo = null ) {
 }
 
 /**
- * sfp/thermometer-stelling. Toont niets in de tekst.
+ * Blok sfp/thermometer-stelling. Toont niets in de tekst.
  *
  * @param  array $attrs Attributen.
  * @return string
@@ -140,7 +140,7 @@ function sfp_page_config_render_thermometer_stelling( $attrs ) {
 }
 
 /**
- * sfp/thermometer. Toont niets in de tekst; de kopkaart van de pijler toont
+ * Blok sfp/thermometer. Toont niets in de tekst; de kopkaart van de pijler toont
  * de test.
  *
  * @param  array $attrs Attributen.

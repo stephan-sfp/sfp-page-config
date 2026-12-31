@@ -279,9 +279,8 @@ function sfp_prijs_tekst( $centen ) {
 }
 
 /*
-=========================================================================
  * Opslaan op de bron, ophalen op de andere sites
- * ====================================================================== */
+ */
 
 /**
  * Bewaar de tabel op de bron en geef de andere sites een seintje.
@@ -383,9 +382,8 @@ add_action( 'init', 'sfp_prijzen_plan' );
 add_action( 'sfp_prijzen_uur', 'sfp_prijzen_ophalen' );
 
 /*
-=========================================================================
  * REST
- * ====================================================================== */
+ */
 
 /**
  * Routes: de tabel lezen (openbaar), verversen na een seintje (openbaar,
@@ -487,9 +485,8 @@ function sfp_prijzen_rest() {
 add_action( 'rest_api_init', 'sfp_prijzen_rest' );
 
 /*
-=========================================================================
  * Korte code en SFP Beheer
- * ====================================================================== */
+ */
 
 /**
  * [sfp_prijs sleutel="sws_fast"]: het bedrag uit de tabel, in de kolom van
@@ -529,8 +526,10 @@ function sfp_prijzen_afwijkingen() {
         array(
             'post_type'      => 'page',
             'post_status'    => array( 'publish', 'draft', 'pending', 'future', 'private' ),
+            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Alleen in de prijscontrole, maximaal 200 trainingspagina-ID’s.
             'meta_key'       => 'sfp_cursusinfo',
             'fields'         => 'ids',
+            // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- Alleen de cursuspagina-ID’s voor de prijscontrole, zonder telling.
             'posts_per_page' => 200,
             'no_found_rows'  => true,
         )
@@ -575,7 +574,7 @@ function sfp_prijzen_beheer() {
         'herkomst'    => $s['herkomst'],
         'bijgewerkt'  => $tijd( $s['bijgewerkt'] ),
         'opgehaald'   => $tijd( $s['opgehaald'] ),
-        'oud'         => $oud || 'vangnet' === $s['herkomst'] && ! sfp_prijzen_is_bron(),
+        'oud'         => $oud || ( 'vangnet' === $s['herkomst'] && ! sfp_prijzen_is_bron() ),
         'afwijkingen' => sfp_prijzen_afwijkingen(),
     );
 }

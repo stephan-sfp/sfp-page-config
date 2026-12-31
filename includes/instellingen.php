@@ -30,9 +30,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once __DIR__ . '/bestanden.php';
 
 /*
-=========================================================================
  * Lezen
- * ====================================================================== */
+ */
 
 /**
  * Alle bewaarde instellingen.
@@ -61,9 +60,8 @@ function sfp_page_config_paginasoorten() {
 }
 
 /*
-=========================================================================
  * Onderdelen
- * ====================================================================== */
+ */
 
 /**
  * De onderdelen van de plugin.
@@ -394,9 +392,8 @@ function sfp_page_config_onderdeel_aan( $id ) {
 }
 
 /*
-=========================================================================
  * Links naar eigen pagina's
- * ====================================================================== */
+ */
 
 /**
  * Lees een link die als pagina is gekozen of als adres is bewaard.
@@ -422,9 +419,8 @@ function sfp_page_config_link_instelling( $basis ) {
 }
 
 /*
-=========================================================================
  * Knop onderaan: instelling per soort pagina
- * ====================================================================== */
+ */
 
 /**
  * De knop onderaan voor één soort pagina.
@@ -490,9 +486,8 @@ function sfp_page_config_sticky_cta_vorm( $tekst, $doel, $href ) {
 }
 
 /*
-=========================================================================
  * Netwerknorm en afwijkingen
- * ====================================================================== */
+ */
 
 /**
  * De instellingen die een netwerknorm hebben: leeg betekent de norm.
@@ -674,9 +669,8 @@ function sfp_page_config_afwijkingen() {
 }
 
 /*
-=========================================================================
  * Opslaan
- * ====================================================================== */
+ */
 
 /**
  * Bewaar een of meer instellingen. Alleen de meegestuurde sleutels
@@ -962,7 +956,7 @@ function sfp_page_config_instellingen_bewaar( array $wijzigingen ) {
                     }
                     $tekst = ! empty( $bekend[ $id ]['lang'] ) ? sanitize_textarea_field( (string) $tekst ) : sanitize_text_field( (string) $tekst );
                     // Gelijk aan de standaard is hetzelfde als leeg: de site volgt de norm.
-                    if ( $tekst === sfp_page_config_tekst_standaard( $id ) ) {
+                    if ( sfp_page_config_tekst_standaard( $id ) === $tekst ) {
                         $tekst = '';
                     }
                     $alle = sfp_page_config_pad_schrijf( $alle, sfp_page_config_tekst_pad( $id ), $tekst );

@@ -230,7 +230,7 @@ function sfp_calculator_instellingen_schoon( array $ruw ) {
                 continue;
             }
             $w = trim( (string) $ruw['prijzen'][ $pad ] );
-            if ( '' === $w || ! preg_match( '/^\d{1,7}$/', $w ) || (int) $w === (int) sfp_calculator_pad( $norm, $pad ) ) {
+            if ( '' === $w || ! preg_match( '/^\d{1,7}$/', $w ) || (int) sfp_calculator_pad( $norm, $pad ) === (int) $w ) {
                 unset( $inst['prijzen'][ $pad ] );
             } else {
                 $inst['prijzen'][ $pad ] = (int) $w;
@@ -297,9 +297,8 @@ function sfp_calculator_url( $sleutel ) {
 }
 
 /*
-=========================================================================
  * Bedrijfsgegevens (sinds 3.36.0)
- * ====================================================================== */
+ */
 
 /**
  * De velden van het blok Bedrijfsgegevens, met label.

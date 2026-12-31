@@ -180,6 +180,7 @@ function sfp_page_config_formulierregel_beheer() {
         array(
             'post_type'      => 'sureforms_form',
             'post_status'    => 'publish',
+            // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- Begrensde formulierkeuze voor de beheerder, zonder telling.
             'posts_per_page' => 200,
             'orderby'        => 'title',
             'order'          => 'ASC',

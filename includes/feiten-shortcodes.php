@@ -18,9 +18,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /*
-=========================================================================
  * [sfp_reviews]
- * ====================================================================== */
+ */
 
 /**
  * Optienaam voor de laatst bekende geldige meting van de Google-beoordeling.
@@ -178,9 +177,8 @@ function sfp_page_config_shortcode_reviews() {
 add_shortcode( 'sfp_reviews', 'sfp_page_config_shortcode_reviews' );
 
 /*
-=========================================================================
  * [sfp_publicaties]
- * ====================================================================== */
+ */
 
 /**
  * De kennisbanken die meetellen: de instelling publicaties_sites in SFP
@@ -287,9 +285,8 @@ function sfp_page_config_shortcode_publicaties() {
 add_shortcode( 'sfp_publicaties', 'sfp_page_config_shortcode_publicaties' );
 
 /*
-=========================================================================
  * [sfp_stand]
- * ====================================================================== */
+ */
 
 /**
  * Rendert de wijzigingsdatum van de huidige pagina.

@@ -38,9 +38,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once __DIR__ . '/bestanden.php';
 
 /*
-=========================================================================
  * Aan of uit, adres en taal
- * ====================================================================== */
+ */
 
 /**
  * Staat het onderdeel Infographics aan op deze site?
@@ -142,9 +141,8 @@ function sfp_page_config_infographic_beeld_adres( $post ) {
 }
 
 /*
-=========================================================================
  * Berichttype en velden
- * ====================================================================== */
+ */
 
 /**
  * De velden van een publicatie, naast titel, samenvatting, inhoud en
@@ -326,9 +324,8 @@ function sfp_page_config_infographic_query_vars( $vars ) {
 }
 
 /*
-=========================================================================
  * Het archief: alleen gepubliceerd, alleen de taal van het archief
- * ====================================================================== */
+ */
 
 /**
  * De taal van het archief dat deze aanvraag toont.
@@ -427,9 +424,8 @@ function sfp_page_config_infographic_openbaar( $post ) {
 }
 
 /*
-=========================================================================
  * De gegevens van één publicatie, voor alle drie de weergaven
- * ====================================================================== */
+ */
 
 /**
  * De tekstversie: de inhoud van de publicatie, als HTML. Zonder de filters
@@ -613,9 +609,8 @@ function sfp_page_config_infographic_ontbreekt( array $ig ) {
 }
 
 /*
-=========================================================================
  * Het stabiele beeldadres
- * ====================================================================== */
+ */
 
 add_action( 'template_redirect', 'sfp_page_config_infographic_beeld_route', 0 );
 
@@ -651,9 +646,8 @@ function sfp_page_config_infographic_beeld_route() {
 }
 
 /*
-=========================================================================
  * Sjabloon en Astra
- * ====================================================================== */
+ */
 
 /**
  * Toont deze aanvraag het archief of een infographicpagina van de plugin?
@@ -748,9 +742,8 @@ function sfp_page_config_infographic_body_class( $klassen ) {
 }
 
 /*
-=========================================================================
  * CSS en script
- * ====================================================================== */
+ */
 
 add_action( 'wp_head', 'sfp_page_config_infographic_head_css', 19 );
 
@@ -811,9 +804,8 @@ function sfp_page_config_infographic_js() {
 }
 
 /*
-=========================================================================
  * De redactie: het vak Infographic onder de editor
- * ====================================================================== */
+ */
 
 add_action( 'add_meta_boxes_infographic', 'sfp_page_config_infographic_metavak' );
 
@@ -927,7 +919,7 @@ add_action( 'save_post_infographic', 'sfp_page_config_infographic_bewaar', 10, 2
  * @param int     $post_id Publicatie.
  * @param WP_Post $post    Publicatie.
  */
-function sfp_page_config_infographic_bewaar( $post_id, $post ) {
+function sfp_page_config_infographic_bewaar( $post_id, $post ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Behoud de WordPress-save-hook met het bijbehorende berichtobject.
     if ( ! isset( $_POST['sfp_infographic_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['sfp_infographic_nonce'] ) ), 'sfp_infographic_' . $post_id ) ) {
         return;
     }

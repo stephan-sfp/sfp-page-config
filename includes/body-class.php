@@ -19,9 +19,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /*
-=========================================================================
  * Body classes
- * ====================================================================== */
+ */
 
 add_filter( 'body_class', 'sfp_page_config_body_classes' );
 
@@ -53,9 +52,8 @@ function sfp_page_config_body_classes( $classes ) {
 }
 
 /*
-=========================================================================
  * Inject window.sfpStickyConfig + enqueue assets
- * ====================================================================== */
+ */
 
 add_action( 'wp_enqueue_scripts', 'sfp_page_config_enqueue_sales_assets' );
 

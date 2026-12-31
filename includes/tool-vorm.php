@@ -226,9 +226,8 @@ function sfp_page_config_tool_schema() {
 }
 
 /*
-=========================================================================
  * Controle
- * ====================================================================== */
+ */
 
 /**
  * De meldingen voor een tool: geen of ongeldige beschrijving, geen pijler,
@@ -307,9 +306,8 @@ function sfp_page_config_tool_controle( $post ) {
 }
 
 /*
-=========================================================================
  * SFP Beheer
- * ====================================================================== */
+ */
 
 /**
  * De stand voor het scherm Tools in SFP Beheer: de tools met hun soort en
@@ -325,6 +323,7 @@ function sfp_page_config_tool_beheer_stand() {
             array(
                 'post_type'        => 'tool',
                 'post_status'      => array( 'publish', 'draft', 'pending', 'future', 'private' ),
+                // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- Begrensd beheeroverzicht met status per tool, zonder telling.
                 'posts_per_page'   => 200,
                 'orderby'          => 'title',
                 'order'            => 'ASC',
@@ -371,9 +370,8 @@ function sfp_page_config_tool_beheer_stand() {
 }
 
 /*
-=========================================================================
  * SureRank op een toolpagina (3.40.0)
- * ====================================================================== */
+ */
 
 add_action( 'surerank_print_meta', 'sfp_page_config_tool_surerank_begin', 9 );
 add_action( 'surerank_print_meta', 'sfp_page_config_tool_surerank_eind', 11 );

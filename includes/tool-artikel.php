@@ -70,6 +70,7 @@ function sfp_page_config_tool_alleen_artikel_ids() {
             array(
                 'post_type'        => 'tool',
                 'post_status'      => 'any',
+                // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- Alleen ID’s van tools die uitsluitend in artikelen staan, zonder telling.
                 'posts_per_page'   => 200,
                 'fields'           => 'ids',
                 'no_found_rows'    => true,

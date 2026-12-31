@@ -172,6 +172,7 @@ function sfp_page_config_tooltips_css_variabelen() {
  * "Kleuren: rollen van het palet", met de Astra-waarden als terugval. Geen
  * merkkleur in code.
  *
+ * Rolverdeling per toepassing.
  *   vlak    primair
  *   accent  tertiair, anders secundair, anders de knopkleur
  *   tekst   wit

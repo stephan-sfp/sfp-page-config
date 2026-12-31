@@ -36,9 +36,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /*
-=========================================================================
  * Autoload values we consider "on"
- * ====================================================================== */
+ */
 
 /**
  * Return the autoload values WordPress treats as autoloaded.
@@ -50,9 +49,8 @@ function sfp_ao_autoload_on_values() {
 }
 
 /*
-=========================================================================
  * Menu registration
- * ====================================================================== */
+ */
 
 add_action( 'admin_menu', 'sfp_ao_register_menu', 20 );
 
@@ -71,9 +69,8 @@ function sfp_ao_register_menu() {
 }
 
 /*
-=========================================================================
  * Enqueue minimal inline styling on our page only
- * ====================================================================== */
+ */
 
 add_action( 'admin_enqueue_scripts', 'sfp_ao_enqueue' );
 
@@ -123,9 +120,8 @@ function sfp_ao_enqueue( $hook_suffix ) {
 }
 
 /*
-=========================================================================
  * Known source prefixes (option_name → plugin/theme)
- * ====================================================================== */
+ */
 
 /**
  * Map option_name prefixes to human-readable source labels.
@@ -674,9 +670,8 @@ function sfp_ao_is_core_prefixed_option( $name ) {
 }
 
 /*
-=========================================================================
  * Source / status detection
- * ====================================================================== */
+ */
 
 /**
  * Determine the human-readable source for an option name.
@@ -770,6 +765,7 @@ function sfp_ao_site_codes() {
 /**
  * Alle code van ASE-snippets op deze site, eenmaal per verzoek gelezen.
  *
+ * @param bool $vernieuw Bouw de cache opnieuw op.
  * @return string
  * @since 3.2.1
  */
@@ -779,6 +775,7 @@ function sfp_ao_snippet_code( $vernieuw = false ) {
         return $code;
     }
     global $wpdb;
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Alleen de ASE-brontekst nodig, al per verzoek bewaard in $code.
     $rows = $wpdb->get_col(
         $wpdb->prepare(
             "SELECT post_content FROM {$wpdb->posts} WHERE post_type = %s AND post_status IN ( 'publish', 'draft', 'private', 'pending', 'future' )",
@@ -1225,9 +1222,8 @@ function sfp_ao_matches_active_plugin( $name, array $active ) {
 }
 
 /*
-=========================================================================
  * Data access
- * ====================================================================== */
+ */
 
 /**
  * Fetch all autoloaded option rows with size, ordered by size DESC.
@@ -1241,17 +1237,17 @@ function sfp_ao_matches_active_plugin( $name, array $active ) {
 function sfp_ao_fetch_rows() {
     global $wpdb;
 
-    $values       = sfp_ao_autoload_on_values();
-    $placeholders = implode( ', ', array_fill( 0, count( $values ), '%s' ) );
-    $sql          = $wpdb->prepare(
-        "SELECT option_id, option_name, LENGTH(option_value) AS size, autoload
-           FROM {$wpdb->options}
-          WHERE autoload IN ( $placeholders )
-          ORDER BY LENGTH(option_value) DESC, option_name ASC",
-        $values
+    $values = sfp_ao_autoload_on_values();
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Actuele autoloadstatus en bytegrootte per optie zijn niet via de Options API beschikbaar.
+    return (array) $wpdb->get_results(
+        $wpdb->prepare(
+            "SELECT option_id, option_name, LENGTH(option_value) AS size, autoload
+               FROM {$wpdb->options}
+              WHERE autoload IN ( " . implode( ', ', array_fill( 0, count( $values ), '%s' ) ) . ' )
+              ORDER BY LENGTH(option_value) DESC, option_name ASC',
+            $values
+        )
     );
-
-    return (array) $wpdb->get_results( $sql );
 }
 
 /**
@@ -1262,17 +1258,17 @@ function sfp_ao_fetch_rows() {
 function sfp_ao_fetch_totals() {
     global $wpdb;
 
-    $values       = sfp_ao_autoload_on_values();
-    $placeholders = implode( ', ', array_fill( 0, count( $values ), '%s' ) );
-    $sql          = $wpdb->prepare(
-        "SELECT COUNT(*) AS total_count,
-                COALESCE(SUM(LENGTH(option_value)), 0) AS total_bytes
-           FROM {$wpdb->options}
-          WHERE autoload IN ( $placeholders )",
-        $values
+    $values = sfp_ao_autoload_on_values();
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Actuele aantallen en bytes rechtstreeks op de database optellen zonder alle waarden in te laden.
+    $row = $wpdb->get_row(
+        $wpdb->prepare(
+            "SELECT COUNT(*) AS total_count,
+                    COALESCE(SUM(LENGTH(option_value)), 0) AS total_bytes
+               FROM {$wpdb->options}
+              WHERE autoload IN ( " . implode( ', ', array_fill( 0, count( $values ), '%s' ) ) . ' )',
+            $values
+        )
     );
-
-    $row = $wpdb->get_row( $sql );
     if ( ! $row ) {
         return (object) array(
             'total_count' => 0,
@@ -1294,26 +1290,26 @@ function sfp_ao_fetch_totals() {
 function sfp_ao_fetch_rows_off() {
     global $wpdb;
 
-    $values       = sfp_ao_autoload_on_values();
-    $placeholders = implode( ', ', array_fill( 0, count( $values ), '%s' ) );
-    $args         = array_merge(
+    $values = sfp_ao_autoload_on_values();
+    $args   = array_merge(
         $values,
         array(
             $wpdb->esc_like( '_transient_' ) . '%',
             $wpdb->esc_like( '_site_transient_' ) . '%',
         )
     );
-    $sql          = $wpdb->prepare(
-        "SELECT option_id, option_name, LENGTH(option_value) AS size, autoload
-           FROM {$wpdb->options}
-          WHERE autoload NOT IN ( $placeholders )
-            AND option_name NOT LIKE %s
-            AND option_name NOT LIKE %s
-          ORDER BY LENGTH(option_value) DESC, option_name ASC",
-        $args
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Actuele bytegrootte en autoloadstatus van niet-automatisch geladen opties zijn niet via de Options API beschikbaar.
+    return (array) $wpdb->get_results(
+        $wpdb->prepare(
+            "SELECT option_id, option_name, LENGTH(option_value) AS size, autoload
+               FROM {$wpdb->options}
+              WHERE autoload NOT IN ( " . implode( ', ', array_fill( 0, count( $values ), '%s' ) ) . ' )
+                AND option_name NOT LIKE %s
+                AND option_name NOT LIKE %s
+              ORDER BY LENGTH(option_value) DESC, option_name ASC',
+            $args
+        )
     );
-
-    return (array) $wpdb->get_results( $sql );
 }
 
 /**
@@ -1345,6 +1341,7 @@ function sfp_ao_is_deletable( $name, $status ) {
  * @since 3.2.0
  */
 function sfp_ao_max_autoload_size() {
+    // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress-kernfilter voor de autoloaddrempel.
     return (int) apply_filters( 'wp_max_autoloaded_option_size', 150000 );
 }
 
@@ -1472,15 +1469,17 @@ function sfp_ao_export_data( array $names ) {
     $names  = array_values( array_unique( array_filter( array_map( 'strval', $names ), 'strlen' ) ) );
     $opties = array();
     if ( $names ) {
-        $placeholders = implode( ', ', array_fill( 0, count( $names ), '%s' ) );
-        $sql          = $wpdb->prepare(
-            "SELECT option_name, autoload, option_value
-               FROM {$wpdb->options}
-              WHERE option_name IN ( $placeholders )
-              ORDER BY option_name ASC",
-            $names
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Back-up moet de actuele ruwe waarde en autoloadstatus bewaren zonder omzetting.
+        $rows = (array) $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT option_name, autoload, option_value
+                   FROM {$wpdb->options}
+                  WHERE option_name IN ( " . implode( ', ', array_fill( 0, count( $names ), '%s' ) ) . ' )
+                  ORDER BY option_name ASC',
+                $names
+            )
         );
-        foreach ( (array) $wpdb->get_results( $sql ) as $row ) {
+        foreach ( $rows as $row ) {
             $opties[] = array(
                 'naam'     => (string) $row->option_name,
                 'autoload' => (string) $row->autoload,
@@ -1501,9 +1500,8 @@ function sfp_ao_export_data( array $names ) {
 }
 
 /*
-=========================================================================
  * REST (alleen lezen)
- * ====================================================================== */
+ */
 
 add_action( 'rest_api_init', 'sfp_ao_register_rest' );
 
@@ -1575,9 +1573,8 @@ function sfp_ao_rest_data() {
 }
 
 /*
-=========================================================================
  * Formatting helpers
- * ====================================================================== */
+ */
 
 /**
  * Format a byte count into a short human-readable string.
@@ -1597,9 +1594,8 @@ function sfp_ao_format_size( $bytes ) {
 }
 
 /*
-=========================================================================
  * Admin-post handlers (mutations)
- * ====================================================================== */
+ */
 
 add_action( 'admin_post_sfp_ao_action', 'sfp_ao_handle_action' );
 
@@ -1670,6 +1666,7 @@ function sfp_ao_handle_action() {
         // re-serialise or touch the value. WP's wp_set_option_autoload()
         // exists from 6.4 but the direct update is safer across all
         // installs.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Wijzig alleen de ruwe autoloadkolom en leeg daarna de optiecache.
         $result = $wpdb->update(
             $wpdb->options,
             array( 'autoload' => 'off' ),
@@ -1724,16 +1721,17 @@ function sfp_ao_confirm_rows( array $names ) {
     if ( ! $names ) {
         return array();
     }
-    $placeholders = implode( ', ', array_fill( 0, count( $names ), '%s' ) );
-    $sql          = $wpdb->prepare(
-        "SELECT option_name, LENGTH(option_value) AS size, autoload
-           FROM {$wpdb->options}
-          WHERE option_name IN ( $placeholders )
-          ORDER BY option_name ASC",
-        $names
+    $active = sfp_ao_active_prefixes();
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Voor verwijdering moeten naam, actuele grootte en autoloadstatus opnieuw worden gecontroleerd.
+    $rows = (array) $wpdb->get_results(
+        $wpdb->prepare(
+            "SELECT option_name, LENGTH(option_value) AS size, autoload
+               FROM {$wpdb->options}
+              WHERE option_name IN ( " . implode( ', ', array_fill( 0, count( $names ), '%s' ) ) . ' )
+              ORDER BY option_name ASC',
+            $names
+        )
     );
-    $active       = sfp_ao_active_prefixes();
-    $rows         = (array) $wpdb->get_results( $sql );
     foreach ( $rows as $r ) {
         $r->size          = (int) $r->size;
         $r->source        = sfp_ao_detect_source( $r->option_name );
@@ -1870,6 +1868,7 @@ function sfp_ao_handle_auto_off() {
             continue;
         }
         global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Wijzig alleen de ruwe autoloadkolom en leeg daarna de optiecache.
         $result = $wpdb->update(
             $wpdb->options,
             array( 'autoload' => 'auto-off' ),
@@ -1907,9 +1906,8 @@ function sfp_ao_page_url() {
 }
 
 /*
-=========================================================================
  * Render
- * ====================================================================== */
+ */
 
 /**
  * Render the Autoloaded Options Analyzer admin page.
@@ -1919,6 +1917,7 @@ function sfp_ao_render_page() {
         wp_die( esc_html__( 'Geen toegang.', 'sfp-page-config' ), 403 );
     }
 
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Selecteert alleen de weergave, mutaties gebruiken admin-post met nonce.
     if ( isset( $_GET['stap'] ) && 'bevestig' === $_GET['stap'] ) {
         sfp_ao_render_confirm();
         return;
@@ -1939,6 +1938,7 @@ function sfp_ao_render_page() {
     $count_uit       = $analyse['tellingen']['uit'];
     $count_eigen     = $analyse['tellingen']['eigen'];
 
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Selecteert alleen de weergave, mutaties gebruiken admin-post met nonce.
     $filter = isset( $_GET['filter'] ) ? sanitize_key( wp_unslash( $_GET['filter'] ) ) : 'all';
     if ( ! in_array( $filter, array( 'all', 'large', 'orphan', 'unknown', 'transient', 'uit', 'eigen' ), true ) ) {
         $filter = 'all';
@@ -1968,8 +1968,10 @@ function sfp_ao_render_page() {
     // Sort. Default: size DESC. Clickable column headers set orderby +
     // order via the query string; a second click on the same column
     // flips the order.
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Selecteert alleen de weergave, mutaties gebruiken admin-post met nonce.
     $orderby = isset( $_GET['orderby'] ) ? sanitize_key( wp_unslash( $_GET['orderby'] ) ) : 'size';
-    $order   = isset( $_GET['order'] ) ? strtolower( sanitize_key( wp_unslash( $_GET['order'] ) ) ) : '';
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Selecteert alleen de weergave, mutaties gebruiken admin-post met nonce.
+    $order = isset( $_GET['order'] ) ? strtolower( sanitize_key( wp_unslash( $_GET['order'] ) ) ) : '';
 
     $valid_orderby = array( 'option_name', 'size', 'autoload', 'source', 'status' );
     if ( ! in_array( $orderby, $valid_orderby, true ) ) {
@@ -2018,6 +2020,7 @@ function sfp_ao_render_page() {
 
     // v3.2.0: Safe Cleanup loopt via hetzelfde bevestigingsscherm, met back-up.
     if ( $show_preview && $safe_count > 0 ) {
+        check_admin_referer( 'sfp_ao_preview' );
         set_transient(
             sfp_ao_confirm_key(),
             array_map(
@@ -2086,6 +2089,7 @@ function sfp_ao_render_page() {
                     <strong>Grote opties die verplicht automatisch laden.</strong>
                     <?php
                     printf(
+                        /* translators: %s: Drempel voor automatisch laden. */
                         esc_html__( 'Deze opties zijn groter dan %s en staan expliciet op autoload aan. WordPress zelf laadt zo\'n optie niet automatisch als hij zonder expliciete keuze wordt opgeslagen (auto-off). De waarde blijft gelijk; alleen het automatisch laden stopt.', 'sfp-page-config' ),
                         esc_html( sfp_ao_format_size( sfp_ao_max_autoload_size() ) )
                     );
@@ -2114,6 +2118,7 @@ function sfp_ao_render_page() {
         <p class="sfp-ao-bar-label">
             <?php
             printf(
+                /* translators: 1: Geheugengebruik. 2: Percentage van de bovengrens. */
                 esc_html__( '%1$s van 800 KB (%2$s%%). Groen: onder 600 KB. Oranje: 600-800 KB. Rood: boven 800 KB.', 'sfp-page-config' ),
                 esc_html( sfp_ao_format_size( $bytes ) ),
                 esc_html( (string) $percent )
@@ -2127,6 +2132,7 @@ function sfp_ao_render_page() {
                         <strong>Safe Cleanup beschikbaar:</strong>
                         <?php
                         printf(
+                            /* translators: 1: Aantal verweesde opties. 2: Totale grootte. */
                             esc_html__( '%1$s verweesde opties (%2$s) van plugins die niet meer in de SFP-stack zitten kunnen met één druk op de knop verwijderd worden.', 'sfp-page-config' ),
                             '<strong>' . esc_html( number_format_i18n( $safe_count ) ) . '</strong>',
                             '<strong>' . esc_html( sfp_ao_format_size( $safe_bytes ) ) . '</strong>'
@@ -2140,13 +2146,19 @@ function sfp_ao_render_page() {
                         foreach ( $safe_cleanup['by_label'] as $label => $count ) {
                             $parts[] = esc_html( $label ) . ' (' . esc_html( number_format_i18n( $count ) ) . ')';
                         }
-                        echo wp_kses_post( implode( ', ', $parts ) );
+                        $preview_url = add_query_arg(
+                            array(
+                                'safe_cleanup' => 'preview',
+                                '_wpnonce'     => wp_create_nonce( 'sfp_ao_preview' ),
+                            ),
+                            sfp_ao_page_url()
+                        );
+                        echo wp_kses_post( implode( ', ', $parts ) ) . '.';
                         ?>
-                        .
                         Core-opties en actieve plugins worden automatisch overgeslagen.
                     </p>
                     <p style="margin: 10px 0 0;">
-                        <a class="button button-primary" href="<?php echo esc_url( add_query_arg( 'safe_cleanup', 'preview', sfp_ao_page_url() ) ); ?>">
+                        <a class="button button-primary" href="<?php echo esc_url( $preview_url ); ?>">
                             Safe Cleanup voorbereiden
                         </a>
                     </p>
@@ -2249,7 +2261,7 @@ function sfp_ao_render_page() {
                                 $th_classes[] = 'sorted';
                                 $th_classes[] = $order;
                             } else {
-                                $th_classes[] = 'desc'; // idle state gets down-chevron per WP convention
+                                $th_classes[] = 'desc'; // idle state gets down-chevron per WP convention.
                             }
                             $style_attr = $col_meta[1] ? ' style="' . esc_attr( $col_meta[1] ) . '"' : '';
                             ?>
@@ -2303,10 +2315,8 @@ function sfp_ao_render_page() {
                                 </span>
                             </td>
                         </tr>
-                                            <?php
-                    endforeach;
-endif;
-                    ?>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
                 </tbody>
             </table>
 
@@ -2468,6 +2478,7 @@ function sfp_ao_render_confirm() {
             <p style="max-width: 820px;">
                 <?php
                 printf(
+                    /* translators: 1: Aantal te verwijderen opties. 2: Totale grootte. */
                     esc_html__( 'Deze %1$s opties (%2$s) worden definitief verwijderd. Dat kan niet ongedaan worden gemaakt, behalve met de back-up.', 'sfp-page-config' ),
                     '<strong>' . esc_html( number_format_i18n( count( $weg ) ) ) . '</strong>',
                     '<strong>' . esc_html( sfp_ao_format_size( $bytes ) ) . '</strong>'
@@ -2475,6 +2486,7 @@ function sfp_ao_render_confirm() {
                 if ( $onbekend > 0 ) {
                     echo ' ';
                     printf(
+                        /* translators: %s: Aantal opties zonder bekende bron. */
                         esc_html__( 'Bij %s daarvan is de bron niet herkend (Onbekend): controleer die namen.', 'sfp-page-config' ),
                         '<strong>' . esc_html( number_format_i18n( $onbekend ) ) . '</strong>'
                     );
@@ -2539,11 +2551,15 @@ function sfp_ao_render_confirm() {
  * @return array|null Array with 'class', 'message' and optional 'cache' flag.
  */
 function sfp_ao_read_notice() {
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Alleen weergave van de terugmelding na de beheeractie.
     if ( empty( $_GET['sfp_ao_msg'] ) ) {
         return null;
     }
-    $msg     = sanitize_key( wp_unslash( $_GET['sfp_ao_msg'] ) );
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Alleen weergave van de terugmelding na de beheeractie.
+    $msg = sanitize_key( wp_unslash( $_GET['sfp_ao_msg'] ) );
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Alleen weergave van de terugmelding na de beheeractie.
     $changed = isset( $_GET['sfp_ao_changed'] ) ? (int) $_GET['sfp_ao_changed'] : 0;
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Alleen weergave van de terugmelding na de beheeractie.
     $skipped = isset( $_GET['sfp_ao_skipped'] ) ? (int) $_GET['sfp_ao_skipped'] : 0;
 
     switch ( $msg ) {
@@ -2588,6 +2604,7 @@ function sfp_ao_read_notice() {
                 'cache'   => false,
             );
         case 'safe_cleanup':
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Alleen weergave van de terugmelding na de beheeractie.
             $bytes = isset( $_GET['sfp_ao_bytes'] ) ? (int) $_GET['sfp_ao_bytes'] : 0;
             return array(
                 'class'   => 'notice-success',

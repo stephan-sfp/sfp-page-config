@@ -79,7 +79,7 @@ function sfp_page_config_printkaarten_velden() {
  *
  * @param  mixed $w        Waarde.
  * @param  int   $max      Grootste lengte in tekens.
- * @param  bool  $regels   Mag de tekst regeleinden houden?
+ * @param  bool  $regels   Of de tekst regeleinden mag houden.
  * @return string
  */
 function sfp_page_config_printkaarten_tekst( $w, $max, $regels = false ) {

@@ -67,7 +67,7 @@ function sfp_zelftest_pagina_test() {
  */
 function sfp_zelftest_pagina_tekst( $sleutel ) {
     $taal = substr( sfp_zelftest_taal_context(), 0, 2 );
-    if ( '' !== $taal && function_exists( 'sfp_page_config_taal' ) && $taal !== sfp_page_config_taal() && function_exists( 'sfp_page_config_tekst_standaard' ) ) {
+    if ( '' !== $taal && function_exists( 'sfp_page_config_taal' ) && sfp_page_config_taal() !== $taal && function_exists( 'sfp_page_config_tekst_standaard' ) ) {
         $tekst = sfp_page_config_tekst_standaard( $sleutel, $taal );
         if ( '' !== $tekst ) {
             return $tekst;

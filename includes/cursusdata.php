@@ -21,9 +21,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /*
-=========================================================================
  * Lijst van trainingspagina's
- * ====================================================================== */
+ */
 
 add_action( 'save_post_page', 'sfp_page_config_cursusdata_wis_lijst' );
 
@@ -82,9 +81,8 @@ function sfp_page_config_cursusdata_paginas() {
 }
 
 /*
-=========================================================================
  * Opschonen en bewaren
- * ====================================================================== */
+ */
 
 /**
  * Schoon een lijst startmomenten op: lege en ongeldige dagen eruit, dagen op

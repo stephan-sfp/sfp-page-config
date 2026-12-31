@@ -38,9 +38,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /*
-=========================================================================
  * Kleurrollen
- * ====================================================================== */
+ */
 
 /**
  * De rollen die een site kan voeren, in de volgorde van het beheer.
@@ -206,9 +205,8 @@ function sfp_page_config_kleurrollen_stand() {
 }
 
 /*
-=========================================================================
  * Kopfont als variabele
- * ====================================================================== */
+ */
 
 /**
  * Schrijf een font-family zoals de browser hem teruggeeft: namen die een
@@ -299,9 +297,8 @@ function sfp_page_config_h1_gewicht() {
 // De fontvariabelen staan sinds 3.22.0 in het blok sfp-kopfont (kopfont.php).
 
 /*
-=========================================================================
  * Berichttypes begrippen en tool
- * ====================================================================== */
+ */
 
 /**
  * De twee berichttypes. Sleutels blijven zoals ze altijd waren.
@@ -549,9 +546,8 @@ function sfp_page_config_berichttypes_stand() {
 }
 
 /*
-=========================================================================
  * Namen in het beheer en de netwerknorm voor het adres (sinds 3.19.0)
- * ====================================================================== */
+ */
 
 add_action( 'init', 'sfp_page_config_berichttypes_beheer', 99 );
 add_action( 'rest_api_init', 'sfp_page_config_berichttypes_beheer_namen' );

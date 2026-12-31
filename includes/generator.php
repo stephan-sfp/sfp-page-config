@@ -48,9 +48,8 @@ function sfp_page_config_generator_sectietypen() {
 }
 
 /*
-=========================================================================
  * Normaliseren
- * ====================================================================== */
+ */
 
 /**
  * Vul de standaardwaarden in, zodat browser en server dezelfde vorm lezen.
@@ -564,9 +563,8 @@ function sfp_page_config_generator_sectie_schoon( array $s ) {
 }
 
 /*
-=========================================================================
  * Controleren
- * ====================================================================== */
+ */
 
 /**
  * Controleer een genormaliseerde beschrijving van een generator.
@@ -767,9 +765,8 @@ function sfp_page_config_generator_samenvatting( array $b ) {
 }
 
 /*
-=========================================================================
  * Bouwen (gelijk aan assets/tool/generator.js)
- * ====================================================================== */
+ */
 
 /**
  * Alle velden op id.
@@ -1592,7 +1589,7 @@ function sfp_page_config_generator_klopt( array $b, array $a, $als, $ctx = null 
         return false;
     }
     if ( array_key_exists( 'gevuld', $als ) ) {
-        return (bool) $als['gevuld'] === ! sfp_page_config_generator_leeg( $w );
+        return ! sfp_page_config_generator_leeg( $w ) === (bool) $als['gevuld'];
     }
     if ( array_key_exists( 'bevat', $als ) ) {
         if ( is_array( $w ) ) {
@@ -1612,6 +1609,8 @@ function sfp_page_config_generator_klopt( array $b, array $a, $als, $ctx = null 
  * @param  array      $a   Antwoorden.
  * @param  array      $s   Sectie.
  * @param  array|null $ctx Context.
+ * @param array|null $ids Gevulde lijst met ID’s van de regels.
+ * @param string     $pad Pad van het bovenliggende onderdeel.
  * @return string[]
  */
 function sfp_page_config_generator_items( array $b, array $a, array $s, $ctx, &$ids = null, $pad = '' ) {

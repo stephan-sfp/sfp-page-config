@@ -254,9 +254,8 @@ function sfp_calculator_log( $soort, $tekst, array $gegevens = array() ) {
 }
 
 /*
-=========================================================================
  * Bewaartermijn en AVG
- * ====================================================================== */
+ */
 
 add_action( 'sfp_calculator_dagelijks', 'sfp_calculator_dagelijks' );
 add_action( 'init', 'sfp_calculator_dagelijks_plannen' );

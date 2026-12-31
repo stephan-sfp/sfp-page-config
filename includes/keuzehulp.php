@@ -171,7 +171,7 @@ function sfp_page_config_keuzehulp_adres( $naar ) {
 }
 
 /**
- * sfp/keuzehulp. Zonder vragen toont de site niets.
+ * Blok sfp/keuzehulp. Zonder vragen toont de site niets.
  *
  * @param  array $attrs Attributen.
  * @return string

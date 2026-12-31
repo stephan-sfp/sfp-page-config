@@ -242,6 +242,8 @@ function sfp_page_config_rocket_delay_lijst() {
 }
 
 /**
+ * Voeg inline CSS toe aan de uitzonderingen voor ongebruikte stijlen.
+ *
  * @param  array $uitsluitingen Uitsluitingen op attribuut.
  * @return array
  */
@@ -250,6 +252,8 @@ function sfp_page_config_css_inline_rucss( $uitsluitingen ) {
 }
 
 /**
+ * Voeg scripts toe aan de uitzonderingen voor vertraagd laden.
+ *
  * @param  array $uitsluitingen Uitsluitingen.
  * @return array
  */

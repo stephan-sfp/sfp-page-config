@@ -83,9 +83,8 @@ function sfp_page_config_incompany_blokken( $alle ) {
 }
 
 /*
-=========================================================================
  * I1 Portfolio (vorm van Tabs)
- * ====================================================================== */
+ */
 
 /**
  * Een doel uit een instelling: een pagina-id, een pad op de site, een anker
@@ -208,9 +207,8 @@ function sfp_page_config_incompany_portfolio( $attrs, $block ) {
 }
 
 /*
-=========================================================================
  * I2 Onderwerpenregel
- * ====================================================================== */
+ */
 
 /**
  * De naam van een onderwerp: de titel zonder het eerste woord als dat
@@ -291,7 +289,7 @@ function sfp_page_config_onderwerpen_ouder( $attrs ) {
 }
 
 /**
- * sfp/onderwerpen. Zonder onderwerppagina's toont de site niets.
+ * Blok sfp/onderwerpen. Zonder onderwerppagina's toont de site niets.
  *
  * @param  array $attrs Attributen.
  * @return string
@@ -310,9 +308,8 @@ function sfp_page_config_render_onderwerpen( $attrs ) {
 }
 
 /*
-=========================================================================
  * I4 Keuzehulp vorm
- * ====================================================================== */
+ */
 
 /**
  * De vier vormen in vaste volgorde: incompany eerst (zonder script ook).
@@ -410,7 +407,7 @@ function sfp_page_config_kv_kaart( $vorm, $ruw ) {
 }
 
 /**
- * sfp/keuzehulp-vorm. Zonder script staan alle kaarten onder elkaar,
+ * Blok sfp/keuzehulp-vorm. Zonder script staan alle kaarten onder elkaar,
  * incompany eerst; het script toont de passende kaart bovenaan.
  *
  * @param  array $attrs Attributen.
@@ -504,9 +501,8 @@ function sfp_page_config_kv_js() {
 }
 
 /*
-=========================================================================
  * Gegevens voor Google: Service en ItemList (I2)
- * ====================================================================== */
+ */
 
 /**
  * Heeft de pagina een van de incompanybouwstenen (Onderwerpenregel,
@@ -644,9 +640,8 @@ function sfp_page_config_incompany_schema() {
 }
 
 /*
-=========================================================================
  * Editor: script en standaardteksten
- * ====================================================================== */
+ */
 
 add_action( 'enqueue_block_editor_assets', 'sfp_page_config_incompany_editor' );
 

@@ -30,9 +30,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /*
-=========================================================================
  * Het blad klaarmaken
- * ====================================================================== */
+ */
 
 /**
  * Hex van een kleurrol op deze site, of ''.
@@ -311,16 +310,15 @@ function sfp_zelftest_blad_datum( array $rij ) {
 }
 
 /*
-=========================================================================
  * Cloudflare
- * ====================================================================== */
+ */
 
 /**
  * Een aanvraag bij Cloudflare Browser Run.
  *
  * @param  string $soort        pdf (het enige soort dat de module gebruikt).
  * @param  array  $body         Gegevens.
- * @param  bool   $mag_wachten  Mag deze aanvraag tot 10 seconden wachten op de vorige?
+ * @param  bool   $mag_wachten  Of deze aanvraag tot 10 seconden op de vorige mag wachten.
  * @return string|WP_Error      De inhoud (pdf of png).
  */
 function sfp_zelftest_cloudflare_vraag( $soort, array $body, $mag_wachten = true ) {
@@ -422,9 +420,8 @@ function sfp_zelftest_maak_pdf( array $pakket, $html, $mag_wachten = true, $voet
 }
 
 /*
-=========================================================================
  * Pdf per rij
- * ====================================================================== */
+ */
 
 /**
  * Het pad van de pdf van een rij, als die er is.
@@ -458,9 +455,31 @@ function sfp_zelftest_pdf_verwerk( $id, $forceer = false, $mag_wachten = true ) 
     $tabel = sfp_zelftest_tabel();
     $nu    = sfp_zelftest_nu();
     // Claim: wacht (aan de beurt), bezig maar vastgelopen, of bij een klik ook mislukt.
-    $status_sql = $forceer ? "pdf_status IN ('wacht','mislukt','uitgesteld') OR (pdf_status = 'bezig' AND pdf_volgende <= %s)" : "(pdf_status = 'wacht' AND (pdf_volgende IS NULL OR pdf_volgende <= %s)) OR (pdf_status = 'bezig' AND pdf_volgende <= %s)";
-    $args       = $forceer ? array( sfp_zelftest_nu( 150 ), (int) $id, $nu ) : array( sfp_zelftest_nu( 150 ), (int) $id, $nu, $nu );
-    $claimed    = $wpdb->query( $wpdb->prepare( "UPDATE {$tabel} SET pdf_status = 'bezig', pdf_volgende = %s WHERE id = %d AND geanonimiseerd = 0 AND ({$status_sql})", $args ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    $tot = sfp_zelftest_nu( 150 );
+    if ( $forceer ) {
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Atomair claimen op de eigen wachtrijtabel.
+        $claimed = $wpdb->query(
+            $wpdb->prepare(
+                "UPDATE %i SET pdf_status = 'bezig', pdf_volgende = %s WHERE id = %d AND geanonimiseerd = 0 AND (pdf_status IN ('wacht','mislukt','uitgesteld') OR (pdf_status = 'bezig' AND pdf_volgende <= %s))",
+                $tabel,
+                $tot,
+                (int) $id,
+                $nu
+            )
+        );
+    } else {
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Controleer de vervaltijd en claim de rij in één databaseactie.
+        $claimed = $wpdb->query(
+            $wpdb->prepare(
+                "UPDATE %i SET pdf_status = 'bezig', pdf_volgende = %s WHERE id = %d AND geanonimiseerd = 0 AND ((pdf_status = 'wacht' AND (pdf_volgende IS NULL OR pdf_volgende <= %s)) OR (pdf_status = 'bezig' AND pdf_volgende <= %s))",
+                $tabel,
+                $tot,
+                (int) $id,
+                $nu,
+                $nu
+            )
+        );
+    }
     if ( ! $claimed ) {
         return null;
     }

@@ -13,12 +13,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 define( 'SFP_PAGE_CONFIG_SAMENVATTING_ONTWERP', 7 );
 
-/** De automatische kaart volgt de publicatie, ook bij oudere blokattributen. */
+/**
+ * De automatische kaart volgt de publicatie, ook bij oudere blokattributen.
+ *
+ * @param WP_Post $post Bericht.
+ */
 function sfp_page_config_deelkaart_titel( $post ) {
     return html_entity_decode( wp_strip_all_tags( get_the_title( $post ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 }
 
-/** Een titelwijziging en de overgang naar v7 maken ook de weergavecache ongeldig. */
+/**
+ * Een titelwijziging en de overgang naar v7 maken ook de weergavecache ongeldig.
+ *
+ * @param string $titel Titel van de kaart.
+ * @param array  $punten Samenvattingspunten.
+ */
 function sfp_page_config_deelkaart_controle( $titel, $punten ) {
     return sfp_page_config_deelbeeld_controle( SFP_PAGE_CONFIG_SAMENVATTING_ONTWERP . '|' . $titel . '|' . implode( "\n", $punten ) );
 }
@@ -106,7 +115,8 @@ function sfp_page_config_deelkaart_beelden( $post_id, $nr, $titel, $punten, $att
 function sfp_page_config_deelkaart_bron() {
     static $bron = null;
     if ( null === $bron ) {
-        $pad  = SFP_PAGE_CONFIG_DIR . 'assets/deelkaart/bron.json';
+        $pad = SFP_PAGE_CONFIG_DIR . 'assets/deelkaart/bron.json';
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Leest uitsluitend de meegeleverde lokale JSON-bron.
         $bron = is_readable( $pad ) ? (array) json_decode( file_get_contents( $pad ), true ) : array();
     }
     return $bron;
@@ -119,7 +129,12 @@ function sfp_page_config_deelkaart_merk() {
     return sfp_page_config_deelkaart_bron()['merken'][ $host ] ?? array();
 }
 
-/** Houd bij meertalige sites de taal van de publicatie aan, los van de beheerder. */
+/**
+ * Houd bij meertalige sites de taal van de publicatie aan, los van de beheerder.
+ *
+ * @param int   $post_id Bericht-ID.
+ * @param array $merk Gegevens van het huidige merk.
+ */
 function sfp_page_config_deelkaart_onderregel( $post_id, $merk ) {
     $talen = $merk['talen'] ?? array( sfp_page_config_taal() );
     // De taal van de site, tenzij een vertaalplugin de taal van het bericht kent.
@@ -133,7 +148,12 @@ function sfp_page_config_deelkaart_onderregel( $post_id, $merk ) {
     return (string) apply_filters( 'sfp_page_config_deelkaart_onderregel', $teksten[ $taal ]['deelkaart_onderregel'], $post_id, $taal );
 }
 
-/** Dezelfde kleurvariant voor PNG en HTML. Op een lichte tint hoort het origineel. */
+/**
+ * Dezelfde kleurvariant voor PNG en HTML. Op een lichte tint hoort het origineel.
+ *
+ * @param array $merk Gegevens van het huidige merk.
+ * @param array $kleuren Kleurrollen van de kaart.
+ */
 function sfp_page_config_deelkaart_logo( $merk, $kleuren ) {
     $variant = ! empty( $kleuren['licht'] ) ? 'aa' : 'ab';
     if ( $kleuren && 0 === strcasecmp( $kleuren['achter'], $kleuren['secundair'] ) && 0 !== strcasecmp( $kleuren['achter'], $kleuren['wit'] ) ) {
@@ -303,7 +323,12 @@ function sfp_page_config_deelkaart_kleuren( $variant ) {
     return array_merge( $basis, sfp_page_config_deelbeeld_schema( $basis, $varianten[ $variant ] ) );
 }
 
-/** De sleutel van een variant in _sfp_deelbeeld. Donker staat op de sleutel van voor de varianten. */
+/**
+ * De sleutel van een variant in _sfp_deelbeeld. Donker staat op de sleutel van voor de varianten.
+ *
+ * @param int    $nr Volgnummer van de samenvatting.
+ * @param string $variant Kleurvariant.
+ */
 function sfp_page_config_deelkaart_sleutel( $nr, $variant ) {
     return 'samenvatting-' . (int) $nr . ( 'licht' === $variant ? '-licht' : '' );
 }
@@ -328,14 +353,23 @@ function sfp_page_config_deelkaart_logohoogte( $breed, $hoog ) {
     return $ratio > .24 ? min( 88.0, 338 * .76 / ( $ratio - .24 ) ) : 88.0;
 }
 
-/** Volg de kleurrol in Astra. Bij een lichte achtergrond is de primaire lijn beter zichtbaar. */
+/**
+ * Volg de kleurrol in Astra. Bij een lichte achtergrond is de primaire lijn beter zichtbaar.
+ *
+ * @param array $kleuren Kleurrollen van de kaart.
+ */
 function sfp_page_config_deelkaart_lijn( $kleuren ) {
     $slots = (array) apply_filters( 'sfp_page_config_deelbeeld_slots', sfp_page_config_kleurrollen_slots() );
     $tint  = isset( $slots['tint-1'] ) ? sfp_page_config_deelbeeld_slot_hex( (int) $slots['tint-1'] ) : '';
     return ! empty( $kleuren['licht'] ) || ! $tint ? $kleuren['accent'] : $tint;
 }
 
-/** Alleen de vierkante kaart gebruikt de vaste H1, originele merkbestanden en de tint van de lijn. */
+/**
+ * Alleen de vierkante kaart gebruikt de vaste H1, originele merkbestanden en de tint van de lijn.
+ *
+ * @param int   $post_id Bericht-ID.
+ * @param array $kleuren Kleurrollen van de kaart.
+ */
 function sfp_page_config_deelkaart_opmaak( $post_id, $kleuren ) {
     $merk = sfp_page_config_deelkaart_merk();
     $bron = sfp_page_config_deelkaart_bron();
@@ -361,7 +395,13 @@ function sfp_page_config_deelkaart_opmaak( $post_id, $kleuren ) {
     );
 }
 
-/** Terugval bij een ontbrekend beeld. De naam blijft bij het juiste auteursportret. */
+/**
+ * Terugval bij een ontbrekend beeld. De naam blijft bij het juiste auteursportret.
+ *
+ * @param int   $post_id Bericht-ID.
+ * @param array $merk Gegevens van het huidige merk.
+ * @param array $kleuren Kleurrollen van de kaart.
+ */
 function sfp_page_config_deelkaart_vierkante_voet( $post_id, $merk, $kleuren ) {
     $auteur     = (int) get_post_field( 'post_author', $post_id );
     $naam       = $auteur ? get_the_author_meta( 'display_name', $auteur ) : get_bloginfo( 'name' );

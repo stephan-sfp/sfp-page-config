@@ -2,8 +2,10 @@
 /**
  * Plugin Name: SFP Ajax Lean
  * Description: Laadt bij LatePoint-boekformulieraanroepen van bezoekers alleen de plugins die het boeken nodig heeft. Geplaatst en beheerd door SFP Page Config; wijzig dit bestand niet met de hand.
- * Version:     1.0.0
+ * Version:     1.0.1
  * Author:      School for Professionals
+ *
+ * @package SFP_Page_Config
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -23,12 +25,17 @@ function sfp_ajax_lean_is_target_request() {
     if ( ! defined( 'DOING_AJAX' ) || ! DOING_AJAX ) {
         return false;
     }
-    // phpcs:ignore WordPress.Security.NonceVerification -- read-only routing check.
-    $action = isset( $_REQUEST['action'] ) ? (string) $_REQUEST['action'] : '';
-    if ( 'latepoint_route_call' !== $action ) {
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Alleen routekeuze, de aanvraag wordt door LatePoint afgehandeld.
+    if ( ! isset( $_REQUEST['action'] ) || 'latepoint_route_call' !== $_REQUEST['action'] ) {
         return false;
     }
-    $referer = isset( $_SERVER['HTTP_REFERER'] ) ? (string) $_SERVER['HTTP_REFERER'] : '';
+    if ( ! function_exists( 'wp_unslash' ) || ! function_exists( 'sanitize_text_field' ) ) {
+        return false;
+    }
+    if ( isset( $_SERVER['HTTP_REFERER'] ) && ! is_string( $_SERVER['HTTP_REFERER'] ) ) {
+        return false;
+    }
+    $referer = isset( $_SERVER['HTTP_REFERER'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_REFERER'] ) ) : '';
     if ( '' !== $referer && false !== strpos( $referer, '/wp-admin/' ) ) {
         return false;
     }

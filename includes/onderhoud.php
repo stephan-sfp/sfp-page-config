@@ -61,6 +61,9 @@ function sfp_page_config_onderhoud_routes() {
     );
 }
 
+/**
+ * Controleer de rechten voor onderhoud.
+ */
 function sfp_page_config_onderhoud_permission() {
     $user = wp_get_current_user();
     if ( ! $user || ! $user->exists() ) {
@@ -75,6 +78,9 @@ function sfp_page_config_onderhoud_permission() {
     return true;
 }
 
+/**
+ * Laad de WordPress-functies voor onderhoud.
+ */
 function sfp_page_config_onderhoud_includes() {
     require_once ABSPATH . 'wp-admin/includes/admin.php';
     require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
@@ -86,10 +92,15 @@ function sfp_page_config_onderhoud_includes() {
     if ( ! class_exists( 'WP_Site_Health' ) ) {
         require_once ABSPATH . 'wp-admin/includes/class-wp-site-health.php';
     }
-    @set_time_limit( 600 );
+    if ( function_exists( 'set_time_limit' ) ) {
+        set_time_limit( 600 );
+    }
     ignore_user_abort( true );
 }
 
+/**
+ * Vernieuw de gegevens over beschikbare updates.
+ */
 function sfp_page_config_onderhoud_refresh() {
     wp_clean_plugins_cache( true );
     wp_clean_themes_cache( true );
@@ -101,6 +112,9 @@ function sfp_page_config_onderhoud_refresh() {
     wp_update_themes();
 }
 
+/**
+ * Verzamel beschikbare updates.
+ */
 function sfp_page_config_onderhoud_pending() {
     $out = array(
         'plugins'      => array(),
@@ -156,6 +170,11 @@ function sfp_page_config_onderhoud_pending() {
     return $out;
 }
 
+/**
+ * Verzamel de resultaten van de sitecontroles.
+ *
+ * @param bool $with_details Neem de afzonderlijke resultaten op.
+ */
 function sfp_page_config_onderhoud_health( $with_details = true ) {
     $health = WP_Site_Health::get_instance();
     $tests  = WP_Site_Health::get_tests();
@@ -201,7 +220,12 @@ function sfp_page_config_onderhoud_health( $with_details = true ) {
     return $result;
 }
 
-function sfp_page_config_onderhoud_status( WP_REST_Request $req ) {
+/**
+ * Geef de huidige onderhoudsstatus terug.
+ *
+ * @param WP_REST_Request $req Onderhoudsverzoek.
+ */
+function sfp_page_config_onderhoud_status( WP_REST_Request $req ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Behoud de requestparameter van de REST-callback.
     sfp_page_config_onderhoud_includes();
     sfp_page_config_onderhoud_refresh();
 
@@ -222,6 +246,11 @@ function sfp_page_config_onderhoud_status( WP_REST_Request $req ) {
     );
 }
 
+/**
+ * Voer de gevraagde onderhoudsstap uit.
+ *
+ * @param WP_REST_Request $req Onderhoudsverzoek.
+ */
 function sfp_page_config_onderhoud_run( WP_REST_Request $req ) {
     sfp_page_config_onderhoud_includes();
     $stage = $req->get_param( 'stage' );
@@ -241,6 +270,11 @@ function sfp_page_config_onderhoud_run( WP_REST_Request $req ) {
     return new WP_Error( 'sfp_onderhoud_stage', 'Onbekende stage.', array( 'status' => 400 ) );
 }
 
+/**
+ * Vertaal het resultaat van een update naar een melding.
+ *
+ * @param mixed $r Resultaat van de updater.
+ */
 function sfp_page_config_onderhoud_result_to_text( $r ) {
     if ( is_wp_error( $r ) ) {
         return 'fout: ' . $r->get_error_message();
@@ -251,6 +285,12 @@ function sfp_page_config_onderhoud_result_to_text( $r ) {
     return 'ok';
 }
 
+/**
+ * Werk de geselecteerde plugins bij.
+ *
+ * @param int   $limit Maximaal aantal updates.
+ * @param array $exclude Uit te sluiten pluginbestanden.
+ */
 function sfp_page_config_onderhoud_update_plugins( $limit, $exclude ) {
     sfp_page_config_onderhoud_refresh();
     $pending = sfp_page_config_onderhoud_pending();
@@ -306,6 +346,9 @@ function sfp_page_config_onderhoud_update_plugins( $limit, $exclude ) {
     );
 }
 
+/**
+ * Werk de thema’s bij.
+ */
 function sfp_page_config_onderhoud_update_themes() {
     sfp_page_config_onderhoud_refresh();
     $pending = sfp_page_config_onderhoud_pending();
@@ -341,6 +384,9 @@ function sfp_page_config_onderhoud_update_themes() {
     );
 }
 
+/**
+ * Werk de vertalingen bij.
+ */
 function sfp_page_config_onderhoud_update_translations() {
     sfp_page_config_onderhoud_refresh();
     $updates = wp_get_translation_updates();
@@ -374,11 +420,17 @@ function sfp_page_config_onderhoud_update_translations() {
     );
 }
 
+/**
+ * Ververs de beschikbare caches.
+ *
+ * @param bool $usedcss_legen Verwijder ook de opgeslagen gebruikte CSS.
+ */
 function sfp_page_config_onderhoud_purge( $usedcss_legen = false ) {
     $done = array();
     // Gebruikte CSS alleen op verzoek (usedcss=1), zoals de knop Gebruikte CSS legen.
     // Standaard niet: dat wist de used CSS van de hele site (v1.2).
     if ( $usedcss_legen && has_filter( 'rocket_saas_clean_all' ) ) {
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Bestaande WP Rocket-filter voor gebruikte CSS.
         $usedcss = apply_filters( 'rocket_saas_clean_all', array() );
         $done[]  = 'wp_rocket_used_css:' . ( isset( $usedcss['status'] ) ? $usedcss['status'] : 'niet actief' );
     }

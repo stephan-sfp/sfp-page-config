@@ -21,9 +21,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 
 /*
-=========================================================================
  * Inject data in wp_footer
- * ====================================================================== */
+ */
 
 // Only register if ASE snippet hasn't already hooked a similar function.
 if ( ! has_action( 'wp_footer', 'sfp_page_config_inject_course_data' ) && ! has_action( 'wp_footer', 'sfp_inject_course_data' ) ) {
@@ -47,13 +46,10 @@ function sfp_page_config_inject_course_data() {
         return;
     }
 
-    $output = '';
-
     /*
-    -----------------------------------------------------------------
      * 1. sfpCourseData: all startmomenten for THIS page.
      *    Used by the dropdown populator script.
-     * --------------------------------------------------------------- */
+     */
 
     // Alleen groepen waarvan de eerste dag vandaag of later is, genummerd
     // zoals [cursus_datum] ze toont (includes/wachtlijst.php).
@@ -112,9 +108,9 @@ function sfp_page_config_inject_course_data() {
     );
 
     if ( ! empty( $startmomenten ) ) {
-        $output .= sprintf(
-            'window.sfpCourseData=%s;',
-            wp_json_encode( $startmomenten )
+        printf(
+            '<script>window.sfpCourseData=%s;</script>',
+            wp_json_encode( $startmomenten, JSON_HEX_TAG | JSON_HEX_AMP )
         );
     }
 
@@ -122,18 +118,13 @@ function sfp_page_config_inject_course_data() {
     // Sinds 3.32.0 niet als het formulier naar het wachtlijstformulier wisselt.
     if ( empty( $startmomenten ) && function_exists( 'sfp_page_config_nlvorm_alleen_wachtlijst' ) && sfp_page_config_nlvorm_alleen_wachtlijst( $post_id )
         && ! ( function_exists( 'sfp_page_config_wachtlijst_wisselt' ) && sfp_page_config_wachtlijst_wisselt( $post_id ) ) ) {
-        $output .= 'window.sfpAlleenWachtlijst=true;';
-    }
-
-    if ( $output ) {
-        printf( '<script>%s</script>', $output );
+        echo '<script>window.sfpAlleenWachtlijst=true;</script>';
     }
 }
 
 /*
-=========================================================================
  * Enqueue the dropdown populator script on training pages
- * ====================================================================== */
+ */
 
 add_action( 'wp_enqueue_scripts', 'sfp_page_config_enqueue_dropdown_script' );
 

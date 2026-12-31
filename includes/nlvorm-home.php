@@ -117,12 +117,11 @@ function sfp_page_config_home_blokken( $alle ) {
 }
 
 /*
-=========================================================================
  * Team (H5)
- * ====================================================================== */
+ */
 
 /**
- * sfp/team.
+ * Blok sfp/team.
  *
  * @param  array  $attrs   Attributen.
  * @param  string $content Teamleden.
@@ -137,7 +136,7 @@ function sfp_page_config_render_team( $attrs, $content ) {
 }
 
 /**
- * sfp/teamlid. Zonder naam: niets.
+ * Blok sfp/teamlid. Zonder naam: niets.
  *
  * @param  array $attrs Attributen.
  * @return string
@@ -192,9 +191,8 @@ function sfp_page_config_team_rol_html( $rol ) {
 }
 
 /*
-=========================================================================
  * Laatste artikelen (H4)
- * ====================================================================== */
+ */
 
 /**
  * De berichten voor Laatste artikelen.
@@ -292,7 +290,7 @@ function sfp_page_config_artikel_kaart( WP_Post $post, $uittreksel = false, arra
 }
 
 /**
- * sfp/artikelen.
+ * Blok sfp/artikelen.
  *
  * @param  array $attrs Attributen.
  * @return string
@@ -315,9 +313,8 @@ function sfp_page_config_render_artikelen( $attrs ) {
 }
 
 /*
-=========================================================================
  * Reviewkop met Google-cijfer (H6)
- * ====================================================================== */
+ */
 
 /**
  * Het Google-cijfer als kaartje: cijfer, sterren, oordeel en aantal. Leeg
@@ -348,7 +345,7 @@ function sfp_page_config_google_samenvatting_html() {
 }
 
 /**
- * sfp/google-samenvatting: label en kop links (binnenblokken), het cijfer rechts.
+ * Blok sfp/google-samenvatting: label en kop links (binnenblokken), het cijfer rechts.
  *
  * @param  array  $attrs   Attributen.
  * @param  string $content Label en kop.
@@ -360,9 +357,8 @@ function sfp_page_config_render_google_samenvatting( $attrs, $content ) {
 }
 
 /*
-=========================================================================
  * Netwerk (O2)
- * ====================================================================== */
+ */
 
 /**
  * Schoon de instelling Netwerk op: hoogstens acht labels met naam, adres,
@@ -451,7 +447,7 @@ function sfp_page_config_netwerk_anderen() {
 }
 
 /**
- * sfp/netwerk. Het icoon is het beeldmerk van dat label en houdt zijn eigen
+ * Blok sfp/netwerk. Het icoon is het beeldmerk van dat label en houdt zijn eigen
  * kleuren.
  *
  * @return string
@@ -485,9 +481,8 @@ function sfp_page_config_render_netwerk() {
 }
 
 /*
-=========================================================================
  * Editor
- * ====================================================================== */
+ */
 
 add_action( 'enqueue_block_editor_assets', 'sfp_page_config_home_editor_data', 20 );
 

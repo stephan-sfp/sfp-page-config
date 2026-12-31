@@ -224,9 +224,8 @@ function sfp_page_config_vervolg_toon( $post ) {
 }
 
 /*
-=========================================================================
  * Beheer: lijst van pijlers, maken, koppelen, overnemen
- * ====================================================================== */
+ */
 
 /**
  * Astra-layouts die aan de actie sfp_artikel_vervolg hangen, met de pijlers

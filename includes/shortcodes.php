@@ -15,9 +15,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /*
-=========================================================================
  * [training_naam]
- * ====================================================================== */
+ */
 
 add_shortcode( 'training_naam', 'sfp_page_config_shortcode_training_naam' );
 
@@ -31,9 +30,8 @@ function sfp_page_config_shortcode_training_naam() {
 }
 
 /*
-=========================================================================
  * [cursus_datum]
- * ====================================================================== */
+ */
 
 // Only register if the shortcode hasn't already been registered by ASE.
 if ( ! shortcode_exists( 'cursus_datum' ) ) {
@@ -182,9 +180,8 @@ function sfp_page_config_shortcode_cursus_datum( $atts ) {
 }
 
 /*
-=========================================================================
  * [cursus_tijd]
- * ====================================================================== */
+ */
 
 // Only register if the shortcode hasn't already been registered by ASE.
 if ( ! shortcode_exists( 'cursus_tijd' ) ) {

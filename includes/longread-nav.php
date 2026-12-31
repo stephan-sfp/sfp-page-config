@@ -24,6 +24,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 // and leaving a visible gap between the bar and the screen edge on iPhones.
 add_action( 'wp_head', 'sfp_page_config_longread_viewport_fit', 3 );
 
+/**
+ * Laat de navigatiebalk doorlopen tot aan de schermrand.
+ */
 function sfp_page_config_longread_viewport_fit() {
     if ( ! is_singular( sfp_page_config_post_types() ) ) {
         return;
@@ -46,6 +49,9 @@ function sfp_page_config_longread_viewport_fit() {
 // pages. Enqueuing on wp_enqueue_scripts is the standard, reliable place.
 add_action( 'wp_enqueue_scripts', 'sfp_page_config_longread_nav_enqueue' );
 
+/**
+ * Laad de navigatie van de longread.
+ */
 function sfp_page_config_longread_nav_enqueue() {
 
     if ( ! is_singular( sfp_page_config_post_types() ) ) {

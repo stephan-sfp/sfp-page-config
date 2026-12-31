@@ -211,9 +211,8 @@ function sfp_zelftest_wis_email( $email ) {
 }
 
 /*
-=========================================================================
  * Privacygereedschap van WordPress
- * ====================================================================== */
+ */
 
 add_filter( 'wp_privacy_personal_data_erasers', 'sfp_zelftest_privacy_wisser' );
 add_filter( 'wp_privacy_personal_data_exporters', 'sfp_zelftest_privacy_exporteur' );

@@ -52,9 +52,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once __DIR__ . '/bestanden.php';
 
 /*
-=========================================================================
  * Definities
- * ====================================================================== */
+ */
 
 /**
  * Alle blokken met hun instellingen.
@@ -433,9 +432,8 @@ function sfp_page_config_blokstijlen() {
 }
 
 /*
-=========================================================================
  * Registratie
- * ====================================================================== */
+ */
 
 add_action( 'init', 'sfp_page_config_blokken_registreer' );
 
@@ -808,9 +806,8 @@ function sfp_page_config_blok_voorbeeld_binnen( array $blokken ) {
 }
 
 /*
-=========================================================================
  * CSS
- * ====================================================================== */
+ */
 
 /**
  * Lees één CSS-bestand uit assets/blokken/.
@@ -1121,9 +1118,8 @@ function sfp_page_config_editor_merk_css() {
 }
 
 /*
-=========================================================================
  * Script (tabs en FAQ-ankers)
- * ====================================================================== */
+ */
 
 /**
  * Markeer dat het script nodig is.
@@ -1196,9 +1192,8 @@ function sfp_page_config_blokken_js() {
 }
 
 /*
-=========================================================================
  * Hulpfuncties voor de weergave
- * ====================================================================== */
+ */
 
 /**
  * Attribuut als string.
@@ -1240,12 +1235,11 @@ function sfp_page_config_blok_omhulling( array $klassen, $anker = '' ) {
 }
 
 /*
-=========================================================================
  * Weergave per blok
- * ====================================================================== */
+ */
 
 /**
- * sfp/sectie.
+ * Blok sfp/sectie.
  *
  * @param  array  $attrs   Attributen.
  * @param  string $content Binnenblokken.
@@ -1259,10 +1253,11 @@ function sfp_page_config_render_sectie( $attrs, $content ) {
 }
 
 /**
- * sfp/held.
+ * Blok sfp/held.
  *
- * @param  array  $attrs   Attributen.
- * @param  string $content Binnenblokken.
+ * @param  array         $attrs   Attributen.
+ * @param  string        $content Binnenblokken.
+ * @param WP_Block|null $blok Gutenberg-blok met de onderliggende blokken.
  * @return string
  */
 function sfp_page_config_render_held( $attrs, $content, $blok = null ) {
@@ -1325,10 +1320,11 @@ function sfp_page_config_render_held( $attrs, $content, $blok = null ) {
 }
 
 /**
- * sfp/kolommen.
+ * Blok sfp/kolommen.
  *
- * @param  array  $attrs   Attributen.
- * @param  string $content Binnenblokken.
+ * @param  array         $attrs   Attributen.
+ * @param  string        $content Binnenblokken.
+ * @param WP_Block|null $blok Gutenberg-blok met de onderliggende blokken.
  * @return string
  */
 function sfp_page_config_render_kolommen( $attrs, $content, $blok = null ) {
@@ -1445,7 +1441,7 @@ function sfp_page_config_kolommen_verhaal( $blok ) {
 }
 
 /**
- * sfp/kolom.
+ * Blok sfp/kolom.
  *
  * @param  array  $attrs   Attributen.
  * @param  string $content Binnenblokken.
@@ -1475,14 +1471,15 @@ function sfp_page_config_kaart_naar_bericht( $link ) {
 }
 
 /**
- * sfp/kaart.
+ * Blok sfp/kaart.
  *
  * Met een link wordt de hele kaart klikbaar via een onzichtbare laag;
  * links in de kaart zelf blijven werken en blijven bereikbaar met het
  * toetsenbord.
  *
- * @param  array  $attrs   Attributen.
- * @param  string $content Binnenblokken.
+ * @param  array         $attrs   Attributen.
+ * @param  string        $content Binnenblokken.
+ * @param WP_Block|null $blok Gutenberg-blok met de onderliggende blokken.
  * @return string
  */
 function sfp_page_config_render_kaart( $attrs, $content, $blok = null ) {
@@ -1524,7 +1521,7 @@ function sfp_page_config_render_kaart( $attrs, $content, $blok = null ) {
 }
 
 /**
- * sfp/stappen.
+ * Blok sfp/stappen.
  *
  * @param  array  $attrs   Attributen.
  * @param  string $content Binnenblokken.
@@ -1541,7 +1538,7 @@ function sfp_page_config_render_stappen( $attrs, $content ) {
 }
 
 /**
- * sfp/stap.
+ * Blok sfp/stap.
  *
  * @param  array  $attrs   Attributen.
  * @param  string $content Binnenblokken.
@@ -1569,14 +1566,14 @@ function sfp_page_config_blok_titel_kses() {
 }
 
 /**
- * sfp/uitklap.
+ * Blok sfp/uitklap.
  *
  * @param  array    $attrs   Attributen.
  * @param  string   $content Binnenblokken.
  * @param  WP_Block $block   Blokinstantie.
  * @return string
  */
-function sfp_page_config_render_uitklap( $attrs, $content, $block = null ) {
+function sfp_page_config_render_uitklap( $attrs, $content, $block = null ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Behoud ook het optionele blokobject van de Gutenberg-rendercallback.
     $variant = sfp_page_config_blok_kies( sfp_page_config_blok_attr( $attrs, 'variant', 'groot' ), array( 'groot', 'compact', 'kaart', 'verhaal', 'programma', 'vergelijk' ) );
     // Vergelijk (3.31.0, NL-vorm coach): uitklap als kaart met een vergelijktabel.
     if ( 'vergelijk' === $variant ) {
@@ -1607,7 +1604,7 @@ function sfp_page_config_render_uitklap( $attrs, $content, $block = null ) {
 }
 
 /**
- * sfp/uitklap-regel.
+ * Blok sfp/uitklap-regel.
  *
  * @param  array  $attrs   Attributen.
  * @param  string $content Binnenblokken.
@@ -1632,7 +1629,7 @@ function sfp_page_config_render_uitklap_regel( $attrs, $content ) {
 }
 
 /**
- * sfp/tabs. Bouwt de tablijst uit de titels van de tabbladen; het eerste
+ * Blok sfp/tabs. Bouwt de tablijst uit de titels van de tabbladen; het eerste
  * tabblad staat open, de andere zijn verborgen tot het script wisselt.
  *
  * @param  array    $attrs   Attributen.
@@ -1803,13 +1800,6 @@ function sfp_page_config_icoon_data( $naam ) {
 }
 
 /**
- * sfp/tab. De omhulling maakt sfp/tabs.
- *
- * @param  array  $attrs   Attributen.
- * @param  string $content Binnenblokken.
- * @return string
- */
-/**
  * Kop en kernzin van een tab voor de boekingskaart (3.92.0, besluit Stephan
  * 15-12-2026). Eigen velden van de tab gaan voor; leeg bij het anker offerte
  * of adviesgesprek: de tekst uit SFP Beheer, Teksten. Anders leeg: dan blijft
@@ -1892,12 +1882,19 @@ function sfp_page_config_boeking_kop_volgt_tab( $content ) {
     return substr( $content, 0, $m[0][1] ) . $nieuw . substr( $content, $m[0][1] + strlen( $m[0][0] ) );
 }
 
+/**
+ * Blok sfp/tab. De omhulling maakt sfp/tabs.
+ *
+ * @param  array  $attrs   Attributen.
+ * @param  string $content Binnenblokken.
+ * @return string
+ */
 function sfp_page_config_render_tab( $attrs, $content ) {
     return $content;
 }
 
 /**
- * sfp/lijst.
+ * Blok sfp/lijst.
  *
  * @param  array  $attrs   Attributen.
  * @param  string $content Binnenblokken.
@@ -1911,9 +1908,8 @@ function sfp_page_config_render_lijst( $attrs, $content ) {
 }
 
 /*
-=========================================================================
  * FAQ en schema
- * ====================================================================== */
+ */
 
 /**
  * Verzamel vragen en antwoorden voor het FAQPage-schema.
@@ -1930,7 +1926,7 @@ function sfp_page_config_faq_verzamel( $paar = null ) {
 }
 
 /**
- * sfp/faq.
+ * Blok sfp/faq.
  *
  * @param  array  $attrs   Attributen.
  * @param  string $content Binnenblokken.
@@ -1971,7 +1967,7 @@ function sfp_page_config_faq_prijzen( $html ) {
 }
 
 /**
- * sfp/faq-vraag. Registreert het paar voor het schema.
+ * Blok sfp/faq-vraag. Registreert het paar voor het schema.
  *
  * @param  array  $attrs   Attributen.
  * @param  string $content Binnenblokken (het antwoord).

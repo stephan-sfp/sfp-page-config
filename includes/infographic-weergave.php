@@ -71,9 +71,8 @@ function sfp_page_config_infographic_lang_attr( $taal ) {
 }
 
 /*
-=========================================================================
  * Het archief
- * ====================================================================== */
+ */
 
 /**
  * Eén kaart in het archief: het hele vlak is één link naar de vaste pagina.
@@ -174,9 +173,8 @@ function sfp_page_config_infographic_render_archief( array $items, $taal = '' ) 
 }
 
 /*
-=========================================================================
  * De zelfstandige pagina
- * ====================================================================== */
+ */
 
 /**
  * De bronvermelding: "Merknaam • Titel".
@@ -339,9 +337,8 @@ function sfp_page_config_infographic_render_pagina( array $ig, $uitkomst = '' ) 
 }
 
 /*
-=========================================================================
  * Het venster met de volledige infographic
- * ====================================================================== */
+ */
 
 /**
  * Houdt bij welke vensters al op de pagina staan. Geeft true als dit het
@@ -400,9 +397,8 @@ function sfp_page_config_infographic_venster( array $ig, $met_tekst = true ) {
 }
 
 /*
-=========================================================================
  * Het blok Infographic in een artikel
- * ====================================================================== */
+ */
 
 add_filter( 'sfp_page_config_blokken_extra', 'sfp_page_config_infographic_blok' );
 
@@ -487,9 +483,8 @@ function sfp_page_config_infographic_blokkaart( array $ig, $omhulling = 'class="
 }
 
 /*
-=========================================================================
  * Het blok in de editor
- * ====================================================================== */
+ */
 
 add_action( 'enqueue_block_editor_assets', 'sfp_page_config_infographic_editor_data', 20 );
 

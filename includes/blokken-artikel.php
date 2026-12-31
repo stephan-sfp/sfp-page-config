@@ -182,9 +182,8 @@ function sfp_page_config_blokken_artikel() {
 }
 
 /*
-=========================================================================
  * Hulpfuncties
- * ====================================================================== */
+ */
 
 /**
  * Volgnummer van een bloksoort binnen het bericht dat nu getoond wordt.
@@ -297,12 +296,11 @@ function sfp_page_config_inzicht_kses( $tekst ) {
 }
 
 /*
-=========================================================================
  * Weergave per blok
- * ====================================================================== */
+ */
 
 /**
- * sfp/samenvatting.
+ * Blok sfp/samenvatting.
  *
  * @param  array  $attrs   Attributen.
  * @param  string $content Binnenblokken (een lijst).
@@ -368,7 +366,7 @@ function sfp_page_config_render_samenvatting( $attrs, $content ) {
 }
 
 /**
- * sfp/kader.
+ * Blok sfp/kader.
  *
  * @param  array  $attrs   Attributen.
  * @param  string $content Binnenblokken.
@@ -387,7 +385,7 @@ function sfp_page_config_render_kader( $attrs, $content ) {
 }
 
 /**
- * sfp/citaat.
+ * Blok sfp/citaat.
  *
  * @param  array  $attrs   Attributen.
  * @param  string $content Binnenblokken (de alinea's van het citaat).
@@ -418,13 +416,13 @@ function sfp_page_config_citaat_icoon() {
 }
 
 /**
- * sfp/inzicht.
+ * Blok sfp/inzicht.
  *
  * @param  array  $attrs   Attributen.
  * @param  string $content Niet gebruikt.
  * @return string
  */
-function sfp_page_config_render_inzicht( $attrs, $content ) {
+function sfp_page_config_render_inzicht( $attrs, $content ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Behoud de Gutenberg-rendercallback inclusief inhoud van het blok.
     $tekst = sfp_page_config_inzicht_kses( sfp_page_config_blok_attr( $attrs, 'tekst' ) );
     if ( '' === $tekst ) {
         return '';
@@ -462,7 +460,7 @@ function sfp_page_config_render_inzicht( $attrs, $content ) {
 }
 
 /**
- * sfp/lees-ook.
+ * Blok sfp/lees-ook.
  *
  * Met een gekozen bericht komen titel, link en uitgelichte afbeelding uit
  * dat bericht; is het niet (meer) gepubliceerd, dan toont het blok niets.
@@ -472,7 +470,7 @@ function sfp_page_config_render_inzicht( $attrs, $content ) {
  * @param  string $content Niet gebruikt.
  * @return string
  */
-function sfp_page_config_render_lees_ook( $attrs, $content ) {
+function sfp_page_config_render_lees_ook( $attrs, $content ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Behoud de Gutenberg-rendercallback inclusief inhoud van het blok.
     $post_id  = isset( $attrs['postId'] ) ? (int) $attrs['postId'] : 0;
     $titel    = sfp_page_config_blok_attr( $attrs, 'titel' );
     $url      = esc_url( sfp_page_config_blok_attr( $attrs, 'url' ) );
@@ -521,7 +519,7 @@ function sfp_page_config_render_lees_ook( $attrs, $content ) {
 }
 
 /**
- * sfp/vervolg.
+ * Blok sfp/vervolg.
  *
  * @param  array    $attrs   Attributen.
  * @param  string   $content Binnenblokken (de vlakken).
@@ -539,7 +537,7 @@ function sfp_page_config_render_vervolg( $attrs, $content, $block = null ) {
 }
 
 /**
- * sfp/vervolg-vlak.
+ * Blok sfp/vervolg-vlak.
  *
  * @param  array  $attrs   Attributen.
  * @param  string $content Binnenblokken.
@@ -551,9 +549,8 @@ function sfp_page_config_render_vervolg_vlak( $attrs, $content ) {
 }
 
 /*
-=========================================================================
  * Warming-up: de vragen worden verzameld en in de kopkaart getoond
- * ====================================================================== */
+ */
 
 /**
  * Verzamel de warming-upvragen van het bericht dat nu getoond wordt.
@@ -570,7 +567,7 @@ function sfp_page_config_warming_up_verzamel( $vraag = null ) {
 }
 
 /**
- * sfp/warming-up. Toont niets in de tekst; de kopkaart toont de vragen.
+ * Blok sfp/warming-up. Toont niets in de tekst; de kopkaart toont de vragen.
  *
  * @return string
  */
@@ -579,7 +576,7 @@ function sfp_page_config_render_warming_up() {
 }
 
 /**
- * sfp/warming-up-vraag.
+ * Blok sfp/warming-up-vraag.
  *
  * @param  array $attrs Attributen.
  * @return string
@@ -606,9 +603,8 @@ function sfp_page_config_render_warming_up_vraag( $attrs ) {
 }
 
 /*
-=========================================================================
  * Patroon: niet en wel
- * ====================================================================== */
+ */
 
 add_action( 'init', 'sfp_page_config_blokken_artikel_patronen', 20 );
 

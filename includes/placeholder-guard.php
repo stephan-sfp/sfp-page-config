@@ -30,9 +30,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /*
-=========================================================================
  * Core detector
- * ====================================================================== */
+ */
 
 /**
  * Alleen de tekst die een bezoeker kan lezen.
@@ -256,9 +255,8 @@ function sfp_page_config_registered_shortcodes() {
 }
 
 /*
-=========================================================================
  * Per-page check on save (publish/update)
- * ====================================================================== */
+ */
 
 if ( ! has_action( 'save_post', 'sfp_page_config_check_placeholders_on_save' ) ) {
     add_action( 'save_post', 'sfp_page_config_check_placeholders_on_save', 20, 2 );
@@ -313,9 +311,8 @@ function sfp_page_config_check_placeholders_on_save( $post_id, $post ) {
 }
 
 /*
-=========================================================================
  * Admin notice on the edit screen
- * ====================================================================== */
+ */
 
 if ( ! has_action( 'admin_notices', 'sfp_page_config_placeholder_admin_notice' ) ) {
     add_action( 'admin_notices', 'sfp_page_config_placeholder_admin_notice' );
@@ -361,9 +358,8 @@ function sfp_page_config_placeholder_admin_notice() {
 }
 
 /*
-=========================================================================
  * Immediate warning inside the block editor
- * ====================================================================== */
+ */
 
 if ( ! has_action( 'enqueue_block_editor_assets', 'sfp_page_config_placeholder_editor_assets' ) ) {
     add_action( 'enqueue_block_editor_assets', 'sfp_page_config_placeholder_editor_assets' );
@@ -399,6 +395,5 @@ function sfp_page_config_placeholder_editor_assets() {
 }
 
 /*
-=========================================================================
  * Site-wide sweep
- * ====================================================================== */
+ */

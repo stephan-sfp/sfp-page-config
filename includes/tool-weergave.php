@@ -47,7 +47,7 @@ function sfp_page_config_tool_config() {
  * De bestanden van de motor, één keer per pagina.
  *
  * @param string $soort   Soort tool (bepaalt welk soortscript meegaat).
- * @param bool   $kaart   Staat de tool in de kaartweergave?
+ * @param bool   $kaart   Of de tool in de kaartweergave staat.
  * @param string $variant Variant van de generator met een eigen scherm (3.87.0), of ''.
  */
 function sfp_page_config_tool_bestanden( $soort = 'test', $kaart = false, $variant = '' ) {
@@ -191,7 +191,7 @@ function sfp_page_config_tool_html( $post, $weergave = 'volledig' ) {
     // Een concept, privé-tool of tool met wachtwoord alleen voor wie hem mag
     // bewerken of wie de voorbeeldlink van dat concept volgt (3.28.0), en
     // nooit voor het wachtwoordformulier uit.
-    $voorbeeld = function_exists( 'sfp_page_config_voorbeeld_geldig' ) && (int) $post->ID === sfp_page_config_voorbeeld_geldig() && in_array( $post->post_status, array( 'draft', 'pending', 'future' ), true );
+    $voorbeeld = function_exists( 'sfp_page_config_voorbeeld_geldig' ) && sfp_page_config_voorbeeld_geldig() === (int) $post->ID && in_array( $post->post_status, array( 'draft', 'pending', 'future' ), true );
     if ( post_password_required( $post ) || ( 'publish' !== $post->post_status && ! $voorbeeld && ! current_user_can( 'edit_post', $post->ID ) ) ) {
         return '';
     }
@@ -267,7 +267,7 @@ add_filter( 'pre_do_shortcode_tag', 'sfp_page_config_tool_oude_koppeling', 10, 3
  * @param  array|string $atts Attributen.
  * @return false|string
  */
-function sfp_page_config_tool_oude_koppeling( $uit, $tag, $atts ) {
+function sfp_page_config_tool_oude_koppeling( $uit, $tag, $atts ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- De shortcodefilter ontvangt ook de shortcodeattributen.
     if ( false !== $uit || ! preg_match( '/^[a-z]{2,4}_tool_auto$/', (string) $tag ) || ! is_singular( 'tool' ) || ! sfp_page_config_tool_aan() ) {
         return $uit;
     }
@@ -296,9 +296,8 @@ function sfp_page_config_tool_voor_browser( array $b ) {
 }
 
 /*
-=========================================================================
  * Shortcode en blok
- * ====================================================================== */
+ */
 
 add_action( 'init', 'sfp_page_config_tool_shortcode', 20 );
 
@@ -312,6 +311,8 @@ function sfp_page_config_tool_shortcode() {
 }
 
 /**
+ * Geef de weergave van de toolshortcode terug.
+ *
  * @param  array|string $atts Attributen.
  * @return string
  */
@@ -397,7 +398,7 @@ function sfp_page_config_tool_blokken( $blokken ) {
 }
 
 /**
- * sfp/tool.
+ * Blok sfp/tool.
  *
  * @param  array $attrs Attributen.
  * @return string

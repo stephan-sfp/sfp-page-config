@@ -35,9 +35,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /*
-=========================================================================
  * Toegang
- * ====================================================================== */
+ */
 
 /**
  * De gebruiker die de routes mag gebruiken.
@@ -73,9 +72,8 @@ function sfp_page_config_snippets_mag() {
 }
 
 /*
-=========================================================================
  * ASE
- * ====================================================================== */
+ */
 
 /**
  * Zijn alle onderdelen van ASE er die de opslag nodig heeft?
@@ -150,9 +148,8 @@ function sfp_page_config_snippets_bestand( $id, $taal = 'php' ) {
 }
 
 /*
-=========================================================================
  * Lezen
- * ====================================================================== */
+ */
 
 /**
  * De opties van een snippet, met de standaard van ASE voor PHP.
@@ -312,9 +309,8 @@ function sfp_page_config_snippets_post( $id ) {
 }
 
 /*
-=========================================================================
  * Controleren
- * ====================================================================== */
+ */
 
 /**
  * Begin een PHP-snippet met <?php, zoals ASE dat doet.
@@ -424,9 +420,8 @@ function sfp_page_config_snippets_invoer( array $invoer ) {
 }
 
 /*
-=========================================================================
  * Opslaan
- * ====================================================================== */
+ */
 
 /**
  * Schrijf de code naar het bestand dat ASE uitvoert en werk de controle, de
@@ -632,9 +627,8 @@ function sfp_page_config_snippets_prullenbak( $id ) {
 }
 
 /*
-=========================================================================
  * REST
- * ====================================================================== */
+ */
 
 add_action( 'rest_api_init', 'sfp_page_config_snippets_rest' );
 

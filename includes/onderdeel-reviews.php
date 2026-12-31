@@ -466,10 +466,9 @@ function sfp_page_config_reviews_achtergrond() {
 }
 
 /*
-=========================================================================
  * Eigen reviews bewaren (beheer en abilities; sinds 3.22.0 hier, niet in
  * beheer.php, dat alleen in wp-admin en bij REST laadt)
- * ====================================================================== */
+ */
 
 /**
  * Het invoerschema van een eigen review, voor REST en de abilities.

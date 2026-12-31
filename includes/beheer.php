@@ -24,9 +24,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /*
-=========================================================================
  * Menu
- * ====================================================================== */
+ */
 
 // Alleen als een oud ASE-snippet het menu niet al aanmaakt.
 if ( ! has_action( 'admin_menu', 'sfp_cursusdata_menu' ) ) {
@@ -101,9 +100,8 @@ function sfp_page_config_beheer_scherm() {
 }
 
 /*
-=========================================================================
  * Bestanden
- * ====================================================================== */
+ */
 
 add_action( 'admin_enqueue_scripts', 'sfp_page_config_beheer_bestanden' );
 
@@ -205,9 +203,8 @@ function sfp_page_config_beheer_fonts_url() {
 }
 
 /*
-=========================================================================
  * Stand: alles wat het beheer nodig heeft
- * ====================================================================== */
+ */
 
 /**
  * De gepubliceerde pagina van deze site achter een link, of 0.
@@ -236,6 +233,7 @@ function sfp_page_config_beheer_paginakeuze() {
         array(
             'post_type'        => 'page',
             'post_status'      => 'publish',
+            // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- Alleen de pagina-ID’s voor de keuzelijst in beheer.
             'posts_per_page'   => 300,
             'orderby'          => 'title',
             'order'            => 'ASC',
@@ -592,9 +590,8 @@ function sfp_page_config_beheer_reviews_voorbeeld() {
 }
 
 /*
-=========================================================================
  * REST
- * ====================================================================== */
+ */
 
 add_action( 'rest_api_init', 'sfp_page_config_beheer_rest' );
 
@@ -929,6 +926,5 @@ function sfp_page_config_beheer_formulieren() {
 }
 
 /*
-=========================================================================
  * Eigen reviews: invoerschema en bewaren (sinds 3.19.0)
- * ====================================================================== */
+ */

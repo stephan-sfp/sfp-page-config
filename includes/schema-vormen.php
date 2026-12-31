@@ -127,9 +127,8 @@ function sfp_page_config_artikel_schema() {
 }
 
 /*
-=========================================================================
  * Homepage: aanbod
- * ====================================================================== */
+ */
 
 /**
  * Zoek een blok sfp/sectie met dit anker, ook genest.

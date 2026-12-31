@@ -3,6 +3,8 @@
  * SFP Beheer op de hoofdsite bepaalt de keuze per merk.
  * Alleen openbare opmaakfuncties registreren. Geen rechten, sleutels of code.
  * Een site leest tijdens een paginabezoek alleen zijn eigen opgeslagen stand.
+ *
+ * @package SFP_Page_Config
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -21,6 +23,9 @@ function sfp_page_config_functies_sites() {
     );
 }
 
+/**
+ * Bepaal de sitecode op basis van het huidige domein.
+ */
 function sfp_page_config_functies_site() {
     $host = strtolower( (string) wp_parse_url( home_url( '/' ), PHP_URL_HOST ) );
     return array_search( preg_replace( '/^www\./', '', $host ), sfp_page_config_functies_sites(), true );
@@ -41,7 +46,12 @@ function sfp_page_config_functies_register() {
     );
 }
 
-/** Deelnemersregels krijgen standaard drie portretten. Null behoudt de gedeeltelijke toepassing. */
+/**
+ * Deelnemersregels krijgen standaard drie portretten. Null behoudt de gedeeltelijke toepassing.
+ *
+ * @param string $functie Sleutel van de functie.
+ * @param string $site Code van de website.
+ */
 function sfp_page_config_functies_begin( $functie, $site ) {
     if ( 'portretten' === $functie ) {
         return isset( sfp_page_config_functies_sites()[ $site ] );
@@ -49,7 +59,12 @@ function sfp_page_config_functies_begin( $functie, $site ) {
     return isset( sfp_page_config_functies_register()[ $functie ]['deels'][ $site ] ) ? null : false;
 }
 
-/** De huidige keuze voor één bekende website, zonder beheerinformatie. */
+/**
+ * De huidige keuze voor één bekende website, zonder beheerinformatie.
+ *
+ * @param array  $stand Opgeslagen functiekeuzes.
+ * @param string $site Code van de website.
+ */
 function sfp_page_config_functies_selectie( $stand, $site ) {
     $keuzes = array();
     foreach ( sfp_page_config_functies_register() as $id => $functie ) {
@@ -64,7 +79,11 @@ function sfp_page_config_functies_selectie( $stand, $site ) {
     );
 }
 
-/** Op de bronsite is de actuele keuze direct bekend. Elders geldt de laatste geldige kopie. */
+/**
+ * Op de bronsite is de actuele keuze direct bekend. Elders geldt de laatste geldige kopie.
+ *
+ * @param string $functie Sleutel van de functie.
+ */
 function sfp_page_config_functie_actief( $functie ) {
     $site = sfp_page_config_functies_site();
     if ( ! $site || ! isset( sfp_page_config_functies_register()[ $functie ] ) ) {
@@ -75,7 +94,7 @@ function sfp_page_config_functie_actief( $functie ) {
     } else {
         $stand = get_option( 'sfp_page_config_functies_kopie', array() );
     }
-    if ( $site === ( $stand['site'] ?? '' ) && is_bool( $stand['keuzes'][ $functie ] ?? null ) ) {
+    if ( ( $stand['site'] ?? '' ) === $site && is_bool( $stand['keuzes'][ $functie ] ?? null ) ) {
         return $stand['keuzes'][ $functie ];
     }
     // Een kopie van vóór de uitgave kent de nieuwe keuze nog niet.
@@ -86,6 +105,11 @@ function sfp_page_config_functie_actief( $functie ) {
     return 'koppen' === $functie && 'sws' === $site && ! is_admin() && is_front_page() && is_page( 377 );
 }
 
+/**
+ * Geef de keuzes per website terug voor het beheer.
+ *
+ * @param array $stand Opgeslagen functiekeuzes.
+ */
 function sfp_page_config_functies_beheer( $stand ) {
     $sites    = sfp_page_config_functies_sites();
     $functies = sfp_page_config_functies_register();
@@ -101,11 +125,19 @@ function sfp_page_config_functies_beheer( $stand ) {
     );
 }
 
+/**
+ * Meld dat de opgeslagen keuzes intussen zijn gewijzigd.
+ */
 function sfp_page_config_functies_conflict() {
     return new WP_Error( 'sfp_functies_conflict', 'De keuzes zijn intussen gewijzigd. Laad de bestaande keuzes opnieuw.', array( 'status' => 409 ) );
 }
 
-/** Alleen gewijzigde vinkjes verwerken. Verwerp het hele verzoek bij één onbekende of ongeldige keuze. */
+/**
+ * Alleen gewijzigde vinkjes verwerken. Verwerp het hele verzoek bij één onbekende of ongeldige keuze.
+ *
+ * @param array $oud Huidige functiekeuzes.
+ * @param array $data Aangeleverde wijzigingen en versie.
+ */
 function sfp_page_config_functies_wijzig( $oud, $data ) {
     $fout = new WP_Error( 'sfp_functies_invoer', 'Controleer de website, de functie en de gekozen stand.', array( 'status' => 400 ) );
     if ( ! is_array( $data ) || array_diff( array_keys( $data ), array( 'versie', 'wijzigingen' ) )
@@ -113,7 +145,7 @@ function sfp_page_config_functies_wijzig( $oud, $data ) {
         || empty( $data['wijzigingen'] ) || ! is_array( $data['wijzigingen'] ) ) {
         return $fout;
     }
-    if ( $data['versie'] !== ( $oud['versie'] ?? 0 ) ) {
+    if ( ( $oud['versie'] ?? 0 ) !== $data['versie'] ) {
         return sfp_page_config_functies_conflict();
     }
     $nieuw    = $oud;
@@ -127,7 +159,7 @@ function sfp_page_config_functies_wijzig( $oud, $data ) {
             if ( ! isset( $sites[ $site ] ) || ( ! is_bool( $aan ) && ! ( null === $aan && isset( $functies[ $id ]['deels'][ $site ] ) ) ) ) {
                 return $fout;
             }
-            if ( $aan !== sfp_page_config_functies_selectie( $oud, $site )['keuzes'][ $id ] ) {
+            if ( sfp_page_config_functies_selectie( $oud, $site )['keuzes'][ $id ] !== $aan ) {
                 $nieuw['keuzes'][ $id ][ $site ] = $aan;
             }
         }
@@ -141,6 +173,10 @@ function sfp_page_config_functies_wijzig( $oud, $data ) {
 /**
  * Vergelijk ook bij het schrijven. Een tweede beheerder of een vertraagde
  * ophaaltaak kan zo geen nieuwere keuzes overschrijven. Niet automatisch laden.
+ *
+ * @param string      $optie Naam van de WordPress-optie.
+ * @param array|false $oud Verwachte vorige waarde.
+ * @param array       $nieuw Nieuwe waarde.
  */
 function sfp_page_config_functies_bewaar( $optie, $oud, $nieuw ) {
     global $wpdb;
@@ -149,6 +185,7 @@ function sfp_page_config_functies_bewaar( $optie, $oud, $nieuw ) {
     }
     if ( false === $oud ) {
         // Ook de allereerste bewerking mag geen gelijktijdige keuze vervangen.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Atomaire voorwaarde voorkomt overschrijven van gelijktijdige wijzigingen.
         $aantal = $wpdb->query(
             $wpdb->prepare(
                 "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'off')",
@@ -160,6 +197,7 @@ function sfp_page_config_functies_bewaar( $optie, $oud, $nieuw ) {
         wp_cache_delete( $optie, 'options' );
         return 1 === $aantal;
     }
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Atomaire voorwaarde voorkomt overschrijven van gelijktijdige wijzigingen.
     $aantal = $wpdb->update(
         $wpdb->options,
         array( 'option_value' => maybe_serialize( $nieuw ) ),
@@ -174,6 +212,11 @@ function sfp_page_config_functies_bewaar( $optie, $oud, $nieuw ) {
     return 1 === $aantal;
 }
 
+/**
+ * Verwerk het beheer van de functiekeuzes via REST.
+ *
+ * @param WP_REST_Request $request Beheerverzoek.
+ */
 function sfp_page_config_functies_rest_beheer( $request ) {
     $optie = 'sfp_page_config_functies';
     $oud   = get_option( $optie, false );
@@ -192,6 +235,9 @@ function sfp_page_config_functies_rest_beheer( $request ) {
     return $antwoord;
 }
 
+/**
+ * Registreer de REST-routes voor functiekeuzes.
+ */
 function sfp_page_config_functies_rest() {
     register_rest_route(
         'sfp/v1',
@@ -223,7 +269,7 @@ function sfp_page_config_functies_rest() {
                         return new WP_Error( 'sfp_functies_sync', 'Ophalen mislukt. De vorige stand blijft gelden.', array( 'status' => 502 ) );
                     }
                     $kopie = get_option( 'sfp_page_config_functies_kopie', array() );
-                    if ( $site !== ( $kopie['site'] ?? '' ) ) {
+                    if ( ( $kopie['site'] ?? '' ) !== $site ) {
                         return sfp_page_config_functies_conflict();
                     }
                     $antwoord = rest_ensure_response( $kopie );
@@ -278,7 +324,7 @@ function sfp_page_config_functies_ophalen() {
     $fout  = new WP_Error( 'sfp_functies_bron', 'Geen geldige nieuwe keuze ontvangen. De vorige stand blijft gelden.' );
     $optie = 'sfp_page_config_functies_kopie';
     $oud   = get_option( $optie, false );
-    if ( 200 !== wp_remote_retrieve_response_code( $res ) || 1 !== ( $data['schema'] ?? null ) || $site !== ( $data['site'] ?? null )
+    if ( 200 !== wp_remote_retrieve_response_code( $res ) || 1 !== ( $data['schema'] ?? null ) || ( $data['site'] ?? null ) !== $site
         || ! is_int( $data['versie'] ?? null ) || $data['versie'] < 0 || ! is_array( $data['keuzes'] ?? null )
         || ( ( $oud['site'] ?? '' ) === $site && $data['versie'] < $oud['versie'] ) ) {
         return $fout;

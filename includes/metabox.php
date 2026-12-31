@@ -19,9 +19,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /*
-=========================================================================
  * Register the metabox + hide Custom Fields
- * ====================================================================== */
+ */
 
 add_action( 'add_meta_boxes', 'sfp_page_config_register_metabox' );
 
@@ -50,7 +49,6 @@ function sfp_page_config_register_metabox() {
 }
 
 /*
-=========================================================================
  * Register plugin meta via WP REST API
  *
  * The metabox still writes via the classic save_post path (see bottom of this
@@ -67,7 +65,7 @@ function sfp_page_config_register_metabox() {
  * sanitize_text_field for the label, esc_url_raw for the destination. That
  * last one keeps an on-page anchor such as #aanvragen intact, which is a
  * valid value for this field.
- * ====================================================================== */
+ */
 
 add_action( 'init', 'sfp_page_config_register_meta_for_rest' );
 
@@ -154,9 +152,8 @@ function sfp_page_config_sanitize_cta_href( $value ) {
 }
 
 /*
-=========================================================================
  * Render the metabox
- * ====================================================================== */
+ */
 
 /**
  * Output the metabox HTML.
@@ -266,11 +263,10 @@ function sfp_page_config_render_metabox( $post ) {
 
     <!-- Sticky CTA overrides (only relevant when page type is set) -->
     <?php
-    $cta_text  = get_post_meta( $post->ID, 'sfp_cta_text', true );
-    $cta_href  = get_post_meta( $post->ID, 'sfp_cta_href', true );
-    $cta_style = $page_type ? '' : ' style="display:none;"';
+    $cta_text = get_post_meta( $post->ID, 'sfp_cta_text', true );
+    $cta_href = get_post_meta( $post->ID, 'sfp_cta_href', true );
     ?>
-    <div class="sfp-mb-field sfp-cta-override"<?php echo $cta_style; ?>>
+    <div class="sfp-mb-field sfp-cta-override"<?php echo $page_type ? '' : ' style="display:none;"'; ?>>
         <label class="sfp-mb-label" for="sfp_cta_text">CTA knoptekst</label>
         <input
             type="text"
@@ -280,7 +276,7 @@ function sfp_page_config_render_metabox( $post ) {
             placeholder="Standaard per paginatype"
         />
     </div>
-    <div class="sfp-mb-field sfp-cta-override"<?php echo $cta_style; ?>>
+    <div class="sfp-mb-field sfp-cta-override"<?php echo $page_type ? '' : ' style="display:none;"'; ?>>
         <label class="sfp-mb-label" for="sfp_cta_href">CTA anker / URL</label>
         <input
             type="text"
@@ -307,7 +303,6 @@ function sfp_page_config_render_metabox( $post ) {
 
     <?php
     /*
-    =====================================================================
      * Longread navigation toggle
      *
      * Available on all posts and pages EXCEPT sales pages (paginatype set
@@ -317,7 +312,7 @@ function sfp_page_config_render_metabox( $post ) {
      *
      * Reading time and scroll progress bar are now sitewide and no longer
      * controlled here. See reading-time.php.
-     * =================================================================== */
+     */
     $is_salespage       = ! empty( $page_type );
     $longread_available = ! $is_salespage;
     ?>
@@ -374,9 +369,8 @@ function sfp_page_config_render_metabox( $post ) {
 
     <?php
     /*
-    =====================================================================
      * Affiliate toggle - posts only
-     * =================================================================== */
+     */
     // Alleen waar het vinkje in gebruik is (sinds 3.22.0, zie affiliate.php).
     $affiliate_vinkje = 'post' === $post->post_type
         && function_exists( 'sfp_page_config_affiliate_vinkje_toont' ) && sfp_page_config_affiliate_vinkje_toont();
@@ -400,9 +394,8 @@ function sfp_page_config_render_metabox( $post ) {
 
     <?php
     /*
-    =====================================================================
      * Cursusdata section - pages only
-     * =================================================================== */
+     */
     if ( $is_page ) :
         $cursusdata = get_post_meta( $post->ID, 'sfp_cursusdata', true );
         ?>
@@ -434,7 +427,7 @@ function sfp_page_config_render_metabox( $post ) {
                     printf(
                         '<div class="sfp-mb-sm"><strong>Groep %d:</strong> %s%s</div>',
                         intval( $index + 1 ),
-                        implode( ' &bull; ', $dates_formatted ),
+                        esc_html( implode( ' &bull; ', $dates_formatted ) ),
                         $sm_tijd ? ' <em>(' . esc_html( $sm_tijd ) . ')</em>' : ''
                     );
                 }
@@ -459,9 +452,8 @@ function sfp_page_config_render_metabox( $post ) {
 
     <?php
     /*
-    =====================================================================
      * Hero focal point - only on posts/pages with "pijler" tag
-     * =================================================================== */
+     */
     $terms = wp_get_object_terms( $post->ID, 'post_tag', array( 'fields' => 'slugs' ) );
     if ( in_array( 'pijler', (array) $terms, true ) ) :
         $focal_x = (int) get_post_meta( $post->ID, 'sfp_hero_focal_x', true );
@@ -522,9 +514,8 @@ function sfp_page_config_render_metabox( $post ) {
 }
 
 /*
-=========================================================================
  * Save the metabox fields
- * ====================================================================== */
+ */
 
 add_action( 'save_post', 'sfp_page_config_save_metabox', 10, 2 );
 
@@ -597,7 +588,7 @@ function sfp_page_config_save_metabox( $post_id, $post ) {
         if ( '' !== $cta_href ) {
             // Wie hier een bestemming invult, kiest die. Een pagina die eerder
             // in SFP Beheer is gekozen, zou er anders stil overheen gaan.
-            if ( $cta_href !== (string) get_post_meta( $post_id, 'sfp_cta_href', true ) ) {
+            if ( (string) get_post_meta( $post_id, 'sfp_cta_href', true ) !== $cta_href ) {
                 delete_post_meta( $post_id, 'sfp_cta_pagina' );
             }
             update_post_meta( $post_id, 'sfp_cta_href', $cta_href );

@@ -173,7 +173,7 @@ function sfp_zelftest_shortcode( $atts ) {
     // Op de testpagina is de testtitel de H1 (sinds 3.25.0): al in de HTML,
     // onzichtbaar in het laadvak, zodat hij er ook zonder script staat. Het
     // startscherm tekent hem daarna zichtbaar als H1, met dezelfde opmaak.
-    $pagina = function_exists( 'sfp_zelftest_pagina_test' ) && $test === sfp_zelftest_pagina_test();
+    $pagina = function_exists( 'sfp_zelftest_pagina_test' ) && sfp_zelftest_pagina_test() === $test;
     $kop    = $pagina ? sfp_zelftest_starttitel( $pakket, $taal ) : '';
     return '<div class="sfp-zt" id="sfp-zelftest" data-test="' . esc_attr( $test ) . '"' . ( $pagina ? ' data-pagina="1"' : '' ) . ' lang="' . esc_attr( $taal ) . '"><div class="sfp-zt-wrap">'
         . ( '' !== $kop ? '<h1 class="sfp-zt-h1 sfp-zt-sr">' . esc_html( $kop ) . '</h1>' : '' )

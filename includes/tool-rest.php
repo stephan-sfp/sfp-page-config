@@ -176,6 +176,7 @@ function sfp_page_config_tool_deellink( $post, array $antwoorden ) {
         ),
         JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
     );
+    // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- Encodeert gegevens als URL-veilige Base64 voor de deelcode.
     $code = rtrim( strtr( base64_encode( (string) $json ), '+/', '-_' ), '=' );
     return add_query_arg( 't', $code, get_permalink( $post ) );
 }
@@ -195,11 +196,12 @@ function sfp_page_config_tool_feedback_adres() {
 }
 
 /*
-=========================================================================
  * Mail naar jezelf
- * ====================================================================== */
+ */
 
 /**
+ * Verwerk de aanvraag om de uitkomst per e-mail te ontvangen.
+ *
  * @param  WP_REST_Request $verzoek Verzoek.
  * @return WP_REST_Response
  */
@@ -406,9 +408,8 @@ function sfp_page_config_generator_rest_mail( $post, array $b, $email, array $an
 }
 
 /*
-=========================================================================
  * Duimpjes
- * ====================================================================== */
+ */
 
 /**
  * De tellingen, met de oude tellingen uit de snippets erbij als de plugin
@@ -447,6 +448,8 @@ function sfp_page_config_tool_feedback_tellingen() {
 }
 
 /**
+ * Verwerk de beoordeling van de bezoeker.
+ *
  * @param  WP_REST_Request $verzoek Verzoek.
  * @return WP_REST_Response
  */
@@ -607,11 +610,12 @@ function sfp_page_config_tool_rest_feedback() {
 }
 
 /*
-=========================================================================
  * Controle voor het paneel
- * ====================================================================== */
+ */
 
 /**
+ * Controleer de toolbeschrijving voor het beheerpaneel.
+ *
  * @param  WP_REST_Request $verzoek Verzoek met `tekst` (JSON).
  * @return WP_REST_Response
  */
@@ -624,9 +628,8 @@ function sfp_page_config_tool_rest_controle_route( WP_REST_Request $verzoek ) {
 }
 
 /*
-=========================================================================
  * Privacy: tekstfeedback met e-mailadres
- * ====================================================================== */
+ */
 
 add_filter( 'wp_privacy_personal_data_erasers', 'sfp_page_config_tool_privacy_wisser' );
 add_filter( 'wp_privacy_personal_data_exporters', 'sfp_page_config_tool_privacy_exporteur' );
@@ -654,6 +657,8 @@ function sfp_page_config_tool_feedback_van( $email ) {
 }
 
 /**
+ * Wis persoonlijke gegevens uit de tekstfeedback.
+ *
  * @param  array $wissers Wissers.
  * @return array
  */
@@ -678,6 +683,8 @@ function sfp_page_config_tool_privacy_wisser( $wissers ) {
 }
 
 /**
+ * Exporteer persoonlijke gegevens uit de tekstfeedback.
+ *
  * @param  array $exporteurs Exporteurs.
  * @return array
  */

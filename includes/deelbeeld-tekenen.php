@@ -21,7 +21,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // phpcs:disable WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- lokale bestanden; een kapot beeld mag het opslaan niet breken.
-/** Hex naar [r,g,b]. */
+/**
+ * Hex naar [r,g,b].
+ *
+ * @param string $hex Hexadecimale kleur.
+ */
 function sfp_page_config_db_rgb( $hex ) {
     $hex = ltrim( (string) $hex, '#' );
     if ( 3 === strlen( $hex ) ) {
@@ -30,7 +34,12 @@ function sfp_page_config_db_rgb( $hex ) {
     return array( hexdec( substr( $hex, 0, 2 ) ), hexdec( substr( $hex, 2, 2 ) ), hexdec( substr( $hex, 4, 2 ) ) );
 }
 
-/** Dezelfde kleur, een deel donkerder (0..1): 0.12 is 12% naar zwart. Besluit Stephan 7-11-2026 voor het rechter vlak. */
+/**
+ * Dezelfde kleur, een deel donkerder (0..1): 0.12 is 12% naar zwart. Besluit Stephan 7-11-2026 voor het rechter vlak.
+ *
+ * @param string $hex Hexadecimale kleur.
+ * @param float  $deel Aandeel zwart.
+ */
 function sfp_page_config_db_donkerder( $hex, $deel ) {
     list( $r, $g, $b ) = sfp_page_config_db_rgb( $hex );
     $k                 = static function ( $v ) use ( $deel ) {
@@ -39,13 +48,27 @@ function sfp_page_config_db_donkerder( $hex, $deel ) {
     return sprintf( '#%02x%02x%02x', $k( $r ), $k( $g ), $k( $b ) );
 }
 
-/** Kleur met dekking 0..1. */
+/**
+ * Kleur met dekking 0..1.
+ *
+ * @param GdImage $im Tekenoppervlak.
+ * @param string  $hex Hexadecimale kleur.
+ * @param float   $dekking Dekking van nul tot één.
+ */
 function sfp_page_config_db_kleur( $im, $hex, $dekking = 1.0 ) {
     list( $r, $g, $b ) = sfp_page_config_db_rgb( $hex );
     return imagecolorallocatealpha( $im, $r, $g, $b, (int) round( 127 * ( 1 - $dekking ) ) );
 }
 
-/** Breedte van een tekst, met letterafstand en woordafstand in px. */
+/**
+ * Breedte van een tekst, met letterafstand en woordafstand in px.
+ *
+ * @param string $tekst Te zetten tekst.
+ * @param string $font Pad naar het lettertype.
+ * @param float  $maat Lettergrootte in punten.
+ * @param float  $letter Extra letterafstand in pixels.
+ * @param float  $woord Extra woordafstand in pixels.
+ */
 function sfp_page_config_db_breedte( $tekst, $font, $maat, $letter = 0.0, $woord = 0.0 ) {
     if ( '' === $tekst ) {
         return 0;
@@ -62,7 +85,19 @@ function sfp_page_config_db_breedte( $tekst, $font, $maat, $letter = 0.0, $woord
     return $w - $letter;
 }
 
-/** Schrijf tekst op de basislijn (x links, y basislijn). */
+/**
+ * Schrijf tekst op de basislijn (x links, y basislijn).
+ *
+ * @param GdImage $im Tekenoppervlak.
+ * @param string  $tekst Te zetten tekst.
+ * @param float   $x Horizontale positie.
+ * @param float   $y Verticale positie.
+ * @param string  $font Pad naar het lettertype.
+ * @param float   $maat Lettergrootte in punten.
+ * @param int     $kleur GD-kleur.
+ * @param float   $letter Extra letterafstand in pixels.
+ * @param float   $woord Extra woordafstand in pixels.
+ */
 function sfp_page_config_db_schrijf( $im, $tekst, $x, $y, $font, $maat, $kleur, $letter = 0.0, $woord = 0.0 ) {
     if ( 0.0 === (float) $letter && 0.0 === (float) $woord ) {
         imagettftext( $im, $maat, 0, (int) round( $x ), (int) round( $y ), $kleur, $font, $tekst );
@@ -78,6 +113,13 @@ function sfp_page_config_db_schrijf( $im, $tekst, $x, $y, $font, $maat, $kleur, 
 /**
  * Breek woorden in regels binnen een breedte. Een woord tussen *sterretjes*
  * krijgt de accentkleur. Geeft regels terug als lijst van [woord, accent].
+ *
+ * @param string $tekst Te zetten tekst.
+ * @param string $font Pad naar het lettertype.
+ * @param float  $maat Lettergrootte in punten.
+ * @param float  $max Beschikbare regelbreedte.
+ * @param float  $letter Extra letterafstand in pixels.
+ * @param float  $woord Extra woordafstand in pixels.
  */
 function sfp_page_config_db_regels( $tekst, $font, $maat, $max, $letter = 0.0, $woord = 0.0 ) {
     $woorden = array();
@@ -120,7 +162,22 @@ function sfp_page_config_db_regels( $tekst, $font, $maat, $max, $letter = 0.0, $
     return array( $regels, $spatie );
 }
 
-/** Schrijf gebroken regels; geeft de y na de laatste regel terug. */
+/**
+ * Schrijf gebroken regels; geeft de y na de laatste regel terug.
+ *
+ * @param GdImage $im Tekenoppervlak.
+ * @param array   $regels Afgebroken regels.
+ * @param float   $spatie Breedte van de spatie.
+ * @param float   $x Horizontale positie.
+ * @param float   $y Verticale positie.
+ * @param string  $font Pad naar het lettertype.
+ * @param float   $maat Lettergrootte in punten.
+ * @param float   $regelhoogte Hoogte van één tekstregel.
+ * @param int     $kleur GD-kleur.
+ * @param int     $accentkleur GD-kleur van de nadruk.
+ * @param float   $letter Extra letterafstand in pixels.
+ * @param float   $woord Extra woordafstand in pixels.
+ */
 function sfp_page_config_db_schrijf_regels( $im, $regels, $spatie, $x, $y, $font, $maat, $regelhoogte, $kleur, $accentkleur, $letter = 0.0, $woord = 0.0 ) {
     foreach ( $regels as $regel ) {
         $cx = $x;
@@ -133,12 +190,23 @@ function sfp_page_config_db_schrijf_regels( $im, $regels, $spatie, $x, $y, $font
     return $y;
 }
 
-/** Schuine band (sinds 3.29.0 in het primair 12% donkerder, zoals het ::after-vlak in de deelkaart). */
-function sfp_page_config_db_band( $im, $B, $H, $kleur, $rechts, $boven, $breedte, $hoogte ) {
-    $w  = $B * $breedte;
-    $h  = $H * $hoogte;
-    $cx = $B - $B * $rechts - $w / 2;
-    $cy = $H * $boven + $h / 2;
+/**
+ * Schuine band (sinds 3.29.0 in het primair 12% donkerder, zoals het ::after-vlak in de deelkaart).
+ *
+ * @param GdImage $im Tekenoppervlak.
+ * @param int     $canvas_breedte Breedte van het tekenoppervlak.
+ * @param int     $canvas_hoogte Hoogte van het tekenoppervlak.
+ * @param int     $kleur GD-kleur.
+ * @param float   $rechts Relatieve afstand tot rechts.
+ * @param float   $boven Relatieve afstand tot boven.
+ * @param float   $breedte Relatieve breedte.
+ * @param float   $hoogte Relatieve hoogte.
+ */
+function sfp_page_config_db_band( $im, $canvas_breedte, $canvas_hoogte, $kleur, $rechts, $boven, $breedte, $hoogte ) {
+    $w  = $canvas_breedte * $breedte;
+    $h  = $canvas_hoogte * $hoogte;
+    $cx = $canvas_breedte - $canvas_breedte * $rechts - $w / 2;
+    $cy = $canvas_hoogte * $boven + $h / 2;
     $a  = deg2rad( 18 );
     $p  = array();
     foreach ( array( array( -1, -1 ), array( 1, -1 ), array( 1, 1 ), array( -1, 1 ) ) as $hoek ) {
@@ -150,7 +218,15 @@ function sfp_page_config_db_band( $im, $B, $H, $kleur, $rechts, $boven, $breedte
     imagefilledpolygon( $im, $p, $kleur );
 }
 
-/** Ronde foto op (x,y) met doorsnede d. */
+/**
+ * Ronde foto op (x,y) met doorsnede d.
+ *
+ * @param GdImage $im Tekenoppervlak.
+ * @param string  $bestand Pad naar het portret.
+ * @param float   $x Horizontale positie.
+ * @param float   $y Verticale positie.
+ * @param int     $d Diameter in pixels.
+ */
 function sfp_page_config_db_portret( $im, $bestand, $x, $y, $d ) {
     $data = @file_get_contents( $bestand );
     $bron = $data ? @imagecreatefromstring( $data ) : false;
@@ -188,13 +264,13 @@ function sfp_page_config_db_portret( $im, $bestand, $x, $y, $d ) {
  * @return GdImage|false
  */
 function sfp_page_config_deelbeeld_teken( array $s ) {
-    $inzicht = 'samenvatting' !== $s['soort'];
-    $doelB   = $inzicht ? 1200 : 1080;
-    $doelH   = $inzicht ? 627 : 1080;
-    $f       = 2; // dubbel tekenen, daarna verkleinen.
-    $B       = $doelB * $f;
-    $H       = $doelH * $f;
-    $im      = imagecreatetruecolor( $B, $H );
+    $inzicht        = 'samenvatting' !== $s['soort'];
+    $doel_breedte   = $inzicht ? 1200 : 1080;
+    $doel_hoogte    = $inzicht ? 627 : 1080;
+    $f              = 2; // dubbel tekenen, daarna verkleinen.
+    $canvas_breedte = $doel_breedte * $f;
+    $canvas_hoogte  = $doel_hoogte * $f;
+    $im             = imagecreatetruecolor( $canvas_breedte, $canvas_hoogte );
     imagealphablending( $im, true );
     // 3.61.0: achtergrond, voorgrond, accent en baan uit het schema; zonder schema zoals voorheen.
     $achter = isset( $s['achter'] ) ? $s['achter'] : $s['primair'];
@@ -213,19 +289,19 @@ function sfp_page_config_deelbeeld_teken( array $s ) {
     };
 
     if ( $inzicht ) {
-        sfp_page_config_db_band( $im, $B, $H, sfp_page_config_db_kleur( $im, $baan ), -0.12, -0.30, 0.55, 1.60 );
+        sfp_page_config_db_band( $im, $canvas_breedte, $canvas_hoogte, sfp_page_config_db_kleur( $im, $baan ), -0.12, -0.30, 0.55, 1.60 );
         $rand = 64 * $f;
         // Label.
         sfp_page_config_db_schrijf( $im, mb_strtoupper( $s['label'] ), $rand, $rand + 21 * $f, $kop, $pt( 21 ), $sec, 21 * $f * .1 );
         // Voet.
         $d     = 58 * $f;
-        $vy    = $H - $rand - $d;
+        $vy    = $canvas_hoogte - $rand - $d;
         $heeft = ! empty( $s['portret'] ) && sfp_page_config_db_portret( $im, $s['portret'], $rand, $vy, $d );
         $vx    = $rand + ( $heeft ? $d + 18 * $f : 0 );
         sfp_page_config_db_schrijf( $im, $s['naam'], $vx, $vy + 24 * $f, $vet, $pt( 23 ), $wit );
         sfp_page_config_db_schrijf( $im, $s['domein'], $vx, $vy + 52 * $f, $tekst, $pt( 23 ), $wit );
         // Tekst: zo groot als past, tussen label en voet.
-        $ruimte_b = $B * 0.60;
+        $ruimte_b = $canvas_breedte * 0.60;
         $boven    = $rand + 21 * $f + 28 * $f;
         $onder    = $vy - 28 * $f;
         foreach ( array( 62, 56, 50, 45, 40, 36, 32 ) as $maat ) {
@@ -240,14 +316,14 @@ function sfp_page_config_deelbeeld_teken( array $s ) {
         sfp_page_config_db_schrijf_regels( $im, $regels, $spatie, $rand, $y, $kop, $pt( $maat ), $rh, $wit, $sec );
     } else {
         require_once __DIR__ . '/deelkaart-tekenen.php';
-        sfp_page_config_db_band( $im, $B, $H, sfp_page_config_db_kleur( $im, $baan ), -0.30, -0.20, 0.70, 1.40 );
+        sfp_page_config_db_band( $im, $canvas_breedte, $canvas_hoogte, sfp_page_config_db_kleur( $im, $baan ), -0.30, -0.20, 0.70, 1.40 );
         if ( ! sfp_page_config_dk_teken( $im, $s, $f, $wit, $sec, $prim ) ) {
             return false;
         }
     }
 
-    $uit = imagecreatetruecolor( $doelB, $doelH );
-    imagecopyresampled( $uit, $im, 0, 0, 0, 0, $doelB, $doelH, $B, $H );
+    $uit = imagecreatetruecolor( $doel_breedte, $doel_hoogte );
+    imagecopyresampled( $uit, $im, 0, 0, 0, 0, $doel_breedte, $doel_hoogte, $canvas_breedte, $canvas_hoogte );
     imagedestroy( $im );
     return $uit;
 }

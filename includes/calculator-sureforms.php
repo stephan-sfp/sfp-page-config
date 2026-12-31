@@ -199,7 +199,7 @@ function sfp_calculator_srfm_contact( array $data ) {
     );
     foreach ( $data as $sleutel => $waarde ) {
         $label = sfp_calculator_srfm_label( $sleutel );
-        if ( '' === $label || is_array( $waarde ) && 'nieuwsbrief' !== $label ) {
+        if ( '' === $label || ( is_array( $waarde ) && 'nieuwsbrief' !== $label ) ) {
             continue;
         }
         foreach ( $namen as $veld => $lijst ) {

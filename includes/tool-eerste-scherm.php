@@ -78,7 +78,7 @@ function sfp_page_config_tool_es_alineas( $tekst ) {
 function sfp_page_config_tool_eerste_scherm( array $b, $id, $titel = '' ) {
     $soort = isset( $b['soort'] ) ? (string) $b['soort'] : '';
     if ( 'test' === $soort ) {
-        $html = sfp_page_config_tool_es_test( $b, (int) $id );
+        $html = sfp_page_config_tool_es_test( $b );
     } elseif ( function_exists( 'sfp_page_config_tool_op_generator' ) && sfp_page_config_tool_op_generator( $soort ) ) {
         $html = sfp_page_config_tool_es_generator( $b, (int) $id, (string) $titel );
     } elseif ( 'tekstanalyse' === $soort ) {
@@ -96,16 +96,16 @@ function sfp_page_config_tool_eerste_scherm( array $b, $id, $titel = '' ) {
 }
 
 /*
-=========================================================================
  * Test
- * ====================================================================== */
+ */
 
 /**
+ * Bouw het eerste scherm van de test.
+ *
  * @param  array $b  Beschrijving.
- * @param  int   $id Tool.
  * @return string
  */
-function sfp_page_config_tool_es_test( array $b, $id ) {
+function sfp_page_config_tool_es_test( array $b ) {
     $w         = isset( $b['weergave'] ) && is_array( $b['weergave'] ) ? $b['weergave'] : array();
     $modus     = isset( $w['modus'] ) ? (string) $w['modus'] : 'per-vraag';
     $per_groep = 'per-groep' === $modus;
@@ -167,7 +167,7 @@ function sfp_page_config_tool_es_test( array $b, $id ) {
                 if ( ! empty( $v['intro'] ) ) {
                     $in .= '<div class="sfp-tool__intro-tekst">' . sfp_page_config_tool_es_alineas( $v['intro'] ) . '</div>';
                 }
-                $in .= sfp_page_config_tool_es_vraag( $b, $v, $i, $vragen, $per_vraag, $per_groep, true, $id );
+                $in .= sfp_page_config_tool_es_vraag( $b, $v, $i, $vragen, $per_vraag, $per_groep, true );
             }
             $in        .= '<button type="button" class="sfp-tool__knop sfp-tool__knop--primair">' . esc_html( sfp_page_config_tool_es_tekst( $b, 'tool_volgende' ) ) . '</button>';
             $schermen[] = array(
@@ -188,7 +188,7 @@ function sfp_page_config_tool_es_test( array $b, $id ) {
             $schermen[] = array(
                 'vraag' => $v,
                 'index' => $i,
-                'html'  => sfp_page_config_tool_es_vraag( $b, $v, $i, $vragen, $per_vraag, $per_groep, ! $per_vraag, $id ),
+                'html'  => sfp_page_config_tool_es_vraag( $b, $v, $i, $vragen, $per_vraag, $per_groep, ! $per_vraag ),
             );
         }
     }
@@ -260,10 +260,9 @@ function sfp_page_config_tool_es_test( array $b, $id ) {
  * @param  bool  $per_vraag Per vraag.
  * @param  bool  $per_groep Per groep.
  * @param  bool  $alles     Getoond als deel van een groep of pagina.
- * @param  int   $id        Tool.
  * @return string
  */
-function sfp_page_config_tool_es_vraag( array $b, array $v, $index, array $vragen, $per_vraag, $per_groep, $alles, $id ) {
+function sfp_page_config_tool_es_vraag( array $b, array $v, $index, array $vragen, $per_vraag, $per_groep, $alles ) {
     $w      = isset( $b['weergave'] ) && is_array( $b['weergave'] ) ? $b['weergave'] : array();
     $vorige = $index > 0 && isset( $vragen[ $index - 1 ] ) ? $vragen[ $index - 1 ] : null;
     $kop    = '';
@@ -297,9 +296,8 @@ function sfp_page_config_tool_es_vraag( array $b, array $v, $index, array $vrage
 }
 
 /*
-=========================================================================
  * Tekstanalyse
- * ====================================================================== */
+ */
 
 /**
  * Het invoerscherm van de tekstanalyse, zoals in tekstanalyse.js.
@@ -320,13 +318,15 @@ function sfp_page_config_tool_es_tekstanalyse( array $b ) {
 }
 
 /*
-=========================================================================
  * Generator, rekenaar, checklist
- * ====================================================================== */
+ */
 
 /**
+ * Bouw het eerste scherm van de generator.
+ *
  * @param  array $b  Beschrijving.
  * @param  int   $id Tool.
+ * @param string $titel Titel van de tool.
  * @return string
  */
 function sfp_page_config_tool_es_generator( array $b, $id, $titel = '' ) {

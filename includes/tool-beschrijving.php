@@ -19,9 +19,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /*
-=========================================================================
  * Normaliseren
- * ====================================================================== */
+ */
 
 /**
  * Draait deze soort op de motor van de generator (generator, rekenaar,
@@ -495,9 +494,8 @@ function sfp_page_config_tool_labels_schoon( $ruw ) {
 }
 
 /*
-=========================================================================
  * Controleren
- * ====================================================================== */
+ */
 
 /**
  * Controleer een beschrijving als tekst (JSON).
@@ -835,9 +833,8 @@ function sfp_page_config_tool_samenvatting( array $b ) {
 }
 
 /*
-=========================================================================
  * Rekenen (soort test). Gelijk aan assets/tool/test.js.
- * ====================================================================== */
+ */
 
 /**
  * Reken de uitslag van een test uit.
@@ -907,7 +904,7 @@ function sfp_page_config_tool_reken( array $b, array $antwoorden ) {
             $bijdragen[ $id ] = array( $dim => (float) $waarde );
             continue;
         }
-        // keuze
+        // keuze.
         $perdim = array();
         foreach ( $v['opties'] as $o ) {
             foreach ( $o['punten'] as $dim => $p ) {
@@ -1286,10 +1283,11 @@ function sfp_page_config_tool_rond( $w ) {
  * waarde ligt. Labels gelden als percentage van het maximum als de
  * scoreregel percentage is of als $procent waar is en er een maximum is.
  *
- * @param  array $b       Beschrijving.
- * @param  float $waarde  Waarde.
- * @param  float $max     Maximum van de schaal.
- * @param  bool  $procent Labels op een percentage leggen.
+ * @param  array      $b       Beschrijving.
+ * @param  float      $waarde  Waarde.
+ * @param  float      $max     Maximum van de schaal.
+ * @param  bool       $procent Labels op een percentage leggen.
+ * @param array|null $labels Afwijkende labels voor de score.
  * @return array{tekst: string, sleutel: string}
  */
 function sfp_page_config_tool_label( array $b, $waarde, $max, $procent = false, $labels = null ) {
@@ -1320,9 +1318,8 @@ function sfp_page_config_tool_label( array $b, $waarde, $max, $procent = false, 
 }
 
 /*
-=========================================================================
  * Bronnen in de uitvoer
- * ====================================================================== */
+ */
 
 /**
  * De uitslagtekst bij een sleutel, of een lege.
@@ -1417,6 +1414,7 @@ function sfp_page_config_tool_bron( array $b, array $r, $bron ) {
  * @param  string $tekst Tekst met plaatshouders.
  * @param  array  $b     Beschrijving.
  * @param  array  $r     Uitslag.
+ * @param int    $diepte Niveau van de huidige invulling.
  * @return string
  */
 function sfp_page_config_tool_vul( $tekst, array $b, array $r, $diepte = 0 ) {

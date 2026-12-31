@@ -74,7 +74,8 @@ if ( ! function_exists( 'sfp_qr_svg' ) ) {
             8 => array( 6, 24, 42 ),
             9 => array( 6, 26, 46 ),
         );
-        $bytes   = array_values( unpack( 'C*', $tekst ) ?: array() );
+        $bytes   = unpack( 'C*', $tekst );
+        $bytes   = array_values( $bytes ? $bytes : array() );
         $versie  = 0;
         foreach ( $tabel as $v => $rij ) {
             if ( 4 + 8 + 8 * count( $bytes ) <= 8 * array_sum( $rij[1] ) ) {
@@ -99,7 +100,8 @@ if ( ! function_exists( 'sfp_qr_svg' ) ) {
         foreach ( str_split( $bits, 8 ) as $byte ) {
             $data[] = bindec( $byte );
         }
-        for ( $i = 0; count( $data ) < $capaciteit; $i++ ) {
+        $opvulling = $capaciteit - count( $data );
+        for ( $i = 0; $i < $opvulling; $i++ ) {
             $data[] = $i % 2 ? 0x11 : 0xEC;
         }
 
@@ -114,8 +116,9 @@ if ( ! function_exists( 'sfp_qr_svg' ) ) {
             $dblok[] = $stuk;
             $eblok[] = sfp_qr_rs_rest( $stuk, $deler );
         }
-        $woorden = array();
-        for ( $i = 0; $i < max( $blokken ); $i++ ) {
+        $woorden  = array();
+        $grootste = max( $blokken );
+        for ( $i = 0; $i < $grootste; $i++ ) {
             foreach ( $dblok as $stuk ) {
                 if ( $i < count( $stuk ) ) {
                     $woorden[] = $stuk[ $i ];
@@ -164,7 +167,8 @@ if ( ! function_exists( 'sfp_qr_svg' ) ) {
                 }
                 for ( $dy = -2; $dy <= 2; $dy++ ) {
                     for ( $dx = -2; $dx <= 2; $dx++ ) {
-                        $zet( $al[ $i ] + $dx, $al[ $j ] + $dy, 1 !== max( abs( $dx ), abs( $dy ) ) );
+                        $d = max( abs( $dx ), abs( $dy ) );
+                        $zet( $al[ $i ] + $dx, $al[ $j ] + $dy, 1 !== $d );
                     }
                 }
             }

@@ -51,9 +51,8 @@ const SFP_PC_MW_LAATST = 'sfp_page_config_merkwaarden_laatst';
 const SFP_PC_MW_LOG = 'sfp_page_config_merkwaarden_log';
 
 /*
-=========================================================================
  * Bron
- * ====================================================================== */
+ */
 
 /**
  * Waar de tekst per taal staat. Te wijzigen met het filter
@@ -319,9 +318,8 @@ function sfp_page_config_merkwaarden_lees( $markdown, $taal ) {
 }
 
 /*
-=========================================================================
  * Ophalen, bewaren, terugvallen
- * ====================================================================== */
+ */
 
 /**
  * Schrijf een melding in het log van dit onderdeel.
@@ -508,9 +506,8 @@ function sfp_page_config_merkwaarden_ververs() {
 }
 
 /*
-=========================================================================
  * Slot per taal
- * ====================================================================== */
+ */
 
 /**
  * Het slot van deze site in een taal.
@@ -567,9 +564,8 @@ function sfp_page_config_merkwaarden_slot_schoon( $ruw ) {
 }
 
 /*
-=========================================================================
  * Stand voor SFP Beheer en de ability
- * ====================================================================== */
+ */
 
 /**
  * Wat het beheer over dit onderdeel toont.
@@ -611,9 +607,8 @@ function sfp_page_config_merkwaarden_stand() {
 }
 
 /*
-=========================================================================
  * Weergave
- * ====================================================================== */
+ */
 
 /**
  * Inline opmaak uit de bron: vet. De rest is gewone tekst.
@@ -746,9 +741,8 @@ function sfp_page_config_merkwaarden_render( $attrs = array() ) {
 }
 
 /*
-=========================================================================
  * Blok, code tussen haken, onderdeel
- * ====================================================================== */
+ */
 
 add_filter( 'sfp_page_config_blokken_extra', 'sfp_page_config_merkwaarden_blok' );
 
@@ -815,9 +809,8 @@ function sfp_page_config_merkwaarden_code() {
 }
 
 /*
-=========================================================================
  * Ability voor de MCP-koppeling
- * ====================================================================== */
+ */
 
 add_action( 'wp_abilities_api_categories_init', 'sfp_page_config_merkwaarden_ability_groep' );
 add_action( 'wp_abilities_api_init', 'sfp_page_config_merkwaarden_abilities' );
