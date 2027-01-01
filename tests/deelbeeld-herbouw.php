@@ -80,7 +80,10 @@ function register_rest_route( $ns, $pad, $route ) {
  * @param string $recht Bevoegdheid.
  * @param int    $id Object.
  */
-function current_user_can( $recht, $id ) {
+function current_user_can( $recht, $id = 0 ) {
+    if ( 'manage_options' === $recht ) {
+        return empty( $GLOBALS['geen_beheer'] );
+    }
     return 'edit_post' === $recht && in_array( $id, array( 890, 10, 11 ), true ) && $id !== $GLOBALS['geweigerd'];
 }
 
@@ -394,14 +397,18 @@ $route                = $GLOBALS['routes']['sfp/v1/deelbeeld/(?P<id>[1-9]\d*)/sa
 $GLOBALS['geweigerd'] = 890;
 check_kaart( 'POST' === $route['methods'] && ! $route['permission_callback']( new WP_REST_Request( array( 'id' => 890 ) ) ), 'Berichtrecht' );
 check_kaart( 'sfp_kaart_id' === $route['callback']( new WP_REST_Request( array( 'id' => 891 ) ) )->code, 'ID in pad is leidend' );
-$GLOBALS['geweigerd'] = 0;
-$GLOBALS['mislukt']   = '';
-$GLOBALS['stap']      = 0;
-$GLOBALS['fout']      = 0;
-$GLOBALS['getekend']  = array();
-$proefmap             = SFP_PAGE_CONFIG_DIR;
-$kaarten              = array( 'samenvatting-1', 'samenvatting-1-licht' );
-$start                = array(
+$GLOBALS['geweigerd']   = 0;
+$GLOBALS['geen_beheer'] = true;
+check_kaart( ! $route['permission_callback']( new WP_REST_Request( array( 'id' => 890 ) ) ), 'Berichtrecht zonder beheerrecht' );
+$GLOBALS['geen_beheer'] = false;
+check_kaart( $route['permission_callback']( new WP_REST_Request( array( 'id' => 890 ) ) ), 'Beheerrecht en berichtrecht' );
+$GLOBALS['mislukt']  = '';
+$GLOBALS['stap']     = 0;
+$GLOBALS['fout']     = 0;
+$GLOBALS['getekend'] = array();
+$proefmap            = SFP_PAGE_CONFIG_DIR;
+$kaarten             = array( 'samenvatting-1', 'samenvatting-1-licht' );
+$start               = array(
     890 => array(
         '_sfp_deelbeeld' => array(
             'inzicht-1' => array(

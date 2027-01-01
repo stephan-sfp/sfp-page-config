@@ -1114,7 +1114,7 @@ function sfp_page_config_deelbeeld_rest() {
         '/deelbeeld/(?P<id>[1-9]\d*)/samenvattingen',
         array(
             'methods'             => 'POST',
-            'permission_callback' => $mag,
+            'permission_callback' => static fn( $verzoek ) => current_user_can( 'manage_options' ) && $mag( $verzoek ),
             'callback'            => function ( WP_REST_Request $verzoek ) use ( $lees ) {
                 $id = (int) $verzoek->get_url_params()['id'];
                 if ( $id !== (int) $verzoek['id'] || ! in_array( get_post_type( $id ), sfp_page_config_artikel_posttypes(), true ) ) {

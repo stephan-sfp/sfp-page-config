@@ -27,7 +27,11 @@ function sfp_page_config_dk_golf( $im, $f, $kleur ) {
         $vlak[] = (int) round( $f * ( 3 * 439 * $u ** 2 * $t + 3 * 626 * $u * $t ** 2 + 1080 * $t ** 3 ) );
     }
     array_push( $vlak, 1080 * $f, 1080 * $f, 1080 * $f, 0 );
-    imagefilledpolygon( $im, $vlak, $kleur );
+    if ( PHP_VERSION_ID < 80100 ) {
+        imagefilledpolygon( $im, $vlak, intdiv( count( $vlak ), 2 ), $kleur );
+    } else {
+        imagefilledpolygon( $im, $vlak, $kleur );
+    }
 }
 
 /**
