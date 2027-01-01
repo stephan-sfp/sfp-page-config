@@ -14,7 +14,7 @@
     }
 
     function start() {
-        const tabs = document.querySelector( 'body.sfp-home-v2:not(.sfp-home-fl) :is(#kennismaken,#call,#discovery-call) .sfp-boekkaart .sfp-tabs' );
+        const tabs = document.querySelector( 'body.sfp-home-v2:not(.sfp-home-fl) :is(#kennismaken,#call,#discovery-call) .sfp-boekkaart .sfp-tabs, body.sfp-dienst-v2 .sfp-boekkaart .sfp-tabs' );
         if ( ! tabs ) return;
         const panel = tabs.querySelector( '.sfp-tabpaneel:has(.latepoint-booking-form-element, .sfp-lp-laat, .latepoint-book-form-wrapper)' );
         let previous;

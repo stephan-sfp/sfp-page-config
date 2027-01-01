@@ -144,7 +144,7 @@
 
     function start() {
         const text = window.sfpHomeRanden;
-        if ( ! document.body.classList.contains( 'sfp-home-v2' ) || ! text?.previous ) return;
+        if ( ! text?.previous || ( ! document.body.classList.contains( 'sfp-home-v2' ) && ! document.body.classList.contains( 'sfp-dienst-v2' ) ) ) return;
         document.querySelectorAll( '.entry-content .sfp-logostrook__logos' ).forEach( ( list, i ) => logos( list, i, text ) );
         const root = document.getElementById( 'colophon' );
         if ( root ) footer( root, text );

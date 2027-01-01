@@ -141,7 +141,9 @@ function sfp_zelftest_cta_html( array $g, $extra = '', $icoon = false ) {
     $attr  = '' !== $extra ? $extra : 'class="sfp-zt-cta' . ( $icoon ? ' sfp-zt-cta--icoon' : '' ) . '"';
     $teken = $icoon && function_exists( 'sfp_page_config_artikel_icoon' ) ? sfp_page_config_artikel_icoon( 'test' ) : '';
     $kop   = '<p class="sfp-zt-cta__kop" id="' . esc_attr( $id ) . '">' . esc_html( $g['kop'] ) . '</p>';
-    if ( function_exists( 'sfp_page_config_home_merk' ) && 'dps' === sfp_page_config_home_merk() ) {
+    if ( ( function_exists( 'sfp_page_config_home_merk' ) && 'dps' === sfp_page_config_home_merk() )
+        || ( function_exists( 'sfp_page_config_dienst_merk' ) && 'dps' === sfp_page_config_dienst_merk()
+            && in_array( sfp_page_config_dienst_type(), array( 'training', 'coaching' ), true ) ) ) {
         $kop = render_block(
             array(
                 'blockName'    => 'core/heading',

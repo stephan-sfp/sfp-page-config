@@ -4,6 +4,13 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.99.0] - 2027-01-01
+
+### Gewijzigd
+
+- Op de twaalf dienstenpagina’s van De Presenteerschool, Centrum voor Didactiek, De Gespreksacademie en De Schrijftrainers sluiten de opening, het programma en de contactkaart aan op de vernieuwde homepages. De bestaande inhoud blijft in Gutenberg bewaard.
+- Acties openen het juiste tabblad en geven de toetsenbordfocus door. De vaste knop verdwijnt bij de contactkaart zodat de velden bereikbaar blijven.
+
 ## [3.98.7] - 2026-12-31
 
 ### Gewijzigd
