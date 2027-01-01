@@ -1,6 +1,17 @@
 /* Gedeelde tekstrollen, situaties, leerresultaten en hulpmiddelen. */
 
-body.sfp-dienst-v2 #page #primary .sfp-sectie:has(> .sfp-sectie__binnen > :where(.sfp-uitklap--groot,.sfp-uitkomsten,.sfp-kolommen--tekst-boek,.sfp-kolommen--tekst-beeld,.sfp-kolommen--boek,.sfp-kolommen--pakketten,.sfp-tabs--portfolio,ul.sfp-onderwerpen,.sfp-tabs--variant,.sfp-faq,.sfp-groepen)) {
+/* Navigatie op licht. De aanvraag in een pakketkaart blijft een primaire actie. */
+body.sfp-dienst-v2 #primary :is(
+    :is(.sfp-held--wit,#boek) .is-style-sfp-tekst > a,
+    .sfp-portfolio__actie > a[href="#calculator"],
+    .sfp-onderwerpen > .is-style-sfp-pijl > a
+):not(:is(.sfp-sectie--donker,.sfp-kaart--donker) *) {
+    color:var(--sfp-b-tekstlink);
+    text-decoration-color:currentColor;
+}
+
+body.sfp-dienst-v2 #page #primary .sfp-sectie {
+&:has(> .sfp-sectie__binnen > :where(.sfp-uitklap--groot,.sfp-uitkomsten,.sfp-kolommen--tekst-boek,.sfp-kolommen--tekst-beeld,.sfp-kolommen--boek,.sfp-kolommen--pakketten,.sfp-tabs--portfolio,ul.sfp-onderwerpen,.sfp-tabs--variant,.sfp-faq,.sfp-groepen)) {
      padding-block:clamp(34px,4.2vw,64px);
     & .sfp-sectie__binnen{
      display:block!important;container-type:inline-size;width:100%;max-width:1180px!important;
@@ -42,7 +53,7 @@ body.sfp-dienst-v2 #page #primary .sfp-sectie:has(> .sfp-sectie__binnen > :where
     @media (prefers-reduced-motion: reduce){& :is(button,a,summary),& summary::after{transition:none}}
 }
 
-body.sfp-dienst-v2 #page #primary .sfp-sectie:has(> .sfp-sectie__binnen > .sfp-uitklap--groot) {
+&:has(> .sfp-sectie__binnen > .sfp-uitklap--groot) {
      padding-block:clamp(2rem,4.2vw,4rem);
     & .is-style-sfp-label{
      color:var(--sfp-b-primair)!important;
@@ -129,7 +140,7 @@ body.sfp-dienst-v2 #page #primary .sfp-sectie:has(> .sfp-sectie__binnen > .sfp-u
     }
 }
 
-body.sfp-dienst-v2 #page #primary .sfp-sectie:has(> .sfp-sectie__binnen > .sfp-uitkomsten) {
+&:has(> .sfp-sectie__binnen > .sfp-uitkomsten) {
     & .sfp-uitkomsten{
      display:grid!important;
      grid-template-columns:minmax(0,1fr);gap:0;
@@ -169,7 +180,7 @@ body.sfp-dienst-v2 #page #primary .sfp-sectie:has(> .sfp-sectie__binnen > .sfp-u
     }
 }
 
-body.sfp-dienst-v2 #page #primary .sfp-sectie:has(> .sfp-sectie__binnen > :is(.sfp-kolommen--tekst-boek,.sfp-kolommen--tekst-beeld)) {
+&:has(> .sfp-sectie__binnen > :is(.sfp-kolommen--tekst-boek,.sfp-kolommen--tekst-beeld)) {
     & .sfp-kolommen{
      display:grid!important;grid-template-columns:minmax(0,1fr);
      align-items:start;justify-items:stretch;
@@ -242,4 +253,5 @@ body.sfp-dienst-v2 #page #primary .sfp-sectie:has(> .sfp-sectie__binnen > :is(.s
     }
     /* Knoptekst groeit mee als de bezoeker zijn standaardletter vergroot. */
     & .sfp-kolommen .wp-element-button{font-size:.9375rem!important;}
+}
 }
