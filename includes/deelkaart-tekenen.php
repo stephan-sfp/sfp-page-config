@@ -312,7 +312,8 @@ function sfp_page_config_dk_voet( $im, $s, $f, $voor ) {
 function sfp_page_config_dk_teken( $im, $s, $f, $voor, $accent, $achter ) {
     // Sommige servers melden FreeType maar kunnen het meegeleverde font niet meten.
     foreach ( array( 'kop', 'tekst', 'vet' ) as $rol ) {
-        $meting = imagettfbbox( 24, 0, $s['fonts'][ $rol ], 'M' );
+        // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Bij een onleesbaar font de bestaande kaart behouden zonder GD-waarschuwing in de REST-uitvoer.
+        $meting = @imagettfbbox( 24, 0, $s['fonts'][ $rol ], 'M' );
         if ( ! $meting || $meting[2] <= $meting[0] ) {
             return false;
         }
