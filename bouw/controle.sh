@@ -23,6 +23,8 @@ node tests/home-opening.js || fout=1
 node tests/home-team.js || fout=1
 node tests/dienst-opening.js || fout=1
 node tests/dienst-inhoud.js || fout=1
+node tests/detail-inhoud.js || fout=1
+node tests/detail-opening.js || fout=1
 node tests/dienst-contact.js || fout=1
 node tests/datumkeuze.js || fout=1
 exit $fout

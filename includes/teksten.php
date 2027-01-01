@@ -2933,3 +2933,20 @@ function sfp_calculator_teksten( $taal = '' ) {
     );
     return array_merge( $nl, $en );
 }
+
+/**
+ * Schermsamenvatting op de Nederlandstalige incompanydetailpagina's.
+ * Dezelfde twee groepen en twee dagen als op de afgebeelde tablet.
+ *
+ * @return string[]
+ */
+function sfp_page_config_detail_voorbeeldteksten() {
+    return array(
+        'titel'       => 'Voorbeeldbegroting',
+        'groep'       => '2 dagen · 12 deelnemers · 2 groepen',
+        'training'    => 'Training van 2 dagen',
+        'begeleiding' => 'Persoonlijke begeleiding',
+        'totaal'      => 'Totaal excl. btw',
+        'open'        => 'Open de calculator. Voorbeeldbegroting voor 12 deelnemers in 2 groepen. Training van 2 dagen %1$s, persoonlijke begeleiding %2$s. Totaal %3$s exclusief btw.',
+    );
+}

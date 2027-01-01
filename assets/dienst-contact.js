@@ -50,6 +50,9 @@
                 }
                 tab.focus( { preventScroll: true } );
                 window.scrollTo( { top: Math.max( 0, top - Math.ceil( bottom ) - 16 ), behavior: 'instant' } );
+                if ( document.body?.classList.contains( 'sfp-incompany-detail' ) ) {
+                    tab.dispatchEvent( new CustomEvent( 'sfp-detail-anker', { bubbles: true } ) );
+                }
             } );
         }
 
