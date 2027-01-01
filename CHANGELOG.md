@@ -4,6 +4,12 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.99.7] - 2027-01-01
+
+### Toegevoegd
+
+- Alleen bij De Gespreksacademie kan de beheerder elke stap van één besloten proef apart beoordelen. Page Config accepteert uitsluitend een leeg concept en een vast ASE-controlesignaal. Er is geen invoerveld voor eigen code of klantgegevens.
+
 ## [3.99.6] - 2027-01-01
 
 ### Gerepareerd
