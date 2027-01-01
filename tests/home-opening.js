@@ -194,3 +194,23 @@ const golf = fs.readFileSync( path.join( __dirname, '../includes/home-opening.ph
 for ( const begin of [ 'M0 239 C170 235 470', 'M0 224 C170 222 490', 'M0 224 C170 224 520' ] ) {
     assert.equal( golf.split( begin ).length, 2 );
 }
+
+// De verwijzing in het verhaal is geen actieknop die op één regel moet passen.
+{
+    const blocks = fs.readFileSync( path.join( __dirname, '../includes/blokken.php' ), 'utf8' );
+    const ignored = blocks.match( /var K="[^"]+",U="([^"]+)"/ )[ 1 ];
+    const link = '.sfp-home-v2:is(.sfp-home-cvd,.sfp-home-dst) .sfp-verhaal__meer .is-style-sfp-tekst';
+    assert.ok( ignored.endsWith( ',' + link ) );
+    const story = fs.readFileSync( path.join( __dirname, '../assets/home-beeld.css' ), 'utf8' );
+    const rule = story.split( 'body' + link + ' {' )[ 1 ].split( '\n}' )[ 0 ];
+    assert.match( rule, /justify-content:flex-start!important/ );
+    assert.match( rule, /\.wp-block-button__link\s*\{[^}]*text-align:start;[^}]*font-size:1rem/ );
+}
+// Alleen in de tweekolomsweergave krijgt de uitleg van de drie C’s dezelfde bovenruimte.
+{
+    const css = fs.readFileSync( path.join( __dirname, '../assets/home-midden.css' ), 'utf8' );
+    const grid = css.split( '@media (width >= 760px) {' ).find( s => s.includes( '#post-377 .sfp-sectie .sfp-principes {grid-template-columns:39%' ) ).split( '\n}' )[ 0 ];
+    assert.match( grid, /#post-377 \.sfp-principes h3 \{padding:24px / );
+    assert.match( grid, /#post-377 \.sfp-principes h3 \+ p \{margin:0\}/ );
+    assert.match( grid, /\.sfp-principes\) h3 \+ p \{padding:24px 0;border-top:/ );
+}

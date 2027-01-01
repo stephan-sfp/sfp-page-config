@@ -4,6 +4,14 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.99.3] - 2027-01-01
+
+### Gerepareerd
+
+- Op de homepages van DPS, DGA en DST verdwijnt de zwevende WhatsApp-knop zodra die een aanbodkaart raakt. De knop komt terug zodra de kaart vrij is. SwS gebruikt dezelfde controle.
+- Bij de drie C’s op de homepage van SwS beginnen de kop en de uitleg in elke rij op gelijke hoogte. De lijn erboven loopt door.
+- Op de homepages van CVD en DST blijft ‘Lees meer over ons’ na het uitklappen links uitgelijnd en even groot als de overige tekstlinks.
+
 ## [3.99.2] - 2027-01-01
 
 ### Gerepareerd

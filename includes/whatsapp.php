@@ -49,6 +49,10 @@ function sfp_page_config_whatsapp_enqueue() {
     }
 
     sfp_page_config_css_inline( 'sfp-whatsapp', 'whatsapp.css' );
+    // De kaartbewaking start vóór de eerste klik. De bestaande SwS-versie werkt ook zonder het nieuwe homepageblok.
+    if ( 'home' === sfp_page_config_sws_pagina() || in_array( sfp_page_config_home_merk(), array( 'dps', 'dga', 'dst' ), true ) ) {
+        wp_enqueue_script( 'sfp-home-whatsapp', sfp_page_config_asset_url( 'home-whatsapp.js' ), array(), SFP_PAGE_CONFIG_VERSION, true );
+    }
 }
 
 add_action( 'wp_footer', 'sfp_page_config_whatsapp_button', 30 );

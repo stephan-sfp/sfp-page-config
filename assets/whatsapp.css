@@ -57,3 +57,9 @@
         bottom: 92px;
     }
 }
+
+/* Behoud de afmetingen voor de overlapmeting, ook als het formulier de knop verbergt. */
+#waButton.is-hidden-by-card {
+    visibility:hidden;
+    pointer-events:none;
+}

@@ -20,12 +20,6 @@
         right:calc(min(45.75px, (50% - 566px) / 2) - 15.75px);
     }
 }
-/* Behoud de afmetingen voor de overlapmeting, ook als het formulier de knop verbergt. */
-body.page-id-377 #waButton.is-hidden-by-card {
-    visibility:hidden;
-    pointer-events:none;
-}
-
 /* Alleen rijen van drie gelijk opgebouwde dienstkaarten. */
 @media (min-width:981px) {
     @supports (grid-template-rows:subgrid) {

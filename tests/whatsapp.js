@@ -89,10 +89,10 @@ for ( const sws of [ false, true ] ) {
 }
 console.log( 'OK: SureForms overal, LatePoint alleen op SwS, tabwissel en terugkeer na scrollen' );
 
-// De kaartbewaking hoort alleen bij de SwS-homepage. Meet de vaste eindpositie,
+// De kaartbewaking beschermt de klikbare diensten op de geselecteerde homepages. Meet de vaste eindpositie,
 // ook als de knop tijdens het inschuiven nog buiten het scherm staat.
 {
-    const homeScript = fs.readFileSync( path.join( __dirname, '../assets/blokken/sws-home.js' ), 'utf8' );
+    const homeScript = fs.readFileSync( path.join( __dirname, '../assets/home-whatsapp.js' ), 'utf8' );
     const cards = [ {}, {}, {} ];
     const classes = new Set( [ 'is-active' ] );
     const screen = { clientWidth: 390, clientHeight: 844 };
@@ -105,7 +105,7 @@ console.log( 'OK: SureForms overal, LatePoint alleen op SwS, tabwissel en terugk
         readyState: 'complete',
         documentElement: screen,
         querySelector: q => q === '#waButton' ? button : null,
-        querySelectorAll: q => q === '#post-377 #services .sfp-kaart' ? cards : [],
+        querySelectorAll: q => q === '#post-377 #services .sfp-kaart, .sfp-home-v2 #services .sfp-kaart--link' ? cards : [],
     };
     let observer, resize, bottom = 20;
     class IntersectionObserver {
@@ -129,6 +129,8 @@ console.log( 'OK: SureForms overal, LatePoint alleen op SwS, tabwissel en terugk
     const getComputedStyle = () => ( { bottom: bottom + 'px' } );
     vm.runInNewContext( homeScript, { document, window, IntersectionObserver, getComputedStyle } );
     assert.ok( observer, 'De dienstkaarten moeten geobserveerd worden' );
+    assert.match( source, /'home' === sfp_page_config_sws_pagina\(\) \|\| in_array\( sfp_page_config_home_merk\(\), array\( 'dps', 'dga', 'dst' \), true \)/ );
+    assert.match( source, /sfp_page_config_asset_url\( 'home-whatsapp.js' \)/ );
     assert.deepEqual( observer.seen, cards );
     assert.equal( observer.margin, '-769px -167.5px -20px -167.5px' );
     const hidden = () => classes.has( 'is-hidden-by-card' );
@@ -158,6 +160,7 @@ console.log( 'OK: SureForms overal, LatePoint alleen op SwS, tabwissel en terugk
     assert.ok( hidden() );
     observer.fire( false, false );
     assert.ok( ! hidden() );
-    assert.match( home, /#waButton\.is-hidden-by-card\s*\{[^}]*visibility:\s*hidden;[^}]*pointer-events:\s*none;/ );
+    const shared = fs.readFileSync( path.join( __dirname, '../assets/whatsapp.css' ), 'utf8' );
+    assert.match( shared, /#waButton\.is-hidden-by-card\s*\{[^}]*visibility:\s*hidden;[^}]*pointer-events:\s*none;/ );
 }
-console.log( 'OK: WhatsApp boven SwS-dienstkaarten, draaien, formulier en terugkeer' );
+console.log( 'OK: WhatsApp boven dienstkaarten van SwS, DPS, DGA en DST, draaien, formulier en terugkeer' );
