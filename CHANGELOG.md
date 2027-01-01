@@ -4,6 +4,12 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.99.1] - 2027-01-01
+
+### Gerepareerd
+
+- Op de pagina Schrijftraining blijven beide knoppen op een tablet van 940 bij 900 pixels volledig in beeld. De ruimte tussen de onderdelen past zich aan de hoogte van het scherm aan. De foto en de knoppen behouden hun formaat.
+
 ## [3.99.0] - 2027-01-01
 
 ### Gewijzigd

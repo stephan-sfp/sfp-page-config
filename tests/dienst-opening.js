@@ -92,3 +92,17 @@ vm.runInNewContext(script, { document: { querySelector: () => null } });
 proef(false, true);
 proef(true, false);
 console.log('Dienstenheld, vergroting, toetsenbord en banner akkoord.');
+
+// De twee knoppen eindigden op y=909 bij de hogere Astra-navigatie.
+// Vier tussenruimtes nemen het verschil op. De foto blijft even groot.
+const css = fs.readFileSync(path.join(__dirname, '../assets/dienst-opening.css'), 'utf8');
+const tablet = css.split('@media (580px < width < 981px) {')[1].split('@media')[0];
+const afstand = tablet.match(/body\.sfp-dienst-v2\.sfp-dienst-dst\.sfp-dienst-training #primary \.sfp-held--wit \.sfp-held__binnen\s*\{\s*row-gap:\s*clamp\((\d+)px,\s*(\d+)svh - (\d+)px,\s*(\d+)px\);\s*\}/);
+assert.ok(afstand, 'Alleen de gestapelde opening van Schrijftraining');
+const [laag, deel, min, hoog] = afstand.slice(1).map(Number);
+for (const hoogte of [900, 906, 912, 918, 924, 1024, 1180]) {
+    const ruimte = Math.max(laag, Math.min(hoog, hoogte * deel / 100 - min));
+    assert.ok(ruimte >= 12 && ruimte <= 18);
+    if (hoogte <= 924) assert.equal(hoogte - (909 - 4 * (18 - ruimte)), 15);
+    else assert.equal(ruimte, 18);
+}
