@@ -4,6 +4,12 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.99.2] - 2027-01-01
+
+### Gerepareerd
+
+- Op de twaalf dienstenpagina’s krijgen de tweede actie naast de hoofdknop en de tekstlinks naar groepen, begrotingen en onderwerpen de donkere merkkleur. Zo blijven ze op een lichte achtergrond goed leesbaar en valt de hoofdactie op. De knoppen en de aanvragen in de pakketkaarten behouden hun kleur.
+
 ## [3.99.1] - 2027-01-01
 
 ### Gerepareerd
