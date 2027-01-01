@@ -1,6 +1,6 @@
 <?php
 /**
- * Controleer de selectie van de twaalf diensten en hun eigen opmaak.
+ * Controleer de selectie van de diensten en incompanydetails en hun eigen opmaak.
  *
  * @package SFP_Page_Config
  */
@@ -27,6 +27,13 @@ class WP_Post {
      * @var string
      */
     public $post_content;
+
+    /**
+     * Bovenliggende hoofddienst.
+     *
+     * @var int
+     */
+    public $post_parent = 0;
 }
 
 /** Geef het gekozen merk terug. */
@@ -180,6 +187,27 @@ function wp_localize_script( $sleutel, $naam, $labels ) {
     $GLOBALS['labels'][ $sleutel ][ $naam ] = $labels;
 }
 
+/**
+ * Leg de vervangen programmabediening vast.
+ *
+ * @param string $haak Actie.
+ * @param string $functie Callback.
+ * @param int    $prioriteit Volgorde.
+ */
+function remove_action( $haak, $functie, $prioriteit ) {
+    $GLOBALS['vervallen'][ $haak ] = array( $functie, $prioriteit );
+}
+
+/**
+ * Maak tekst veilig voor het koplabel.
+ *
+ * @param string $tekst Tekst zonder opmaak.
+ * @return string
+ */
+function esc_html( $tekst ) {
+    return htmlspecialchars( $tekst, ENT_QUOTES, 'UTF-8' );
+}
+
 require dirname( __DIR__ ) . '/includes/diensten.php';
 
 if ( array( 'sfp_page_config_dienst_start', 5 ) !== $acties['wp'] ) {
@@ -272,3 +300,60 @@ if ( 'logostrook_vorige' !== $labels['sfp-home-randen']['sfpHomeRanden']['previo
     throw new RuntimeException( 'De gedeelde logostrook mist haar tekstregister.' );
 }
 echo "Diensten. 12 juiste selecties, 96 merkafwijzingen, pagina- en blokcontrole en registratie akkoord.\n";
+
+$details = array(
+    'dps' => array( 3028, 20975, 21071, 21080, 21086 ),
+    'cvd' => array( 23139, 23141, 23143 ),
+    'dga' => array( 23147, 23149, 23150, 23151 ),
+    'dst' => array( 23299, 23305, 23307 ),
+);
+$acties  = array();
+$filters = array();
+$stijlen = array();
+$scripts = array();
+foreach ( $details as $eigenaar => $nummers ) {
+    foreach ( $nummers as $nummer ) {
+        $pagina->ID          = $nummer;
+        $pagina->post_parent = $diensten[ $eigenaar ][2];
+        foreach ( array( 'dps', 'cvd', 'dga', 'dst', 'sfp', 'sws', 'fl', 'slb', '' ) as $merk ) {
+            if ( $merk !== $eigenaar ) {
+                sfp_dienst_uitgesloten( "ander detailmerk $merk bij $nummer" );
+            } elseif ( 'incompany' !== sfp_page_config_dienst_type() || ! sfp_page_config_dienst_is_detail() ) {
+                throw new RuntimeException( "Ontbrekend detail $merk $nummer." );
+            }
+        }
+        $merk                = $eigenaar;
+        $pagina->post_parent = $diensten[ $eigenaar ][1];
+        sfp_dienst_uitgesloten( 'afwijkende ouder' );
+    }
+}
+$pagina->post_parent = 23291;
+foreach ( array( 'vroeg', 'editor', 'json', 'bericht', 'voorpagina', 'feed', 'embed' ) as $situatie ) {
+    sfp_dienst_uitgesloten( $situatie );
+}
+$situatie = 'pagina';
+sfp_page_config_dienst_start();
+sfp_page_config_dienst_assets();
+if ( ! in_array( 'sfp-incompany-detail', $filters['body_class']( array() ), true )
+    || 'sfp_page_config_detail_inhoud' !== $filters['the_content']
+    || array( 'sfp_page_config_nlvorm_programma_script', 21 ) !== $vervallen['wp_footer']
+    || isset( $stijlen['sfp-dienst-programma'] ) || isset( $stijlen['sfp-dienst-pakketten'] )
+    || ! isset( $scripts['sfp-detail-opening'], $scripts['sfp-detail-inhoud'], $stijlen['sfp-detail-programma'], $stijlen['sfp-detail-begroting'] )
+    || ! in_array( 'sfp-page-config/assets/detail-', $filters['rocket_delay_js_exclusions']( array() ), true ) ) {
+    throw new RuntimeException( 'Ongeldige registratie van de incompanydetails.' );
+}
+foreach ( array(
+    'Cursus'            => 'Effectief Presenteren',
+    'Incompanycursus'   => 'Presenteren voor de Camera',
+    'Incompanytraining' => 'Adviesvaardigheden',
+) as $soort => $naam ) {
+    $sfp_h1    = '<section class="sfp-held--wit"><h1 class="wp-block-heading">' . $soort . ' <mark class="sfp-accent">' . $naam . '</mark></h1></section>';
+    $sfp_label = 'Incompanytraining' === $soort ? 'Training' : 'Cursus';
+    $sfp_html  = sfp_page_config_detail_opening( $sfp_h1 );
+    if ( ! str_contains( $sfp_html, '<span class="sfp-type">' . $sfp_label . '</span> <mark' )
+        || str_replace( '&shy;', '', strip_tags( $sfp_html ) ) !== $sfp_label . ' ' . $naam
+        || sfp_page_config_detail_opening( $sfp_html ) !== $sfp_html ) {
+        throw new RuntimeException( 'Onjuiste opening of vervormde opleidingsnaam.' );
+    }
+}
+echo "Incompany. 15 juiste detailpagina’s, 120 merkafwijzingen, ouder en kopopmaak akkoord.\n";

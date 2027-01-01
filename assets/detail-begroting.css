@@ -1,0 +1,72 @@
+/* Bij het boek staat de omslag op kleine schermen tussen de toelichting en de actie. */
+body.sfp-incompany-detail.sfp-dienst-v2 #page #primary #boek {
+  & .sfp-sectie__binnen{padding-inline:clamp(16px,3vw,24px)!important;margin-inline:auto}
+  & .sfp-kolommen--boek>.sfp-kolom{display:contents!important}
+  & .sfp-kolommen--boek {display:grid!important;grid-template-columns:minmax(0,1fr);column-gap:0;row-gap:14px;align-items:start;justify-items:start;width:100%;padding:0;margin:0}
+  & .sfp-kolom .is-style-sfp-label{color:var(--sfp-b-primair);line-height:1.5!important;text-transform:uppercase}
+  & p.is-style-sfp-kernzin {font:700 clamp(1.0625rem,.96rem + .35vw,1.125rem)/1.5 var(--sfp-b-tekst)!important;color:var(--sfp-b-primair)}
+  & .sfp-lijst,& .sfp-lijst ul{margin:0!important;padding:0!important;min-width:0}
+  & .sfp-lijst ul {display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
+  & .sfp-lijst li{position:relative;display:block;margin:0!important;padding:0 0 0 1.7rem!important;min-height:0;font:400 1rem/1.7 var(--sfp-b-tekst)!important;color:var(--sfp-b-body);background:transparent;white-space:normal}
+  & .sfp-lijst--vink li::before{width:1.125rem;height:1.125rem;top:.28rem;left:0;transform:none;background-size:.8125rem}
+  & .sfp-kolommen--boek .is-style-sfp-omslag{grid-row:5;width:clamp(148px,48cqw,209px);max-width:100%;align-self:center;justify-self:center;margin:8px 0 4px!important}
+  & .is-style-sfp-omslag :is(picture,img){display:block;width:100%;height:auto}
+  & .wp-block-buttons{align-self:start;justify-self:start;display:flex;justify-content:flex-start!important;align-items:center;min-height:48px;min-width:0;margin:0!important;padding:0!important;max-width:100%}
+  & .wp-block-button.is-style-sfp-tekst{margin:0!important;min-width:0}
+  & .wp-block-button.is-style-sfp-tekst a{display:inline-block;font:700 1rem/1.5 var(--sfp-b-tekst)!important;margin:0!important;padding:12px 0!important;min-height:48px;white-space:normal!important;text-align:left;text-transform:none!important;max-width:100%}
+  @container(min-width:38.75rem){
+    & .sfp-kolommen--boek{grid-template-columns:minmax(0,1.67fr) minmax(0,1fr);column-gap:clamp(30px,5.6cqw,76px);align-content:center}
+    & .sfp-kolom>*{grid-column:1}
+    & .sfp-kolommen--boek .is-style-sfp-omslag{grid-column:2;grid-row:1/6;width:clamp(184px,23cqw,252px);margin:0!important}
+  }
+}
+body.sfp-incompany-detail.sfp-dienst-v2 #page #primary #boek{
+  & h2 .sfp-boektitel, & p.is-style-sfp-kernzin em{display:inline-block;max-width:100%;vertical-align:bottom}
+  & h2 .sfp-boektitel{font:inherit!important;letter-spacing:inherit!important;text-transform:inherit!important;color:inherit!important}
+}
+
+/* Het donkere kader is de rand van het toestel, de samenvatting gebruikt de merkrollen. */
+body.sfp-incompany-detail.sfp-dienst-v2 #page #primary #calculator {
+    & a.sfp-telefoon{display:none!important}
+    & :is(a.sfp-telefoon,figure a,.wp-element-button):focus-visible{outline:3px solid var(--sfp-b-primair)!important;outline-offset:4px}
+    @media (width < 660px) {
+        & .sfp-kolommen:has(.sfp-telefoon) figure.wp-block-image{display:none!important}
+        & a.sfp-telefoon{
+            container-type:inline-size;display:block!important;order:1!important;grid-column:1;
+            width:min(100%,416px)!important;max-width:100%;margin:24px auto!important;align-self:center;
+            padding:0;text-decoration:none;text-align:left;color:var(--sfp-b-primair);background:none;border:none;
+            &,& *{box-sizing:border-box;letter-spacing:normal;word-spacing:normal;text-transform:none;font-style:normal;text-decoration:none}
+            & .sfp-apparaat {
+                display:block;position:relative;width:100%;aspect-ratio:2.06; border-radius:8.6cqw;
+                background:linear-gradient(115deg,#373939,#b8baba 9%,#585b60 16%,#37393b 31%,#999 60%,#48494b 81%,#9a9c9e 94%,#26292c);
+                padding:0.54cqw;
+                box-shadow:inset 0 0 0 .23cqw #4e5053, 0 .6cqw 1cqw #1819271c, 0 2cqw 3.8cqw -1.5cqw #11132229;
+              }
+              & .sfp-apparaat:before,& .sfp-apparaat:after {
+                content:""; position:absolute; height:.5cqw; background:linear-gradient(to right,#49494b,#989898 8%,#828386 93%,#3d3f40);
+                border-radius:.3cqw;
+              }
+              & .sfp-apparaat:before {left:20%;bottom:-.36cqw;width:10%;box-shadow:12cqw 0 0 #737579;}
+              & .sfp-apparaat:after {left:26%;top:-.33cqw;width:14%}
+              & .sfp-rand {
+                display:block;height:100%;border-radius:8.1cqw;padding:1.55cqw;background:#111114;box-shadow:inset 0 0 0 .3cqw #050608;}
+              & .sfp-scherm {
+                display:flex;flex-direction:column;justify-content:center;position:relative;
+                border-radius:6.62cqw;background:var(--sfp-b-wit);height:100%;
+                padding:2cqw 6.8cqw 3cqw 9.8cqw;color:var(--sfp-b-primair);font:400 3.58cqw/1.26 var(--sfp-b-tekst);
+                font-variant-numeric:tabular-nums;
+              }
+              & .sfp-scherm:before {content:"";position:absolute;left:1.6cqw;top:50%;transform:translateY(-50%);
+                width:3.05cqw;height:12.3cqw;border-radius:4cqw;background:radial-gradient(circle at 50% 86%,#1b2233 0%,#28324a 4%,#090a0d 9%);}
+              & .sfp-scherm:after {content:"";height:.77cqw;position:absolute;bottom:1.25cqw;left:40%;width:20%;border-radius:5cqw;background:#16171a}
+              & .sfp-rubriek {font:var(--sfp-kopfont-gewicht,900) 3.94cqw/1.16 var(--sfp-b-kop);text-transform:uppercase;display:block;margin:0;}
+              & .sfp-specificatie {display:block; font-size:3.33cqw;line-height:1.32;color:var(--sfp-b-body);margin:1cqw 0 2.4cqw}
+              & .sfp-regel {display:flex;justify-content:space-between;align-items:center;font-size:3.49cqw;height:6.65cqw;
+                border-top:1px solid var(--sfp-b-lijn);font-weight:400;}
+              & .sfp-bedrag {font-weight:700}
+              & .sfp-regel:last-child {font-weight:700; border:0;border-top:.57cqw solid var(--sfp-b-secundair);margin-top:.65cqw;
+                height:7.7cqw;padding-top:1cqw}
+              & .sfp-regel:last-child .sfp-bedrag {font:var(--sfp-kopfont-gewicht,900) 5.2cqw/1 var(--sfp-b-kop)}
+        }
+    }
+}

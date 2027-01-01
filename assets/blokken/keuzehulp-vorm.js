@@ -24,6 +24,9 @@
 		}
 		var k = document.querySelector( '.sfp-kolommen--boeking' );
 		var plek = k ? ( k.id ? k : k.closest( '[id]' ) ) : null;
+		if ( k && form.closest( 'body.sfp-incompany-detail' ) && k.querySelector( '[role="tab"][aria-controls="adviesgesprek"]' ) ) {
+			plek = k.querySelector( '[role="tabpanel"]#adviesgesprek' ) || plek;
+		}
 		if ( plek && plek.id ) {
 			a.setAttribute( 'href', '#' + plek.id );
 		} else {

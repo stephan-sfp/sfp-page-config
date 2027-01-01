@@ -7,9 +7,9 @@ const path = require('node:path');
 const vm = require('node:vm');
 const script = fs.readFileSync(path.join(__dirname, '../assets/dienst-opening.js'), 'utf8');
 
-function proef(dga, metBalk) {
+function proef(dga, metBalk, detail = false) {
     const titel = {};
-    const woorden = [{ data: 'Incompanytraining' }, { data: 'Gespreksvaardigheden' }];
+    const woorden = [{ data: 'Incompanytraining' }, { data: 'Gespreksvaardigheden' }, { data: 'Activerende Werkvormen' }];
     const waarnemers = new Map();
     const root = { fontSize: '16px', style: { setProperty(naam, waarde) { this[naam] = waarde; } } };
     const zichtbaar = {
@@ -34,7 +34,7 @@ function proef(dga, metBalk) {
     }));
     const document = {
         documentElement: root,
-        body: { matches: selector => dga && selector === '.sfp-dienst-dga.sfp-dienst-coaching' },
+        body: { matches: selector => selector === '.sfp-incompany-detail' ? detail : dga && selector === '.sfp-dienst-dga.sfp-dienst-coaching' },
         querySelector: () => titel,
         querySelectorAll: selector => selector === '#masthead, #ast-fixed-header' ?
             koppen : [{ getClientRects: () => [] }, zichtbaar],
@@ -83,6 +83,7 @@ function proef(dga, metBalk) {
         root.fontSize = px + 'px';
         waarnemers.get(titel)();
         assert.equal(woorden[0].data, px === 16 ? 'Incompanytraining' : 'In\u00adcom\u00adpany\u00adtrai\u00adning');
+        assert.equal(woorden[2].data, detail && px > 16 ? 'Acti\u00adve\u00adren\u00adde Werk\u00advormen' : 'Activerende Werkvormen');
         assert.equal(woorden[1].data.replaceAll('\u00ad', ''), 'Gespreksvaardigheden');
     }
     assert.equal(woorden[1].data, 'Gespreksvaardigheden');
@@ -106,3 +107,5 @@ for (const hoogte of [900, 906, 912, 918, 924, 1024, 1180]) {
     if (hoogte <= 924) assert.equal(hoogte - (909 - 4 * (18 - ruimte)), 15);
     else assert.equal(ruimte, 18);
 }
+
+proef(false, false, true);

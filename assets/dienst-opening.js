@@ -40,6 +40,10 @@
         'effec-tief', 'didac-tische', 'didac-tiek', 'rende-ment', 'over-tui-gen',
         'schrij-ven', 'cur-sus'
     ];
+    if (document.body.matches('.sfp-incompany-detail')) {
+        woorden.unshift('pre-sen-te-ren', 'ge-weld-loos', 'as-ser-tief', 'com-mer-ci-ë-le', 'com-mer-ci-eel',
+            'groeps-dyna-miek', 'acti-ve-ren-de', 'werk-vormen', 'in-for-ma-tief', 'stra-te-gisch', 'story-tel-ling');
+    }
     const delen = new Map(woorden.map(function (woord) {
         return [woord.replaceAll('-', ''), woord.split('-')];
     }));

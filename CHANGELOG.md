@@ -4,6 +4,17 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.99.8] - 2027-01-01
+
+### Gewijzigd
+
+- Op vijftien incompanyopleidingen van DPS, CVD, DGA en DST staat het type opleiding boven de naam. Op een telefoon staat het begrotingsvoorbeeld boven de knop. De leerresultaten, programmadagen en contactkaart passen zich aan de beschikbare ruimte aan.
+- Op een telefoon kunnen bezoekers de programmadagen apart openen. Staan de dagen naast elkaar, dan openen ze samen.
+
+### Gerepareerd
+
+- De keuzehulp opent bij twee of drie collega’s en het antwoord ‘Nee’ direct het adviesgesprek. De gekozen tab blijft bij een sprong zichtbaar onder de vaste navigatie.
+
 ## [3.99.7] - 2027-01-01
 
 ### Toegevoegd
