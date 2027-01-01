@@ -310,6 +310,13 @@ function sfp_page_config_dk_voet( $im, $s, $f, $voor ) {
  * @param int     $achter GD-kleur van de achtergrond.
  */
 function sfp_page_config_dk_teken( $im, $s, $f, $voor, $accent, $achter ) {
+    // Sommige servers melden FreeType maar kunnen het meegeleverde font niet meten.
+    foreach ( array( 'kop', 'tekst', 'vet' ) as $rol ) {
+        $meting = imagettfbbox( 24, 0, $s['fonts'][ $rol ], 'M' );
+        if ( ! $meting || $meting[2] <= $meting[0] ) {
+            return false;
+        }
+    }
     $plan = sfp_page_config_dk_indeling( $s, $f );
     if ( ! $plan || ! function_exists( 'imagecreatefrompng' ) || ! sfp_page_config_dk_voet( $im, $s, $f, $voor ) ) {
         return false;

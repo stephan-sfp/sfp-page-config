@@ -494,6 +494,9 @@ function sfp_page_config_deelbeeld_maak( $post_id, $forceer = false, $herbouw = 
     $bewaard = get_post_meta( $post_id, '_sfp_deelbeeld', true );
     $bewaard = is_array( $bewaard ) ? $bewaard : array();
     if ( $herbouw ) {
+        if ( 'publish' !== $post->post_status ) {
+            return new WP_Error( 'sfp_kaart_status', 'Herbouw is alleen mogelijk voor een gepubliceerd artikel.', array( 'status' => 409 ) );
+        }
         $slots = array_filter( $slots, static fn( $slot ) => 'samenvatting' === $slot['soort'] );
         if ( ! $slots ) {
             return $verslag;
@@ -720,8 +723,9 @@ function sfp_page_config_deelbeeld_herbouw( $post, array $oud, array $plan ) {
         $wijzigingen[] = array( $post->ID, '_sfp_deelbeeld', $oud, $nieuw );
         // Laat een redacteur die tijdens het tekenen opslaat voorrang houden.
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- De objectcache kan de oude inhoud van dit verzoek bevatten.
-        $bron = $wpdb->get_row( $wpdb->prepare( "SELECT post_content, post_title, post_author, post_name FROM {$wpdb->posts} WHERE ID = %d", $post->ID ) );
-        if ( ! $bron || $bron->post_content !== $post->post_content || $bron->post_title !== $post->post_title
+        $bron = $wpdb->get_row( $wpdb->prepare( "SELECT post_content, post_title, post_author, post_name, post_status, post_type FROM {$wpdb->posts} WHERE ID = %d", $post->ID ) );
+        if ( ! $bron || $bron->post_status !== $post->post_status || $bron->post_type !== $post->post_type
+            || $bron->post_content !== $post->post_content || $bron->post_title !== $post->post_title
             || $bron->post_name !== $post->post_name || (int) $bron->post_author !== (int) $post->post_author ) {
             throw new RuntimeException();
         }
@@ -1082,13 +1086,28 @@ function sfp_page_config_deelbeeld_rest() {
                 'klein'   => ! empty( $slot['klein'] ),
             );
         }
-        return rest_ensure_response(
-            array(
-                'beelden' => $beelden,
-                'verslag' => $verslag,
-                'stand'   => sfp_page_config_deelbeeld_stand(),
-            )
+        $uit = array(
+            'beelden' => $beelden,
+            'verslag' => $verslag,
+            'stand'   => sfp_page_config_deelbeeld_stand(),
         );
+        // Alleen de gegevens die een beheerder nodig heeft om een herbouw terug te draaien.
+        if ( null === $verslag && '1' === $verzoek['herstel'] && current_user_can( 'manage_options' ) ) {
+            $uit['herstel'] = array();
+            foreach ( $beelden as $sleutel => $beeld ) {
+                $id = $beeld['id'];
+                if ( ! preg_match( '/^samenvatting-[1-9]\d*(-licht)?$/D', $sleutel ) || ! current_user_can( 'edit_post', $id )
+                    || get_post_meta( $id, '_sfp_deelbeeld_van', true ) !== $post_id . ':' . $sleutel ) {
+                    continue;
+                }
+                $uit['herstel'][ $sleutel ] = array(
+                    'slot'     => $bewaard[ $sleutel ],
+                    'bestand'  => get_post_meta( $id, '_wp_attached_file', true ),
+                    'metadata' => get_post_meta( $id, '_wp_attachment_metadata', true ),
+                );
+            }
+        }
+        return rest_ensure_response( $uit );
     };
     register_rest_route(
         'sfp/v1',

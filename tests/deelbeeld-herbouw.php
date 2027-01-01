@@ -105,6 +105,8 @@ function sfp_page_config_artikel_posttypes() {
 function get_post() {
     return (object) array(
         'ID'           => 890,
+        'post_status'  => $GLOBALS['status_proef'] ?? 'publish',
+        'post_type'    => 'post',
         'post_name'    => 'proef',
         'post_author'  => 3,
         'post_content' => 'proef',
@@ -491,8 +493,11 @@ try {
     $GLOBALS['meta']    = $start;
     $GLOBALS['mislukt'] = 'licht';
     check_kaart( 'sfp_kaart_herbouw' === $herbouw()->code && ! $GLOBALS['stap'] && scandir( $proefmap ) === $voor, 'Tweede variant mislukt' );
-    $GLOBALS['mislukt'] = '';
-    foreach ( array( 'post_title', 'post_content' ) as $bronveld ) {
+    $GLOBALS['mislukt']      = '';
+    $GLOBALS['status_proef'] = 'trash';
+    check_kaart( 'sfp_kaart_status' === $herbouw()->code && ! $GLOBALS['stap'], 'Artikel in de prullenbak' );
+    unset( $GLOBALS['status_proef'] );
+    foreach ( array( 'post_title', 'post_content', 'post_type', 'post_status' ) as $bronveld ) {
         $GLOBALS['gewijzigd'] = $bronveld;
         check_kaart( 'sfp_kaart_herbouw' === $herbouw()->code && ! $GLOBALS['stap'] && scandir( $proefmap ) === $voor, 'Gelijktijdige wijziging ' . $bronveld );
     }
