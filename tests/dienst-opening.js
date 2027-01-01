@@ -9,7 +9,7 @@ const script = fs.readFileSync(path.join(__dirname, '../assets/dienst-opening.js
 
 function proef(dga, metBalk, detail = false) {
     const titel = {};
-    const woorden = [{ data: 'Incompanytraining' }, { data: 'Gespreksvaardigheden' }, { data: 'Activerende Werkvormen' }];
+    const woorden = [{ data: 'Incompanytraining' }, { data: 'Gespreksvaardigheden' }, { data: 'Activerende Werkvormen' }, { data: 'Advies\u00advaardigheden' }];
     const waarnemers = new Map();
     const root = { fontSize: '16px', style: { setProperty(naam, waarde) { this[naam] = waarde; } } };
     const zichtbaar = {
@@ -87,6 +87,13 @@ function proef(dga, metBalk, detail = false) {
         assert.equal(woorden[1].data.replaceAll('\u00ad', ''), 'Gespreksvaardigheden');
     }
     assert.equal(woorden[1].data, 'Gespreksvaardigheden');
+    for (const [breedte, px] of [[320, 16], [375, 16], [390, 16], [390, 32], [320, 32], [390, 32], [320, 16]]) {
+        window.innerWidth = breedte;
+        root.fontSize = px + 'px';
+        window.resize();
+        const extra = detail && breedte === 320 ? 'vaar\u00addig' : 'vaardig';
+        assert.equal(woorden[3].data, px > 16 ? 'Advies\u00ad' + extra + '\u00adheden' : 'Advies\u00advaardigheden');
+    }
 }
 
 vm.runInNewContext(script, { document: { querySelector: () => null } });

@@ -40,7 +40,8 @@
         'effec-tief', 'didac-tische', 'didac-tiek', 'rende-ment', 'over-tui-gen',
         'schrij-ven', 'cur-sus'
     ];
-    if (document.body.matches('.sfp-incompany-detail')) {
+    const detail = document.body.matches('.sfp-incompany-detail');
+    if (detail) {
         woorden.unshift('pre-sen-te-ren', 'ge-weld-loos', 'as-ser-tief', 'com-mer-ci-ë-le', 'com-mer-ci-eel',
             'groeps-dyna-miek', 'acti-ve-ren-de', 'werk-vormen', 'in-for-ma-tief', 'stra-te-gisch', 'story-tel-ling');
     }
@@ -63,13 +64,17 @@
         const node = lezer.currentNode;
         const gewoon = node.data;
         const smal = gewoon.replace(/(presentatie|gespreks|incompany|schrijf)(training|coaching|cursus|vaardigheden)/gi, '$1\u00ad$2');
-        tekst.push({ node, gewoon, smal, groot: smal.replace(patroon, afbreken) });
+        const groot = smal.replace(patroon, afbreken);
+        const krap = groot.replace('Advies\u00advaardig\u00adheden', 'Advies\u00advaar\u00addig\u00adheden');
+        tekst.push({ node, gewoon, smal, groot, krap });
     }
     const grens = document.body.matches('.sfp-dienst-dga.sfp-dienst-coaching') ? 390 : 462;
     let vorige = 'gewoon';
     function pasAan() {
-        const vergroot = parseFloat(getComputedStyle(document.documentElement).fontSize) > 16;
-        const stand = vergroot ? 'groot' : window.innerWidth < grens ? 'smal' : 'gewoon';
+        const basis = parseFloat(getComputedStyle(document.documentElement).fontSize);
+        // Onder 11 rem past op DGA ook het deel ‘vaardig’ niet meer naast het streepje.
+        const groter = detail && window.innerWidth < 11 * basis ? 'krap' : 'groot';
+        const stand = basis > 16 ? groter : window.innerWidth < grens ? 'smal' : 'gewoon';
         if (stand === vorige) return;
         vorige = stand;
         tekst.forEach(function (deel) {
