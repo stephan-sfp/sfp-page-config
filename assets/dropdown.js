@@ -197,6 +197,64 @@
         if (m) vraag(decodeURIComponent(m[1]));
     })();
 
+    // SureForms leest de verborgen waarde. De zichtbare bediening is eerst
+    // een select en na uitgesteld laden het invoerveld van Tom Select.
+    function datumVerplicht(container, select, options) {
+        var form = select.form;
+        if (!CFG.datumFormulier || !form || form.id !== 'srfm-form-' + CFG.datumFormulier ||
+            !container.classList.contains('srfm-slug-datum') || !options.length) return;
+        var hidden = container.querySelector('.srfm-input-dropdown-hidden');
+        var wrap = container.querySelector('.srfm-error-wrap');
+        if (!hidden || !wrap || container.hasAttribute('data-sfp-datum')) return;
+        container.setAttribute('data-sfp-datum', '1');
+        [select, hidden].forEach(function (field) {
+            field.setAttribute('data-required', 'true');
+            field.setAttribute('aria-required', 'true');
+        });
+        var label = container.querySelector('label');
+        if (label && !label.textContent.trim().endsWith('*')) label.append(' *');
+
+        var error = document.createElement('div');
+        error.id = 'sfp-datum-fout-' + CFG.datumFormulier;
+        error.className = 'srfm-error-message';
+        error.setAttribute('data-error-msg', CFG.datumFout);
+        error.setAttribute('data-srfm-id', 'srfm-error-' + container.getAttribute('data-block-id'));
+        error.setAttribute('role', 'alert');
+        error.textContent = CFG.datumFout;
+        wrap.appendChild(error);
+
+        function control() {
+            return (select.tomselect && select.tomselect.control_input) || select;
+        }
+        function sync() {
+            var value = select.tomselect ? select.tomselect.getValue() : select.value;
+            var valid = options.some(function (item) { return item.value === value; });
+            hidden.value = valid ? value : '';
+            if (valid) {
+                container.classList.remove('srfm-error');
+                select.removeAttribute('aria-invalid');
+                control().removeAttribute('aria-invalid');
+                control().removeAttribute('aria-errormessage');
+            }
+            return valid;
+        }
+        select.addEventListener('change', sync);
+        sync();
+        form.addEventListener('submit', function (event) {
+            if (sync()) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            container.classList.add('srfm-error');
+            var input = control();
+            // SureForms kopieert de foutstatus van de select bij focus.
+            select.setAttribute('aria-invalid', 'true');
+            input.setAttribute('aria-invalid', 'true');
+            input.setAttribute('aria-errormessage', error.id);
+            input.focus();
+            container.scrollIntoView({ block: 'center' });
+        }, true);
+    }
+
     function fillNativeSelect(select, options) {
         isPatching = true;
         select.innerHTML = '';
@@ -234,12 +292,16 @@
             ts.control_input.setAttribute('placeholder', PLACEHOLDER);
         }
 
+        var verplicht = ts.input && ts.input.closest('[data-sfp-datum]');
+        var vorige = verplicht ? ts.getValue() : '';
+        if (verplicht && ts.control_input) ts.control_input.setAttribute('aria-required', 'true');
         ts.clear(true);
         ts.clearOptions();
 
         for (var i = 0; i < options.length; i++) {
             ts.addOption({ value: options[i].value, text: options[i].label, icon: '' });
         }
+        if (vorige && options.some(function (o) { return o.value === vorige; })) ts.setValue(vorige);
         ts.refreshOptions(false);
 
         isPatching = false;
@@ -279,6 +341,7 @@
                 fillNativeSelect(select, options);
             }
 
+            datumVerplicht(container, select, options);
             var ts = select.tomselect;
             if (ts && !tomSelectPatched) {
                 patchTomSelect(ts, options);

@@ -4,6 +4,12 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.99.5] - 2027-01-01
+
+### Gerepareerd
+
+- Bij DPS, CVD, DGA en DST controleert Page Config in de browser en bij ontvangst of de deelnemer een beschikbare groep of de wachtlijst heeft gekozen. Ook bij direct inschrijven is de keuze verplicht. Een verborgen datumveld zonder aanbod en het aparte wachtlijstformulier blijven vrij.
+
 ## [3.99.4] - 2027-01-01
 
 ### Gewijzigd
