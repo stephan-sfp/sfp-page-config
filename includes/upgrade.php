@@ -77,6 +77,17 @@ function sfp_page_config_upgrade() {
             );
         }
     }
+    // Alleen op de acht bestaande sites. Een latere handmatige keuze blijft geldig.
+    if ( '3.99.3' === $was && '3.99.4' === SFP_PAGE_CONFIG_VERSION && ! is_multisite() && sfp_page_config_functies_site() ) {
+        $plugins = get_site_option( 'auto_update_plugins', array() );
+        $eigen   = plugin_basename( SFP_PAGE_CONFIG_FILE );
+        if ( is_array( $plugins ) && in_array( $eigen, $plugins, true ) ) {
+            foreach ( array_keys( $plugins, $eigen, true ) as $index ) {
+                unset( $plugins[ $index ] );
+            }
+            update_site_option( 'auto_update_plugins', $plugins );
+        }
+    }
     update_option( 'sfp_page_config_version', SFP_PAGE_CONFIG_VERSION, true );
 }
 

@@ -4,6 +4,12 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.99.4] - 2027-01-01
+
+### Gewijzigd
+
+- Bij de overstap van 3.99.3 naar 3.99.4 op de acht websites zet WordPress automatisch bijwerken voor Page Config eenmalig uit. De instellingen van andere plugins blijven gelijk. Page Config blijft handmatig bij te werken.
+
 ## [3.99.3] - 2027-01-01
 
 ### Gerepareerd
