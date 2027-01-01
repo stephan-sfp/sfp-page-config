@@ -262,6 +262,12 @@
         ph.value = '';
         ph.textContent = PLACEHOLDER;
         ph.disabled = true;
+        // Bij meerdere formulieren bouwt SureForms het menu opnieuw op uit
+        // de HTML. Bewaar ook daar de lege beginstand, anders kiest de
+        // browser vanzelf de eerste beschikbare groep.
+        if (CFG.datumFormulier && select.form && select.form.id === 'srfm-form-' + CFG.datumFormulier) {
+            ph.defaultSelected = true;
+        }
         ph.selected = true;
         select.appendChild(ph);
         for (var i = 0; i < options.length; i++) {
@@ -312,7 +318,8 @@
         markeer();
         var data = window.sfpCourseData;
         // Sinds 3.31.0: Groepskaarten zonder geplande groep, dan alleen de
-        // wachtlijst in het keuzemenu, al gekozen.
+        // wachtlijst in het keuzemenu. Bij een verplicht veld
+        // kiest de bezoeker ook dan zelf, tenzij een link de keuze doorgaf.
         var alleenWachtlijst = (!data || !data.length) && window.sfpAlleenWachtlijst && WACHTLIJST;
         if ((!data || !data.length) && !alleenWachtlijst) {
             hideDropdowns();
@@ -321,7 +328,7 @@
         showDropdowns();
         if (alleenWachtlijst) {
             data = [];
-            if (!gekozen) gekozen = 'wachtlijst';
+            if (!gekozen && !CFG.datumFormulier) gekozen = 'wachtlijst';
         }
 
         var options = buildOptions(data);
