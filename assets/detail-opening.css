@@ -1,18 +1,18 @@
 /* Alleen de gewone Astra-kop wordt donker. De vaste kop heeft zijn eigen logo. */
 body.sfp-incompany-detail:is(.sfp-dienst-dga,.sfp-dienst-dst) #masthead {
-    & :is(#ast-desktop-header,#ast-mobile-header) .ast-primary-header-bar {
+    & > :is(#ast-desktop-header,#ast-mobile-header) .ast-primary-header-bar {
         background:var(--sfp-b-primair)!important;
         border-bottom:0;
     }
-    & #ast-desktop-header .main-header-menu>li>.menu-link,
-    & #ast-mobile-header :is(.menu-toggle,.ast-mobile-svg,.ast-icon,.menu-toggle svg path) {
+    & > #ast-desktop-header .main-header-menu>li>.menu-link,
+    & > #ast-mobile-header :is(.menu-toggle,.ast-mobile-svg,.ast-icon,.menu-toggle svg path) {
         color:var(--sfp-b-wit)!important;
         fill:currentColor!important;
     }
-    & .ast-primary-header-bar :focus-visible {outline:2px solid var(--sfp-b-wit);outline-offset:3px}
+    & > :is(#ast-desktop-header,#ast-mobile-header) .ast-primary-header-bar :focus-visible {outline:2px solid var(--sfp-b-wit);outline-offset:3px}
 }
 body.sfp-incompany-detail {
-    & #masthead #ast-desktop-header .main-header-menu>li>.menu-link:is(:hover,:focus-visible) {
+    & #masthead > #ast-desktop-header .main-header-menu>li>.menu-link:is(:hover,:focus-visible) {
         text-decoration:underline;
         text-underline-offset:5px;
     }

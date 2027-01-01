@@ -6,6 +6,18 @@ const vm = require( 'node:vm' );
 const assert = require( 'node:assert/strict' );
 const source = fs.readFileSync( path.join( __dirname, '../assets/detail-opening.js' ), 'utf8' );
 
+// Astra zet een tweede set desktop- en mobiele koppen binnen #ast-fixed-header.
+// Alleen de rechtstreekse kinderen van #masthead mogen hier donker worden.
+const css = fs.readFileSync( path.join( __dirname, '../assets/detail-opening.css' ), 'utf8' );
+const kleurblok = css.split( 'body.sfp-incompany-detail {' )[ 0 ];
+assert.match( kleurblok, /:is\(\.sfp-dienst-dga,\.sfp-dienst-dst\) #masthead \{/ );
+const kopregels = kleurblok.split( '\n' ).map( line => line.trim() ).filter( line => line.startsWith( '&' ) );
+assert.equal( kopregels.length, 4 );
+for ( const selector of kopregels ) {
+    assert.match( selector, /^& > (?:#ast-desktop-header|#ast-mobile-header|:is\(#ast-desktop-header,#ast-mobile-header\)) / );
+}
+assert.doesNotMatch( css, /#masthead #ast-(?:desktop|mobile)-header/ );
+
 const frames = new Set();
 const delays = new Set();
 const listeners = new Map();
