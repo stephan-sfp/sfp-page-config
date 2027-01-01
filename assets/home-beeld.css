@@ -151,6 +151,18 @@ body.sfp-home-v2:is(.sfp-home-dga,.sfp-home-cvd,.sfp-home-dst) .sfp-sectie .sfp-
     }
 }
 
+/* De verwijzing onder het uitgeklapte verhaal volgt de linkerrand van de tekst. */
+body.sfp-home-v2:is(.sfp-home-cvd,.sfp-home-dst) .sfp-verhaal__meer .is-style-sfp-tekst {
+    justify-content:flex-start!important;
+    text-align:start!important;
+    & > .wp-block-button__link {
+        justify-content:flex-start;
+        text-align:start;
+        border-inline-width:0;
+        font-size:1rem;
+    }
+}
+
 /* Retorica en de Portugese introductie. Op een kleine tablet staan alleen kop
    en kernzin naast de foto. Op een telefoon volgt het portret direct na de kop. */
 body.sfp-home-v2:is(.sfp-home-slb,.sfp-home-fl) .entry-content .sfp-sectie .sfp-kolommen--tekst-beeld {

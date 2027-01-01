@@ -110,7 +110,9 @@
 @media (width >= 760px) {
     :root body.sfp-home-v2 article[id] .entry-content .sfp-sectie:is(.sfp-uitdagingen,.sws-uitdagingen) .sfp-sectie__binnen,
     :root body.sfp-home-sws #post-377 .sfp-sectie .sfp-principes {grid-template-columns:39% minmax(0,1fr)}
-    :root body.sfp-home-v2 article[id] :is(.sfp-uitdagingen,.sws-uitdagingen,.sfp-principes) h3 {padding:24px 36px 24px 0}
+    :root body.sfp-home-v2 article[id] :is(.sfp-uitdagingen,.sws-uitdagingen) h3,
+    :root body.sfp-home-sws #post-377 .sfp-principes h3 {padding:24px 36px 24px 0}
+    :root body.sfp-home-sws #post-377 .sfp-principes h3 + p {margin:0}
     :root body.sfp-home-v2 article[id] :is(.sfp-uitdagingen,.sws-uitdagingen,.sfp-principes) h3 + p {padding:24px 0;border-top:1px solid var(--sfp-b-lijn-sterk)}
 }
 :root body.sfp-home-v2 article[id] .sfp-sectie .sfp-stappen {display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin-top:28px}
