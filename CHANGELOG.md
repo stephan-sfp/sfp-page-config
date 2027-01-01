@@ -4,6 +4,12 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.99.9] - 2027-01-02
+
+### Toegevoegd
+
+- Alleen op DGA kan een beheerder voor elk van de twee vaste fictieve offertes afzonderlijk vijf minuten pdf-toegang goedkeuren en die toegang weer intrekken. Het concept blijft leeg en het ASE-signaal blijft uit. De plugin bevat geen documenten.
+
 ## [3.99.8] - 2027-01-01
 
 ### Gewijzigd

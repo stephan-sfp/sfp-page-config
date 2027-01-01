@@ -107,6 +107,13 @@ class SFP_DGA_Testregister {
     public $conflict = false;
 
     /**
+     * Controle op ongewenst automatisch laden.
+     *
+     * @var string
+     */
+    public $autoload = 'no';
+
+    /**
      * Houd de parameters gescheiden. Er wordt geen SQL uitgevoerd.
      *
      * @param string $sql Opdracht.
@@ -124,8 +131,11 @@ class SFP_DGA_Testregister {
      */
     public function get_var( $paar ) {
         list( $sql, $args ) = $paar;
-        if ( ! str_contains( $sql, 'SELECT option_value' ) || array( SFP_DGA_Proef::REGISTER ) !== $args ) {
+        if ( ! str_contains( $sql, "SELECT CASE WHEN autoload IN ('no','off') THEN option_value ELSE '!' END" ) || array( SFP_DGA_Proef::REGISTER ) !== $args ) {
             throw new LogicException( 'Onverwachte lezing' );
+        }
+        if ( ! in_array( $this->autoload, array( 'no', 'off' ), true ) ) {
+            return '!';
         }
         return $this->waarden[ $args[0] ] ?? null;
     }
@@ -149,7 +159,7 @@ class SFP_DGA_Testregister {
             }
         } elseif ( str_contains( $sql, 'UPDATE' ) ) {
             list( $nieuw, $naam, $oud ) = $args;
-            if ( ( $this->waarden[ $naam ] ?? null ) !== $oud ) {
+            if ( ( $this->waarden[ $naam ] ?? null ) !== $oud || ! str_contains( $sql, "AND autoload IN ('no','off')" ) ) {
                 return 0;
             }
         } else {
@@ -308,6 +318,15 @@ function sfp_page_config_onderdeel_aan( $id ) {
  * Simuleer de registratie van een hook.
  *
  * @param string $hook Actie.
+ */
+function add_filter( $hook ) {
+    $GLOBALS['fixture']['filters'][] = $hook;
+}
+
+/**
+ * Registreer een actie.
+ *
+ * @param string $hook Actienaam.
  */
 function add_action( $hook ) {
     $GLOBALS['fixture']['hooks'][] = $hook;
@@ -572,11 +591,11 @@ SFP_DGA_Proef::registreer();
 $test( ! $omgeving['abilities'], 'geen registratie op ander domein' );
 $omgeving = $origineel;
 SFP_DGA_Proef::registreer();
-$test( 3 === count( $omgeving['abilities'] ), 'alleen drie functies' );
+$test( 6 === count( $omgeving['abilities'] ), 'drie beheerfuncties en drie aparte pdf-functies' );
 $test( in_array( 'wp_abilities_api_init', $omgeving['hooks'], true ), 'registratie via de standaardhook' );
 foreach ( $omgeving['abilities'] as $sleutel => $ability ) {
     $test( 'sfp-content' === $ability['category'] && 'tool' === $ability['meta']['mcp']['type'] && true === $ability['meta']['mcp']['public'], 'MCP-registratie' );
-    $test( ( 'sfp-dga/proef-status' === $sleutel ) === $ability['meta']['annotations']['readonly'], 'alleen status is lezen' );
+    $test( str_ends_with( $sleutel, '-status' ) === $ability['meta']['annotations']['readonly'], 'alleen status is lezen' );
     $test( ! $ability['meta']['show_in_rest'] && ! $ability['input_schema']['additionalProperties'], 'gesloten schema' );
     $test( call_user_func( $ability['permission_callback'] ), 'serviceaccount toegelaten' );
 }
@@ -781,6 +800,7 @@ file_put_contents( $pad, 'afwijking' );
 $test( is_wp_error( $lees() ), 'afwijkend bestand' );
 file_put_contents( $pad, SFP_DGA_Proef::bron() );
 $test( 'inactive' === $lees()['snippet_status'] && 'no' === $db->meta[101]['_active'], 'uitgeschakeld na herstel' );
+require __DIR__ . '/hulp/dga-pdf.php';
 define( 'CSM_SAFE_MODE', true );
 $test( ! SFP_DGA_Proef::mag() && is_wp_error( $lees() ), 'veilige modus sluit de proef' );
 echo "DGA-proef: $teller controles geslaagd.\n";
