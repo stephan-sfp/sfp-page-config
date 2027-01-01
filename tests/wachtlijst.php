@@ -634,5 +634,110 @@ foreach ( array( 'nl', 'en', 'pt' ) as $taal ) {
     same( 1, substr_count( sfp_page_config_tekst_standaard( 'wachtlijst_tekst', $taal ), '%s' ), "Wachtlijsttekst $taal heeft een plek voor de link" );
 }
 
+/* ---------- Datum bij inschrijven ---------- */
+
+/** Bestaande actie ontbreekt in deze test. */
+function has_action() {
+    return false;
+}
+
+/** Bepaal het merk voor deze inschrijving. */
+function sfp_page_config_functies_site() {
+    return $GLOBALS['sfp_test_merk'];
+}
+
+/**
+ * Geneste groepskaart voor de datumcontrole.
+ *
+ * @param string $inhoud Testpagina.
+ */
+function parse_blocks( $inhoud ) {
+    if ( ! str_contains( $inhoud, '<!-- wp:sfp/groepskaarten' ) ) {
+        return array();
+    }
+    $kaart = array(
+        'blockName'   => 'sfp/groepskaarten',
+        'attrs'       => array( 'wachtlijst' => ! str_contains( $inhoud, '"wachtlijst":false' ) ),
+        'innerBlocks' => array(),
+    );
+    return array(
+        array(
+            'blockName'   => 'sfp/sectie',
+            'innerBlocks' => array( $kaart ),
+        ),
+    );
+}
+
+require dirname( __DIR__ ) . '/includes/date-injector.php';
+
+instel(
+    array(
+        'inschrijf_formulier'  => 501,
+        'wachtlijst_formulier' => 502,
+    )
+);
+$veld       = 'srfm-dropdown-2-ca26bf0f-lbl-RGF0dW0-datum';
+$leeg       = array( 'form-id' => '501' );
+$melding    = sfp_page_config_tekst( 'datum_verplicht' );
+$wacht      = $leeg + array( $veld => 'wachtlijst' );
+$apart      = array( 'form-id' => 502 );
+$kaart      = '<!-- wp:sfp/groepskaarten /-->';
+$vol        = array(
+    'data'   => array( '2027-03-01' ),
+    'status' => 'vol',
+);
+$vrij       = array( 'data' => array( '2027-03-09' ) );
+$voorbij    = array( 'data' => array( '2026-01-03' ) );
+$verzending = 'sfp_page_config_datum_controleren';
+foreach ( array(
+    'dps' => 22577,
+    'cvd' => 23123,
+    'dga' => 23131,
+    'dst' => 23270,
+) as $merk => $pagina ) {
+    $GLOBALS['sfp_test_merk']     = $merk;
+    $GLOBALS['inhoud'][ $pagina ] = $kaart;
+    if ( 'dga' === $merk ) {
+        training( $pagina, array( $voorbij ) );
+        same( 0, sfp_page_config_datumformulier( $pagina ), 'Los wachtlijstformulier zonder cursusdatum' );
+        same( $apart, $verzending( $apart ), 'Geen datum nodig na wissel' );
+        instel( array( 'wachtlijst_formulier' => 0 ) );
+        same( $melding, $verzending( $leeg )['error'], 'Alleen de wachtlijst in het inschrijfformulier' );
+        same( $wacht, $verzending( $wacht ), 'Alleen wachtlijst toegestaan' );
+        $GLOBALS['inhoud'][ $pagina ] = '';
+        same( $leeg, $verzending( $leeg ), 'Geen groepen of wachtlijst, verborgen veld blijft vrij' );
+        instel( array( 'wachtlijst_formulier' => 502 ) );
+        continue;
+    }
+    if ( 'cvd' === $merk ) {
+        training( $pagina, array( $vol ) );
+        same( $melding, $verzending( $leeg )['error'], 'Alles vol en wachtlijst beschikbaar' );
+        same( $wacht, $verzending( $wacht ), 'Alles vol, wachtlijst toegestaan' );
+        $GLOBALS['inhoud'][ $pagina ] = '<!-- wp:sfp/groepskaarten {"wachtlijst":false} /-->';
+        same( $leeg, $verzending( $leeg ), 'Alles vol zonder wachtlijst' );
+        continue;
+    }
+    training( $pagina, array( $voorbij, $vol, $vrij ) );
+    same( 501, sfp_page_config_datumformulier( $pagina ), "Formulier op $merk" );
+    same( 0, sfp_page_config_datumformulier( 999 ), "Andere pagina op $merk" );
+    same( $leeg + array( 'error' => $melding ), $verzending( $leeg ), 'Geen sleutel' );
+    foreach ( array( '', ' ', 'groep-1', 'groep-3', 'groep-2,groep-1', array( 'groep-2' ) ) as $ongeldig ) {
+        same( $melding, $verzending( $leeg + array( $veld => $ongeldig ) )['error'], 'Onbeschikbaar of ongeldig' );
+    }
+    $juist = $leeg + array( $veld => 'groep-2' );
+    same( $juist, $verzending( $juist ), 'Volle groep blijft meetellen in de nummering' );
+    same( $wacht, $verzending( $wacht ), 'Wachtlijst toegestaan' );
+    same( $apart, $verzending( $apart ), 'Los wachtlijstformulier' );
+    $GLOBALS['inhoud'][ $pagina ] = '<!-- wp:sfp/groepskaarten {"wachtlijst":false} /-->';
+    same( $melding, $verzending( $wacht )['error'], 'Wachtlijst uitgeschakeld' );
+    same( $juist, $verzending( $juist ), 'Groep blijft beschikbaar' );
+}
+$GLOBALS['sfp_test_merk'] = 'sfp';
+same( $leeg, $verzending( $leeg ), 'Buiten de vier websites' );
+$GLOBALS['sfp_test_merk'] = 'dst';
+same( 'al fout', $verzending( $leeg + array( 'error' => 'al fout' ) )['error'], 'Behoud eerdere melding' );
+instel( array( 'onderdelen' => array( 'cursusdata' => '0' ) ) );
+same( $leeg, $verzending( $leeg ), 'Cursusdata uit' );
+
 echo "$tests tests, $fouten fouten\n";
 exit( $fouten ? 1 : 0 );

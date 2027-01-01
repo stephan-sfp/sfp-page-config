@@ -535,6 +535,13 @@ function sfp_page_config_teksten_register() {
             'en'    => 'Choose a group',
             'pt'    => 'Escolha uma turma',
         ),
+        'datum_verplicht'             => array(
+            'groep' => 'Formulieren en cursusdata',
+            'label' => 'Datumkeuze verplicht',
+            'nl'    => 'Kies een groep of de wachtlijst.',
+            'en'    => 'Choose a group or the waiting list.',
+            'pt'    => 'Escolha uma turma ou a lista de espera.',
+        ),
         'geen_data'                   => array(
             'groep' => 'Formulieren en cursusdata',
             'label' => 'Geen startmomenten',
