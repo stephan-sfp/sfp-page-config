@@ -316,7 +316,7 @@ function sfp_page_config_deelbeeld_teken( array $s ) {
         sfp_page_config_db_schrijf_regels( $im, $regels, $spatie, $rand, $y, $kop, $pt( $maat ), $rh, $wit, $sec );
     } else {
         require_once __DIR__ . '/deelkaart-tekenen.php';
-        sfp_page_config_db_band( $im, $canvas_breedte, $canvas_hoogte, sfp_page_config_db_kleur( $im, $baan ), -0.30, -0.20, 0.70, 1.40 );
+        sfp_page_config_dk_golf( $im, $f, sfp_page_config_db_kleur( $im, $baan ) );
         if ( ! sfp_page_config_dk_teken( $im, $s, $f, $wit, $sec, $prim ) ) {
             return false;
         }

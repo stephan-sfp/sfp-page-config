@@ -475,9 +475,10 @@ function sfp_page_config_deelbeeld_slots( $post ) {
  *
  * @param  int  $post_id Bericht.
  * @param  bool $forceer Ook opnieuw maken als de tekst niet veranderd is.
- * @return array         Verslag: per slot wat er gebeurd is, plus een reden als het niet kon.
+ * @param  bool $herbouw Alleen de bestaande vierkante kaarten, als één opdracht.
+ * @return array|WP_Error Verslag per slot of een geweigerde herbouw.
  */
-function sfp_page_config_deelbeeld_maak( $post_id, $forceer = false ) {
+function sfp_page_config_deelbeeld_maak( $post_id, $forceer = false, $herbouw = false ) {
     $post    = get_post( $post_id );
     $verslag = array(
         'gemaakt'     => array(),
@@ -492,13 +493,21 @@ function sfp_page_config_deelbeeld_maak( $post_id, $forceer = false ) {
     $slots   = sfp_page_config_deelbeeld_slots( $post );
     $bewaard = get_post_meta( $post_id, '_sfp_deelbeeld', true );
     $bewaard = is_array( $bewaard ) ? $bewaard : array();
-    if ( ! $slots && ! $bewaard ) {
+    if ( $herbouw ) {
+        if ( 'publish' !== $post->post_status ) {
+            return new WP_Error( 'sfp_kaart_status', 'Herbouw is alleen mogelijk voor een gepubliceerd artikel.', array( 'status' => 409 ) );
+        }
+        $slots = array_filter( $slots, static fn( $slot ) => 'samenvatting' === $slot['soort'] );
+        if ( ! $slots ) {
+            return $verslag;
+        }
+    } elseif ( ! $slots && ! $bewaard ) {
         return $verslag;
     }
 
     // Slots waarvan het blok weg is: het beeld blijft staan, maar hoort bij geen blok meer.
     foreach ( $bewaard as $sleutel => $slot ) {
-        if ( ! isset( $slots[ $sleutel ] ) ) {
+        if ( ! $herbouw && ! isset( $slots[ $sleutel ] ) ) {
             $bewaard[ $sleutel ]['actueel'] = false;
         }
     }
@@ -517,6 +526,9 @@ function sfp_page_config_deelbeeld_maak( $post_id, $forceer = false ) {
             }
         }
     }
+    if ( $herbouw && ( '' !== $kan['reden'] || ! isset( $vierkant['licht'], $vierkant['donker'] ) ) ) {
+        return new WP_Error( 'sfp_kaart_bron', 'Beide varianten en hun merkbestanden zijn nodig.', array( 'status' => 409 ) );
+    }
     if ( '' !== $kan['reden'] && ! $vierkant ) {
         foreach ( $slots as $sleutel => $slot ) {
             // Het oude beeld past niet meer bij een gewijzigde tekst.
@@ -533,8 +545,12 @@ function sfp_page_config_deelbeeld_maak( $post_id, $forceer = false ) {
     require_once SFP_PAGE_CONFIG_DIR . 'includes/deelbeeld-tekenen.php';
 
     $auteur  = (int) $post->post_author;
-    $portret = $slots ? sfp_page_config_deelbeeld_portret( $auteur, true ) : '';
-    $basis   = $slots ? array_merge(
+    $portret = $slots ? sfp_page_config_deelbeeld_portret( $auteur, ! $herbouw ) : '';
+    if ( $herbouw && ( ! $portret || ! wp_getimagesize( $portret ) ) ) {
+        return new WP_Error( 'sfp_kaart_portret', 'Controleer eerst het lokale auteursportret.', array( 'status' => 409 ) );
+    }
+    $plan  = array();
+    $basis = $slots ? array_merge(
         $kan['kleuren'],
         array(
             'fonts'   => $kan['fonts'],
@@ -560,6 +576,20 @@ function sfp_page_config_deelbeeld_maak( $post_id, $forceer = false ) {
         $hash    = md5( wp_json_encode( array( $ontwerp, $gegevens, '' !== $portret ? filemtime( $portret ) : 0 ) ) );
         $oud     = isset( $bewaard[ $sleutel ] ) ? $bewaard[ $sleutel ] : array();
         $bestaat = ! empty( $oud['id'] ) && 'attachment' === get_post_type( (int) $oud['id'] ) && is_readable( (string) get_attached_file( (int) $oud['id'] ) );
+
+        if ( $herbouw ) {
+            $id = (int) ( $oud['id'] ?? 0 );
+            if ( ! $bestaat || ! $past || empty( $oud['actueel'] ) || ! current_user_can( 'edit_post', $id )
+                || (int) get_post_field( 'post_parent', $id ) !== $post_id || get_post_meta( $id, '_sfp_deelbeeld_van', true ) !== $post_id . ':' . $sleutel ) {
+                return new WP_Error( 'sfp_kaart_slot', 'Controleer de bron, rechten en bijlage van ' . $sleutel . '.', array( 'status' => 409 ) );
+            }
+            if ( isset( $oud['hash'] ) && $oud['hash'] === $hash ) {
+                $verslag['ongewijzigd'][] = $sleutel;
+            } else {
+                $plan[ $sleutel ] = compact( 'hash', 'gegevens' );
+            }
+            continue;
+        }
 
         // Een ontbrekende bron voor één formaat blokkeert het andere formaat niet.
         if ( ( $samenvatting && ! isset( $vierkant[ $slot['variant'] ] ) ) || ( ! $samenvatting && ! $kan['fonts'] ) ) {
@@ -597,6 +627,14 @@ function sfp_page_config_deelbeeld_maak( $post_id, $forceer = false ) {
         $verslag['gemaakt'][] = $sleutel;
     }
 
+    if ( $herbouw ) {
+        $gelukt = sfp_page_config_deelbeeld_herbouw( $post, $bewaard, $plan );
+        if ( is_wp_error( $gelukt ) ) {
+            return $gelukt;
+        }
+        $verslag['gemaakt'] = array_keys( $plan );
+        return $verslag;
+    }
     if ( $verslag['mislukt'] ) {
         $verslag['reden'] = sfp_page_config_deelbeeld_fout( $verslag['reden'] ? $verslag['reden'] : 'Het deelbeeld past niet, een beeldbron ontbreekt of het bestand kon niet worden geschreven.' );
     } elseif ( $verslag['gemaakt'] ) {
@@ -604,6 +642,126 @@ function sfp_page_config_deelbeeld_maak( $post_id, $forceer = false ) {
     }
     update_post_meta( $post_id, '_sfp_deelbeeld', $bewaard );
     return $verslag;
+}
+
+/**
+ * Maak eerst alle nieuwe JPG's naast de oude. Wissel daarna uitsluitend de
+ * paden, afgeleide metadata en controles van de bestaande vierkante media.
+ * Elke stap vergelijkt ook de oude waarde, inclusief bij het terugzetten.
+ *
+ * @param WP_Post $post Bericht met de samenvattingen.
+ * @param array   $oud Bestaande verwijzingen van het bericht.
+ * @param array   $plan Te vernieuwen vierkante kaarten.
+ * @return true|WP_Error
+ * @throws RuntimeException Alleen intern om alle eerdere stappen terug te draaien.
+ */
+function sfp_page_config_deelbeeld_herbouw( $post, array $oud, array $plan ) {
+    if ( ! $plan ) {
+        return true;
+    }
+    global $wpdb;
+    $nieuw       = $oud;
+    $bestanden   = array();
+    $wijzigingen = array();
+    $gedaan      = array();
+    $uploads     = wp_upload_dir( null, false );
+    $basis       = empty( $uploads['error'] ) && ! empty( $uploads['basedir'] ) ? realpath( $uploads['basedir'] ) : false;
+    try {
+        foreach ( $plan as $sleutel => $kaart ) {
+            $id   = (int) $oud[ $sleutel ]['id'];
+            $pad  = (string) get_attached_file( $id, true );
+            $map  = realpath( dirname( $pad ) );
+            $rel  = get_post_meta( $id, '_wp_attached_file', true );
+            $meta = get_post_meta( $id, '_wp_attachment_metadata', true );
+            if ( ! $basis || ! $map || ! str_starts_with( trailingslashit( $map ), trailingslashit( $basis ) )
+                || realpath( $pad ) !== trailingslashit( $map ) . basename( $pad ) || realpath( $pad ) !== trailingslashit( $basis ) . $rel
+                || is_link( $pad ) || ! str_starts_with( basename( $pad ), 'deelbeeld-' ) || ! str_ends_with( $pad, '.jpg' )
+                || ! $rel || _wp_relative_upload_path( $pad ) !== $rel || ( $meta['file'] ?? '' ) !== $rel
+                || ! empty( $meta['sizes'] ) || 1080 !== (int) ( $meta['width'] ?? 0 ) || 1080 !== (int) ( $meta['height'] ?? 0 ) ) {
+                throw new RuntimeException();
+            }
+            $beeld = sfp_page_config_deelbeeld_teken( $kaart['gegevens'] );
+            if ( ! $beeld ) {
+                throw new RuntimeException();
+            }
+            $slug = '' !== $post->post_name ? $post->post_name : 'artikel-' . $post->ID;
+            $naam = wp_unique_filename( $map, 'deelbeeld-' . $slug . '-' . $sleutel . '-' . substr( $kaart['hash'], 0, 8 ) . '.jpg' );
+            if ( basename( $naam ) !== $naam || ! str_ends_with( $naam, '.jpg' ) ) {
+                throw new RuntimeException();
+            }
+            $doel = trailingslashit( $map ) . $naam;
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Exclusief aanmaken naast het eigen JPG, nooit overschrijven.
+            $bestand = fopen( $doel, 'xb' );
+            if ( ! $bestand ) {
+                throw new RuntimeException();
+            }
+            $bestanden[] = $doel;
+            try {
+                imageinterlace( $beeld, true );
+                $gelukt = imagejpeg( $beeld, $bestand, 88 );
+            } finally {
+                fclose( $bestand ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Eigen exclusieve uitvoerstroom.
+            }
+            $maat = wp_getimagesize( $doel );
+            if ( ! $gelukt || ! $maat || IMAGETYPE_JPEG !== $maat[2] || 1080 !== $maat[0] || 1080 !== $maat[1] || ! imagecreatefromjpeg( $doel ) ) {
+                throw new RuntimeException();
+            }
+            $nieuw_rel                     = substr( $doel, strlen( trailingslashit( $basis ) ) );
+            $bijgewerkt                    = array_merge(
+                $meta,
+                array(
+                    'file'     => $nieuw_rel,
+                    'filesize' => filesize( $doel ),
+                )
+            );
+            $wijzigingen[]                 = array( $id, '_wp_attached_file', $rel, $nieuw_rel );
+            $wijzigingen[]                 = array( $id, '_wp_attachment_metadata', $meta, $bijgewerkt );
+            $nieuw[ $sleutel ]['hash']     = $kaart['hash'];
+            $nieuw[ $sleutel ]['controle'] = $kaart['gegevens']['controle'];
+            $nieuw[ $sleutel ]['klein']    = false;
+        }
+        $wijzigingen[] = array( $post->ID, '_sfp_deelbeeld', $oud, $nieuw );
+        // Laat een redacteur die tijdens het tekenen opslaat voorrang houden.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- De objectcache kan de oude inhoud van dit verzoek bevatten.
+        $bron = $wpdb->get_row( $wpdb->prepare( "SELECT post_content, post_title, post_author, post_name, post_status, post_type FROM {$wpdb->posts} WHERE ID = %d", $post->ID ) );
+        if ( ! $bron || $bron->post_status !== $post->post_status || $bron->post_type !== $post->post_type
+            || $bron->post_content !== $post->post_content || $bron->post_title !== $post->post_title
+            || $bron->post_name !== $post->post_name || (int) $bron->post_author !== (int) $post->post_author ) {
+            throw new RuntimeException();
+        }
+        foreach ( $wijzigingen as $stap ) {
+            list( $id, $veld, $van, $naar ) = $stap;
+            if ( get_post_meta( $id, $veld, true ) !== $van ) {
+                throw new RuntimeException();
+            }
+            $gedaan[] = $stap;
+            if ( ! update_post_meta( $id, $veld, wp_slash( $naar ), $van ) || get_post_meta( $id, $veld, true ) !== $naar ) {
+                throw new RuntimeException();
+            }
+        }
+        return true;
+    } catch ( Throwable $fout ) {
+        $hersteld = true;
+        foreach ( array_reverse( $gedaan ) as list( $id, $veld, $van, $naar ) ) {
+            try {
+                if ( get_post_meta( $id, $veld, true ) === $naar ) {
+                    update_post_meta( $id, $veld, wp_slash( $van ), $naar );
+                }
+                if ( get_post_meta( $id, $veld, true ) !== $van ) {
+                    $hersteld = false;
+                }
+            } catch ( Throwable $herstel_fout ) {
+                $hersteld = false;
+            }
+        }
+        if ( ! $hersteld ) {
+            return new WP_Error( 'sfp_kaart_herstel', 'Controleer het herstel van de bijlagen vóór een nieuwe poging.', array( 'status' => 500 ) );
+        }
+        foreach ( $bestanden as $bestand ) {
+            wp_delete_file( $bestand );
+        }
+        return new WP_Error( 'sfp_kaart_herbouw', 'De vierkante kaarten konden niet worden vernieuwd.', array( 'status' => 409 ) );
+    }
 }
 
 /**
@@ -907,6 +1065,7 @@ add_action( 'rest_api_init', 'sfp_page_config_deelbeeld_rest' );
  *
  *   GET  /sfp/v1/deelbeeld/<id>   wat er staat
  *   POST /sfp/v1/deelbeeld/<id>   opnieuw maken (ook als de tekst gelijk is)
+ *   POST /sfp/v1/deelbeeld/<id>/samenvattingen   alleen bestaande vierkante kaarten
  */
 function sfp_page_config_deelbeeld_rest() {
     $mag  = function ( WP_REST_Request $verzoek ) {
@@ -927,13 +1086,28 @@ function sfp_page_config_deelbeeld_rest() {
                 'klein'   => ! empty( $slot['klein'] ),
             );
         }
-        return rest_ensure_response(
-            array(
-                'beelden' => $beelden,
-                'verslag' => $verslag,
-                'stand'   => sfp_page_config_deelbeeld_stand(),
-            )
+        $uit = array(
+            'beelden' => $beelden,
+            'verslag' => $verslag,
+            'stand'   => sfp_page_config_deelbeeld_stand(),
         );
+        // Alleen de gegevens die een beheerder nodig heeft om een herbouw terug te draaien.
+        if ( null === $verslag && '1' === $verzoek['herstel'] && current_user_can( 'manage_options' ) ) {
+            $uit['herstel'] = array();
+            foreach ( $beelden as $sleutel => $beeld ) {
+                $id = $beeld['id'];
+                if ( ! preg_match( '/^samenvatting-[1-9]\d*(-licht)?$/D', $sleutel ) || ! current_user_can( 'edit_post', $id )
+                    || get_post_meta( $id, '_sfp_deelbeeld_van', true ) !== $post_id . ':' . $sleutel ) {
+                    continue;
+                }
+                $uit['herstel'][ $sleutel ] = array(
+                    'slot'     => $bewaard[ $sleutel ],
+                    'bestand'  => get_post_meta( $id, '_wp_attached_file', true ),
+                    'metadata' => get_post_meta( $id, '_wp_attachment_metadata', true ),
+                );
+            }
+        }
+        return rest_ensure_response( $uit );
     };
     register_rest_route(
         'sfp/v1',
@@ -951,6 +1125,23 @@ function sfp_page_config_deelbeeld_rest() {
                     return $lees( $verzoek, sfp_page_config_deelbeeld_maak( (int) $verzoek['id'], true ) );
                 },
             ),
+        )
+    );
+    // Een eigen pad voorkomt dat een oudere versie per ongeluk ook Inzicht vernieuwt.
+    register_rest_route(
+        'sfp/v1',
+        '/deelbeeld/(?P<id>[1-9]\d*)/samenvattingen',
+        array(
+            'methods'             => 'POST',
+            'permission_callback' => static fn( $verzoek ) => current_user_can( 'manage_options' ) && $mag( $verzoek ),
+            'callback'            => function ( WP_REST_Request $verzoek ) use ( $lees ) {
+                $id = (int) $verzoek->get_url_params()['id'];
+                if ( $id !== (int) $verzoek['id'] || ! in_array( get_post_type( $id ), sfp_page_config_artikel_posttypes(), true ) ) {
+                    return new WP_Error( 'sfp_kaart_id', 'Ongeldig artikel.', array( 'status' => 400 ) );
+                }
+                $resultaat = sfp_page_config_deelbeeld_maak( $id, false, true );
+                return is_wp_error( $resultaat ) ? $resultaat : $lees( $verzoek, $resultaat );
+            },
         )
     );
 }

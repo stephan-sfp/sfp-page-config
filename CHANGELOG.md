@@ -4,6 +4,17 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.99.10] - 2027-01-02
+
+### Gewijzigd
+
+- Op vierkante samenvattingen van alle acht merken loopt de golf door achter de auteursvoet. De lichte en donkere kaart behouden hun eigen kleuren, logo, titel, portret en omcirkelde nummers. Op een zwarte achtergrond wordt de golf iets lichter zodat hij zichtbaar blijft.
+- Bij elk punt vergelijkt de generator de mogelijke regelindelingen met de werkelijke letters. Hij houdt rekening met leestekens, regellengtes en losse slotwoorden. De tekst in het artikel blijft gelijk.
+
+### Toegevoegd
+
+- Beheerders kunnen per artikel de bestaande vierkante downloads samen vernieuwen. De vorige bestanden blijven beschikbaar voor oudere links. Andere deelbeelden blijven ongewijzigd.
+
 ## [3.99.8] - 2027-01-01
 
 ### Gewijzigd
