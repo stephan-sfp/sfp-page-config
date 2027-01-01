@@ -187,18 +187,20 @@ body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__feit .is-style-sfp-label {
     body.sfp-dienst-v2 #primary .sfp-held--wit .wp-block-buttons { gap:4px 14px; }
 }
 @media (width < 981px) {
-    body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__binnen {
-        grid-template-columns:100%;
-        gap:18px;
-        max-width:704px;
-        padding:30px 24px 36px;
-    }
-    body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__tekst { display:contents; }
-    body.sfp-dienst-v2 #primary .sfp-held--wit h1 { order:0; font-size:clamp(1.5rem,4vw,1.875rem) !important; }
-    body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__binnen > figure { order:1; }
-    body.sfp-dienst-v2 #primary .sfp-held--wit .sfp-held__binnen > figure img {
-        aspect-ratio:16/9 !important;
-        object-position:50% 20% !important;
+    body.sfp-dienst-v2 #primary .sfp-held--wit {
+        & .sfp-held__binnen {
+            grid-template-columns:100%;
+            gap:18px;
+            max-width:704px;
+            padding:30px 24px 36px;
+        }
+        & .sfp-held__tekst { display:contents; }
+        & h1 { order:0; font-size:clamp(1.5rem,4vw,1.875rem) !important; }
+        & .sfp-held__binnen > figure { order:1; }
+        & .sfp-held__binnen > figure img {
+            aspect-ratio:16/9 !important;
+            object-position:50% 20% !important;
+        }
     }
     body.sfp-dienst-v2.sfp-dienst-dps.sfp-dienst-training #primary .sfp-held--wit .sfp-held__binnen > figure img {
         aspect-ratio:1.91 !important;
