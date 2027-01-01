@@ -1,6 +1,6 @@
 <?php
 /**
- * Vierkante samenvatting, versie 7. De vertalingen volgen het contenthandboek K04.
+ * Vierkante samenvatting, versie 8. De vertalingen volgen het contenthandboek K04.
  * De pakketbouw haalt fonts en transparante A-logo's uit sfp-brand-source.
  * Geen verzoeken aan externe diensten om de kaart of het HTML-alternatief te tonen.
  *
@@ -11,7 +11,8 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'SFP_PAGE_CONFIG_SAMENVATTING_ONTWERP', 7 );
+define( 'SFP_PAGE_CONFIG_SAMENVATTING_INHOUD', 7 );
+define( 'SFP_PAGE_CONFIG_SAMENVATTING_ONTWERP', 8 );
 
 /**
  * De automatische kaart volgt de publicatie, ook bij oudere blokattributen.
@@ -23,13 +24,13 @@ function sfp_page_config_deelkaart_titel( $post ) {
 }
 
 /**
- * Een titelwijziging en de overgang naar v7 maken ook de weergavecache ongeldig.
+ * Een nieuw ontwerp wijzigt de exportnaam. De inhoudscontrole blijft gelijk sinds v7.
  *
  * @param string $titel Titel van de kaart.
  * @param array  $punten Samenvattingspunten.
  */
 function sfp_page_config_deelkaart_controle( $titel, $punten ) {
-    return sfp_page_config_deelbeeld_controle( SFP_PAGE_CONFIG_SAMENVATTING_ONTWERP . '|' . $titel . '|' . implode( "\n", $punten ) );
+    return sfp_page_config_deelbeeld_controle( SFP_PAGE_CONFIG_SAMENVATTING_INHOUD . '|' . $titel . '|' . implode( "\n", $punten ) );
 }
 
 /**
@@ -53,7 +54,7 @@ function sfp_page_config_deelkaart_vorige_kop( $post, $attrs, $aantal ) {
 /**
  * Hoort een bewaard beeld nog bij de inhoud van het blok?
  *
- * Een kaart in versie 7 past bij dezelfde titel en punten. Een kaart van voor
+ * Een kaart vanaf versie 7 past bij dezelfde titel en punten. Een kaart van voor
  * versie 7 past zolang de punten en de kop van toen gelijk zijn: die blijft
  * staan, met downloadknop, tot het artikel een nieuwe kaart heeft.
  *
@@ -320,7 +321,13 @@ function sfp_page_config_deelkaart_kleuren( $variant ) {
     if ( ! $basis || ! isset( $varianten[ $variant ] ) ) {
         return null;
     }
-    return array_merge( $basis, sfp_page_config_deelbeeld_schema( $basis, $varianten[ $variant ] ) );
+    $schema = sfp_page_config_deelbeeld_schema( $basis, $varianten[ $variant ] );
+    // Een zwart grondvlak kan niet donkerder. Geef alleen dan de golf een lichte tint.
+    if ( ! $schema['licht'] && $schema['achter'] === $schema['baan'] ) {
+        $rgb            = str_split( substr( $schema['achter'], 1 ), 2 );
+        $schema['baan'] = vsprintf( '#%02x%02x%02x', array_map( static fn( $v ) => (int) round( hexdec( $v ) * .92 + 255 * .08 ), $rgb ) );
+    }
+    return array_merge( $basis, $schema );
 }
 
 /**

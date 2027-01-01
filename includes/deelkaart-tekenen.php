@@ -1,6 +1,6 @@
 <?php
 /**
- * Vierkante samenvatting v7, in de bestaande 1080px-export op dubbele resolutie.
+ * Vierkante samenvatting v8, in de bestaande 1080px-export op dubbele resolutie.
  * GD-coördinaten zijn pixels op het werkvlak. Alle tekst blijft letterlijk staan.
  *
  * @package SFP_Page_Config
@@ -8,6 +8,70 @@
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
+}
+
+/**
+ * Rechtervlak van B111 uit sfp-brand-source/branding.md, sectie Vierkante samenvattingen.
+ * Benader de kubische Bézier op het dubbele tekenvlak, inclusief de auteursvoet.
+ *
+ * @param GdImage $im    Tekenoppervlak.
+ * @param int     $f     Schaalfactor.
+ * @param int     $kleur Kleur van het rechtervlak.
+ */
+function sfp_page_config_dk_golf( $im, $f, $kleur ) {
+    $vlak = array();
+    for ( $i = 0; $i <= 128; ++$i ) {
+        $t      = $i / 128;
+        $u      = 1 - $t;
+        $vlak[] = (int) round( $f * ( 804 * $u ** 3 + 3 * 910 * $u ** 2 * $t + 3 * 409 * $u * $t ** 2 + 453.09 * $t ** 3 ) );
+        $vlak[] = (int) round( $f * ( 3 * 439 * $u ** 2 * $t + 3 * 626 * $u * $t ** 2 + 1080 * $t ** 3 ) );
+    }
+    array_push( $vlak, 1080 * $f, 1080 * $f, 1080 * $f, 0 );
+    imagefilledpolygon( $im, $vlak, $kleur );
+}
+
+/**
+ * Kies voor een kernpunt het kleinste aantal regels en dan de beste verdeling.
+ * De eerste doorgang bepaalt per regel het laatst haalbare woord. Reken vanaf
+ * het slot terug en bewaar per beginwoord alleen de beste passende voortzetting.
+ *
+ * @param string[] $woorden Woorden in de oorspronkelijke volgorde.
+ * @param int[]    $grens   Uiterste beginpositie van elke regel.
+ * @param float    $breed   Beschikbare kolombreedte.
+ * @param callable $meet    Werkelijke breedte bij de gekozen letter en maat.
+ * @return string[]|null
+ */
+function sfp_page_config_dk_puntregels( $woorden, $grens, $breed, $meet ) {
+    $n     = count( $woorden );
+    $beste = array( $n => array( 0, array() ) );
+    foreach ( array_reverse( $grens ) as $limiet ) {
+        $nieuw = array();
+        foreach ( $beste as $eind => list( $rest, $regels ) ) {
+            for ( $start = min( $limiet, $eind - 1 ); $start >= 0; --$start ) {
+                $regel = implode( ' ', array_slice( $woorden, $start, $eind - $start ) );
+                $maat  = $meet( $regel );
+                if ( $maat > $breed ) {
+                    break;
+                }
+                // Een groot verschil in regellengte weegt zwaarder dan een leesteken.
+                $score = $rest + ( 1 - $maat / $breed ) ** 2;
+                if ( $eind === $n ) {
+                    $score += 1 === $eind - $start ? .40 : 0;
+                } elseif ( preg_match( '/[.!?…][”’»")]*$/u', $regel ) ) {
+                    $score -= .08;
+                } elseif ( preg_match( '/[,;:][”’»")]*$/u', $regel ) ) {
+                    $score -= .04;
+                } elseif ( preg_match( '/^(de|het|een|je|jij|mijn|zijn|haar|uw|en|of|op|van|te|met|voor|in|a|an|the|your|our|to|and|or|for|with|o|os|as|um|uma|do|da|dos|das|e|ou|em|com|para)$/iu', $woorden[ $eind - 1 ] ) ) {
+                    $score += .06;
+                }
+                if ( ! isset( $nieuw[ $start ] ) || $score < $nieuw[ $start ][0] ) {
+                    $nieuw[ $start ] = array( $score, array_merge( array( $regel ), $regels ) );
+                }
+            }
+        }
+        $beste = $nieuw;
+    }
+    return $beste[0][1] ?? null;
 }
 
 /**
@@ -50,19 +114,23 @@ function sfp_page_config_dk_regel( $tekst, $font, $pt, $spatie ) {
  * @param float  $interlinie Relatieve regelhoogte.
  * @param int    $max Maximaal aantal regels.
  * @param float  $spatie Relatieve letterafstand.
+ * @param bool   $kernpunt Verdeel de regels van een genummerd punt.
  */
-function sfp_page_config_dk_blok( $tekst, $font, $px, $breed, $interlinie, $max, $spatie = 0 ) {
-    $pt     = 0.75 * $px;
-    $regels = array();
-    $zin    = '';
-    $regel  = null;
-    foreach ( preg_split( '/\s+/u', trim( $tekst ), -1, PREG_SPLIT_NO_EMPTY ) as $woord ) {
+function sfp_page_config_dk_blok( $tekst, $font, $px, $breed, $interlinie, $max, $spatie = 0, $kernpunt = false ) {
+    $pt      = 0.75 * $px;
+    $regels  = array();
+    $zin     = '';
+    $regel   = null;
+    $woorden = preg_split( '/\s+/u', trim( $tekst ), -1, PREG_SPLIT_NO_EMPTY );
+    $grens   = array( 0 );
+    foreach ( $woorden as $index => $woord ) {
         $proef = '' === $zin ? $woord : $zin . ' ' . $woord;
         $met   = sfp_page_config_dk_regel( $proef, $font, $pt, $spatie * $px );
         if ( $met['breed'] > $breed ) {
             if ( ! $regel || count( $regels ) + 1 >= $max ) {
                 return null;
             }
+            $grens[]  = $index;
             $regels[] = $regel;
             $proef    = $woord;
             $met      = sfp_page_config_dk_regel( $woord, $font, $pt, $spatie * $px );
@@ -77,6 +145,14 @@ function sfp_page_config_dk_blok( $tekst, $font, $px, $breed, $interlinie, $max,
         return null;
     }
     $regels[] = $regel;
+    if ( $kernpunt && count( $regels ) > 1 ) {
+        $zet  = static fn( $zin ) => sfp_page_config_dk_regel( $zin, $font, $pt, $spatie * $px );
+        $keus = sfp_page_config_dk_puntregels( $woorden, $grens, $breed, static fn( $zin ) => $zet( $zin )['breed'] );
+        if ( $keus ) {
+            $regels = array_map( $zet, $keus );
+            $regel  = end( $regels );
+        }
+    }
     // Vermijd een losse staart in kop of auteursregel. Volgorde en leestekens blijven intact.
     $i = count( $regels ) - 1;
     if ( $i && $interlinie < 1.3 && $regel['breed'] < .45 * $breed ) {
@@ -161,7 +237,7 @@ function sfp_page_config_dk_indeling( $s, $f ) {
         $vrij  = $ruimte;
         $d     = (int) round( $maat * 1.34 * $f );
         foreach ( $s['punten'] as $punt ) {
-            $blok = sfp_page_config_dk_blok( $punt, $s['fonts']['tekst'], $maat * $f, $breed - 76 * $f, 1.41, 6 );
+            $blok = sfp_page_config_dk_blok( $punt, $s['fonts']['tekst'], $maat * $f, $breed - 76 * $f, 1.41, 6, 0, true );
             if ( ! $blok ) {
                 continue 2;
             }
@@ -201,6 +277,9 @@ function sfp_page_config_dk_voet( $im, $s, $f, $voor ) {
     imagecopyresampled( $im, $logo, $x, (int) round( $midden - $h / 2 ), 0, 0, $w, $h, imagesx( $logo ), imagesy( $logo ) );
     // Zonder foto van de auteur begint het auteursblok op de linkermarge.
     $heeft = ! empty( $s['portret'] ) && sfp_page_config_db_portret( $im, $s['portret'], $links, $midden - $d / 2, $d );
+    if ( ! empty( $s['portret'] ) && ! $heeft ) {
+        return false;
+    }
     $start = $links + ( $heeft ? $d + 24 * $f : 0 );
     $breed = $x - $start - 16 * $f;
     for ( $maat = 29; $maat >= 20; --$maat ) {

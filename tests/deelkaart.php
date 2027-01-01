@@ -1,6 +1,6 @@
 <?php
 /**
- * Test voor de vierkante deelkaart, versie 7 (3.90.0): de logomaat naast het
+ * Test voor de vierkante deelkaart, versies 7 en 8: de logomaat naast het
  * vaste portret, en wanneer een bewaarde kaart nog bij de inhoud past.
  *
  * @package SFP_Page_Config
@@ -181,6 +181,55 @@ same( null, sfp_page_config_deelkaart_titel_verdeel( $zin( str_repeat( 'woord ',
 same( null, sfp_page_config_deelkaart_titel_verdeel( array(), $meet, 940 ), 'Lege titel' );
 same( 'samenvatting-2', sfp_page_config_deelkaart_sleutel( 2, 'donker' ), 'Donker houdt de sleutel van voor de varianten' );
 same( 'samenvatting-2-licht', sfp_page_config_deelkaart_sleutel( 2, 'licht' ), 'Licht heeft een eigen sleutel' );
+
+// Ontwerprevisies mogen een geldige download niet uit het deelvenster halen.
+same( 8, SFP_PAGE_CONFIG_SAMENVATTING_ONTWERP, 'Nieuw ontwerp voor de export' );
+same( sfp_page_config_deelbeeld_controle( '7|' . $titel . '|' . implode( "\n", $punten ) ), $nieuw['controle'], 'Inhoud v7 blijft geldig' );
+
+require SFP_PAGE_CONFIG_DIR . 'includes/deelkaart-tekenen.php';
+$proeven = array(
+    array( 'Met de Roos van Leary onderzoek je hoe', 'jij en je gesprekspartner op elkaar reageren.' ),
+    array( 'Samen of tegen? Val je iemand aan,', 'dan schiet die al snel in de verdediging.' ),
+    array( 'Boven of onder? Neem jij steeds de leiding,', 'dan is de kans groot dat de ander volgt.' ),
+    array( 'Wil je dat je collega meer initiatief neemt?', 'Stel dan de vraag “Welke oplossingen zie je?”' ),
+    array( 'What did you hear?', 'Ask a second question.' ),
+    array( 'Faça uma pergunta.', 'Aguarde a resposta.' ),
+    array( 'Ask the team.', 'Wait for a reply.', 'Listen carefully.' ),
+);
+foreach ( $proeven as $verwacht ) {
+    $woorden = explode( ' ', implode( ' ', $verwacht ) );
+    $breedte = max( array_map( 'mb_strlen', $verwacht ) ) + 5;
+    $grens   = array( 0 );
+    $regel   = '';
+    foreach ( $woorden as $i => $woord ) {
+        $proef = trim( $regel . ' ' . $woord );
+        if ( mb_strlen( $proef ) > $breedte ) {
+            $grens[] = $i;
+            $proef   = $woord;
+        }
+        $regel = $proef;
+    }
+    same( $verwacht, sfp_page_config_dk_puntregels( $woorden, $grens, $breedte, 'mb_strlen' ), 'Hele punt wegen met behoud van woorden en leestekens' );
+}
+same( null, sfp_page_config_dk_puntregels( array( 'Teveel' ), array( 0 ), 3, 'mb_strlen' ), 'Onmogelijke verdeling' );
+same( array( 'Kort' ), sfp_page_config_dk_puntregels( array( 'Kort' ), array( 0 ), 6, 'mb_strlen' ), 'Eén korte regel' );
+same(
+    array( 'Eén twee', 'drie vier' ),
+    sfp_page_config_dk_puntregels( array( 'Eén', 'twee', 'drie', 'vier' ), array( 0, 3 ), 13, 'mb_strlen' ),
+    'Geen los slotwoord'
+);
+$css = file_get_contents( SFP_PAGE_CONFIG_DIR . 'assets/blokken/deelkaart.css' );
+same( true, str_contains( $css, 'M804 0 C910 439 409 626 453.09 1080 H1080 V0 Z' ), 'B111 in de HTML-terugval' );
+if ( function_exists( 'imagecreatetruecolor' ) ) {
+    $im = imagecreatetruecolor( 2160, 2160 );
+    sfp_page_config_dk_golf( $im, 2, 1 );
+    // Onafhankelijke punten op de curve bij t = 0, 0.5 en 1, ook in de voet.
+    foreach ( array( array( 804, 0 ), array( 651.76, 534.375 ), array( 453.09, 1079 ) ) as list( $x, $y ) ) {
+        same( 0, imagecolorat( $im, (int) ( 2 * $x ) - 4, (int) round( 2 * $y ) ), 'Links van de golf' );
+        same( 1, imagecolorat( $im, (int) ( 2 * $x ) + 4, (int) round( 2 * $y ) ), 'Rechts van de golf' );
+    }
+    imagedestroy( $im );
+}
 
 echo $fout ? "FOUT: $fout checks\n" : "OK deelkaart\n";
 exit( $fout ? 1 : 0 );
