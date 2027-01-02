@@ -166,12 +166,22 @@ PHP;
                     'category'            => 'sfp-content',
                     'label'               => $info[0],
                     'description'         => $info[0] . ( $pdf ? '. Alleen de twee fictieve documenten A1 en B1.' : '. Alleen voor het lege DGA-concept en de vaste ASE-controle.' ),
-                    'permission_callback' => array( __CLASS__, 'mag' ),
+                    'permission_callback' => static function () {
+                        try {
+                            return self::zonder_argumenten( static fn() => self::mag() );
+                        } catch ( Throwable $fout ) {
+                            return false;
+                        }
+                    },
                     'execute_callback'    => static function ( $invoer ) use ( $naam, $info ) {
                         if ( ! is_array( $invoer ) || array_diff_key( $invoer, $info[1] ) || array_diff_key( $info[1], $invoer ) ) {
                             return self::fout();
                         }
-                        return self::verzoek( $naam, $invoer );
+                        try {
+                            return self::zonder_argumenten( static fn() => self::verzoek( $naam, $invoer ) );
+                        } catch ( Throwable $fout ) {
+                            return self::fout();
+                        }
                     },
                     'input_schema'        => array(
                         'type'                 => 'object',
@@ -198,6 +208,40 @@ PHP;
 
 
     /**
+     * Ook een databasedriver kan een fouttrace met de argumenten van aanroepers loggen.
+     * Blijf fouten loggen, maar stuur geen SQL als HTML naar een bezoeker.
+     * Herstel beide beginwaarden ook bij een weigering.
+     *
+     * @param callable $actie Interne handeling van deze proef.
+     * @throws RuntimeException Wanneer de afscherming niet aantoonbaar werkt.
+     */
+    private static function zonder_argumenten( $actie ) {
+        global $wpdb;
+        $naam   = 'zend.exception_ignore_args';
+        $voor   = ini_get( $naam );
+        $wijzig = ! filter_var( $voor, FILTER_VALIDATE_BOOLEAN );
+        // phpcs:ignore WordPress.PHP.IniSet.Risky -- Alleen argumenten uit fouttraces weren voor de duur van deze actie.
+        if ( $wijzig && ( false === $voor || ! function_exists( 'ini_set' ) || false === ini_set( $naam, '1' ) ) ) {
+            throw new RuntimeException();
+        }
+        try {
+            if ( ! filter_var( ini_get( $naam ), FILTER_VALIDATE_BOOLEAN ) ) {
+                throw new RuntimeException();
+            }
+            $toon = $wpdb->hide_errors();
+            try {
+                return $actie();
+            } finally {
+                $wpdb->show_errors( $toon );
+            }
+        } finally {
+            if ( $wijzig ) {
+                ini_set( $naam, $voor ); // phpcs:ignore WordPress.PHP.IniSet.Risky -- Herstel de beginwaarde van dit verzoek.
+            }
+        }
+    }
+
+    /**
      * Eén niet automatisch geladen register. Een cache mag nooit een oud
      * akkoord teruggeven. Een onleesbare regel is geen lege beginsituatie.
      *
@@ -221,9 +265,12 @@ PHP;
                 'creation' => '',
             );
         }
-        $rij = json_decode( $raw, true );
+        $beschermd = str_starts_with( $raw, 'dga1.' );
+        $tekst     = $beschermd ? self::pdf_open( $raw ) : $raw;
+        $rij       = json_decode( $tekst, true );
         if ( ! is_array( $rij ) || ! isset( $rij['rev'], $rij['page'], $rij['snippet'], $rij['busy'], $rij['pending'], $rij['last'], $rij['creation'] )
-            || ! is_int( $rij['rev'] ) || $rij['rev'] < 1 || wp_json_encode( $rij ) !== $raw
+            || ! is_int( $rij['rev'] ) || $rij['rev'] < 1 || wp_json_encode( $rij ) !== $tekst
+            || array_key_exists( '_opslaghash', $rij ) || ( ! $beschermd && self::pdf_in_register( $rij ) )
             || ! is_int( $rij['page'] ) || $rij['page'] < 0 || ! is_int( $rij['snippet'] ) || $rij['snippet'] < 0
             || ( $rij['snippet'] && ! $rij['page'] ) || ! is_string( $rij['busy'] ) || ( '' !== $rij['busy'] && ! isset( self::ACTIES[ $rij['busy'] ] ) )
             || ! is_string( $rij['last'] ) || ! is_string( $rij['creation'] ) || ! is_array( $rij['pending'] ) ) {
@@ -237,6 +284,9 @@ PHP;
             throw new RuntimeException();
         }
         self::pdf_valideer( $rij );
+        if ( $beschermd ) {
+            $rij['_opslaghash'] = hash( 'sha256', $raw );
+        }
         return $rij;
     }
 
@@ -250,7 +300,22 @@ PHP;
     private static function schrijf( $oud, $nieuw ) {
         global $wpdb;
         $nieuw['rev'] = $oud['rev'] + 1;
-        if ( 0 === $oud['rev'] ) {
+        if ( isset( $oud['_opslaghash'] ) || self::pdf_in_register( $nieuw ) ) {
+            // Ook bij de eerste overgang mag de oude onversleutelde rij niet in de SQL staan.
+            if ( 0 === $oud['rev'] ) {
+                throw new RuntimeException();
+            }
+            $verwacht = $oud['_opslaghash'] ?? hash( 'sha256', wp_json_encode( $oud ) );
+            unset( $nieuw['_opslaghash'] );
+            $tekst = wp_json_encode( $nieuw );
+            if ( ! is_string( $tekst ) ) {
+                throw new RuntimeException();
+            }
+            $pakket               = self::pdf_verpak( $tekst );
+            $nieuw['_opslaghash'] = hash( 'sha256', $pakket );
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Vergelijk de afdruk van de opgeslagen bytes in dezelfde schrijfopdracht.
+            $aantal = $wpdb->query( $wpdb->prepare( "UPDATE $wpdb->options SET option_value = %s WHERE option_name = %s AND autoload IN ('no','off') AND SHA2(option_value, 256) = %s", $pakket, self::REGISTER, $verwacht ) );
+        } elseif ( 0 === $oud['rev'] ) {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Unieke option_name op de eerste aanvraag.
             $aantal = $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO $wpdb->options (option_name, option_value, autoload) VALUES (%s, %s, 'no')", self::REGISTER, wp_json_encode( $nieuw ) ) );
         } else {
@@ -591,25 +656,34 @@ PHP;
      */
     private static function bevestig( $id ) {
         try {
-            if ( ! self::beheerder() ) {
-                return false;
-            }
-            $rij  = self::lees();
-            $plan = $rij['pending'];
-            if ( $rij['busy'] || ! $plan || $plan['id'] !== $id || $plan['approved'] || get_current_user_id() === $plan['actor']
-                || SFP_PAGE_CONFIG_VERSION !== $plan['target']['expected_version'] || self::SITE !== $plan['target']['expected_site_url']
-                || self::REF !== $plan['target']['reference'] || hash( 'sha256', self::bron() ) !== $plan['target']['snippet_sha256']
-                || self::afdruk( $plan['target'], $plan['actor'] ) !== $plan['hash']
-                || time() >= $plan['expires'] ) {
-                return false;
-            }
-            $nieuw                        = $rij;
-            $nieuw['pending']['approved'] = get_current_user_id();
-            self::schrijf( $rij, $nieuw );
-            return true;
+            return self::zonder_argumenten( static fn() => self::bevestig_plan( $id ) );
         } catch ( Throwable $fout ) {
             return false;
         }
+    }
+
+    /**
+     * Bevestig alleen de actuele inhoud binnen de afgesproken termijn.
+     *
+     * @param string $id Voorstelnummer.
+     */
+    private static function bevestig_plan( $id ) {
+        if ( ! self::beheerder() ) {
+            return false;
+        }
+        $rij  = self::lees();
+        $plan = $rij['pending'];
+        if ( $rij['busy'] || ! $plan || $plan['id'] !== $id || $plan['approved'] || get_current_user_id() === $plan['actor']
+            || SFP_PAGE_CONFIG_VERSION !== $plan['target']['expected_version'] || self::SITE !== $plan['target']['expected_site_url']
+            || self::REF !== $plan['target']['reference'] || hash( 'sha256', self::bron() ) !== $plan['target']['snippet_sha256']
+            || self::afdruk( $plan['target'], $plan['actor'] ) !== $plan['hash']
+            || time() >= $plan['expires'] ) {
+            return false;
+        }
+        $nieuw                        = $rij;
+        $nieuw['pending']['approved'] = get_current_user_id();
+        self::schrijf( $rij, $nieuw );
+        return true;
     }
 
     /** Geen pagina voor andere labels, gewone bezoekers of de servicegebruiker. */
@@ -626,7 +700,7 @@ PHP;
         }
         echo '<div class="wrap"><h1>Besloten DGA-proef</h1>';
         try {
-            $rij  = self::lees();
+            $rij  = self::zonder_argumenten( static fn() => self::lees() );
             $plan = $rij['pending'];
             if ( $rij['busy'] ) {
                 echo '<p>Controleer eerst de vorige uitvoering. Start geen nieuwe poging.</p>';
