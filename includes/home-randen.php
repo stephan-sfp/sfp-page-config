@@ -18,6 +18,9 @@ function sfp_page_config_home_randen_teksten() {
     if ( ! $merk && function_exists( 'sfp_page_config_dienst_merk' ) ) {
         $merk = sfp_page_config_dienst_merk();
     }
+    if ( ! $merk && function_exists( 'sfp_page_config_contact_merk' ) ) {
+        $merk = sfp_page_config_contact_merk();
+    }
     if ( ! $merk ) {
         return array();
     }

@@ -1,0 +1,14 @@
+/* Aanvulling op de gedeelde voet. De actieve link blijft herkenbaar zonder hover. */
+body.sfp-contactpagina footer#colophon #astra-footer-menu.sfp-voetgroepen li.menu-item > a.menu-link[aria-current="page"] {
+    text-decoration-line: underline;
+    text-underline-offset: .3em;
+}
+
+/* Laat bij vier kanalen rechts van het DPS-logo ook het eerste icoon vrij. */
+@media (width < 380px) {
+    body.sfp-contactpagina.sfp-contactpagina--dps footer#colophon.site-footer .site-above-footer-wrap .widget_media_image img {
+        width: 100%;
+        max-width: 100% !important;
+        margin-left: -6%;
+    }
+}

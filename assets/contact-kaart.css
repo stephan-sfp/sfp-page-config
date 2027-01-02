@@ -1,0 +1,279 @@
+/* Alleen de afgesproken contactsectie. De FL-kop staat binnen de sectie. */
+body.sfp-contactpagina #primary #main .sfp-sectie:is(#bericht,#request,#call,:has(#mensagem)) {
+	--sfp-contact-inzet:30px;
+	padding-block:clamp(36px,5vw,68px)!important;
+	& .sfp-sectie__binnen {
+		max-width:1132px!important;
+		width:calc(100% - 32px)!important;
+		margin:auto;
+		padding:0!important;
+	}
+	& .sfp-boekkaart {
+		display:grid!important;
+		grid-template-columns:minmax(0,1.07fr) minmax(0,.93fr);
+		gap:40px!important;
+		align-items:stretch;
+		background:none!important;
+		border:0!important;
+		box-shadow:none;
+		padding:0;
+		overflow:visible;
+	}
+	& .sfp-boekkaart > .sfp-kolom {
+		display:flex;
+		align-self:stretch;
+		position:static;
+		flex-direction:column;
+		justify-content:flex-start;
+		align-items:stretch;
+		gap:0;
+		min-width:0;
+		padding:0;
+		border:0;
+		background:none;
+	}
+	& .sfp-boekkaart > .sfp-kolom:last-child { order:-1; }
+	& .is-style-sfp-label { margin:0 0 15px; line-height:1.45; color:var(--sfp-rol-primair); }
+	& h2 {
+		margin:0 0 16px;
+		line-height:1.3;
+		font-size:28px;
+		color:var(--sfp-rol-primair);
+		font-family:var(--sfp-kopfont)!important;
+		font-weight:var(--sfp-kopfont-gewicht)!important;
+		overflow-wrap:anywhere;
+	}
+	&:is(#call) h2 { word-spacing:normal; text-wrap:wrap; }
+	&#call .sfp-kolom > p.wp-block-paragraph, & .sfp-leeskolom .sfp-kaart > p {
+		display:block;
+		font-size:16px;
+		line-height:1.7;
+		margin:0 0 20px;
+		overflow-wrap:anywhere;
+	}
+	& .is-style-sfp-kernzin { font-size:18px; line-height:1.45; margin:0 0 22px; overflow-wrap:anywhere; }
+	& .sfp-contact-samen { display:inline-block; max-width:100%; overflow-wrap:anywhere; vertical-align:top; }
+
+	/* De foto groeit met het actieve paneel. Het citaat blijft in de gewone tekststroom. */
+	& .sfp-founder--formulier {
+		flex:1 0 auto;
+		display:flex;
+		align-items:stretch;
+		position:relative;
+		min-height:320px;
+		width:100%;
+		height:auto;
+		aspect-ratio:auto;
+		background:var(--sfp-rol-primair);
+		border-radius:7px;
+		overflow:hidden;
+		margin:0;
+	}
+	& .sfp-founder__foto, & .sfp-founder__foto img { object-fit:cover!important; object-position:67% 0!important; }
+	& .sfp-founder__foto img { width:100%; height:100%; }
+	& .sfp-founder__tekst {
+		margin-top:-172px;
+		padding:107px clamp(12px,50cqi - 216px,21px) 22px;
+		background:linear-gradient(transparent,color-mix(in srgb,var(--sfp-rol-primair) 91%,transparent) 107px,var(--sfp-rol-primair) 168px);
+		gap:12px;
+	}
+	& .sfp-founder__citaat p {
+		font-size:clamp(14px,3.01cqi,15px);
+		line-height:1.45;
+		text-wrap:wrap;
+		margin:0;
+		max-width:none;
+		overflow-wrap:anywhere;
+	}
+	& .sfp-founder__wie { margin:0; }
+
+	/* FL heeft één formulier. De andere zes gebruiken de bestaande tabs. */
+	&:has(#mensagem) { background:var(--sfp-rol-wit); }
+	& .sfp-leeskolom { max-width:768px; margin-inline:auto; }
+	& :is(.sfp-tabs,.sfp-leeskolom .sfp-kaart) {
+		display:flex;
+		flex:1;
+		flex-direction:column;
+		gap:0;
+		box-sizing:border-box;
+		border-radius:12px;
+		border:0;
+		padding:var(--sfp-contact-inzet);
+		background:var(--sfp-rol-wit);
+		box-shadow:0 12px 40px color-mix(in srgb,var(--sfp-rol-primair) 7%,transparent);
+		width:100%;
+		max-width:none;
+		min-width:0;
+	}
+	& .sfp-leeskolom .sfp-kaart {
+		margin-top:22px;
+		border-top:5px solid var(--sfp-rol-secundair);
+		box-shadow:0 10px 40px color-mix(in srgb,var(--sfp-rol-primair) 9%,transparent);
+	}
+	& .sfp-tablijst {
+		display:grid;
+		grid-template-columns:repeat(2,minmax(0,1fr));
+		gap:5px;
+		border:0;
+		padding:0;
+		margin:0 0 21px;
+		min-width:0;
+	}
+	& .sfp-tablijst [role=tab] {
+		border:0;
+		padding:9px 5px;
+		margin:0;
+		line-height:1.3;
+		min-height:48px;
+		min-width:0;
+		display:grid;
+		place-items:center;
+		justify-content:center;
+		white-space:normal;
+		text-align:center;
+		letter-spacing:normal;
+		text-transform:none;
+		font-family:inherit;
+		font-size:16px;
+		font-weight:700;
+		border-radius:5px!important;
+		color:var(--sfp-rol-primair);
+		opacity:1;
+		background:var(--sfp-rol-tint-2);
+		box-shadow:none;
+		overflow-wrap:anywhere;
+	}
+	& .sfp-tablijst [aria-selected=true] { color:var(--sfp-rol-wit); background:var(--sfp-rol-primair); }
+	& .sfp-tabpaneel { width:100%; min-width:0; margin:0; border:0; padding:0; }
+	& .sfp-tabpaneel[hidden] { display:none!important; }
+	& .sfp-tabpaneel > p { font-size:16px; line-height:1.7; margin:0 0 18px; padding:0; overflow-wrap:anywhere; }
+	& .sfp-tabs > .sfp-form-fallback {
+		margin:auto 0 0;
+		padding:21px 0 0;
+		text-align:left;
+		font-size:16px;
+		line-height:1.7;
+		min-width:0;
+	}
+	& .sfp-form-fallback a {
+		color:var(--sfp-rol-primair);
+		text-underline-offset:3px;
+		text-decoration:underline;
+		display:inline-block;
+		max-width:100%;
+		font-size:16px;
+		line-height:1.7;
+		white-space:normal!important;
+		word-break:normal!important;
+		overflow-wrap:anywhere!important;
+	}
+
+	/* LatePoint houdt de kalender, datums en stappen zelf in beheer. */
+	& .latepoint-body { padding:0 0 6px!important; }
+	& :is(.sfp-lp-eerst,.os-current-month-label-w,.os-current-month-label) { flex-wrap:wrap; row-gap:6px; min-width:0; }
+	& :is(.sfp-lp-eerst span,.os-current-month-label) { max-width:100%; min-width:0; overflow-wrap:anywhere; }
+	& .os-month-control-buttons-w { margin-inline-start:auto; gap:4px; }
+	& .os-month-control-buttons-w :is(.os-month-prev-btn,.os-month-next-btn) { min-width:44px; min-height:44px; }
+
+	/* SureForms behoudt eigen berichten, landkeuze, validatie en verzendknop. */
+	& :is(.srfm-form-container,.srfm-form,.srfm-block,.srfm-submit-container,.srfm-block-wrap) {
+		box-sizing:border-box;
+		width:100%!important;
+		min-width:0;
+		max-width:none;
+		margin:0!important;
+		padding:0!important;
+	}
+	& form.srfm-form {
+		display:grid;
+		grid-template-columns:repeat(2,minmax(0,1fr));
+		align-items:start;
+		gap:16px;
+		--srfm-input-field-padding:10px 12px;
+		--srfm-input-height:max(46px,2.5rem);
+	}
+	& form.srfm-form > :not(.srfm-block-width-50) { grid-column:1/-1; }
+	& .srfm-hidden-block { display:none!important; }
+	& .srfm-error-wrap { height:auto!important; min-height:0!important; margin:0!important; overflow:visible; }
+	& :is(.srfm-error,.srfm-valid-email-error) .srfm-error-wrap { display:flex!important; flex-wrap:wrap; margin-top:6px!important; }
+	& .srfm-error-message { max-width:100%; min-width:0; white-space:normal!important; overflow-wrap:anywhere!important; }
+	& .sfp-home-veldnaam {
+		display:block;
+		margin:0 0 6px;
+		color:var(--sfp-rol-primair);
+		font-size:16px;
+		font-weight:700;
+		line-height:1.35;
+		overflow-wrap:anywhere;
+	}
+	& form .srfm-input-common {
+		box-sizing:border-box;
+		display:block;
+		width:100%;
+		min-width:0;
+		min-height:46px;
+		height:auto;
+		border-radius:5px;
+		box-shadow:none;
+		font-size:16px;
+		margin:0!important;
+	}
+	& .srfm-block:not(.srfm-error,.srfm-valid-email-error) .srfm-input-common:not([aria-invalid=true]) {
+		border:1px solid color-mix(in srgb,var(--sfp-rol-primair) 54%,var(--sfp-rol-wit));
+	}
+	& textarea.srfm-input-common { min-height:115px; height:115px; resize:vertical; }
+	& .srfm-phone-block > .srfm-block-wrap { container-type:inline-size; }
+	& .iti { min-width:0; width:100%; }
+	& .iti--inline-dropdown .iti__dropdown-content { box-sizing:border-box; max-width:100cqw; }
+	& .iti .srfm-input-common[type=tel][style*="--sfp-contact-land"] { padding-inline-start:var(--sfp-contact-land)!important; }
+	& .srfm-submit-container .wp-block-button { margin:0; padding:0; min-width:0; }
+	& #srfm-submit-btn {
+		min-height:48px;
+		max-width:100%;
+		height:auto!important;
+		padding:13px 22px;
+		font-family:var(--sfp-kopfont)!important;
+		font-size:16px;
+		font-weight:var(--sfp-kopfont-gewicht)!important;
+		line-height:1.4;
+		background:var(--sfp-rol-links)!important;
+		color:var(--sfp-contact-knop,var(--sfp-rol-wit))!important;
+		border-radius:5px!important;
+		border:0;
+		white-space:normal!important;
+		overflow-wrap:anywhere;
+	}
+	& :is(a,[role=tab],input,textarea,button):focus-visible {
+		outline:2px solid var(--sfp-rol-primair)!important;
+		outline-offset:2px;
+	}
+
+	@media (981px <= width < 1140px) {
+		--sfp-contact-inzet:24px;
+		& .sfp-boekkaart { gap:26px!important; }
+	}
+	@media (981px <= width < 1024px) {
+		& .sfp-boekkaart { grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr); }
+	}
+	@media (width < 981px) {
+		& .sfp-boekkaart { grid-template-columns:minmax(0,1fr); max-width:680px; margin-inline:auto; gap:0!important; }
+		& .sfp-boekkaart > .sfp-kolom:last-child { order:0; }
+		& .sfp-boekkaart .sfp-founder--formulier { display:none!important; }
+	}
+	@media (width <= 660px) {
+		--sfp-contact-inzet:16px;
+		& .sfp-leeskolom .sfp-kaart { padding:18px; }
+		& .is-style-sfp-label { margin-bottom:10px; }
+		& h2 { font-size:22px; margin-bottom:12px; }
+		& .is-style-sfp-kernzin { font-size:17px; }
+		& form.srfm-form { grid-template-columns:minmax(0,1fr); gap:14px; }
+		& .sfp-tablijst [role=tab] { font-size:15px; }
+		& :is(.srfm-submit-container .wp-block-button,.srfm-submit-wrap,#srfm-submit-btn) { width:100%!important; }
+		& .sfp-tabs > .sfp-form-fallback { padding-top:16px; }
+	}
+	@media (width <= 355px) {
+		& .sfp-tablijst [role=tab] { padding-inline:1px; }
+	}
+}
+body:is(.sfp-contactpagina--dst,.sfp-contactpagina--fl) { --sfp-contact-knop:var(--sfp-rol-primair); }
+body.sfp-contactpagina.sfp-contact-bij-kalender #ast-scroll-top { visibility:hidden!important; }

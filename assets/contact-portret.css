@@ -1,0 +1,89 @@
+/* SLB. De contactfoto in dezelfde boog als de homepage, met een rustiger glans. */
+body.sfp-contactpagina--slb .sfp-contact-opening {
+    background:var(--sfp-rol-primair);color:var(--sfp-rol-wit);padding:96px 0 0;overflow:hidden;
+    & .duo {position:relative;gap:0;grid-template-columns:46% 54%}
+    & .tekst {position:relative;z-index:1;padding:25px 0 46px;max-width:min(100%,455px)}
+    & :is(h1,.vraag) {color:inherit}
+    & .vraag+p {text-wrap:pretty}
+    & .pers {color:var(--sfp-rol-wit);text-decoration:underline;text-underline-offset:4px;font-weight:700;font-size:16px;line-height:48px}
+    & a:focus-visible {outline-color:var(--sfp-rol-wit)}
+    & figure {
+        --sfp-golf-licht:color-mix(in srgb,var(--sfp-b-primair) 87%,var(--sfp-b-wit));
+        --sfp-golf-donker:color-mix(in srgb,var(--sfp-b-primair) 83%,black);
+        position:relative;overflow:visible;margin:0;isolation:isolate;
+        width:calc(100% + min(154px,(100vw - min(1132px,100vw - 64px)) / 2));
+        aspect-ratio:1.24;align-self:end;
+    }
+    & .kader {display:block;position:absolute;inset:0 0 0 14%;clip-path:url(#sfp-contact-golf-boog)}
+    & figure img {display:block;width:100%;height:100%;object-fit:cover;object-position:50% 18%;border-radius:0}
+    & .sfp-opening__golf {position:absolute;right:0;bottom:-2%;width:172%;max-width:none;height:auto;display:block;pointer-events:none}
+    & .sfp-golf-breed {display:block}
+    & .sfp-golf-smal {display:none}
+    & #sfp-contact-golf-zijde stop,& #sfp-contact-golf-rug stop:first-child {stop-color:var(--sfp-b-primair)}
+    & #sfp-contact-golf-glans stop {stop-color:var(--sfp-b-wit)}
+    & #sfp-contact-golf-glans stop:first-child {stop-opacity:0}
+    & #sfp-contact-golf-glans stop:nth-child(2) {stop-opacity:.14}
+    & #sfp-contact-golf-glans stop:last-child {stop-opacity:.045}
+    @media (width>1440px) {
+        & figure {overflow:hidden;border-radius:0 12px 0 0}
+    }
+    @media (width>=600px) {
+        & .vraag {max-width:38ch}
+    }
+    @media (width<922px) {
+        padding-top:76px;
+        & figure {width:calc(100% + 20px)}
+    }
+    @media (width<800px) {
+        padding:94px 0 26px;
+        & .tekst {display:contents}
+        & figure {order:1;align-self:flex-end;width:calc(100% + 32px);max-width:520px;aspect-ratio:1.083;margin:4px -16px 21px 0}
+        & .kader {left:10%}
+        & .sfp-opening__golf {width:170%}
+        & .vraag {order:2}
+        & .vraag+p {order:3;margin-top:8px}
+        & .acties {order:4;gap:4px 18px}
+    }
+    @media (480px<=width<800px) and ((height>=650px) or (orientation:portrait)) {
+        & figure {align-self:center;max-width:min(100%,51svh);margin-right:0;overflow:hidden;border-radius:0 12px 0 0;aspect-ratio:1.04}
+        & .duo {max-width:520px}
+        & .kader {left:0}
+        & .sfp-opening__golf {width:190%}
+    }
+    @media (width<480px) and (height<=730px), (480px<=width<650px) and (height<650px) and (orientation:portrait) {
+        padding-block:76px 8px;
+        & figure {margin-block:0 12px;max-width:45svh}
+        & .acties {margin-top:12px}
+        & h1 {margin-bottom:10px}
+    }
+    @media (width<480px) and (height<650px), (480px<=width<650px) and (height<650px) and (orientation:portrait) {
+        & figure {max-width:37svh}
+    }
+    @media (480px<=width<922px) and (height<650px) and (orientation:landscape) {
+        padding-block:76px 0;
+        & .duo {display:grid;grid-template-columns:52% 48%;align-items:start;width:calc(100% - 32px)}
+        & .tekst {display:block;padding-block:6px 12px}
+        & .acties {margin-top:10px;gap:4px 14px;flex-wrap:wrap}
+        & .vraag {font-size:18px}
+        & .vraag+p {margin-top:6px}
+        & h1 {margin-bottom:10px}
+        & figure {width:calc(100% + 16px);aspect-ratio:1.06;align-self:end;margin:0;overflow:hidden;border-top-left-radius:30px}
+        & .kader {left:9%}
+        & .actie a {padding-inline:13px}
+    }
+    @media (480px<=width<681px) and (height<650px) and (orientation:landscape) {
+        & .duo {grid-template-columns:59% 41%;align-items:center}
+        & .tekst {padding-top:2px}
+        & .vraag+p {margin-top:4px}
+        & h1 {margin-bottom:6px}
+        & .acties.wp-block-buttons {display:flex!important;flex-flow:row wrap!important;align-items:center;justify-content:start!important}
+        & .acties.wp-block-buttons :is(.actie,.pers,a) {width:auto!important;max-width:100%!important;min-width:0!important;line-height:1.35;flex:0 1 auto!important}
+        & .acties.wp-block-buttons .pers {margin:0!important;padding:0!important;min-height:44px;display:inline-flex;align-items:center}
+    }
+}
+body.sfp-contactpagina--slb.sfp-contact-kop-breed .sfp-contact-opening {
+    padding-top:110px;
+    & .duo {display:flex!important}
+    & .duo figure {order:6;max-width:min(100%,520px);align-self:center;overflow:hidden;margin-block:0 12px}
+    & .duo .acties {padding-bottom:18px}
+}

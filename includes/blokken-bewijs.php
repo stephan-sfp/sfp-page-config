@@ -379,6 +379,9 @@ function sfp_page_config_render_logostrook( $attrs ) {
         $handmatig = true;
         $label     = sfp_page_config_tekst( 'dienst_opdrachtgevers' );
     }
+    if ( function_exists( 'sfp_page_config_contact_merk' ) && 'slb' === sfp_page_config_contact_merk() ) {
+        $handmatig = true;
+    }
     $wissel = ! $handmatig && count( $ids ) > 3;
     if ( $wissel ) {
         sfp_page_config_logostrook_js_nodig( true );
