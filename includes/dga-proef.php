@@ -1,7 +1,7 @@
 <?php
 /**
  * Eén besloten DGA-proef met een lege pagina en een vast ASE-controlesignaal.
- * De koppeling verleent nooit bestands-, video- of klanttoegang.
+ * De aparte pdf-proef betreft uitsluitend twee vooraf vastgelegde fictieve offertes.
  *
  * @package SFP_Page_Config
  */
@@ -10,15 +10,25 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
+require_once __DIR__ . '/dga-pdf.php';
+
 /** Alleen de proef op de vooraf bepaalde installatie. */
 final class SFP_DGA_Proef {
-    const SITE     = 'https://degespreksacademie.nl';
-    const REF      = 'dga-proef-b-20270101';
-    const TITEL    = 'Besloten proef DGA 20270101';
-    const SNIPPET  = 'DGA controle B 20270101';
-    const REGISTER = 'sfp_dga_proef_b_20270101';
-    const VERSIE   = '1.0.0';
-    const ACTIES   = array(
+    use SFP_DGA_PDF;
+
+    const PDF_ACTIES = array(
+        'pdf-a1-start' => 'Geef één gast vijf minuten toegang tot uitsluitend proef-pdf A1',
+        'pdf-a1-stop'  => 'Trek het recht op proef-pdf A1 in en verwijder het document uit het register',
+        'pdf-b1-start' => 'Geef één gast vijf minuten toegang tot uitsluitend proef-pdf B1',
+        'pdf-b1-stop'  => 'Trek het recht op proef-pdf B1 in en verwijder het document uit het register',
+    );
+    const SITE       = 'https://degespreksacademie.nl';
+    const REF        = 'dga-proef-b-20270101';
+    const TITEL      = 'Besloten proef DGA 20270101';
+    const SNIPPET    = 'DGA controle B 20270101';
+    const REGISTER   = 'sfp_dga_proef_b_20270101';
+    const VERSIE     = '1.0.0';
+    const ACTIES     = array(
         'concept'  => 'Maak één leeg concept aan',
         'bewaar'   => 'Bewaar de vaste ASE-proef uitgeschakeld',
         'activeer' => 'Zet uitsluitend het controlesignaal aan',
@@ -52,6 +62,7 @@ PHP;
         if ( ! self::site() ) {
             return;
         }
+        self::pdf_start();
         add_action( 'wp_abilities_api_init', array( __CLASS__, 'registreer' ) );
         add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
         add_action( 'admin_post_sfp_dga_akkoord', array( __CLASS__, 'akkoord' ) );
@@ -84,7 +95,7 @@ PHP;
         if ( ! self::site() || ! function_exists( 'wp_register_ability' ) ) {
             return;
         }
-        $basis = array(
+        $basis                       = array(
             'expected_site_url' => array(
                 'type' => 'string',
                 'enum' => array( self::SITE ),
@@ -94,7 +105,7 @@ PHP;
                 'enum' => array( self::REF ),
             ),
         );
-        $actie = $basis + array(
+        $actie                       = $basis + array(
             'action'           => array(
                 'type' => 'string',
                 'enum' => array_keys( self::ACTIES ),
@@ -116,24 +127,45 @@ PHP;
                 'enum' => array( hash( 'sha256', self::bron() ) ),
             ),
         );
-        $doel  = $actie + array(
+        $doel                        = $actie + array(
             'proposal_id' => array(
                 'type'    => 'string',
                 'pattern' => '^[a-f0-9-]{36}$',
             ),
         );
+        $pdf_actie                   = $actie;
+        $pdf_actie['action']['enum'] = array_keys( self::PDF_ACTIES );
+        $pdf_actie['object_id']      = array(
+            'type' => 'integer',
+            'enum' => array( 31327 ),
+        );
+        $pdf_actie['code_sha256']    = array(
+            'type'    => 'string',
+            'pattern' => '^([0-9a-f]{64})?$',
+        );
+        $pdf_doel                    = $pdf_actie + array(
+            'proposal_id' => $doel['proposal_id'],
+            'pdf_base64'  => array(
+                'type'      => 'string',
+                'maxLength' => 1964,
+            ),
+        );
         foreach ( array(
-            'status'    => array( 'Controleer de DGA-proef zonder inhoud op te halen', $basis ),
-            'voorstel'  => array( 'Bereid één wijziging voor ter afzonderlijke goedkeuring door een beheerder binnen vijf minuten', $actie ),
-            'uitvoeren' => array( 'Voer alleen de exact door een beheerder bevestigde DGA-proefwijziging één keer uit', $doel ),
+            'pdf-status'    => array( 'Controleer de besloten DGA-pdf-proef zonder bestanden of toegangscodes op te vragen', $basis ),
+            'pdf-voorstel'  => array( 'Vraag één afzonderlijke bevestiging voor een vaste proef-pdf binnen vijf minuten', $pdf_actie ),
+            'pdf-uitvoeren' => array( 'Voer één goedgekeurde pdf-wijziging uit via de afgeschermde lokale koppeling', $pdf_doel ),
+            'status'        => array( 'Controleer de DGA-proef zonder inhoud op te halen', $basis ),
+            'voorstel'      => array( 'Bereid één wijziging voor ter afzonderlijke goedkeuring door een beheerder binnen vijf minuten', $actie ),
+            'uitvoeren'     => array( 'Voer alleen de exact door een beheerder bevestigde DGA-proefwijziging één keer uit', $doel ),
         ) as $naam => $info ) {
-            $lezen = 'status' === $naam;
+            $pdf   = str_starts_with( $naam, 'pdf-' );
+            $lezen = in_array( $naam, array( 'status', 'pdf-status' ), true );
             wp_register_ability(
-                'sfp-dga/proef-' . $naam,
+                ( $pdf ? 'sfp-dga/' : 'sfp-dga/proef-' ) . $naam,
                 array(
                     'category'            => 'sfp-content',
                     'label'               => $info[0],
-                    'description'         => $info[0] . '. Alleen voor het lege DGA-concept en de vaste ASE-controle.',
+                    'description'         => $info[0] . ( $pdf ? '. Alleen de twee fictieve documenten A1 en B1.' : '. Alleen voor het lege DGA-concept en de vaste ASE-controle.' ),
                     'permission_callback' => array( __CLASS__, 'mag' ),
                     'execute_callback'    => static function ( $invoer ) use ( $naam, $info ) {
                         if ( ! is_array( $invoer ) || array_diff_key( $invoer, $info[1] ) || array_diff_key( $info[1], $invoer ) ) {
@@ -174,7 +206,7 @@ PHP;
     private static function lees() {
         global $wpdb;
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- De laatste bevestiging moet rechtstreeks van de database komen.
-        $raw = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM $wpdb->options WHERE option_name = %s", self::REGISTER ) );
+        $raw = $wpdb->get_var( $wpdb->prepare( "SELECT CASE WHEN autoload IN ('no','off') THEN option_value ELSE '!' END FROM $wpdb->options WHERE option_name = %s", self::REGISTER ) );
         if ( $wpdb->last_error ) {
             throw new RuntimeException();
         }
@@ -201,9 +233,10 @@ PHP;
         if ( $plan && ( $rij['busy'] || ! isset( $plan['id'], $plan['expires'], $plan['actor'], $plan['hash'], $plan['target']['action'], $plan['approved'] )
             || ! is_string( $plan['id'] ) || ! is_int( $plan['expires'] ) || $plan['expires'] > time() + 300
             || ! is_int( $plan['actor'] ) || $plan['actor'] < 1 || ! is_int( $plan['approved'] ) || $plan['approved'] < 0 || $plan['actor'] === $plan['approved']
-            || ! is_array( $plan['target'] ) || ! isset( self::ACTIES[ $plan['target']['action'] ] ) || self::afdruk( $plan['target'], $plan['actor'] ) !== $plan['hash'] ) ) {
+            || ! is_array( $plan['target'] ) || ! isset( ( self::ACTIES + self::PDF_ACTIES )[ $plan['target']['action'] ] ) || self::afdruk( $plan['target'], $plan['actor'] ) !== $plan['hash'] ) ) {
             throw new RuntimeException();
         }
+        self::pdf_valideer( $rij );
         return $rij;
     }
 
@@ -222,7 +255,7 @@ PHP;
             $aantal = $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO $wpdb->options (option_name, option_value, autoload) VALUES (%s, %s, 'no')", self::REGISTER, wp_json_encode( $nieuw ) ) );
         } else {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Vergelijk en wijzig atomair op de server.
-            $aantal = $wpdb->query( $wpdb->prepare( "UPDATE $wpdb->options SET option_value = %s WHERE option_name = %s AND BINARY option_value = %s", wp_json_encode( $nieuw ), self::REGISTER, wp_json_encode( $oud ) ) );
+            $aantal = $wpdb->query( $wpdb->prepare( "UPDATE $wpdb->options SET option_value = %s WHERE option_name = %s AND autoload IN ('no','off') AND BINARY option_value = %s", wp_json_encode( $nieuw ), self::REGISTER, wp_json_encode( $oud ) ) );
         }
         if ( 1 !== $aantal ) {
             throw new RuntimeException();
@@ -465,11 +498,23 @@ PHP;
             if ( ! self::mag() || self::SITE !== $invoer['expected_site_url'] || self::REF !== $invoer['reference'] ) {
                 return self::fout();
             }
+            $pdf = str_starts_with( $taak, 'pdf-' );
+            if ( $pdf ) {
+                $taak = substr( $taak, 4 );
+            }
             $rij   = self::lees();
-            $stand = self::stand( $rij );
+            $stand = $pdf ? self::pdf_stand( $rij ) : self::stand( $rij );
             if ( 'status' === $taak ) {
                 return $stand;
             }
+            if ( ! isset( ( $pdf ? self::PDF_ACTIES : self::ACTIES )[ $invoer['action'] ] ) ) {
+                return self::fout();
+            }
+            if ( $pdf && 'uitvoeren' === $taak && ! is_string( $invoer['pdf_base64'] ) ) {
+                return self::fout();
+            }
+            $data = $invoer['pdf_base64'] ?? '';
+            unset( $invoer['pdf_base64'] );
             $id = $invoer['proposal_id'] ?? '';
             unset( $invoer['proposal_id'] );
             $hash = self::afdruk( $invoer, get_current_user_id() );
@@ -481,7 +526,7 @@ PHP;
                 && hash( 'sha256', $hash . '|' . $id ) === $rij['creation'] ) {
                 return $stand;
             }
-            if ( $stand['busy'] || ! self::past( $invoer, $stand ) ) {
+            if ( $stand['busy'] || ( $pdf ? ! self::pdf_past( $invoer, $stand, $rij ) : ! self::past( $invoer, $stand ) ) ) {
                 return self::fout();
             }
             $nieuw = $rij;
@@ -497,7 +542,8 @@ PHP;
                     'target'   => $invoer,
                     'approved' => 0,
                 );
-                return self::stand( self::schrijf( $rij, $nieuw ) );
+                $nieuw            = self::schrijf( $rij, $nieuw );
+                return $pdf ? self::pdf_stand( $nieuw ) : self::stand( $nieuw );
             }
             if ( 'uitvoeren' !== $taak || ! $plan || ! $stand['approved'] || $plan['id'] !== $id || $plan['hash'] !== $hash || self::afdruk( $plan['target'], $plan['actor'] ) !== $hash
                 || get_current_user_id() !== $plan['actor'] || $plan['approved'] === $plan['actor']
@@ -505,7 +551,11 @@ PHP;
                 return self::fout();
             }
             $nieuw['pending'] = array();
-            $nieuw['busy']    = $invoer['action'];
+            if ( $pdf ) {
+                $nieuw['last'] = hash( 'sha256', $hash . '|' . $id );
+                return self::pdf_wijzig( $rij, $nieuw, $invoer, $data );
+            }
+            $nieuw['busy'] = $invoer['action'];
             if ( 'concept' === $invoer['action'] ) {
                 // Alleen de oorspronkelijke aanvraag mag na een onderbreking hetzelfde ID teruglezen.
                 $nieuw['creation'] = hash( 'sha256', $hash . '|' . $id );
@@ -586,8 +636,19 @@ PHP;
                 echo '<p>Je hebt het voorstel bevestigd. De koppeling moet de uitvoering nog controleren.</p>';
             } else {
                 $doel = $plan['target'];
-                echo '<h2>' . esc_html( self::ACTIES[ $doel['action'] ] ) . '</h2>';
-                echo '<p>' . esc_html( self::SITE . ' • ' . self::REF . ' • ' . $plan['id'] ) . '</p>';
+                $pdf  = isset( self::PDF_ACTIES[ $doel['action'] ] );
+                echo '<h2>' . esc_html( ( self::ACTIES + self::PDF_ACTIES )[ $doel['action'] ] ) . '</h2>';
+                echo '<p>' . esc_html( ( $pdf ? 'DGA' : self::SITE ) . ' • ' . self::REF . ' • ' . $plan['id'] ) . '</p>';
+                if ( $pdf ) {
+                    if ( str_ends_with( $doel['action'], '-start' ) ) {
+                        $document = self::pdf_vast()[ strtoupper( substr( $doel['action'], 4, 2 ) ) ];
+                        echo '<p>Alleen deze fictieve offerte. Een gast kan de code één keer inwisselen. Het recht eindigt uiterlijk vijf minuten na uitvoering.</p>';
+                        echo '<p>Proef-pdf van ' . esc_html( (string) $document[0] ) . ' bytes met SHA-256 <code>' . esc_html( $document[1] ) . '</code></p>';
+                    } else {
+                        echo '<p>Bij uitvoering vervalt de toegang direct en worden de pdf en de sessie uit het proefregister gewist. De andere offerte blijft ongemoeid.</p>';
+                    }
+                    echo '<p>Het ASE-signaal blijft uit.</p>';
+                }
                 echo '<p>Geldig tot ' . esc_html( wp_date( 'd-m-Y H:i:s T', $plan['expires'] ) ) . '. Eén wijziging door chatgpt-api.</p>';
                 echo '<p>Object ' . esc_html( $doel['object_id'] ? (string) $doel['object_id'] : 'nieuw' ) . ' • Page Config ' . esc_html( $doel['expected_version'] ) . '</p>';
                 echo '<p>Verwachte toestand <code>' . esc_html( $doel['expected_hash'] ) . '</code></p>';
