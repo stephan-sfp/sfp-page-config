@@ -276,4 +276,4 @@ body.sfp-contactpagina #primary #main .sfp-sectie:is(#bericht,#request,#call,:ha
 	}
 }
 body:is(.sfp-contactpagina--dst,.sfp-contactpagina--fl) { --sfp-contact-knop:var(--sfp-rol-primair); }
-body.sfp-contactpagina.sfp-contact-bij-kalender #ast-scroll-top { visibility:hidden!important; }
+body.sfp-contactpagina.sfp-contact-bij-kaart #ast-scroll-top { visibility:hidden!important; }
