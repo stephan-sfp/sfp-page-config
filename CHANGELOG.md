@@ -4,6 +4,13 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.99.14] - 2027-01-02
+
+### Gerepareerd
+
+- Op de contactpagina bepaalt de zichtbare landknop hoeveel ruimte het telefoonveld nodig heeft. Het ingevoerde nummer blijft leesbaar als de houder van de landkeuze de volle breedte inneemt.
+- De vaste pijl naar boven verdwijnt zolang het contactformulier of de kalender in beeld is. Ook bij een foutmelding blijft de verzendknop vrij.
+
 ## [3.99.13] - 2027-01-02
 
 ### Gewijzigd

@@ -18,21 +18,31 @@
     function phone( field ) {
         const wrap = field.closest( '.srfm-block-wrap' );
         if ( ! wrap || ! window.ResizeObserver ) return;
+        // Bij sommige versies van de landkiezer beslaat de houder de hele regel.
+        let button;
         const measure = () => {
-            const country = wrap.querySelector( '.iti__country-container,.iti__flag-container' );
-            if ( ! country ) return false;
-            const resize = new window.ResizeObserver( () => {
-                const width = Math.ceil( country.getBoundingClientRect().width );
-                if ( width ) field.style.setProperty( '--sfp-contact-land', ( width + 8 ) + 'px' );
-            } );
-            resize.observe( country );
-            return true;
+            const choice = button?.getBoundingClientRect();
+            const input = field.getBoundingClientRect();
+            const inset = choice && Math.ceil( choice.right - input.left ) + 8;
+            if ( choice?.width && inset > 8 && inset < input.width ) {
+                field.style.setProperty( '--sfp-contact-land', inset + 'px' );
+            } else {
+                field.style.removeProperty( '--sfp-contact-land' );
+            }
         };
-        if ( measure() ) return;
-        const observer = new MutationObserver( () => {
-            if ( measure() ) observer.disconnect();
-        } );
-        observer.observe( wrap, { childList: true, subtree: true } );
+        const resize = new window.ResizeObserver( measure );
+        resize.observe( field, { box: 'border-box' } );
+        const connect = () => {
+            const selected = wrap.querySelector( '.iti__selected-country,.iti__selected-flag' );
+            if ( button === selected ) return;
+            if ( button ) resize.unobserve( button );
+            button = selected;
+            if ( button ) resize.observe( button, { box: 'border-box' } );
+            measure();
+        };
+        connect();
+        new MutationObserver( connect ).observe( wrap, { childList: true, subtree: true } );
+        field.addEventListener( 'countrychange', measure );
     }
 
     // Houd korte woordgroepen samen zonder de tekst of de linkdoelen te wijzigen.
@@ -88,12 +98,12 @@
         if ( ! buttons.length && ! heading ) return;
         contact( section, tabs );
 
-        // Houd de datums en de bediening vrij als de kalender zichtbaar is.
-        const panel = section.querySelector( '.sfp-tabpaneel:has(.sfp-lp-laat,.latepoint-book-form-wrapper,.latepoint-booking-form-element)' );
-        if ( panel && window.IntersectionObserver ) {
+        // De zwevende pijl mag de kalender, velden en verzendknop niet afdekken.
+        const card = tabs || section.querySelector( 'form.srfm-form' );
+        if ( card && window.IntersectionObserver ) {
             new window.IntersectionObserver( entries => {
-                document.body.classList.toggle( 'sfp-contact-bij-kalender', entries[ entries.length - 1 ].isIntersecting );
-            } ).observe( panel );
+                document.body.classList.toggle( 'sfp-contact-bij-kaart', entries[ entries.length - 1 ].isIntersecting );
+            } ).observe( card );
         }
 
         function reveal() {
