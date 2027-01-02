@@ -107,6 +107,50 @@ class SFP_DGA_Testregister {
     public $conflict = false;
 
     /**
+     * Forceer één mislukte databaseopdracht.
+     *
+     * @var bool
+     */
+    public $fout = false;
+
+    /**
+     * Laatste mislukte opdracht, uitsluitend in testgeheugen.
+     *
+     * @var array
+     */
+    public $mislukt = array();
+
+    /**
+     * Zat er een argument in de fouttrace van de mislukte opdracht?
+     *
+     * @var bool
+     */
+    public $trace_met_argumenten = true;
+
+    /**
+     * Begin expres met zichtbare SQL-fouten.
+     *
+     * @var bool
+     */
+    public $show_errors = true;
+
+    /** Simuleer wpdb::hide_errors. */
+    public function hide_errors() {
+        return $this->show_errors( false );
+    }
+
+    /**
+     * Herstel de eerdere scherminstelling.
+     *
+     * @param bool $toon Toon fouten.
+     */
+    public function show_errors( $toon ) {
+        $voor              = $this->show_errors;
+        $this->show_errors = $toon;
+        return $voor;
+    }
+
+    /**
      * Controle op ongewenst automatisch laden.
      *
      * @var string
@@ -148,6 +192,22 @@ class SFP_DGA_Testregister {
      */
     public function query( $paar ) {
         list( $sql, $args ) = $paar;
+        if ( $this->fout ) {
+            if ( $this->show_errors ) {
+                throw new LogicException( 'SQL zichtbaar tijdens de proef' );
+            }
+            $trace = ( new RuntimeException( 'Proeffout' ) )->getTrace();
+            // PHP behoudt de padnaam van require ook wanneer functieargumenten ontbreken.
+            $this->trace_met_argumenten = ! $trace;
+            foreach ( $trace as $frame ) {
+                if ( 'require' !== $frame['function'] && ! empty( $frame['args'] ) ) {
+                    $this->trace_met_argumenten = true;
+                }
+            }
+            $this->fout    = false;
+            $this->mislukt = $paar;
+            return false;
+        }
         if ( $this->conflict ) {
             $this->conflict = false;
             return 0;
@@ -159,7 +219,11 @@ class SFP_DGA_Testregister {
             }
         } elseif ( str_contains( $sql, 'UPDATE' ) ) {
             list( $nieuw, $naam, $oud ) = $args;
-            if ( ( $this->waarden[ $naam ] ?? null ) !== $oud || ! str_contains( $sql, "AND autoload IN ('no','off')" ) ) {
+            $vorig                      = $this->waarden[ $naam ] ?? null;
+            if ( is_string( $vorig ) && str_contains( $sql, 'SHA2(option_value, 256)' ) ) {
+                $vorig = hash( 'sha256', $vorig );
+            }
+            if ( $vorig !== $oud || ! str_contains( $sql, "AND autoload IN ('no','off')" ) ) {
                 return 0;
             }
         } else {

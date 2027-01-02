@@ -4,6 +4,12 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.99.12] - 2027-01-02
+
+### Gerepareerd
+
+- De besloten pdf-proef op DGA schermt het register, gastcodes en sessiegegevens af bij databasefouten. De gast krijgt bij een fout een leeg antwoord. Het register wordt vanaf de eerste pdf-aanvraag versleuteld. Bewaar bij herstel de bijbehorende sleutelconfiguratie en controleer de laatste intrekkingen.
+
 ## [3.99.11] - 2027-01-02
 
 ### Toegevoegd

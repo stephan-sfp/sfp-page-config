@@ -12,6 +12,70 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** Dezelfde bevoegdheden, menselijke goedkeuring en atomaire registerregel als de DGA-proef. */
 trait SFP_DGA_PDF {
+    /**
+     * Bescherm ook de aanvraag met de codeafdruk, vóór het eerste document.
+     *
+     * @param array $rij Actuele registratie.
+     */
+    private static function pdf_in_register( $rij ) {
+        return array_key_exists( 'pdf', $rij )
+            || isset( $rij['pending']['target']['code_sha256'] )
+            || str_starts_with( $rij['pending']['target']['action'] ?? '', 'pdf-' );
+    }
+
+    /**
+     * Geen nieuwe instellingen of terugval naar een sleutel uit de database.
+     *
+     * @throws RuntimeException Zonder bestaande serverconfiguratie of OpenSSL.
+     */
+    private static function pdf_sleutel() {
+        if ( ! defined( 'SECURE_AUTH_KEY' ) || ! defined( 'SECURE_AUTH_SALT' )
+            || ! is_string( SECURE_AUTH_KEY ) || ! is_string( SECURE_AUTH_SALT )
+            || strlen( SECURE_AUTH_KEY ) < 32 || strlen( SECURE_AUTH_SALT ) < 32
+            || SECURE_AUTH_KEY === SECURE_AUTH_SALT
+            || ! function_exists( 'openssl_encrypt' ) || ! function_exists( 'openssl_decrypt' )
+            || ! in_array( 'aes-256-gcm', openssl_get_cipher_methods(), true ) ) {
+            throw new RuntimeException();
+        }
+        return hash_hkdf( 'sha256', SECURE_AUTH_KEY, 32, 'sfp-dga-v1|' . self::SITE . '|' . self::REGISTER, SECURE_AUTH_SALT );
+    }
+
+    /**
+     * Versleutel de volledige rij voordat wpdb de query opbouwt.
+     *
+     * @param string $tekst Canonieke JSON van het register.
+     * @throws RuntimeException Bij een afgebroken versleuteling.
+     */
+    private static function pdf_verpak( $tekst ) {
+        $sleutel = self::pdf_sleutel();
+        $iv      = random_bytes( 12 );
+        $tag     = '';
+        $pakket  = openssl_encrypt( $tekst, 'aes-256-gcm', $sleutel, OPENSSL_RAW_DATA, $iv, $tag, self::REGISTER, 16 );
+        if ( false === $pakket || 16 !== strlen( $tag ) ) {
+            throw new RuntimeException();
+        }
+        return 'dga1.' . bin2hex( $iv . $tag . $pakket );
+    }
+
+    /**
+     * Accepteer uitsluitend het vaste formaat met een volledige tag van 16 bytes.
+     *
+     * @param string $waarde Opgeslagen waarde inclusief versie.
+     * @throws RuntimeException Bij een onleesbare of gewijzigde rij.
+     */
+    private static function pdf_open( $waarde ) {
+        $hex = substr( $waarde, 5 );
+        if ( strlen( $hex ) <= 56 || strlen( $hex ) % 2 || ! preg_match( '/^[0-9a-f]+$/D', $hex ) ) {
+            throw new RuntimeException();
+        }
+        $pakket = hex2bin( $hex );
+        $tekst  = openssl_decrypt( substr( $pakket, 28 ), 'aes-256-gcm', self::pdf_sleutel(), OPENSSL_RAW_DATA, substr( $pakket, 0, 12 ), substr( $pakket, 12, 16 ), self::REGISTER );
+        if ( false === $tekst ) {
+            throw new RuntimeException();
+        }
+        return $tekst;
+    }
+
     /** Sluit normale optielezingen uit en onderschep alleen de twee vaste gastpaden. */
     private static function pdf_start() {
         add_filter( 'pre_option_' . self::REGISTER, '__return_null', PHP_INT_MAX );
@@ -281,6 +345,18 @@ trait SFP_DGA_PDF {
      * @throws RuntimeException Bij afwijkende methode, herkomst of sessie.
      */
     private static function pdf_antwoord( $server, $cookies, $code ) {
+        return self::zonder_argumenten( static fn() => self::pdf_verzoek( $server, $cookies, $code ) );
+    }
+
+    /**
+     * Controleer de methode en het recht voordat er bytes worden uitgegeven.
+     *
+     * @param array  $server  Aanvraagheaders.
+     * @param array  $cookies Gastcookies.
+     * @param string $code    Eenmalige code.
+     * @throws RuntimeException Bij iedere ongeldige aanvraag.
+     */
+    private static function pdf_verzoek( $server, $cookies, $code ) {
         $methode = $server['REQUEST_METHOD'] ?? '';
         if ( ! preg_match( '~^/sfp-dga-pdf-(a1|b1)/$~D', $server['REQUEST_URI'] ?? '', $match )
             || '' !== ( $server['QUERY_STRING'] ?? '' ) || self::SITE !== ( $server['HTTP_ORIGIN'] ?? self::SITE )
