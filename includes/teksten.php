@@ -2950,3 +2950,31 @@ function sfp_page_config_detail_voorbeeldteksten() {
         'open'        => 'Open de calculator. Voorbeeldbegroting voor 12 deelnemers in 2 groepen. Training van 2 dagen %1$s, persoonlijke begeleiding %2$s. Totaal %3$s exclusief btw.',
     );
 }
+
+/**
+ * De Nederlandse contactpagina’s delen deze introductie. SwS gebruikt alleen de knop.
+ * De andere contactteksten komen uit de bestaande blokken.
+ *
+ * @param string $merk Nederlands opleidingsmerk of SwS.
+ * @return array
+ */
+function sfp_page_config_contact_zinnen( $merk ) {
+    if ( 'sws' === $merk ) {
+        return array( 'knop' => 'Book a free call' );
+    }
+    $opleiding = array(
+        'dps' => 'presentatie&shy;training',
+        'dga' => 'gespreks&shy;training',
+        'cvd' => 'didactische training',
+        'dst' => 'schrijf&shy;training',
+    );
+    return array(
+        'knop'      => 'Plan een gratis gesprek',
+        'locatie'   => 'Waar vind je ons?',
+        'vraag'     => '<p class="vraag">Welke ' . $opleiding[ $merk ] . ' past <span class="sfp-contact-samen">bij jou of je team?</span></p>'
+            . '<p>Stephan helpt je kiezen in een <span class="sfp-contact-samen">online gesprek van 30&nbsp;minuten.</span></p>',
+        'keuze'     => '<p>Heb je een vraag of wil je een <span class="sfp-contact-samen">vrijblijvende offerte?</span> <span class="sfp-contact-samen">Vul het <a href="#bericht">contact&shy;formulier</a> in</span> of mail naar <span class="sfp-contact-samen">',
+        'formulier' => '<p class="wp-block-paragraph">Vertel ons kort wat je wilt bereiken. <span class="sfp-contact-samen">Op werkdagen reageren we binnen 24&nbsp;uur.</span></p>',
+        'regel'     => 'Bel %1$s of mail %2$s',
+    );
+}

@@ -4,6 +4,13 @@ Alle belangrijke wijzigingen aan SFP Page Config worden in dit bestand bijgehoud
 
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/), versies volgen [semver](https://semver.org/lang/nl/).
 
+## [3.99.13] - 2027-01-02
+
+### Gewijzigd
+
+- Op de zeven contactpagina’s van DPS, CVD, DGA, DST, SLB, SwS en FL staan de eerste actie en de contactgegevens bij elkaar. De bestaande formulieren en agenda’s behouden hun instellingen. De veldnamen blijven zichtbaar en bezoekers kunnen de tabs met het toetsenbord bedienen.
+- De voettekst volgt per merk de indeling van de homepage. Op SLB kunnen bezoekers zelf door de logo’s en beoordelingen bladeren. Opgeslagen pagina’s en andere paginatypen blijven intact.
+
 ## [3.99.12] - 2027-01-02
 
 ### Gerepareerd

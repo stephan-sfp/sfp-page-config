@@ -1,0 +1,113 @@
+/* Navigatie en openingsvraag van de zeven contactpagina's. */
+body.sfp-contactpagina {
+    --sfp-contact-inkt:var(--sfp-rol-primair);
+    --sfp-contact-lijn:color-mix(in srgb,var(--sfp-contact-inkt) 13%,transparent);
+    & #sfp-banner .sfp-banner__link {white-space:normal;overflow-wrap:anywhere}
+    & #sfp-banner .sfp-banner__sluit {width:44px!important;height:44px!important;right:4px!important}
+    & #sfp-banner .sfp-banner__inner {min-height:44px;display:grid;align-items:center}
+    & :is(#masthead,#ast-fixed-header) .menu-toggle {min-width:44px!important;min-height:44px!important}
+    & :is(#masthead,#ast-fixed-header) .ast-mobile-header-content {
+        max-height:calc(100dvh - var(--sfp-contact-menu,110px));overflow-y:auto;overscroll-behavior:contain;
+        & :is(ul,li,span,div,a) {min-width:0;white-space:normal!important;overflow-wrap:anywhere;max-width:100%}
+        & a {height:auto;min-height:44px;line-height:1.45}
+    }
+    & #masthead .ast-primary-header-bar>.ast-builder-grid-row-container>.ast-builder-grid-row {max-width:1132px;margin-inline:auto}
+    @media (width>=922px) {
+        & #masthead #ast-desktop-header .site-primary-header-wrap.ast-container {width:100%;max-width:100%;padding-inline:32px;display:block}
+        & #masthead #ast-desktop-header .site-primary-header-wrap>.ast-builder-grid-row {width:100%;max-width:1132px;margin-inline:auto;grid-template-columns:auto 1fr}
+        & #masthead .site-header-primary-section-right {justify-content:flex-end}
+    }
+    @media (height<491px) and (width<=1100px) {
+        &:not(.sfp-contactpagina--slb) #masthead .custom-logo-link img {max-height:68px;width:auto!important}
+    }
+    @media (height<491px) and (width<800px) {
+        &:not(.sfp-contactpagina--slb) #masthead .custom-logo-link img {max-height:56px}
+    }
+}
+/* De vaste kop heeft zijn eigen achtergrond en logo. */
+body:is(.sfp-contactpagina--dga,.sfp-contactpagina--dst) #masthead {
+    & > :is(#ast-desktop-header,#ast-mobile-header) .ast-primary-header-bar {background:var(--sfp-contact-inkt)!important;border-bottom:0}
+    & > #ast-desktop-header .main-header-menu>li>.menu-link,
+    & > #ast-mobile-header :is(.menu-toggle,.ast-mobile-svg,.ast-icon,.menu-toggle svg path) {color:var(--sfp-rol-wit)!important;fill:currentColor!important}
+    & > :is(#ast-desktop-header,#ast-mobile-header) .ast-primary-header-bar :focus-visible {outline:2px solid var(--sfp-rol-wit);outline-offset:3px}
+}
+body.sfp-contactpagina .sfp-contact-opening {
+    padding:clamp(36px,4.7vw,72px) 0;background:var(--sfp-rol-wit);color:var(--sfp-rol-body);
+    & .duo {width:min(calc(100% - 64px),1132px);margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:clamp(36px,5.8vw,88px);align-items:center}
+    & .duo>* {min-width:0}
+    & :is(h1,h2,p,dl,dd,dt,figure) {margin:0;padding:0;text-wrap:wrap;overflow-wrap:anywhere}
+    & h1 {line-height:1.22;color:var(--sfp-contact-inkt);font-size:clamp(24px,2.5vw + 14px,34px);margin-bottom:20px;text-transform:uppercase}
+    & p {font-size:16px;line-height:1.7;color:inherit;max-width:100%;font-weight:400}
+    & p+p {margin-top:12px}
+    & .vraag {font-size:clamp(18px,1.45vw,20px);line-height:1.42;font-weight:700;color:var(--sfp-contact-inkt)}
+    & p a {font-weight:700;color:var(--sfp-contact-inkt);text-decoration:underline;text-underline-offset:3px}
+    & .acties {display:flex;align-items:center;gap:24px;margin:24px 0 0;flex-wrap:wrap;justify-content:flex-start!important}
+    & .acties+p {margin-top:22px}
+    & .actie.wp-block-button {margin:0!important;max-width:100%}
+    & .actie a {
+        background:var(--sfp-rol-links);color:var(--sfp-rol-wit);text-align:center;display:inline-flex;
+        align-items:center;justify-content:center;min-height:48px;line-height:1.35;max-width:100%;padding:12px 24px;
+        border:0;border-radius:6px;letter-spacing:.01em;font-size:16px;font-family:var(--sfp-kopfont);
+        font-weight:var(--sfp-kopfont-gewicht);text-transform:uppercase;text-decoration:none;overflow-wrap:anywhere;
+    }
+    & .kaart {background:var(--ast-global-color-8);border-radius:12px;padding:14px clamp(24px,2.75vw,40px);margin:0}
+    & .regel {position:relative;display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:18px;align-items:center;padding:17px 0;min-height:62px}
+    & :is(.regel+.regel,.toelichting+dl,dl+.toelichting) {border-top:1px solid var(--sfp-contact-lijn)}
+    & dl+.toelichting {margin-top:6px}
+    & .regel svg {color:var(--sfp-contact-inkt);width:24px;height:24px;display:block;grid-row:1/3;grid-column:1;align-self:start;margin-top:8px}
+    & dt {grid-column:2;display:block;font-size:12px;line-height:1.4;letter-spacing:.105em;text-transform:uppercase;font-weight:900;color:var(--sfp-contact-inkt);margin:0 0 4px;word-spacing:normal}
+    & dd {grid-column:2;display:block;line-height:1.55;font-weight:400;color:var(--sfp-rol-body);font-size:16px;width:100%}
+    & dd a {position:static;color:var(--sfp-contact-inkt);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;display:inline-block;max-width:100%;font-size:16px;font-weight:700}
+    & dd a::before {content:"";position:absolute;inset:0}
+    & a:focus-visible {outline:3px solid var(--sfp-contact-inkt);outline-offset:4px}
+    & .toelichting {padding:20px 0}
+    & .toelichting a {margin-top:8px;line-height:1.55;display:inline-block}
+    & h2 {font-size:clamp(18px,1.5vw,22px);line-height:1.35;margin-bottom:12px;color:var(--sfp-contact-inkt)}
+    & :is(.sfp-contact-samen,a[href="#request"]) {display:inline-block;max-width:100%;overflow-wrap:anywhere;vertical-align:top}
+    @media (width<922px) {
+        & .duo {gap:28px;width:min(calc(100% - 40px),1132px)}
+    }
+    @media (width<800px) {
+        padding:32px 0 36px;
+        & .duo {display:flex;flex-direction:column;align-items:stretch;width:min(calc(100% - 32px),592px);gap:26px}
+        & h1 {font-size:clamp(24px,2.5vw + 14px,30px);margin-bottom:14px}
+        & .acties {margin-top:18px;gap:6px 20px}
+        & .kaart {padding:6px 16px}
+        & .regel {padding:11px 0;column-gap:12px;grid-template-columns:24px minmax(0,1fr)}
+        & dt {margin-bottom:2px}
+        & .regel svg {width:21px;height:21px}
+        & .toelichting {padding:14px 0}
+        & p+p {margin-top:9px}
+        & .acties+p {margin-top:16px}
+    }
+    @media (width<=560px) {
+        & .actie,& .actie a {width:100%}
+    }
+    @media (width<450px) {
+        & .vraag .sfp-contact-samen {display:block}
+    }
+    @media (width<=365px) {
+        & .regel {column-gap:8px;grid-template-columns:20px minmax(0,1fr)}
+        & .kaart {padding-inline:12px}
+        & .regel svg {width:18px;height:18px}
+    }
+}
+body:is(.sfp-contactpagina--dst,.sfp-contactpagina--fl) .sfp-contact-opening .actie a {color:var(--sfp-contact-inkt)}
+@media (width<800px) {
+    body.sfp-contact-nl #primary #main .sfp-contact-opening .acties :is(.wp-block-button,.wp-block-button__link) {width:100%!important}
+}
+@media (height<491px) and (width<=1100px) {
+    body.sfp-contactpagina:not(.sfp-contactpagina--slb) .sfp-contact-opening {
+        padding-block:16px;
+        & .duo {align-items:start}
+        & .tekst,& .kaart {width:100%;box-sizing:border-box}
+        & h1 {margin-bottom:8px}
+        & .vraag+p {margin-top:5px}
+        & .acties {margin-top:10px}
+    }
+}
+body.sfp-contactpagina.sfp-contact-kop-breed .sfp-contact-opening .duo {
+    display:flex;flex-direction:column;align-items:stretch;gap:0;
+    & .tekst {display:contents}
+    & .kaart {margin-top:24px}
+}
