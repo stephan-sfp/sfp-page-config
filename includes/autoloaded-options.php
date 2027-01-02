@@ -1480,6 +1480,10 @@ function sfp_ao_export_data( array $names ) {
             )
         );
         foreach ( $rows as $row ) {
+            // De ruwe database-export passeert de afscherming van get_option().
+            if ( defined( 'SFP_DGA_Proef::REGISTER' ) && SFP_DGA_Proef::REGISTER === $row->option_name ) {
+                continue;
+            }
             $opties[] = array(
                 'naam'     => (string) $row->option_name,
                 'autoload' => (string) $row->autoload,

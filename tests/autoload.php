@@ -422,6 +422,17 @@ zelfde( 2, count( $rest['eigen_gegevens'] ), 'REST toont eigen gegevens' );
 
 /* ---------- c. Back-up ---------- */
 
+/** Alleen de naam van het afgeschermde register is nodig voor deze test. */
+class SFP_AO_Test_Proef {
+    const REGISTER = 'sfp_dga_proef_b_20270101';
+}
+class_alias( SFP_AO_Test_Proef::class, 'SFP_DGA_Proef' );
+$GLOBALS['db'][ SFP_DGA_Proef::REGISTER ] = array( 'fictief', 'no' );
+$apart                                    = sfp_ao_export_data( array( SFP_DGA_Proef::REGISTER, 'acf_version' ) );
+zelfde( array( 'acf_version' ), array_column( $apart['opties'], 'naam' ), 'proefregister ontbreekt in gemengde export' );
+zelfde( 0, sfp_ao_export_data( array( SFP_DGA_Proef::REGISTER ) )['aantal'], 'geen losse export van het proefregister' );
+unset( $GLOBALS['db'][ SFP_DGA_Proef::REGISTER ] );
+
 $exp = sfp_ao_export_data( array( 'acf_version', 'wpforms_settings', 'bestaat_niet', 'acf_version' ) );
 zelfde( 2, $exp['aantal'], 'back-up telt gevonden opties' );
 zelfde( array( 'bestaat_niet' ), $exp['niet_gevonden'], 'back-up meldt ontbrekende namen' );
